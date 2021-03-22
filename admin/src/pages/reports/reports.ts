@@ -8,6 +8,7 @@ import { UserProvider } from '../../providers/user/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import swal from 'sweetalert2';
 import printJS from 'print-js';
+import { MatTableDataSource } from '@angular/material';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -39,6 +40,10 @@ export class ReportsPage {
   subsciptions = [];
 
   isReportLoaded = false;
+  
+  dataSource: MatTableDataSource<any>;
+  displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
+  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
     public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider) {
@@ -88,6 +93,7 @@ export class ReportsPage {
         break;
       }
     }
+    this.dataSource = new MatTableDataSource(this.waitersTables);
     this.isReportLoaded = true;
   }
 
@@ -407,7 +413,7 @@ export class ReportsPage {
     html += '</table>';
     swal({
       html: html,
-      width: 500,
+      width: 450,
       title: 'Detalle',
       confirmButtonClass: 'swal-ok'
     });
@@ -436,7 +442,7 @@ export class ReportsPage {
     html += '</table>';
     swal({
       html: html,
-      width: 500,
+      width: 450,
       title: 'Mesa ' + tableNumber,
       confirmButtonClass: 'swal-ok'
     });

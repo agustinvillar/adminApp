@@ -82,61 +82,82 @@
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
 
+  <div class="table-container"  *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">
+    <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+      [dataSource]="dataSource">
+  
+      <ng-container matColumnDef="Number">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Nro de mesa</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.number}} </mat-cell>
+      </ng-container>
 
-  <div *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">
-    <ion-card *ngFor="let table of waitersTables">
-      <ion-card-content>
-        <ion-card-header>
-          <ion-card-title>
-            Mesa numero {{table.number}}
-          </ion-card-title>
-        </ion-card-header>
-        <ion-row>
-          <ion-col>
-            <ion-label color="primary">Cantidad:</ion-label>{{table.occurrences}}
-          </ion-col>
-          <ion-col>
-            <ion-label color="primary">Consumo en mesa:</ion-label> $ {{table.totalPaid}}
-          </ion-col>
-          <ion-col>
-            <ion-label color="primary">Propina acumulada:</ion-label> $ {{table.tip}}
-          </ion-col>
-          <ion-col style="text-align: -webkit-center;">
-            <button ion-fab color="primary" (click)="showTableMovements(table.number)">
-              <ion-icon name="add"></ion-icon>
-            </button>
-          </ion-col>
-        </ion-row>
-      </ion-card-content>
-    </ion-card>
+      <ng-container matColumnDef="Occurrences">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.occurrences}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalPaid">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo en mesa</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.totalPaid}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Tip">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Propina acumulada</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.tip}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Movements">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
+        <mat-cell *matCellDef="let element"> 
+          <button ion-fab color="primary" (click)="showTableMovements(element.number)">
+            <ion-icon name="add"></ion-icon>
+          </button> 
+        </mat-cell>
+      </ng-container>
+  
+      <mat-header-row *matHeaderRowDef="displayedTableColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedTableColumns;"></mat-row>
+  
+    </mat-table>
   </div>
 
-  <div *ngIf="reportType=='personal' && waiterReportType==1 && waitersTables && waitersTables.length > 0">
-    <ion-card *ngFor="let report of waitersTables">
-      <ion-card-content>
-        <ion-card-header>
-          <ion-card-title>
-            Mozo {{report.waiter}}
-          </ion-card-title>
-        </ion-card-header>
-        <ion-row>
-          <ion-col>
-            <ion-label color="primary">Propina:</ion-label> $ {{report.tip}}
-          </ion-col>
-          <ion-col>
-            <ion-label color="primary">Aperturas de mesa:</ion-label>{{report.occurrences}}
-          </ion-col>
-          <ion-col>
-            <ion-label color="primary">Porcentaje de propina:</ion-label>{{report.tipPercentage}} %
-          </ion-col>
-          <ion-col style="text-align: -webkit-center;">
-            <button ion-fab color="primary" (click)="showWaiterMovements(report.waiter)">
-              <ion-icon name="add"></ion-icon>
-            </button>
-          </ion-col>
-        </ion-row>
-      </ion-card-content>
-    </ion-card>
+  <div class="table-container"  *ngIf="reportType=='personal' && waiterReportType==1 && waitersTables && waitersTables.length > 0">
+    <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+      [dataSource]="dataSource">
+  
+      <ng-container matColumnDef="Waiter">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Mozo</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.waiter}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Tip">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.tip}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Occurrences">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Aperturas de mesa</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.occurrences}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TipPercentage">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Porcentaje de propina</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.tipPercentage}} % </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Movements">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
+        <mat-cell *matCellDef="let element"> 
+          <button ion-fab color="primary" (click)="showWaiterMovements(element.waiter)">
+            <ion-icon name="add"></ion-icon>
+          </button> 
+        </mat-cell>
+      </ng-container>
+  
+      <mat-header-row *matHeaderRowDef="displayedWaiterColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedWaiterColumns;"></mat-row>
+  
+    </mat-table>
   </div>
 
   <ion-row>

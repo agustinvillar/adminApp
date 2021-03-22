@@ -77,40 +77,48 @@
 <button ion-button color="primary" (click)="getPayments(paymentQty)">Mostrar pagos</button>
 <button style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
 
+<div class="table-container">
+  <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+    [dataSource]="dataSource">
 
-<ion-card *ngFor="let payment of filterPayments ">
-  <ion-card-content>
-    <ion-card-header>
-      <ion-card-title>
-        ${{payment.TransactionAmount}}
-      </ion-card-title>
-    </ion-card-header>
-    <ion-row>
-      <ion-col>
-        <ion-label color="primary">Email de cliente:</ion-label>{{payment.CustomerEmail}}
-      </ion-col>
-      <ion-col>
-        <ion-label color="primary">Estado:</ion-label>{{payment.StatusName}}
-      </ion-col>
-      <ion-col *ngIf="payment.Method == paymentMethod.CASH">
-        <ion-label color="primary">Tipo de pago:</ion-label>Efectivo - POS
-      </ion-col>
-      <ion-col *ngIf="payment.Method != paymentMethod.CASH">
-        <ion-label color="primary">Tipo de pago:</ion-label>{{payment.MethodName}}
-      </ion-col>
-      <ion-col>
-        <ion-label color="primary">Tipo de consumo:</ion-label>{{payment.TypeName}}
-      </ion-col>
-      <ion-col>
-        <ion-label color="primary">Fecha:</ion-label>{{payment.DateCreated}}
-      </ion-col>
-    </ion-row>
-    <ion-row>
-      <div *ngIf="!filterPayments || filterPayments.length == 0" class="center">
-        <img src="../assets/img/unavailabe_image.svg" class="not-found center"/>
-        <div class="error-not-found center">No se han encontrado datos.
-        </div>
-      </div>
-    </ion-row>
-  </ion-card-content>
-</ion-card>
+    <ng-container matColumnDef="TransactionAmount">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Precio</mat-header-cell>
+      <mat-cell *matCellDef="let element" class="amount"> $ {{element.TransactionAmount}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="CustomerEmail">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Email de cliente</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.CustomerEmail}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="StatusName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.StatusName}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="MethodName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de pago</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.StatusName == paymentMethod.CASH? 'Efectivo - POS' : element.MethodName}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="TypeName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de consumo</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.TypeName}} </mat-cell>
+    </ng-container>
+
+    <ng-container matColumnDef="DateCreated">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+    </ng-container>
+
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+
+  </mat-table>
+</div>
+
+<div *ngIf="!filterPayments || filterPayments.length == 0" class="center">
+  <img src="../assets/img/unavailabe_image.svg" class="not-found center"/>
+  <div class="error-not-found center">No se han encontrado datos.
+  </div>
+</div>

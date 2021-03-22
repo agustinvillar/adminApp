@@ -7,6 +7,7 @@ import { DayConfig, CalendarModalOptions, CalendarModal } from 'ion2-calendar';
 import { ModalPage } from '../abstracts/modal';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { MatTableDataSource } from '@angular/material';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -30,6 +31,8 @@ export class ModalPaymentsinfoPage extends ModalPage {
   hasta: moment.Moment;
   status: string;
   all = "Todo";
+  dataSource: MatTableDataSource<any>;
+  displayedColumns = ['TransactionAmount', 'CustomerEmail', 'StatusName', 'MethodName', 'TypeName', 'DateCreated'];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider) {
@@ -43,6 +46,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
       let paymentList = ListOfPayments as Array<PaymentDto>
       this.payments = paymentList;
       this.fereshListOfPayments();
+      this.dataSource = new MatTableDataSource(this.filterPayments);
       this.loadingProvider.dismiss()
     }).catch(ex => {
     })
