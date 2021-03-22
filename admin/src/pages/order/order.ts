@@ -79,6 +79,7 @@ export class OrderPage {
   user: User;
   tableFamiliesWithWaiter: Array<TableOpeningFamily>;
   statusUpdateInProgress: boolean = false;
+  autoAcceptFailed: Order[] = [];
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -158,13 +159,15 @@ export class OrderPage {
         if (this.store.autoTakeAway) {
           for (let i = 0; i < this.takeAwayOrders.length; i++) {
             const taOrder = this.takeAwayOrders[i];
-            if (taOrder.status == Enums.orderStatus.Pendiente) {
+            if (taOrder.status == Enums.orderStatus.Pendiente && !this.autoAcceptFailed.find(o=> {return o.id == taOrder.id})) {
               this.generalProvider.getServerIncremental().then(async (inc) => {
                 this.paymentProvider.confirmPayment(taOrder.id).then(token => {
                   this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(res=>{
                     this.events.publish('statusFinished')
                   });
-                }).catch(() => {
+                }).catch((err) => {
+                  if(err.error.Message == msg.INVALID_CVV)
+                    this.autoAcceptFailed.push(taOrder);
                   swal({
                     title: msg.ERROR_CANT_CONFIRM_ORDER,
                     html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,

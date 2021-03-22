@@ -58,6 +58,7 @@ export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pe
 export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'
 
 export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
+export const INVALID_CVV = "Token no valido o expirado.";
 
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
 export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'No se ha podido confirmar el pago del cliente.'
