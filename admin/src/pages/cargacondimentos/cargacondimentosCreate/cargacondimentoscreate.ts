@@ -29,6 +29,7 @@ export class CargaCondimentoscreatePage {
     customExtrasTA: ICargaDetallesForm[];
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
+    validaterdatallecarga:boolean;
     constructor(
         private formBuilder: FormBuilder,
         private servicecargadetalles: CargaDetallesService,
@@ -41,6 +42,7 @@ export class CargaCondimentoscreatePage {
     ) {
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
+        this.validaterdatallecarga=false;
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
@@ -67,9 +69,26 @@ export class CargaCondimentoscreatePage {
         } if (this.mForma.value.Descripcion === "") {
             this.descripcionvalidator = true;
             return;
-        } else {
+   
+        }if(this.customExtrasTA.length===0  ){
+           this.presentToastAgregarDetalle();
+          return;
+        }
+         else {
             this.descripcionvalidator = false;
             this.nombrevalidator = false;
+            this.validaterdatallecarga=false;      
+            this.customExtrasTA.forEach(p => {
+                if(p.Totalidad<=0){
+                    this.validaterdatallecarga=true;
+                    this.presentToastAgregarDetalle();           
+                }
+              });
+
+            if(this.validaterdatallecarga){
+                this.presentToastAgregarDetalleDatos();       
+            return;
+            }  
         }
         this.submitted = true;
         if (this.mForma.invalid) {
@@ -90,6 +109,7 @@ export class CargaCondimentoscreatePage {
 
 
     guardar2() {
+    
         this.mCargaCondimentosSelect.StoreId = this.idStore
         const body = {
             Nombre: this.mCargaCondimentosSelect.Nombre,
@@ -108,7 +128,7 @@ export class CargaCondimentoscreatePage {
 
     presentToast() {
         let toast = this.toastr.create({
-            message: 'Carga de Condimento Guardado Exitosamente',
+            message: 'Ingreso de Compras Guardado Exitosamente',
             duration: 3000,
             position: 'top'
         });
@@ -119,9 +139,40 @@ export class CargaCondimentoscreatePage {
 
         toast.present();
     }
+
+    
+    presentToastAgregarDetalle() {
+        let toast = this.toastr.create({
+            message: 'Debe Agregar Condimentos',
+            duration: 3000,
+            position: 'top'
+        });
+
+        toast.onDidDismiss(() => {
+            console.log('Dismissed toast');
+        });
+
+        toast.present();
+    }
+
+
+    presentToastAgregarDetalleDatos() {
+        let toast = this.toastr.create({
+            message: 'Existe un condimento sin datos',
+            duration: 3000,
+            position: 'top'
+        });
+
+        toast.onDidDismiss(() => {
+            console.log('Dismissed toast');
+        });
+
+        toast.present();
+    }
+
     presentToastError() {
         let toast = this.toastr.create({
-            message: 'Error en Carga de Condimentos',
+            message: 'Error en Ingreso de Compras',
             duration: 3000,
             position: 'top'
         });
@@ -137,7 +188,7 @@ export class CargaCondimentoscreatePage {
     addOption() {
         let option = {
             CondimentoId: undefined,
-            Totalidad: undefined,
+            Totalidad: 0,
         };
 
         this.customExtrasTA.push(option);

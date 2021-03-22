@@ -133,7 +133,7 @@ export class CargaCondimentosviewPage {
 
     presentToastError() {
         let toast = this.toastr.create({
-            message: 'Error en  Carga de Condimentos',
+            message: 'Error en Ingreso de Compras',
             duration: 3000,
             position: 'top'
         });
