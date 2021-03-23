@@ -75,6 +75,7 @@ export class ItemDetailPage {
   idStore: any
   DatosCondimentos: any;
   ItemIdVar: string;
+  validatorCondimento:boolean =false;
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
@@ -97,13 +98,12 @@ export class ItemDetailPage {
     private toastr: ToastController,
   ) {
     this.idStore = this.storeProvider.getCurrent().id;
-    this.DetalleItemsById();
     this.DatosDetalleItem = [];
-    this.getAllCondimentos();
     this.ItemIdVar = '';
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-
+    this.DetalleItemsById();
+    this.getAllCondimentos();
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
@@ -866,18 +866,24 @@ export class ItemDetailPage {
 
 
 
-  //micodigo
+  //codigo
 
 
 
   DetalleItemsById() {
-    let ItemId = this.navParams.get('item')
-    this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id).then(data => {
+     let ItemId = this.navParams.get('item')
+   if(ItemId===undefined){
+     this.validatorCondimento = false;
+   }else{
+    this.validatorCondimento = true;
+    this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId).then(data => {
       this.DatosDetalleItem = data;
     }).catch(error => {
       //this.presentToastError();
     });
+   }
 
+   console.log(this.validatorCondimento)
   }
 
   getAllCondimentos() {

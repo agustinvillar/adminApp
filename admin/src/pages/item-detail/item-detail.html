@@ -298,7 +298,7 @@
 
 
         <!-- inicio -->
-        <ion-list class="list-no-border list-form">
+        <ion-list *ngIf="validatorCondimento" class="list-no-border list-form">
           <ion-list-header>
             Condimentos
           </ion-list-header>
@@ -328,46 +328,14 @@
             </ion-grid>
           </ion-item>
         </ion-list>
-        <button ion-button no-margin color="primary" (click)="addOptionCondimeto()">
+        <button  *ngIf="validatorCondimento"  ion-button no-margin color="primary" (click)="addOptionCondimeto()">
           <ion-icon name="add" color="white"></ion-icon>
         </button>
-        <button ion-button no-margin color="primary" (click)="actualizar()">
+        <button  *ngIf="validatorCondimento"  ion-button no-margin color="primary" (click)="actualizar()">
           Guardar
         </button>
 
-        <!-- <ion-list class="list-no-border list-form">
-          <ion-list-header>
-            Promoción
-          </ion-list-header>
-          <ion-item>
-            <ion-grid no-padding>
-              <ion-row>
-                <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="text" spellcheck=“true” [(ngModel)]="item.promotions.name" placeholder="Nombre">
-                    </ion-input>
-                  </ion-item>
-                </ion-col>
-                <ion-col col-5>
-                  <ion-item>
-                    <ion-input type="text" name="percent" placeholder="% Descuento"
-                      [(ngModel)]="item.promotions.discount"
-                      (ionBlur)='item.promotions.discount = this.discountInput($event.value)'></ion-input>
-                    <ion-toggle [(ngModel)]="item.promotions.activated"></ion-toggle>
-                  </ion-item>
-                </ion-col>
-                <ion-col col-2>
-                  <button ion-button no-margin color="danger" (click)=removePromotion()>
-                    <ion-icon name="close" color="white"></ion-icon>
-                  </button>
-                </ion-col>
-              </ion-row>
-            </ion-grid>
-          </ion-item>
-        </ion-list>
-        <button *ngIf="hideProm" ion-button color="primary" (click)=addPromotion()>
-          <ion-icon name="add" color="white"></ion-icon>
-        </button> -->
+   
 
         <!-- fin -->
 
