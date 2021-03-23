@@ -24,12 +24,12 @@
                         <ion-col>
                             <ion-list class="list-no-border list-form">
                                 <ion-item>
-                                    <ion-label color="primary" stacked>Descripcion</ion-label>
+                                    <ion-label color="primary" stacked>Descripción</ion-label>
                                     <ion-input disabled="this.EstadoCarga" formControlName="Descripcion" type="text"
                                         name="title">
                                     </ion-input>
                                 </ion-item>
-                                <ion-label *ngIf="this.descripcionvalidator" style="color: red;">Descripcion es
+                                <ion-label *ngIf="this.descripcionvalidator" style="color: red;">Descripción es
                                     requerido
                                 </ion-label>
                             </ion-list>
@@ -71,7 +71,7 @@
                         </ion-col>
                         <ion-col col-2>
                             <ion-item>
-                                <ion-input disabled="{{this.EstadoCarga}}" type="number"
+                                <ion-input disabled="{{this.EstadoCarga}}" min="0" type="number"
                                     [(ngModel)]="customExtrados.Totalidad" placeholder="Totalidad">
                                 </ion-input>
                             </ion-item>

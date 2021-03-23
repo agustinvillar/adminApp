@@ -3,7 +3,6 @@ import {
     FormGroup,
     FormBuilder
 } from '@angular/forms';
-import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { ToastController } from 'ionic-angular';
 import { CargaCondimentos, ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
@@ -80,8 +79,7 @@ export class CargaCondimentoscreatePage {
             this.validaterdatallecarga=false;      
             this.customExtrasTA.forEach(p => {
                 if(p.Totalidad<=0){
-                    this.validaterdatallecarga=true;
-                    this.presentToastAgregarDetalle();           
+                    this.validaterdatallecarga=true;  
                 }
               });
 
@@ -144,7 +142,7 @@ export class CargaCondimentoscreatePage {
     presentToastAgregarDetalle() {
         let toast = this.toastr.create({
             message: 'Debe Agregar Condimentos',
-            duration: 3000,
+            duration: 6000,
             position: 'top'
         });
 
@@ -158,7 +156,7 @@ export class CargaCondimentoscreatePage {
 
     presentToastAgregarDetalleDatos() {
         let toast = this.toastr.create({
-            message: 'Existe un condimento sin datos',
+            message: 'Existe un condimento sin datos o tiene datos en negativo',
             duration: 3000,
             position: 'top'
         });
@@ -188,7 +186,7 @@ export class CargaCondimentoscreatePage {
     addOption() {
         let option = {
             CondimentoId: undefined,
-            Totalidad: 0,
+            Totalidad: 1,
         };
 
         this.customExtrasTA.push(option);
