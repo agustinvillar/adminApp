@@ -157,7 +157,7 @@ export class OrderPage {
       this.takeAwayOrders = res;
       if(!this.user.isSuperUser){
         if (this.store.autoTakeAway) {
-          let pendingOrders = this.takeAwayOrders.filter(to=> {return to.status == Enums.orderStatus.Pendiente})
+          let pendingOrders = this.takeAwayOrders.filter(to=> {return to.status == Enums.orderStatus.Pendiente});
           for (let i = 0; i < pendingOrders.length; i++) {
             const taOrder = pendingOrders[i];
             if (!this.autoAcceptOrders.find(o=> {return o.id == taOrder.id})) {
@@ -433,6 +433,7 @@ export class OrderPage {
                 this.events.publish('statusFinished')
               })
             }).catch(() => {
+              this.revertOnSource(value, inc, userId, loader);
               swal({
                 title: msg.ERROR_CANT_CONFIRM_ORDER,
                 html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
