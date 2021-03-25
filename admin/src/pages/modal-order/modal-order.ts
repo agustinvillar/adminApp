@@ -104,7 +104,7 @@ export class ModalOrderPage extends ModalPage {
             }).catch(error => {
               this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
             });
-          }else{
+          } else {
             this.loadingProvider.dismiss();
           }
         });
@@ -223,6 +223,7 @@ export class ModalOrderPage extends ModalPage {
         break;
       case Enums.orderStatus.Pronto:
         this.finishOrder(order, incremental);
+        this.GetRebajaCondimentos(order.items[0].id, this.store.id)
         break;
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);

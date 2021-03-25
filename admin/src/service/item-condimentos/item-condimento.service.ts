@@ -87,6 +87,7 @@ export class ItemsCondimentosService {
 
 
     AllxIdDetallesItems(ItemId: string) {
+        console.log('4', ItemId)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetItem/' + ItemId
             const options = {

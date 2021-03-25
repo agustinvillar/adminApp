@@ -874,19 +874,14 @@ export class ItemDetailPage {
     let ItemId = this.navParams.get('item')
     if (ItemId === undefined) {
       this.validatorCondimento = false;
-      console.log('1')
     } else {
       this.validatorCondimento = true;
-      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId).then(data => {
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id).then(data => {
         this.DatosDetalleItem = data;
-        console.log('2')
-        console.log('DetalleItem', this.DatosDetalleItem)
       }).catch(error => {
         //this.presentToastError();
       });
     }
-
-    console.log(this.validatorCondimento)
   }
 
   getAllCondimentos() {
