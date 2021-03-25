@@ -876,10 +876,11 @@ export class ItemDetailPage {
       this.validatorCondimento = false;
       console.log('1')
     } else {
-      console.log('2')
       this.validatorCondimento = true;
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId).then(data => {
         this.DatosDetalleItem = data;
+        console.log('2')
+        console.log('DetalleItem', this.DatosDetalleItem)
       }).catch(error => {
         //this.presentToastError();
       });
