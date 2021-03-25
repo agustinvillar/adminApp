@@ -79,7 +79,7 @@ export class OrderPage {
   user: User;
   tableFamiliesWithWaiter: Array<TableOpeningFamily>;
   statusUpdateInProgress: boolean = false;
-  autoAcceptOrders: Order[] = [];
+  autoAcceptOrders: string[] = [];
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -114,6 +114,48 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
     this.init();
+  }
+
+  ionViewDidLoad() {
+    setInterval(() => {
+      this.autoAcceptOrdersFunc();
+    }, 10000)
+  }
+
+  autoAcceptOrdersFunc(){
+    if (this.takeAwayOrders) {
+      if (!this.user.isSuperUser) {
+        if (this.store.autoTakeAway) {
+          let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
+          for (let i = 0; i < pendingOrders.length; i++) {
+            const taOrder = pendingOrders[i];
+            if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
+              this.autoAcceptOrders.push(taOrder.id);
+              this.generalProvider.getServerIncremental().then(async (inc) => {
+                this.paymentProvider.confirmPayment(taOrder.id).then(token => {
+                  this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(res => {
+                    this.events.publish('statusFinished')
+                  });
+                }).catch((err) => {
+                  swal({
+                    title: msg.ERROR_CANT_CONFIRM_ORDER,
+                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                    type: 'error'
+                  });
+                  this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false).then(res => {
+                    this.events.publish('statusFinished')
+                  })
+                });;
+              });
+            }
+          }
+          if (!this.statusUpdateInProgress) {
+            this.generateSortedOrderListsTakeAway();
+            this.segmentChanged();
+          }
+        }
+      }
+    }
   }
 
 
@@ -155,45 +197,12 @@ export class OrderPage {
     }
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
-      if(!this.user.isSuperUser){
-        if (this.store.autoTakeAway) {
-          let pendingOrders = this.takeAwayOrders.filter(to=> {return to.status == Enums.orderStatus.Pendiente});
-          for (let i = 0; i < pendingOrders.length; i++) {
-            const taOrder = pendingOrders[i];
-            if (!this.autoAcceptOrders.find(o=> {return o.id == taOrder.id})) {
-              this.autoAcceptOrders.push(taOrder);
-              this.generalProvider.getServerIncremental().then(async (inc) => {
-                this.paymentProvider.confirmPayment(taOrder.id).then(token => {
-                  this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(res=>{
-                    this.events.publish('statusFinished')
-                  });
-                }).catch((err) => {
-                  swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
-                    type: 'error'
-                  });
-                  this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false).then(res => {
-                    this.events.publish('statusFinished')
-                  })
-                });;
-              });
-            }
-          }
-          if (!this.statusUpdateInProgress) {
-            this.generateSortedOrderListsTakeAway();
-            this.segmentChanged();
-          }
-        }
-      }
-      else {
         if (!this.statusUpdateInProgress) {
           this.generateSortedOrderListsTakeAway();
           this.addTimerToTa().then(res => {
             this.segmentChanged();
           });
         }
-      }
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
