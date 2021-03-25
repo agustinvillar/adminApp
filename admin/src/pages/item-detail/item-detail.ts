@@ -365,6 +365,8 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
+      if(!this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
+        throw "Por favor, ingrese un tipo para la promoción";
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
