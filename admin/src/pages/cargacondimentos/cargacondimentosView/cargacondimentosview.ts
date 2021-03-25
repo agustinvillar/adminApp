@@ -30,7 +30,7 @@ export class CargaCondimentosviewPage {
     EstadoCarga: boolean;
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
-    validaterdatallecarga:boolean;
+    validaterdatallecarga: boolean;
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
@@ -43,7 +43,7 @@ export class CargaCondimentosviewPage {
     ) {
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
-        this.validaterdatallecarga=false;
+        this.validaterdatallecarga = false;
         this.EstadoCarga = false;
         this.idStore = this.storeProvider.getCurrent().id;
         this.mForma = this.generarFormulario();
@@ -86,31 +86,35 @@ export class CargaCondimentosviewPage {
     }
 
     onSubmit() {
+        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+            this.nombrevalidator = true;
+            this.descripcionvalidator = true;
+        }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
         } if (this.mForma.value.Descripcion === "") {
             this.descripcionvalidator = true;
             return;
-   
-        }if(this.DatosDetalleCarga.length===0  ){
-           this.presentToastAgregarDetalle();
-          return;
+
+        } if (this.DatosDetalleCarga.length === 0) {
+            this.presentToastAgregarDetalle();
+            return;
         }
-         else {
+        else {
             this.descripcionvalidator = false;
             this.nombrevalidator = false;
-            this.validaterdatallecarga=false;      
+            this.validaterdatallecarga = false;
             this.DatosDetalleCarga.forEach(p => {
-                if(p.Totalidad<=0){
-                    this.validaterdatallecarga=true;    
+                if (p.Totalidad <= 0) {
+                    this.validaterdatallecarga = true;
                 }
-              });
+            });
 
-            if(this.validaterdatallecarga){
-                this.presentToastAgregarDetalleDatos();       
-            return;
-            }  
+            if (this.validaterdatallecarga) {
+                this.presentToastAgregarDetalleDatos();
+                return;
+            }
         }
         this.submitted = true;
         if (this.mForma.invalid) {
@@ -121,7 +125,7 @@ export class CargaCondimentosviewPage {
         }
     }
 
-    
+
     presentToastAgregarDetalleDatos() {
         let toast = this.toastr.create({
             message: 'Existe un condimento sin datos o tiene datos en negativo',
@@ -136,7 +140,7 @@ export class CargaCondimentosviewPage {
         toast.present();
     }
 
-    
+
     presentToastAgregarDetalle() {
         let toast = this.toastr.create({
             message: 'Debe Agregar Condimentos',

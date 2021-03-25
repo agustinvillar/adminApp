@@ -59,6 +59,10 @@ export class CondimentosviewPage {
     }
 
     onSubmit() {
+        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+            this.nombrevalidator = true;
+            this.descripcionvalidator = true;
+        }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;

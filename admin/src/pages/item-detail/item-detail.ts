@@ -75,7 +75,7 @@ export class ItemDetailPage {
   idStore: any
   DatosCondimentos: any;
   ItemIdVar: string;
-  validatorCondimento:boolean =false;
+  validatorCondimento: boolean = false;
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
@@ -871,19 +871,21 @@ export class ItemDetailPage {
 
 
   DetalleItemsById() {
-     let ItemId = this.navParams.get('item')
-   if(ItemId===undefined){
-     this.validatorCondimento = false;
-   }else{
-    this.validatorCondimento = true;
-    this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId).then(data => {
-      this.DatosDetalleItem = data;
-    }).catch(error => {
-      //this.presentToastError();
-    });
-   }
+    let ItemId = this.navParams.get('item')
+    if (ItemId === undefined) {
+      this.validatorCondimento = false;
+      console.log('1')
+    } else {
+      console.log('2')
+      this.validatorCondimento = true;
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId).then(data => {
+        this.DatosDetalleItem = data;
+      }).catch(error => {
+        //this.presentToastError();
+      });
+    }
 
-   console.log(this.validatorCondimento)
+    console.log(this.validatorCondimento)
   }
 
   getAllCondimentos() {

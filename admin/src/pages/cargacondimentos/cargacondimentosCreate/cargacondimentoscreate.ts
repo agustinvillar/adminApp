@@ -28,7 +28,7 @@ export class CargaCondimentoscreatePage {
     customExtrasTA: ICargaDetallesForm[];
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
-    validaterdatallecarga:boolean;
+    validaterdatallecarga: boolean;
     constructor(
         private formBuilder: FormBuilder,
         private servicecargadetalles: CargaDetallesService,
@@ -41,7 +41,7 @@ export class CargaCondimentoscreatePage {
     ) {
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
-        this.validaterdatallecarga=false;
+        this.validaterdatallecarga = false;
         this.idStore = this.storeProvider.getCurrent().id;
         this.getAllCondimentos();
         this.customExtrasTA = [];
@@ -62,31 +62,35 @@ export class CargaCondimentoscreatePage {
     }
 
     onSubmit() {
+        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+            this.nombrevalidator = true;
+            this.descripcionvalidator = true;
+        }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
         } if (this.mForma.value.Descripcion === "") {
             this.descripcionvalidator = true;
             return;
-   
-        }if(this.customExtrasTA.length===0  ){
-           this.presentToastAgregarDetalle();
-          return;
+
+        } if (this.customExtrasTA.length === 0) {
+            this.presentToastAgregarDetalle();
+            return;
         }
-         else {
+        else {
             this.descripcionvalidator = false;
             this.nombrevalidator = false;
-            this.validaterdatallecarga=false;      
+            this.validaterdatallecarga = false;
             this.customExtrasTA.forEach(p => {
-                if(p.Totalidad<=0){
-                    this.validaterdatallecarga=true;  
+                if (p.Totalidad <= 0) {
+                    this.validaterdatallecarga = true;
                 }
-              });
+            });
 
-            if(this.validaterdatallecarga){
-                this.presentToastAgregarDetalleDatos();       
-            return;
-            }  
+            if (this.validaterdatallecarga) {
+                this.presentToastAgregarDetalleDatos();
+                return;
+            }
         }
         this.submitted = true;
         if (this.mForma.invalid) {
@@ -107,7 +111,7 @@ export class CargaCondimentoscreatePage {
 
 
     guardar2() {
-    
+
         this.mCargaCondimentosSelect.StoreId = this.idStore
         const body = {
             Nombre: this.mCargaCondimentosSelect.Nombre,
@@ -138,7 +142,7 @@ export class CargaCondimentoscreatePage {
         toast.present();
     }
 
-    
+
     presentToastAgregarDetalle() {
         let toast = this.toastr.create({
             message: 'Debe Agregar Condimentos',
