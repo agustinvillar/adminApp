@@ -57,6 +57,7 @@ export class ItemsCondimentosService {
 
 
     OndenesDescuento(ItemId: string, idStore: string) {
+        console.log('servicio', ItemId, idStore)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'OrdenarItemCondimento/' + ItemId + '/' + idStore
             const options = {

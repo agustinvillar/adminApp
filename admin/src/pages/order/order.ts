@@ -371,6 +371,7 @@ export class OrderPage {
                 }
               } else if (value.target.id == "ServBook") {
                 if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
+                  this.GetRebajaCondimentos(value.item.items[0].id, this.store.id);
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
@@ -395,7 +396,7 @@ export class OrderPage {
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
                 this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
-                    console.log("1", value.item)
+                    this.GetRebajaCondimentos(value.item.items[0].id, this.store.id);
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
@@ -406,7 +407,6 @@ export class OrderPage {
                     type: 'error'
                   });
                   this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
-                    console.log("2")
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
@@ -414,7 +414,6 @@ export class OrderPage {
               }
 
               else {
-                console.log("3");
                 swal({
                   title: msg.ERROR_CANT_UPDATE_ORDER,
                   html: msg.ERROR_CANT_SERVE_ORDER_TIME,
