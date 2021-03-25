@@ -378,22 +378,29 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                if (value.source.id == 'Pend') {
+                  this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                    this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
+                      this.finishSucces(loader);
+                      this.events.publish('statusFinished')
+                    })
+                  }).catch(() => {
+                    swal({
+                      title: msg.ERROR_CANT_CONFIRM_ORDER,
+                      html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                      type: 'error'
+                    });
+                    this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                      this.finishSucces(loader);
+                      this.events.publish('statusFinished')
+                    })
+                  });
+                } else {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
-                }).catch(() => {
-                  swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
-                    type: 'error'
-                  });
-                  this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
-                    this.finishSucces(loader);
-                    this.events.publish('statusFinished')
-                  })
-                });
+                }
               }
               else {
                 swal({

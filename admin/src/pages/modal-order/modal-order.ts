@@ -93,7 +93,7 @@ export class ModalOrderPage extends ModalPage {
             }).catch(error => {
               this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
             });
-          }else{
+          } else {
             this.loadingProvider.dismiss();
           }
         });
@@ -159,14 +159,21 @@ export class ModalOrderPage extends ModalPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let taTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm')
       if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-        this.paymentProvider.confirmPayment(order.id).then(paymentId => {
+        if (order.status == Enums.orderStatus.Pendiente) {
+          this.paymentProvider.confirmPayment(order.id).then(paymentId => {
+            this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
+              this.finishSucces();
+              this.events.publish('statusFinished')
+            })
+          }).catch(() => {
+            this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+          });
+        } else {
           this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
             this.finishSucces();
             this.events.publish('statusFinished')
           })
-        }).catch(() => {
-          this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
-        });
+        }
       }
       else {
         this.finishFailure(msg.ERROR_CANT_UPDATE_ORDER, msg.ERROR_CANT_SERVE_ORDER_TIME);
