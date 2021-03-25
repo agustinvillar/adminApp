@@ -255,7 +255,7 @@ export class CategoryDetailPage {
   validate() {
     if (!this.categoryStore.name)
       throw "Por favor, ingrese un nombre de categoría";
-    if (!this.categoryStore.promotions.market && !this.categoryStore.promotions.table && !this.categoryStore.promotions.takeAway)
+    if (this.categoryStore.promotions.activated && !this.categoryStore.promotions.market && !this.categoryStore.promotions.table && !this.categoryStore.promotions.takeAway)
       throw "Por favor, ingrese el tipo de la promoción";
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
