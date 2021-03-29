@@ -155,11 +155,24 @@ export class RestoActivityPage {
       if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
+      this.giftUsed = this.checkActiveGiftedProducts();
+      if (this.giftUsed) {
+        this.askForGifts(this.tablesCollectionFamily);
+      }
     });
     this.subscriptions.push(sub4);
     this.initializeFeedback();
 
     // TODO report by most sale item
+  }
+
+
+  askForGifts(movements) {
+    for (let movement of movements) {
+      if (!movement.giftsQty && !movement.closed) {
+        return this.setCutlery(movement);
+      }
+    }
   }
 
   ionViewDidEnter() {
@@ -326,14 +339,14 @@ export class RestoActivityPage {
     });
   }
 
-  setCutlery() {
+  setCutlery(movement) {
     if (((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) && !this.hasGifts) return;
     let html = "";
     if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
     if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
     if (this.hasGifts) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cantidad de regalos: <label><input id="swal-gift-amount" style="margin-left:2%;"></div>';
     Swal({
-      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(this.selectedMovement),
+      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(movement),
       text: 'Ingrese estos valores',
       html: html,
       showCancelButton: true,
@@ -353,20 +366,20 @@ export class RestoActivityPage {
           this.validateCutlery(this.hasGifts, inputVal3);
           if (inputVal && inputVal < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
           if (!inputVal && inputVal2 && inputVal2 < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
-          this.tableMovementsProvider.updateTableCutlery(this.selectedMovement, Number(inputVal),
+          this.tableMovementsProvider.updateTableCutlery(movement, Number(inputVal),
             inputVal2 ? this.store.artisticCutlery : null,
             inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
               if (inputVal3) {
-                let grantedGift: any = await this.storeProvider.getGrantedGift(this.selectedMovement.id);
+                let grantedGift: any = await this.storeProvider.getGrantedGift(movement.id);
                 if (grantedGift) {
-                  this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3)
+                  this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3);
                 } else {
                   grantedGift = {
                     storeId: this.store.id,
                     giftId: this.giftUsed.id,
                     date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'),
                     amount: inputVal3,
-                    tableFamilyId: this.selectedMovement.id,
+                    tableFamilyId: movement.id,
                   }
                   this.storeProvider.addGrantedGift(grantedGift);
                 }
@@ -376,15 +389,26 @@ export class RestoActivityPage {
           let alert = this.alertCtrl.create({
             title: 'Error',
             message: err,
-            buttons: ['OK']
+            buttons: [{
+              text: 'OK',
+              handler: data => {
+                setTimeout(() => {
+                  this.askForGifts(this.tablesCollectionFamily);
+                }, 1000);
+              }
+            },]
           });
           return alert.present();
         }
+      } else {
+        setTimeout(() => {
+          this.askForGifts(this.tablesCollectionFamily);
+        }, 3000);
       }
     });
-    if (this.selectedMovement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = this.selectedMovement.cutlery.toString();
-    if (this.selectedMovement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = this.selectedMovement.artisticCutleryNumber.toString();
-    if (this.selectedMovement.giftsQty) (<HTMLInputElement>document.getElementById("swal-gift-amount")).value = this.selectedMovement.giftsQty.toString();
+    if (movement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = movement.cutlery.toString();
+    if (movement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = movement.artisticCutleryNumber.toString();
+    if (movement.giftsQty) (<HTMLInputElement>document.getElementById("swal-gift-amount")).value = movement.giftsQty.toString();
   }
 
   validateCutlery(condition, input) {
@@ -747,7 +771,7 @@ export class RestoActivityPage {
       });
       modal.present();
 
-      if ((!(this.selectedMovement.cutlery >= 0)) || (this.hasGifts && !(this.selectedMovement.giftsQty >= 0))) this.setCutlery()
+      if ((!(this.selectedMovement.cutlery >= 0)) || (this.hasGifts && !(this.selectedMovement.giftsQty >= 0))) this.setCutlery(this.selectedMovement)
     }
   }
 
