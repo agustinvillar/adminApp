@@ -770,8 +770,7 @@ export class RestoActivityPage {
         }
       });
       modal.present();
-
-      if ((!(this.selectedMovement.cutlery >= 0)) || (this.hasGifts && !(this.selectedMovement.giftsQty >= 0))) this.setCutlery(this.selectedMovement)
+      if (!this.hasGifts) this.setCutlery(this.selectedMovement)
     }
   }
 
