@@ -84,6 +84,7 @@ export class RestoActivityPage {
   selectOptions = {
     title: 'Mozos',
   };
+  cutleryAlertInProgress: boolean;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -168,9 +169,11 @@ export class RestoActivityPage {
 
 
   askForGifts(movements) {
-    for (let movement of movements) {
-      if (!movement.giftsQty && !movement.closed) {
-        return this.setCutlery(movement);
+    if (this.hasGifts) {
+      for (let movement of movements) {
+        if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
+          return this.setCutlery(movement);
+        }
       }
     }
   }
@@ -341,6 +344,7 @@ export class RestoActivityPage {
 
   setCutlery(movement) {
     if (((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) && !this.hasGifts) return;
+    this.cutleryAlertInProgress = true;
     let html = "";
     if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
     if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
@@ -373,6 +377,7 @@ export class RestoActivityPage {
                 let grantedGift: any = await this.storeProvider.getGrantedGift(movement.id);
                 if (grantedGift) {
                   this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3);
+                  this.cutleryAlertInProgress = false;
                 } else {
                   grantedGift = {
                     storeId: this.store.id,
@@ -382,6 +387,7 @@ export class RestoActivityPage {
                     tableFamilyId: movement.id,
                   }
                   this.storeProvider.addGrantedGift(grantedGift);
+                  this.cutleryAlertInProgress = false;
                 }
               }
             })
@@ -393,6 +399,7 @@ export class RestoActivityPage {
               text: 'OK',
               handler: data => {
                 setTimeout(() => {
+                  this.cutleryAlertInProgress = false;
                   this.askForGifts(this.tablesCollectionFamily);
                 }, 1000);
               }
@@ -402,6 +409,7 @@ export class RestoActivityPage {
         }
       } else {
         setTimeout(() => {
+          this.cutleryAlertInProgress = false;
           this.askForGifts(this.tablesCollectionFamily);
         }, 3000);
       }
