@@ -91,11 +91,17 @@ export class RefundsPage {
 
   createDetailToShow(tOpening, payment) {
     let items = [];
+    let extras = [];
     this.orders.forEach(order => {
       if (order.status != Enums.orderStatus.Cancelado) {
         order.items.forEach(item => {
           items.push(item);
         });
+        if (order.extras) {
+          order.extras.forEach(extra => {
+            extras.push(extra);
+          });
+        }
       }
     });
     let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
@@ -103,6 +109,12 @@ export class RefundsPage {
       html += `<tr>
                       <td>${item.name}</td>
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
+                 </tr>`
+    }
+    for (const extra of extras) {
+      html += `<tr>
+                      <td>${extra.name}</td>
+                      <td>$ ${Number(extra.price).toFixed(2)} </td>
                  </tr>`
     }
     if (tOpening.propina) {
