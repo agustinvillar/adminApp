@@ -190,12 +190,13 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      collapseCategories: new FormControl(this.restaurant.collapseCategories!=null&&this.restaurant.collapseCategories!=undefined?this.restaurant.collapseCategories:true),
+      collapseCategories: new FormControl(this.restaurant.collapseCategories != null && this.restaurant.collapseCategories != undefined ? this.restaurant.collapseCategories : true),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
+      acceptsCredits: new FormControl(this.restaurant.acceptsCredits),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -371,6 +372,7 @@ export class SettingPage {
       this.restaurant.isMarket = controls.isMarket.value;
       this.restaurant.marketAskTableNumber = controls.marketTableNum.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
+      this.restaurant.acceptsCredits = controls.acceptsCredits.value
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
         this.restaurant.maxUsQty = controls.maxUsQty.value;
@@ -492,7 +494,7 @@ export class SettingPage {
     try {
       let geocoder = new google.maps.Geocoder();
       let dirToQuery = this.restaurant.address.toLowerCase();
-      if(this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
+      if (this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
       else dirToQuery += ', ' + this.restaurant.city;
       if (geocoder) {
         let auxThis = this;
@@ -501,11 +503,11 @@ export class SettingPage {
           componentRestrictions: {
             country: 'UY',
           }
-        }, function(result, status) {
+        }, function (result, status) {
           if (status == 'OK') {
             auxThis.restaurant.lat = result[0].geometry.location.lat();
             auxThis.restaurant.long = result[0].geometry.location.lng();
-          } 
+          }
         });
       }
     } catch (e) {
@@ -617,7 +619,7 @@ export class SettingPage {
             showConfirmButton: false,
           });
         }).catch(err => {
-          if(err.status == 500)this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
+          if (err.status == 500) this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
           this.loadingProvider.dismiss();
         })
       })
@@ -879,7 +881,7 @@ export class SettingPage {
                   showConfirmButton: false,
                 });
               }).catch(err => {
-                if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                if (err.status == 500) this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
                 this.loadingProvider.dismiss();
               })
             }, err => {
@@ -932,6 +934,7 @@ export class SettingPage {
       ((!this.prevResto.city && !this.restaurant.city) || (this.prevResto.city && this.restaurant.city && this.prevResto.city.id == this.restaurant.city.id)) &&
       ((!this.prevResto.neighborhood && !this.restaurant.neighborhood) || (this.prevResto.neighborhood && this.restaurant.neighborhood && this.prevResto.neighborhood.id == this.restaurant.neighborhood.id)) &&
       this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
+      this.restaurant.acceptsCredits == controls.acceptsCredits.value &&
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
