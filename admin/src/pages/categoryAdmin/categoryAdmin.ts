@@ -21,6 +21,7 @@ import { User } from '../../models/user';
 import { userType } from '../../app/enums';
 import { ModalCategoryPhotoPickerPage } from '../modal-category-photo-picker/modal-category-photo-picker';
 import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
+import { runInThisContext } from 'vm';
 
 @Component({
   selector: 'page-category-admin',
@@ -96,7 +97,10 @@ export class CategoryAdminPage {
   updateStoreCustomCategories() {
     this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
       if (this.isEditing) {
-        if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
+        if (this.prevCustomCategory.name != this.customCategory.name || 
+            this.prevCustomCategory.photo != this.customCategory.photo || 
+            this.prevCustomCategory.systemCategories != this.customCategory.systemCategories 
+          ) {
           let id = this.customCategory.id;
           this.customCategory.previous = this.prevCustomCategory;
           this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(() => {
