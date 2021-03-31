@@ -2,7 +2,6 @@ import { Component, ViewChild } from '@angular/core';
 import { Events, NavParams, Navbar, NavController, ModalController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
-import * as firebase from 'firebase'
 import { UserProvider } from '../../providers/user/user';
 import { NewCategory } from '../../models/newCategory';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
@@ -21,7 +20,6 @@ import { User } from '../../models/user';
 import { userType } from '../../app/enums';
 import { ModalCategoryPhotoPickerPage } from '../modal-category-photo-picker/modal-category-photo-picker';
 import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
-import { runInThisContext } from 'vm';
 
 @Component({
   selector: 'page-category-admin',
