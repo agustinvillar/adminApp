@@ -39,7 +39,7 @@ export class RefundsPage {
 
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider:CommonCodeProvider,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider: CommonCodeProvider,
     public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider, public alertCtrl: AlertController, public settingsProvider: SettingProvider
   ) {
     this.store = storeProvider.getCurrent();
@@ -50,7 +50,7 @@ export class RefundsPage {
 
   find() {
     this.waiting = true;
-    this.paymentProvider.getPaymentsByStore({from : this.from, to : this.to}).then(payments => {
+    this.paymentProvider.getPaymentsByStore({ from: this.from, to: this.to }).then(payments => {
       this.dataAux = payments;
       this.dataSource = new MatTableDataSource(payments);
       this.waiting = false;
@@ -76,6 +76,7 @@ export class RefundsPage {
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       this.waiting = false;
       const payment = res.payment;
+      debugger;
       const tOpening: any = res.entity;
       tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       this.createDetailToShow(tOpening, payment);
@@ -111,10 +112,16 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0)) {
+    if (tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
       html += `<tr>
       <td>Cubiertos:</td>
-      <td>$ ${tOpening.culteryPrice}</td>
+      <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
+      html += `<tr>
+      <td>Cubierto artístico:</td>
+      <td>$ ${tOpening.artisticCutleryTotal}</td>
      </tr>`
     }
     if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
@@ -153,38 +160,38 @@ export class RefundsPage {
   }
 
   refund(payment: PaymentDto) {
-        let sub = this.userProvider.getCurrent().subscribe(async user => {
-          try{
-            if(user.isSuperUser) await this.checkPassword();
-            this.loading.present('Devolucion en proceso ...');
-            this.paymentProvider.refund(payment.PaymentId).then(response => {
-              this.loading.dismiss();
-              this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-              this.paymentProvider.getPaymentsByStore({to : this.to, from : this.from}).then(payments => {
-                Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-                this.dataSource = new MatTableDataSource(payments);
-              }).catch(error => { throw error; });
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.store.id,
-                page: "RefundsPage",
-                function: "refund L148",
-                module: "adminApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.loading.dismiss();
-              Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
-            });
-          }catch(error) {
-            this.loading.dismiss();
-            if(error != "cancel")
-              return this.showErrorMsg(error);
+    let sub = this.userProvider.getCurrent().subscribe(async user => {
+      try {
+        if (user.isSuperUser) await this.checkPassword();
+        this.loading.present('Devolucion en proceso ...');
+        this.paymentProvider.refund(payment.PaymentId).then(response => {
+          this.loading.dismiss();
+          this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
+          this.paymentProvider.getPaymentsByStore({ to: this.to, from: this.from }).then(payments => {
+            Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
+            this.dataSource = new MatTableDataSource(payments);
+          }).catch(error => { throw error; });
+        }).catch(e => {
+          const error: ErrorLog = {
+            error: JSON.stringify(e),
+            userId: this.store.id,
+            page: "RefundsPage",
+            function: "refund L148",
+            module: "adminApp"
           }
-          sub.unsubscribe();
+          this.logProvider.addError(error);
+          this.logProvider.logErrors(error);
+          this.logProvider.sendErrorViaEmail(error);
+          this.loading.dismiss();
+          Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
         });
+      } catch (error) {
+        this.loading.dismiss();
+        if (error != "cancel")
+          return this.showErrorMsg(error);
+      }
+      sub.unsubscribe();
+    });
   }
 
   getDiscount(tOpening: any, payment) {
@@ -233,10 +240,10 @@ export class RefundsPage {
       cancelButtonText: 'Cancelar',
       heightAuto: false
     });
-    if(!res.dismiss){
+    if (!res.dismiss) {
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
+    } else throw "cancel"
   }
 
   showErrorMsg(error: string) {
