@@ -20,7 +20,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT, TAKE_AWAY_SOUND_TIME } from '../../providers/constants';
+import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT, TAKE_AWAY_SOUND_TIME, AUTO_ACCEPT_INTERVAL } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { User } from '../../models/user';
@@ -119,41 +119,36 @@ export class OrderPage {
   ionViewDidLoad() {
     setInterval(() => {
       this.autoAcceptOrdersFunc();
-    }, 10000)
+    }, AUTO_ACCEPT_INTERVAL)
   }
 
-  autoAcceptOrdersFunc(){
-    if (this.takeAwayOrders) {
-      if (!this.user.isSuperUser) {
-        if (this.store.autoTakeAway) {
-          let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
-          for (let i = 0; i < pendingOrders.length; i++) {
-            const taOrder = pendingOrders[i];
-            if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
-              this.autoAcceptOrders.push(taOrder.id);
-              this.generalProvider.getServerIncremental().then(async (inc) => {
-                this.paymentProvider.confirmPayment(taOrder.id).then(token => {
-                  this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(res => {
-                    this.events.publish('statusFinished')
-                  });
-                }).catch((err) => {
-                  swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
-                    type: 'error'
-                  });
-                  this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false).then(res => {
-                    this.events.publish('statusFinished')
-                  })
-                });;
-              });
-            }
-          }
-          if (!this.statusUpdateInProgress) {
-            this.generateSortedOrderListsTakeAway();
-            this.segmentChanged();
+  async autoAcceptOrdersFunc() {
+    if (this.takeAwayOrders && !this.user.isSuperUser && this.store.autoTakeAway) {
+      let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
+      for (let i = 0; i < pendingOrders.length; i++) {
+        const taOrder = pendingOrders[i];
+        let inc = await this.generalProvider.getServerIncremental();
+        try {
+          if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
+            this.autoAcceptOrders.push(taOrder.id);
+            await this.paymentProvider.confirmPayment(taOrder.id);
+            await this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
+            this.events.publish('statusFinished');
           }
         }
+        catch (err) {
+          swal({
+            title: msg.ERROR_CANT_CONFIRM_ORDER,
+            html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+            type: 'error'
+          });
+          await this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false)
+          this.events.publish('statusFinished')
+        }
+      }
+      if (!this.statusUpdateInProgress) {
+        this.generateSortedOrderListsTakeAway();
+        this.segmentChanged();
       }
     }
   }
