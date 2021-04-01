@@ -265,7 +265,7 @@
             <ion-item *ngIf="selectedMovement.giftsQty">
               <span ion-text>Platos de regalo: {{ selectedMovement.giftsQty }}</span>
             </ion-item>
-            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery()">
+            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery(selectedMovement)">
               <span> Cargar
                 <span *ngIf="hasGifts"> regalos </span>
                 <span

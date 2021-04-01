@@ -671,8 +671,7 @@ export class MyApp {
     }
   }
 
-  // logout
-  logout() {
+  logoutBtnClick(){
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
@@ -683,19 +682,24 @@ export class MyApp {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      let loader = this.loadingCtrl.create({
-        content: 'Cerrando sesión ...',
-      });
-      loader.present();
-      this.userProvider.logout().then(after => {
-        this.unsubscribeAll();
-        window.location.reload();
-      })
+      this.logout();
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
       Swal.close();
-    })
+    });
+  }
+
+  // logout
+  logout() {
+    let loader = this.loadingCtrl.create({
+      content: 'Cerrando sesión ...',
+    });
+    loader.present();
+    this.userProvider.logout().then(after => {
+      this.unsubscribeAll();
+      window.location.reload();
+    });
   }
 
   turnSound(value) {
