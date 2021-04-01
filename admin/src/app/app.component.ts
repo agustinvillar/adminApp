@@ -77,8 +77,8 @@ export class MyApp {
   public nav: any;
   public deployVersion: string;
   name: string = 'Administración';
-  shownGroupAmd = null;
-  shownGroupIt = null;
+  shownGroupAmd: boolean = false;
+  shownGroupIt: boolean = false;
   allBadges: number;
   mozoStore: any;
   databononac: string;
@@ -567,27 +567,11 @@ export class MyApp {
   }
 
   toggleGroupAdm(group) {
-    if (this.isGroupShownAdm(group)) {
-      this.shownGroupAmd = null;
-    } else {
-      this.shownGroupAmd = group;
-    }
+    this.shownGroupAmd = !this.shownGroupAmd;
   }
 
   toggleGroupIt(group){
-    if(this.isGroupShownIt(group)){
-      this.shownGroupIt = null;
-    }
-    else{
-      this.shownGroupIt = group;
-    }
-  }
-
-  isGroupShownAdm(group) {
-    return this.shownGroupAmd === group;
-  }
-  isGroupShownIt(group){
-    return this.shownGroupIt === group;
+    this.shownGroupIt = !this.shownGroupIt;
   }
 
   // returns the index of the menu page
