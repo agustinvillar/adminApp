@@ -67,3 +67,7 @@ export const ERROR_CANT_SERVE_BOOKING_UNTIL2 =' minutos antes de la misma'
 export const ERROR_CANT_CANCEL_BOOKING_UNTIL = 'Solo se puede cancelar la orden de una reserva hasta '
 export const ERROR_CANT_CONFIRM_ORDER = 'Error al confirmar orden'
 export const ERROR_CANT_UPDATE_ORDER = 'Error al actualizar orden'
+export const ERROR_PROMOTION_TYPE_UNDEFINED = "Por favor, ingrese el tipo de la promoción";
+export const ERROR_CATEGORY_NAME_UNDEFINED = "Por favor, ingrese un nombre de categoría";
+export const ERROR_PROMO_NAME_NOT_VALID = "Nombre de promoción incorrecto: ";
+export const ERROR_PROMO_DISCOUNT_NOT_VALID = "Promoción tiene un descuento no valido."
