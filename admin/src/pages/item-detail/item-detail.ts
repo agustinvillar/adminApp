@@ -566,13 +566,12 @@ export class ItemDetailPage {
 
   updateItemCategory() {
     this.item.category = this.selectedCat.name;
-    if(this.item.categoryFilters[0]){
-      this.item.categoryFilters[0].id = this.selectedCat.id;
-      this.item.categoryFilters[0].name = this.selectedCat.name;
-      this.item.categoryFilters[0].fileName = this.selectedCat.photo;
-      this.item.categoryFilters[0].thumbnail = this.selectedCat.thumbnail ? this.selectedCat.thumbnail : DEFAULT_ITEM_THUMB;
-      this.item.categoryFilters[0].categoryId = this.selectedCat.id;
-    }
+    if (!this.item.categoryFilters[0]) this.item.categoryFilters[0] = { id: '', name: '', fileName: '', thumbnail: '', categoryId: '' };
+    this.item.categoryFilters[0].id = this.selectedCat.id;
+    this.item.categoryFilters[0].name = this.selectedCat.name;
+    this.item.categoryFilters[0].fileName = this.selectedCat.photo;
+    this.item.categoryFilters[0].thumbnail = this.selectedCat.thumbnail ? this.selectedCat.thumbnail : DEFAULT_ITEM_THUMB;
+    this.item.categoryFilters[0].categoryId = this.selectedCat.id;
     this.item.categoryId = this.selectedCat.id;
   }
 
