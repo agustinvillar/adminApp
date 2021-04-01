@@ -34,6 +34,7 @@ export class CategoriesPage {
   categoriesSubscription: Subscription
   itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
+  isDeliSoft:boolean;
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider,
@@ -43,6 +44,7 @@ export class CategoriesPage {
     public auditProvider: AuditProvider
   ) {
     this.store = storeProvider.getCurrent();
+    this.isDeliSoft = this.storeProvider.isDeliSoft1();
     this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
       this.categorys = cats;
     });

@@ -53,6 +53,7 @@ export class CategoryDetailPage {
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
   itemsFiltered: any;
+  isDeliSoft:boolean;
 
 
   constructor(
@@ -66,6 +67,7 @@ export class CategoryDetailPage {
     this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
+    this.isDeliSoft = this.storeProvider.isDeliSoft1();
     if (navParams.get('category')) {
       this.isEditing = true;
       this.categoryStore = navParams.get('category');

@@ -107,7 +107,7 @@
   </ion-row>
 
   <ion-fab right bottom *ngIf="isEditing">
-    <button ion-fab color="primary" (click)="addItem()">
+    <button *ngIf="!isDeliSoft" ion-fab color="primary" (click)="addItem()">
       <ion-icon name="add"></ion-icon>
     </button>
   </ion-fab>
