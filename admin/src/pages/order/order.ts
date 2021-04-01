@@ -261,30 +261,49 @@ export class OrderPage {
     let loader = null;
     this.subscription = null;
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
-      this.resetBadge();
-      loader = this.loadingCtrl.create({
-        content: 'Moviendo orden ...',
-      });
-      loader.present();
-      this.generalProvider.getServerIncremental().then(inc => {
-        let id = value.item.id;
-        let userId = value.item.userId;
-        if (value.target.id != value.source.id) {
-          if (value.target.id == "PrepTo" || value.target.id == "PrepBook") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, true).then(res => {
-              this.finishSucces(loader);
-              this.events.publish('statusFinished')
-            })
-          }
-          if (value.target.id == "ServTo") {
-            this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
-              this.finishSucces(loader);
-              this.events.publish('statusFinished')
-            })
-          }
-          if (value.target.id == "CancTo") {
-            if (value.source.id == 'ServTo') {
-              this.commonCodeProvider.cancelOrderSwal(() => {
+        this.resetBadge();
+        loader = this.loadingCtrl.create({
+          content: 'Moviendo orden ...',
+        });
+        loader.present();
+        this.generalProvider.getServerIncremental().then(async inc => {
+          try{
+          let id = value.item.id;
+          let userId = value.item.userId;
+          if (value.target.id != value.source.id) {
+            if (value.target.id == "PrepTo" || value.target.id == "PrepBook") {
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Preparando, inc, userId, true).then(res => {
+                this.finishSucces(loader);
+                this.events.publish('statusFinished')
+              })
+            }
+            if (value.target.id == "ServTo") {
+              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
+                this.finishSucces(loader);
+                this.events.publish('statusFinished')
+              })
+            }
+            if (value.target.id == "CancTo") {
+              if(this.user.isSuperUser) await this.checkPassword();
+              if (value.source.id == 'ServTo') {
+                this.commonCodeProvider.cancelOrderSwal(() => {
+                  this.commonCodeProvider.cancelSwalConfirmation().then(res => {
+                    if (!res.dismiss) {
+                      this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant).then(res => {
+                        this.srIntegrationProvider.checkCancelSR(this.store, value.item);
+                        this.finishSucces(loader);
+                        this.events.publish('statusFinished')
+                      })
+                    } else {
+                      this.revertOnSource(value, inc, userId, loader)
+                      this.events.publish('statusFinished');
+                    }
+                  });
+                }, () => {
+                  this.revertOnSource(value, inc, userId, loader)
+                  this.events.publish('statusFinished');
+                });
+              } else {
                 this.commonCodeProvider.cancelSwalConfirmation().then(res => {
                   if (!res.dismiss) {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant).then(res => {
@@ -293,160 +312,168 @@ export class OrderPage {
                       this.events.publish('statusFinished')
                     })
                   } else {
-                    this.revertOnSource(value, inc, userId, loader)
-                    this.events.publish('statusFinished');
+                    this.revertOnSource(value, inc, userId, loader);
+                    this.events.publish('statusFinished')
                   }
                 });
-              }, () => {
-                this.revertOnSource(value, inc, userId, loader)
-                this.events.publish('statusFinished');
-              });
-            } else {
-              this.commonCodeProvider.cancelSwalConfirmation().then(res => {
-                if (!res.dismiss) {
-                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, res.value, Enums.cancelSource.restaurant).then(res => {
-                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
-                    this.finishSucces(loader);
-                    this.events.publish('statusFinished')
-                  })
-                } else {
-                  this.revertOnSource(value, inc, userId, loader);
-                  this.events.publish('statusFinished')
+              }
+              loader.dismiss();
+            }
+            if (value.target.id == "CancBook" || value.target.id == "ServBook") {
+              this.statusInProgress();
+              this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(async book => {
+                try{
+                  let booking: any = book
+                  let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
+                  let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+                  let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+                  let dif = moment(ahour).diff(timenow, 'minutes');
+                  if (value.target.id == "CancBook") {
+                    if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+                      if(this.user.isSuperUser) await this.checkPassword();
+                      this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
+                        if (!cancel.dismiss) {
+                          this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                            this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
+                              this.finishSucces(loader);
+                              this.events.publish('statusFinished')
+                            })
+                          }).catch(error => {
+                            this.revertOnSource(value, inc, userId, loader)
+                            this.events.publish('statusFinished')
+                            swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
+                          });
+                        } else {
+                          this.revertOnSource(value, inc, userId, loader);
+                          this.events.publish('statusFinished')
+                        }
+                      });
+                    }
+                    else {
+                      swal({
+                        title: 'Error',
+                        html: msg.ERROR_CANT_CANCEL_BOOKING_UNTIL + this.settingsProvider.getConstantBookingCancelLimit() + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
+                        type: 'error'
+                      });
+                      this.revertOnSource(value, inc, userId, loader)
+                      this.events.publish('statusFinished')
+                    }
+                  } else if (value.target.id == "ServBook") {
+                    if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
+                      this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
+                        this.finishSucces(loader);
+                        this.events.publish('statusFinished')
+                      })
+                    } else {
+                      swal({
+                        title: 'Error',
+                        html: msg.ERROR_CANT_SERVE_BOOKING_UNTIL + BOOKING_ORDER_SERVE_LIMIT + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
+                        type: 'error'
+                      });
+                      this.revertOnSource(value, inc, userId, loader)
+                      this.events.publish('statusFinished')
+                    }
+                  }
+                }catch(error){
+                  if(error != "cancel"){
+                    this.revertOnSource(value, inc, userId, loader)
+                    return swal({
+                      type: 'error',
+                      title: error,
+                      heightAuto: false
+                    });
+                  }
+                  this.revertOnSource(value, inc, userId, loader)
                 }
               });
             }
-            loader.dismiss();
-          }
-          if (value.target.id == "CancBook" || value.target.id == "ServBook") {
-            this.statusInProgress();
-            this.bookingProvider.getBookingById(value.item.bookingId).take(1).subscribe(book => {
-              let booking: any = book
-              let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
-              let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
-              let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-              let dif = moment(ahour).diff(timenow, 'minutes');
-              if (value.target.id == "CancBook") {
-                if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
-                  this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
-                    if (!cancel.dismiss) {
-                      this.paymentProvider.refundByOrder(value.item.id).then(res => {
-                        this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
-                          this.finishSucces(loader);
-                          this.events.publish('statusFinished')
-                        })
-                      }).catch(error => {
-                        this.revertOnSource(value, inc, userId, loader)
-                        this.events.publish('statusFinished')
-                        swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
-                      });
-                    } else {
-                      this.revertOnSource(value, inc, userId, loader);
+            if (value.target.id == "Pron") {
+              this.statusInProgress();
+              this.generalProvider.getServerTime().then(time => {
+                let now = moment(time, 'YYYY-MM-DD HH:mm');
+                let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
+                if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
+                  this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                    this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
+                      this.finishSucces(loader);
                       this.events.publish('statusFinished')
-                    }
+                    })
+                  }).catch(() => {
+                    swal({
+                      title: msg.ERROR_CANT_CONFIRM_ORDER,
+                      html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                      type: 'error'
+                    });
+                    this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                      this.finishSucces(loader);
+                      this.events.publish('statusFinished')
+                    })
                   });
                 }
                 else {
                   swal({
-                    title: 'Error',
-                    html: msg.ERROR_CANT_CANCEL_BOOKING_UNTIL + this.settingsProvider.getConstantBookingCancelLimit() + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
-                    type: 'error'
-                  });
-                  this.revertOnSource(value, inc, userId, loader)
-                  this.events.publish('statusFinished')
-                }
-              } else if (value.target.id == "ServBook") {
-                if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
-                  this.orderProvider.updateStatus(value.item, Enums.orderStatus.Servido, inc, userId, true).then(res => {
-                    this.finishSucces(loader);
-                    this.events.publish('statusFinished')
-                  })
-                } else {
-                  swal({
-                    title: 'Error',
-                    html: msg.ERROR_CANT_SERVE_BOOKING_UNTIL + BOOKING_ORDER_SERVE_LIMIT + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
-                    type: 'error'
-                  });
-                  this.revertOnSource(value, inc, userId, loader)
-                  this.events.publish('statusFinished')
-                }
-              }
-            });
-          }
-          if (value.target.id == "Pron") {
-            this.statusInProgress();
-            this.generalProvider.getServerTime().then(time => {
-              let now = moment(time, 'YYYY-MM-DD HH:mm');
-              let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
-              if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
-                  this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
-                    this.finishSucces(loader);
-                    this.events.publish('statusFinished')
-                  })
-                }).catch(() => {
-                  swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                    title: msg.ERROR_CANT_UPDATE_ORDER,
+                    html: msg.ERROR_CANT_SERVE_ORDER_TIME,
                     type: 'error'
                   });
                   this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
-                });
-              }
-              else {
-                swal({
-                  title: msg.ERROR_CANT_UPDATE_ORDER,
-                  html: msg.ERROR_CANT_SERVE_ORDER_TIME,
-                  type: 'error'
-                });
-                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                }
+              })
+            }
+            if (value.target.id == "Acept") {
+              this.statusInProgress();
+              this.paymentProvider.confirmPayment(value.item.id).then(token => {
+                this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
                   this.finishSucces(loader);
                   this.events.publish('statusFinished')
                 })
-              }
-            })
-          }
-          if (value.target.id == "Acept") {
-            this.statusInProgress();
-            this.paymentProvider.confirmPayment(value.item.id).then(token => {
-              this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
-                this.finishSucces(loader);
-                this.events.publish('statusFinished')
-              })
-            }).catch(() => {
-              swal({
-                title: msg.ERROR_CANT_CONFIRM_ORDER,
-                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
-                type: 'error'
-              });
-              this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
-                this.events.publish('statusFinished')
-              })
-            });
-          }
-          if (value.target.id == "CancTA") {
-            this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
-              this.statusInProgress();
-              if (!motive.dismiss) {
-                this.paymentProvider.refundByOrder(value.item.id).then(res => {
-                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant).then(res => {
-                    this.srIntegrationProvider.checkCancelSR(this.store, value.item);
-                    this.finishSucces(loader);
-                    this.events.publish('statusFinished')
-                  })
-                }).catch(error => {
-                  this.revertOnSource(value, inc, userId, loader)
-                  swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
-                  this.events.publish('statusFinished')
+              }).catch(() => {
+                swal({
+                  title: msg.ERROR_CANT_CONFIRM_ORDER,
+                  html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                  type: 'error'
                 });
-              } else {
-                this.revertOnSource(value, inc, userId, loader)
-                this.events.publish('statusFinished')
-              }
+                this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                  this.events.publish('statusFinished')
+                })
+              });
+            }
+            if (value.target.id == "CancTA") {
+              if(this.user.isSuperUser) await this.checkPassword();
+              this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
+                this.statusInProgress();
+                if (!motive.dismiss) {
+                  this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                    this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant).then(res => {
+                      this.srIntegrationProvider.checkCancelSR(this.store, value.item);
+                      this.finishSucces(loader);
+                      this.events.publish('statusFinished')
+                    })
+                  }).catch(error => {
+                    this.revertOnSource(value, inc, userId, loader)
+                    swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
+                    this.events.publish('statusFinished')
+                  });
+                } else {
+                  this.revertOnSource(value, inc, userId, loader)
+                  this.events.publish('statusFinished')
+                }
+              });
+            }
+          }
+        }catch(error){
+          if(error != "cancel"){
+            this.revertOnSource(value, inc, value.item.userId, loader)
+            return swal({
+              type: 'error',
+              title: error,
+              heightAuto: false
             });
           }
+          this.revertOnSource(value, inc, value.item.userId, loader)
         }
       });
     });
@@ -756,5 +783,19 @@ export class OrderPage {
     let total = 0;
     if (order.extras) { order.extras.forEach(extra => { total += Number(extra.price); }); }
     return total;
+  }
+
+  async checkPassword() {
+    const res = await swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw "cancel"
   }
 }
