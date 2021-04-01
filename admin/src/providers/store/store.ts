@@ -1161,4 +1161,8 @@ export class StoreProvider {
       store.sectors.filter(sector => { return sector.allowPrinting }) :
       [];
   }
+
+  isDeliSoft1(): boolean {
+    return Boolean(this.currentStore.softIntegrated && this.currentStore.softName == Enums.StoreIntegration.DELISOFT_1);
+}
 }
