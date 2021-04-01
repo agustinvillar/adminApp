@@ -17,6 +17,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { MatTableDataSource } from '@angular/material';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
+import moment from 'moment';
 
 @Component({
   selector: 'page-refunds',
@@ -51,6 +52,15 @@ export class RefundsPage {
   find() {
     this.waiting = true;
     this.paymentProvider.getPaymentsByStore({from : this.from, to : this.to}).then(payments => {
+      payments.sort(function(a, b) {
+        if(moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')){
+          return 1;
+        }
+        if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+          return -1;
+        }
+        return 0;
+      });;
       this.dataAux = payments;
       this.dataSource = new MatTableDataSource(payments);
       this.waiting = false;
