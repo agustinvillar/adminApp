@@ -30,6 +30,8 @@ import { ItemsCondimentosService } from '../../service/item-condimentos/item-con
 import { CondimentosService } from '../../service/condimentos/condimentos.service';
 import { ToastController } from 'ionic-angular';
 import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
+import { Extra } from '../../models/extra';
+import { ExtraProvider } from "../../providers/extra/extra";
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -71,11 +73,17 @@ export class ItemDetailPage {
   prevItem: Item;
   priceTA: number;
   DatosDetalleItem: any;
+  DatosDetalleItemAdicional: any;
+  DatosAdicionalesItem: any;
   mForma: FormGroup;
   idStore: any
   DatosCondimentos: any;
   ItemIdVar: string;
   validatorCondimento: boolean = false;
+  validatorAdicional: boolean = false;
+  DatosExtras: any;
+  BanderaOpcion: number;
+  restaurant: Store;
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
@@ -96,14 +104,21 @@ export class ItemDetailPage {
     public commonCodeProvider: CommonCodeProvider,
     public loadingProvider: LoadingProvider,
     private toastr: ToastController,
+    public extraProvider: ExtraProvider,
+
   ) {
+    this.BanderaOpcion = 0;
     this.idStore = this.storeProvider.getCurrent().id;
     this.DatosDetalleItem = [];
+    this.DatosDetalleItemAdicional = [];
+    this.DatosAdicionalesItem = [];
     this.ItemIdVar = '';
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
     this.DetalleItemsById();
     this.getAllCondimentos();
+    this.filterExtrasToShow();
+    this.DetalleItemsAdicionalesById();
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
@@ -871,18 +886,45 @@ export class ItemDetailPage {
 
 
   DetalleItemsById() {
+    this.BanderaOpcion = 0;
     let ItemId = this.navParams.get('item')
     if (ItemId === undefined) {
       this.validatorCondimento = false;
     } else {
       this.validatorCondimento = true;
-      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id).then(data => {
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
         this.DatosDetalleItem = data;
       }).catch(error => {
         //this.presentToastError();
       });
     }
   }
+
+  DetalleItemsAdicionalesById() {
+    this.BanderaOpcion = 1;
+    let ItemId = this.navParams.get('item');
+    if (ItemId === undefined) {
+      this.validatorAdicional = false;
+    } else {
+      this.validatorAdicional = true;
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
+        //aqui va donde se metera los adicionales que tengan
+        this.DatosDetalleItemAdicional = data;
+      }).catch(error => {
+        //this.presentToastError();
+      });
+    }
+  }
+
+
+
+  filterExtrasToShow() {
+    this.restaurant = this.storeProvider.getCurrent();
+    this.DatosExtras = this.restaurant.extras;
+  }
+
+
+
 
   getAllCondimentos() {
     this.serviceCondimentos.AllPage(this.idStore).then(data => {
@@ -892,25 +934,36 @@ export class ItemDetailPage {
     });
   }
 
-  addOptionCondimeto() {
-    let ItemId = this.navParams.get('item')
+  addOptionCondimeto(opcion) {
+    let ItemId = this.navParams.get('item');
     let option = {
+      Adicional: opcion,
       ItemId: ItemId.id,
       CondimentoId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem[0].CondimentoId : -1),
       Cantidad: 0,
       StoreIdAux: this.idStore,
     };
-    this.serviceItemsCondimentos.NewSingle(option).then(data => {
-      this.DatosDetalleItem.push(data);
-      this.presentToastCondimentoAdd();
-    }).catch(error => {
-      //this.presentToastError();
-    });
+    if (opcion === 0) {
+      this.serviceItemsCondimentos.NewSingle(option).then(data => {
+        this.DatosDetalleItem.push(data);
+        this.presentToastCondimentoAdd();
+      }).catch(error => {
+        //this.presentToastError();
+      });
+    } else {
+      this.serviceItemsCondimentos.NewSingle(option).then(data => {
+        this.DatosDetalleItemAdicional.push(data);
+        this.presentToastCondimentoAdd();
+      }).catch(error => {
+        //this.presentToastError();
+      });
+    }
+
 
   }
 
 
-  Eliminar(ItemCondimentoId: string) {
+  Eliminar(ItemCondimentoId: string, opcion: number) {
     Swal({
       title: 'Eliminar',
       html: '¿Está seguro de que desea eliminar ?' +
@@ -921,12 +974,22 @@ export class ItemDetailPage {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
-        this.DatosDetalleItem = this.DatosDetalleItem.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
-        // this.presentToastDelete();
-      }).catch(error => {
-        // this.presentToastError();
-      });
+      if (opcion === 0) {
+        this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
+          this.DatosDetalleItem = this.DatosDetalleItem.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
+          // this.presentToastDelete();
+        }).catch(error => {
+          // this.presentToastError();
+        });
+      } else {
+        this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
+          this.DatosDetalleItemAdicional = this.DatosDetalleItemAdicional.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
+          // this.presentToastDelete();
+        }).catch(error => {
+          // this.presentToastError();
+        });
+      }
+
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
@@ -935,8 +998,14 @@ export class ItemDetailPage {
   }
 
 
-  actualizar() {
-    this.serviceItemsCondimentos.UpdateArray(this.DatosDetalleItem).then(data => {
+  actualizar(opcion: number) {
+    let Datos: any;
+    if (opcion === 0) {
+      Datos = this.DatosDetalleItem;
+    } else {
+      Datos = this.DatosDetalleItemAdicional;
+    }
+    this.serviceItemsCondimentos.UpdateArray(Datos).then(data => {
       this.presentToast();
     }).catch(error => {
       //this.presentToastError();

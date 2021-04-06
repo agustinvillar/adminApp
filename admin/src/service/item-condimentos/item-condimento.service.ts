@@ -69,6 +69,7 @@ export class ItemsCondimentosService {
 
     async NewSingle(Datos: any) {
         const body = JSON.stringify(Datos);
+        console.log('body post', body)
         return await this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostItemCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
@@ -87,10 +88,10 @@ export class ItemsCondimentosService {
     }
 
 
-    AllxIdDetallesItems(ItemId: string) {
+    AllxIdDetallesItems(ItemId: string, BOpcion: number) {
         console.log('4', ItemId)
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetItem/' + ItemId
+            const url = API_URL + this.mService + 'GetItem/' + ItemId + '/' + BOpcion
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
