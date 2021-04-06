@@ -854,7 +854,7 @@ export class SettingPage {
     if (!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
-      modal.onDidDismiss(reasons => {
+      modal.onDidDismiss(async reasons => {
         if (reasons && reasons != "") {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings()
@@ -862,29 +862,41 @@ export class SettingPage {
             this.loadingProvider.present(
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );
-            this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-            this.storeProvider.update(this.restaurant).then(() => {
-              let user = this.userProvider.getCurrentUser();
-              this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
-              this.storeProvider.setStoreEditing(this.restaurant.id, false);
-              this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
-              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
-                this.loadingProvider.dismiss();
-                Swal({
-                  title: '¡Cambios Guardados!',
-                  type: 'success',
-                  timer: 2000,
-                  showCloseButton: false,
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-              }).catch(err => {
-                if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
-                this.loadingProvider.dismiss();
+            try{
+              await this.checkPassword();
+              this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
+              this.storeProvider.update(this.restaurant).then(() => {
+                let user = this.userProvider.getCurrentUser();
+                this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+                this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
+                  this.loadingProvider.dismiss();
+                  Swal({
+                    title: '¡Cambios Guardados!',
+                    type: 'success',
+                    timer: 2000,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                }).catch(err => {
+                  if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                  this.loadingProvider.dismiss();
+                })
+              }, err => {
+                console.log(err);
               })
-            }, err => {
-              console.log(err);
-            })
+            } catch (error) {
+              if (error != "cancel") {
+                this.loadingProvider.dismiss();
+                this.restaurant.availability = !this.restaurant.availability;
+                this.commonCodeProvider.showErrorMsg(error);
+              }else{
+                this.restaurant.availability = !this.restaurant.availability;
+                this.loadingProvider.dismiss();
+              }
+            }
           }
           Swal.close();
         } else {
@@ -895,6 +907,20 @@ export class SettingPage {
     } else {
       this.updateIntervalsAndCheckBookings();
     }
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if (!res.dismiss) {
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    } else throw "cancel"
   }
 
   private initializeYears() {
