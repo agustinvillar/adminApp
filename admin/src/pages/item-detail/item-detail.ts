@@ -1030,7 +1030,7 @@ export class ItemDetailPage {
 
   presentToastCondimentoAdd() {
     let toast = this.toastr.create({
-      message: 'Agrego un condimento',
+      message: 'Agregado Exitosamente',
       duration: 3000,
       position: 'top'
     });
