@@ -91,7 +91,7 @@ export class RegisterPage {
         'email': new FormControl(this.email, Validators.compose([Validators.pattern(emailPattern), Validators.required])),
         'password': new FormControl('', Validators.required),
         'confirmPassword': new FormControl('', Validators.required),
-        'name': new FormControl(this.storeName, Validators.compose([Validators.required, Validators.minLength(5), Validators.maxLength(50), Validators.pattern(namePattern)])),
+        'name': new FormControl(this.storeName, Validators.compose([Validators.required, Validators.maxLength(50), Validators.pattern(namePattern)])),
       }, {
           updateOn: 'submit'
         });
