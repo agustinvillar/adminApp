@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { category_images, CATEGORY_IMAGES_PATH } from '../../providers/constants';
+import { category_images, CATEGORY_IMAGES_PATH, FIRST_TO_SHOW_DEFAULT_IMG } from '../../providers/constants';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { CustomCategory } from '../../models/customCategory';
@@ -48,9 +48,9 @@ export class ModalCategoryPhotoPickerPage {
         })
       } else {
         this.loadingProvider.dismiss();
-          this.dismiss();
+        this.dismiss();
       }
-    }else{
+    } else {
       this.commonProvider.showErrorMsg(ERROR_PICK_IMAGE);
     }
   }
@@ -61,11 +61,6 @@ export class ModalCategoryPhotoPickerPage {
 
   cloneArrayAndSort() {
     let aux = this.commonProvider.cloneArray(category_images);
-    aux = aux.sort(function(a, b) {
-      if (a.fileName > b.fileName) { return 1 }
-      if (a.fileName < b.fileName) { return -1 }
-      return 0;
-    });
     this.imageArray = aux;
   }
 
