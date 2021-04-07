@@ -214,9 +214,15 @@ export class RestoActivityPage {
       });
     })
   }
-
-
-
+  checkActiveGiftedProducts() {
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    if (this.store && this.store.giftedProducts && this.store.giftedProducts.length > 0) {
+      for (let gift of this.store.giftedProducts) {
+        if (gift.active && gift.validUntil >= now) return gift;
+      }
+    }
+    return null;
+  }
 
   setTimer() {
     this.timerInterval = setInterval(x => {
