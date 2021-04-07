@@ -96,6 +96,7 @@ export class ItemPopOverPage {
               this.storeProvider.updateCategoryStore(cat);
               this.itemProvider.removePending(this.item.id);
             }
+            this.viewCtrl.dismiss();
             this.auditProvider.saveItemRecord(this.store, this.item, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.ITEM);
             this.itemProvider.remove(this.item.id).then(res => {
               this.loadingProvider.dismiss();

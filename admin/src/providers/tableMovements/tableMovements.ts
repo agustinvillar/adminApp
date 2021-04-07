@@ -70,6 +70,15 @@ export class TableMovementsProvider {
     })
   }
 
+  prepareForCashPayment(tableOpening:TableOpening){
+    tableOpening.surcharge = 0; 
+    tableOpening.discounts = [];
+    tableOpening.discountAmmount = 0;
+    tableOpening.propina = 0;
+    tableOpening.tipAmount = null;
+    tableOpening.tipPercentage = null;
+  }
+
   calculateTotalToPay(tableOpening: TableOpening, hasActiveBookOrders: boolean) {
     let totalToPay = 0;
     let totalToPayWithPropina = 0;

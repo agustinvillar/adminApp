@@ -38,6 +38,8 @@ import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
+import { GiftedProduct } from '../../models/giftedProduct';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -89,6 +91,10 @@ export class RestoActivityPage {
     title: 'Mozos',
   };
   adminOrders: Array<AdminTableOrder>;
+  hasGifts: boolean = false;
+  giftUsed: GiftedProduct;
+  subscriptions: Array<Subscription>;
+  cutleryAlertInProgress: boolean;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -118,13 +124,13 @@ export class RestoActivityPage {
       position: 'middle'
     });
     this.selectedTable = null;
-
-    this.userProvider.authenticated.subscribe(res => {
+    this.subscriptions = [];
+    let sub1 = this.userProvider.authenticated.subscribe(res => {
       this.user = res;
     });
+    this.subscriptions.push(sub1);
     this.tablesCollectionFamily = this.tableMovementsProvider.getFamilyInitiated();
-
-    this.storeProvider.storeSubject.subscribe((store) => {
+    let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.MESAS);
@@ -140,7 +146,7 @@ export class RestoActivityPage {
             this.selectedTable = filter[0];
             if (!this.selectedTable.hasMovement) {
               this.searchingData = false;
-            }else{
+            } else {
               this.checkIfMovement();
             }
           }
@@ -151,15 +157,21 @@ export class RestoActivityPage {
         });
       }
     });
-    this.orderProvider.tableOrdersSubject.subscribe(orders => {
+    this.subscriptions.push(sub2);
+    let sub3 = this.orderProvider.tableOrdersSubject.subscribe(orders => {
       this.orders = orders;
       this.getFamilyOrders();
     });
-    this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
+    this.subscriptions.push(sub3);
+    let sub4 = this.tableMovementsProvider.tableSubject.subscribe((tableOpeningFamilyArray) => {
       this.tablesCollectionFamily = tableOpeningFamilyArray;
       if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
+      // this.giftUsed = this.checkActiveGiftedProducts();
+      // if (this.giftUsed) {
+      //   this.askForGifts(this.tablesCollectionFamily);
+      // }
     });
     this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
       this.adminOrders = res;
@@ -170,10 +182,21 @@ export class RestoActivityPage {
     // TODO report by most sale item
   }
 
+
+  // askForGifts(movements) {
+  //   if (this.hasGifts) {
+  //     for (let movement of movements) {
+  //       if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
+  //         return this.setCutlery(movement);
+  //       }
+  //     }
+  //   }
+  // }
+
   ionViewDidEnter() {
     this.nav.viewDidEnter.subscribe((view) => {
       document.addEventListener('visibilitychange', change => {
-        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage") {
+        if (view.instance && view.instance.constructor && view.instance.constructor.name != "CategoriesPage" && view.instance.constructor.name != "CategoryDetailPage" && view.instance.constructor.name != "ItemDetailPage" && view.instance.constructor.name != "ModalMenuMappingPage" && view.instance.constructor.name != "MenuCreationPage" && view.instance.constructor.name != "OrderPage" && view.instance.constructor.name != "ModalOrderPage") {
           if (change) {
             if (document.visibilityState === 'hidden') {
               this.setTimer();
@@ -383,6 +406,7 @@ export class RestoActivityPage {
           this.orderProvider.getFamilyOrders(this.selectedMovement);
           for (let to of this.selectedMovement.tableOpenings) {
             if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
+              this.tableMovementsProvider.prepareForCashPayment(to);
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
                 this.payWithCash(to);
@@ -480,7 +504,7 @@ export class RestoActivityPage {
         btn2.addEventListener("click", (e: Event) => {
           Swal.close();
         });
-      }else{
+      } else {
         this.pendingOrCloseSwal();
       }
     }
@@ -610,14 +634,14 @@ export class RestoActivityPage {
   takeTable() {
     this.selectedMovement.waiter = this.user;
     this.selectedMovement.waiter.waiterSelectedTable = true;
-    this.tableMovementsProvider.addWaiter(this.selectedMovement,this.selectedMovement.waiter);
+    this.tableMovementsProvider.addWaiter(this.selectedMovement, this.selectedMovement.waiter);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
 
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
-      this.tableMovementsProvider.addWaiter(this.selectedMovement,this.selectedMovement.waiter);
+      this.tableMovementsProvider.addWaiter(this.selectedMovement, this.selectedMovement.waiter);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
@@ -635,6 +659,9 @@ export class RestoActivityPage {
 
   ionViewWillLeave() {
     this.events.unsubscribe('foundNewMovement');
+    if (this.subscriptions) {
+      for (let sub of this.subscriptions) sub.unsubscribe();
+    }
   }
 
   selectTable(table) {

@@ -11,4 +11,22 @@ page-modal-order {
     color: orangered;
     font-size: medium;
 }
+
+.status-btn{
+    width: 28em !important;
+    height: 4em !important;
+
+}
+
+.reprint-button{
+    margin-top: 0.5em;
+}
+
+.order-buttons{
+    ion-label{
+        white-space: normal;
+        padding: 1em;
+    }
+}
+
 }

@@ -77,6 +77,14 @@ export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asigna
 export const WARNING_NO_SELECTED_ITEMS_TO_PAY = 'No ha agregado ítems a la lista, desea salir?'
 export const ERROR_CANT_PAY_ALL_CART = 'Alguno de los ítems ya fue pago por otro usuario, por favor vuela a seleccionar';
 export const ERROR_PERMISSION_CANCEL_PREORDER ='No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
+export const INVALID_CVV = "Token no válido o expirado.";
 
-
-
+export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
+export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'No se ha podido confirmar el pago del cliente.'
+export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
+export const ERROR_CANT_SERVE_BOOKING_UNTIL = 'No puede servir la orden de una reserva hasta ';
+export const ERROR_CANT_SERVE_BOOKING_UNTIL2 = ' minutos antes de la misma'
+export const ERROR_CANT_CANCEL_BOOKING_UNTIL = 'Solo se puede cancelar la orden de una reserva hasta '
+export const ERROR_CANT_CONFIRM_ORDER = 'Error al confirmar orden'
+export const ERROR_CANT_UPDATE_ORDER = 'Error al actualizar orden'
+export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devolución?'

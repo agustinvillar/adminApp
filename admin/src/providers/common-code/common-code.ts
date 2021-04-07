@@ -9,7 +9,7 @@ import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from '.
 import { Order } from '../../models/order';
 import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
-import Swal from 'sweetalert2';
+import Swal, { SweetAlertResult } from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { CartItem } from '../../models/cart-item';
@@ -559,6 +559,17 @@ export class CommonCodeProvider {
     });
   }
 
+  showSuccessMsg(success: string){
+    Swal({
+      type: 'success',
+      title: 'Éxito',
+      html: success,
+      showCancelButton: false,
+      showConfirmButton: false,
+      timer: 3000
+    });
+  }
+
   showInfoMsg(warning: string) {
     Swal({
       type: 'warning',
@@ -745,4 +756,48 @@ export class CommonCodeProvider {
     return true;
   }
 
+
+  cancelOrderSwal(acceptCallback, rejectCallback) {
+    Swal({
+      type: 'warning',
+      title: 'cancelar orden',
+      html: '¿Seguro de que desea cancelar la orden?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar Orden' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Volver' + '</button>',
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnGiveOptionsAccept");
+    btn.addEventListener("click", (e: Event) => {
+      acceptCallback();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      rejectCallback();
+      Swal.close();
+    });
+  }
+
+  cancelSwalConfirmation() {
+    return new Promise<SweetAlertResult>(resolve => {
+       Swal({
+        title: 'Ingrese motivo de cancelación',
+        input: 'textarea',
+        allowEnterKey: false,
+        allowEscapeKey: false,
+        showCancelButton: true,
+        inputAttributes: {
+          maxLength: '100'
+        },
+        inputValidator: (value) => {
+          if (!value) {
+            return 'Debe ingresar un motivo'
+          }
+        }
+      }).then(res => {
+        resolve(res);
+      })
+    })
+  }
 }
+

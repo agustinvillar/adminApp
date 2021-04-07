@@ -15,6 +15,8 @@ import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 import moment from 'moment';
+import { Reprint } from '../../models/reprint';
+import { ErrorLog } from '../../models/errorlog';
 
 declare var JSPM: any;
 
@@ -66,7 +68,7 @@ export class PrintProvider {
         console.log(':::: checkPrinting')
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         console.log(':::: this.activeSectors', this.activeSectors)
-        if (this.activeSectors) {   
+        if (this.activeSectors && this.activeSectors.length) {   
             console.log(':::: checkPrinting conditions: ', this.isPrinting, this.printSubscription)
             if (this.printSubscription) console.log(':::: printSubscription closed: ', this.printSubscription.closed)
             else  console.log(':::: !printSubscription')
@@ -175,6 +177,18 @@ export class PrintProvider {
         } catch(error) {
             this.printError(error);
         }               
+    }
+
+   async reprint(orderId) {
+        let rePrint = {
+            orderId: orderId
+        }
+        try {
+           await this.afs.collection<Reprint>('rePrint').add(rePrint)
+        }
+        catch (e) {
+            throw (e);
+        }
     }
 
     async printImages(tickets) {  

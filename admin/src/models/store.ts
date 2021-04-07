@@ -13,6 +13,8 @@ import { Sector } from "./sector";
 import { Locality } from "./locality";
 import { PayMethod } from "./payMethod";
 import { GiftedProduct } from "./giftedProduct";
+import { CategoryPromotions } from "./categoryPromotions";
+import { Promotion } from "./promotion";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -21,6 +23,7 @@ export enum PAYMENT_PROVIDER {
 export class Store {
   id?: string;
   address: string;
+  postalCode?: string; 
   allowNotifications?:boolean;
   allowPrinting?: boolean;
   autoTakeAway?: boolean;
@@ -48,6 +51,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability: boolean;
+  generalPromotion?: Promotion
   inProduction?:boolean;
   isCeliac?:boolean;
   isDiabetic?:boolean;

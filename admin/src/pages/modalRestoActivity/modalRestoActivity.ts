@@ -340,6 +340,7 @@ export class ModalRestoActivityPage extends ModalPage {
       return;
     } else {
       this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+      this.tableMovementsProvider.prepareForCashPayment(toOpenings[0]);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.tableOpeningFamily.hasActiveBookOrders);
       if (pay > 0) {
         return this.payWithCash(toOpenings[0]).then(() => {

@@ -18,6 +18,8 @@ import { CATEGORY_CANNOT_BE_THE_SAME } from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AuditProvider } from '../../providers/audit/audit';
 import * as Enums from '../../app/enums';
+import { LoadingProvider } from '../../providers/loading/loading';
+import firebase from 'firebase';
 /**
  * Generated class for the CategoryPopOverPage page.
  *
@@ -47,7 +49,7 @@ export class CategoryPopOverPage {
     public itemProvider: ItemProvider, public categoryProvider: CategoryProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public newCategoryProvider: NewCategoryProvider,
     public alertCtrl: AlertController, public customCategoryProvider: CustomCategoryProvider,
-    public commonProvider: CommonCodeProvider, public auditProvider: AuditProvider) {
+    public commonProvider: CommonCodeProvider, public auditProvider: AuditProvider, public loadingProvider:LoadingProvider,) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.category = this.navParams.get('category');
     this.store = this.navParams.get('store');
@@ -128,6 +130,9 @@ export class CategoryPopOverPage {
         });
         let btn = document.getElementById("btnGiveOptionsAccept");
         btn.addEventListener("click", () => {
+          this.loadingProvider.present("Moviendo platos");
+          swal.close();
+          this.viewCtrl.dismiss();
           let sub = this.itemProvider.findByCategory(this.category.id).subscribe(async items => {
             sub.unsubscribe();
             if (items && items.length > 0) {
@@ -138,12 +143,8 @@ export class CategoryPopOverPage {
               this.setCategoryValues();
               await this.storeProvider.updateCategoryStore(this.categoryStore);
               await this.auditProvider.saveItemRecord(this.store,items,null,this.userProvider.getCurrentUser(),Enums.AuditActions.MOVE_CATEGORY,Enums.AuditType.ITEM, this.category, this.selectedCat);
-              for (let i = 0; i < items.length; i++) {
-                this.updateItemCategory(items[i]);
-                await this.itemProvider.updateWithoutTime(items[i].id, items[i]);
-              }
-              swal.close();
-              this.viewCtrl.dismiss();
+              await this.itemProvider.updateInBatch(items, this.selectedCat)
+              this.loadingProvider.dismiss();
             }
           });
         });
@@ -183,15 +184,7 @@ export class CategoryPopOverPage {
     if (this.catsSub) { this.catsSub.unsubscribe(); }
   }
 
-  updateItemCategory(item) {
-    item.category = this.selectedCat.name;
-    item.categoryFilters[0].id = this.selectedCat.id;
-    item.categoryFilters[0].name = this.selectedCat.name;
-    item.categoryFilters[0].fileName = this.selectedCat.photo;
-    item.categoryFilters[0].categoryId = this.selectedCat.id;
-    item.categoryFilters[0].group = this.selectedCat.group;
-    item.categoryId = this.selectedCat.id;
-  }
+
 
   setCategoryValues() {
     if (this.selectedCat.storesWithCat) this.selectedCat.storesWithCat.push(this.store.id);

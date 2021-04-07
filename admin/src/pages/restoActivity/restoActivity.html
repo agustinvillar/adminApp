@@ -257,7 +257,7 @@
           <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                   <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
           <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary"
-            (click)="setGiftAmount()" class="right-menu-buttons">
+            (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
           <button *ngIf="selectedTable.openedManually" class="right-menu-buttons" (click)="addOrder()" ion-button block

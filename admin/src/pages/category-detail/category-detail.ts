@@ -172,7 +172,6 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
-      this.calculatePriceIfDiscount();
       this.nav.pop();
     });
     this.loading.dismiss();
@@ -241,20 +240,6 @@ export class CategoryDetailPage {
     this.hideProm = true;
   }
 
-  calculatePriceIfDiscount() {
-    for (let item of this.items) {
-      if (this.categoryStore.promotions && this.categoryStore.promotions.activated) {
-        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.price) / 100));
-        item.priceWithDiscountTA = (item.priceTA - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.priceTA) / 100));
-      }
-      else {
-        item.priceWithDiscount = item.price;
-        item.priceWithDiscountTA = item.priceTA;
-      }
-      this.itemProvider.updateWithoutTime(item.id, item);
-    }
-  }
-
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
     if (!porcentajes)
@@ -266,6 +251,7 @@ export class CategoryDetailPage {
 
     return porcentaje;
   }
+  
   validate() {
     if (!this.categoryStore.name)
       throw "Por favor, ingrese un nombre de categoría";

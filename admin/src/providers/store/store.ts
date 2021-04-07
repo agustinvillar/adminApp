@@ -198,8 +198,8 @@ export class StoreProvider {
     });
   }
 
-  getGrantedGift(famId){
-    let gift: GrantedGift;
+  getGrantedGift(famId) {
+    let gift;
     const db = firebase.firestore();
     const collection = db.collection('grantedGifts');
     let query = collection.where('tableFamilyId', '==', famId)
@@ -219,8 +219,8 @@ export class StoreProvider {
   }
 
   updateGrantedGift(id, qty) {
-    return this.afs.doc('grantedGifts/'+id).update({
-      amount:qty
+    return this.afs.doc('grantedGifts/' + id).update({
+      amount: qty
     });
   }
 
@@ -589,15 +589,15 @@ export class StoreProvider {
     });
   }
 
-  setIsAlive(storeName) {
-    return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: this.generalProvider.getCalculatedTime().toISOString(), storeName: storeName })
+  setIsAlive(storeName, time) {
+    return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: time, storeName: storeName })
   }
 
-  setDaysArray(daysArray){
+  setDaysArray(daysArray) {
     return this.afs.collection('aliveStatus').doc(this.storeId).update({ daysArray: daysArray });
   }
 
-  getAliveArray(){
+  getAliveArray() {
     return this.afs.collection('aliveStatus').doc(this.storeId).valueChanges().take(1);
   }
 
@@ -768,8 +768,12 @@ export class StoreProvider {
         .then(doc => {
           const store = doc.data();
           store.id = doc.id;
+          //PREVENT CATEGORY REMOVAL
+          // store.categoryStore = store.categoryStore.filter(cat => {
+          //   return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+          // });
           store.categoryStore = store.categoryStore.filter(cat => {
-            return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+            return !(category.id == cat.id || category.categoryId == cat.id);
           });
           store.categoryStore.push(category);
           if (store.services == undefined) {
@@ -801,8 +805,9 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
+               //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
-              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
             category.pendingItems = 1;
             store.categoryStore.push(category);
@@ -824,8 +829,9 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
+               //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
-              return !((category.id && category.id == cat.id) || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
+              return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
             category.pendingItems ? category.pendingItems++ : category.pendingItems = 1;
             store.categoryStore.push(category);

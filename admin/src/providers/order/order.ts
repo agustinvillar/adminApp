@@ -3,7 +3,7 @@ import { Order } from "../../models/order";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
 import moment from 'moment';
-import { Subscription, BehaviorSubject, Observable } from 'rxjs';
+import { Subscription, BehaviorSubject } from 'rxjs';
 import firebase from 'firebase';
 import { Store } from '../../models/store';
 import * as Enums from '../../app/enums';
@@ -21,14 +21,9 @@ import { CartItem } from '../../models/cart-item';
 import { OrderFamily } from '../../models/orderFamily';
 import { PaymentProvider } from '../payment/payment';
 import { orderType } from '../../app/enums';
+import { TableProvider } from '../table/table';
 const FOUR_HOURS = 4;
 
-/*
- Generated class for the OrderProvider provider.
-
- See https://angular.io/guide/dependency-injection for more info on providers
- and Angular DI.
- */
 @Injectable()
 export class OrderProvider {
   private orderCollection: AngularFirestoreCollection<Order>;
@@ -44,13 +39,12 @@ export class OrderProvider {
   public takeAwayOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
   public bookingOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
-
-  constructor(public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, public logProvider: LogProvider,
-    public commonCodeProvider: CommonCodeProvider, public events: Events,
-    public paymentProvider: PaymentProvider) {
-
-  }
+  constructor(
+    public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, 
+    public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
+    public paymentProvider: PaymentProvider, public tableProvider: TableProvider
+  ) { }
 
   init(storeId) {
     this.storeId = storeId;
@@ -236,6 +230,21 @@ export class OrderProvider {
       }
     })
   }
+  getAllFamilyOrdersQuery(famId): Promise<Order[]> {
+    let ta;
+    let tas = [];
+    let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          ta = doc.data();
+          ta.id = doc.id;
+          tas.push(ta);
+        });
+        resolve(tas);
+      });
+    });
+  }
   sortOrdersIntoFamilyOpenings(family: TableOpeningFamily, orders: Array<Order>) {
     for (let to of family.tableOpenings) {
       to.orders = orders.filter(o => {
@@ -329,6 +338,8 @@ export class OrderProvider {
       status: status,
       updatedAt: incremental,
     }).then(() => {
+      order.status = status;
+      this.updateTableOrders(order);      
       if (notify) {
         try {
           let res = this.textByStatus(order, status);
@@ -374,6 +385,8 @@ export class OrderProvider {
       cancelMotive: cancelMotive,
       cancelSource: cancelSource,
     }).then(() => {
+      order.status = status;
+      this.updateTableOrders(order);
       if (cancelMotive != null) {
         try {
           let res = this.textByStatus(order, status);
@@ -505,6 +518,13 @@ export class OrderProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+    }
+  }
+
+  async updateTableOrders(order: Order) {
+    if (order.tableOpeningFamilyId) {
+      const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
+      this.tableProvider.updateOrdersTransaction(order, allTableOrders);    
     }
   }
 }
