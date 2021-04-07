@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController } from 'ionic-angular';
-import { category_images, CATEGORY_IMAGES_PATH, FIRST_TO_SHOW_DEFAULT_IMG } from '../../providers/constants';
+import { category_images, CATEGORY_IMAGES_PATH } from '../../providers/constants';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { CustomCategory } from '../../models/customCategory';
