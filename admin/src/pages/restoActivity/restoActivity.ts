@@ -91,7 +91,6 @@ export class RestoActivityPage {
     title: 'Mozos',
   };
   adminOrders: Array<AdminTableOrder>;
-  hasGifts: boolean = false;
   giftUsed: GiftedProduct;
   subscriptions: Array<Subscription>;
   cutleryAlertInProgress: boolean;
@@ -184,10 +183,16 @@ export class RestoActivityPage {
 
 
   askForGifts(movements) {
-    if (this.hasGifts) {
+    if (this.giftUsed) {
       for (let movement of movements) {
         if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
-          return this.administrateTable();
+          this.cutleryAlertInProgress = true;
+          return this.administrateTable(movement, () => {
+            setTimeout(() => {
+              this.cutleryAlertInProgress = false;
+              this.askForGifts(this.tablesCollectionFamily);
+            }, 1000);
+          });
         }
       }
     }
@@ -628,8 +633,8 @@ export class RestoActivityPage {
     modal.present();
   }
 
-  administrateTable(callBack?) {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.selectedMovement, manual: this.selectedTable.openedManually }, { enableBackdropDismiss: true });
+  administrateTable(table, callBack?) {
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: table.openedManually }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (callBack) callBack();
     });
@@ -772,7 +777,7 @@ export class RestoActivityPage {
   async viewMovement() {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
       if (this.hasMissingData()) {
-        let modal = this.administrateTable(() => {
+        let modal = this.administrateTable(this.selectedMovement, () => {
           this.openOrdersModal();
         });
       } else {
