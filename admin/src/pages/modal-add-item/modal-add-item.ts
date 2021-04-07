@@ -166,7 +166,6 @@ export class ModalAddItemPage extends ModalPage {
     }
   }
   async updatePriceTotal() {
-    this.loadingProvider.present('cargando...');
     let categories = null;
     let itemCategory = null;
     if(await this.storeProvider.getRestoMenusOnce()){
@@ -215,7 +214,6 @@ export class ModalAddItemPage extends ModalPage {
       }
     });
     this.priceTotal *= Number(this.quantity);
-    this.loadingProvider.dismiss();
   }
 
 
@@ -235,12 +233,14 @@ export class ModalAddItemPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
-  addItem() {
+  async addItem() {
     try {
+      this.loadingProvider.present('cargando...');
       this.updateOptions();
-      this.updatePriceTotal();
-      this.createCartItem();
+      await this.updatePriceTotal();
+      await this.createCartItem();
       this.viewCtrl.dismiss({ cartItem: this.cartItem })
+      this.loadingProvider.dismiss();
     } catch (err) {
       this.commonCodeProvider.showErrorMsg(err);
     }

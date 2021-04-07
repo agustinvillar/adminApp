@@ -7,7 +7,7 @@ import { ModalPage } from '../abstracts/modal';
 import { TableOpening } from '../../models/tableOpening';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Subscription } from 'rxjs';
-import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
+import { ERROR_CANT_ADD_ORDER, ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
 import Swal from 'sweetalert2';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -91,7 +91,7 @@ export class ModalAddOrderPage extends ModalPage {
       this.addToTableOpening();
     } else {
       this.wasModified = false;
-      this.adminOrderProvider.addNewItemsToTable(this.adminTableOrder,this.newList).then(res => {
+      this.adminOrderProvider.addNewItemsToTable(this.adminTableOrder, this.newList).then(res => {
         this.loadingProvider.dismiss();
       })
     }
@@ -101,36 +101,42 @@ export class ModalAddOrderPage extends ModalPage {
     if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
       return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
     }
-    const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-    const increDate = await this.generalProvider.getServerIncrementalAndDate();
-    let orders: Order[] = await this.orderProvider.add({
-      items: this.newList,
-      tableOpeningFamilyId: this.tableOpeningFamilyRef,
-      tableOpening: this.tableOpening,
-      incremental: increDate,
-      store: this.store,
-      orderNum: orderNum
-    });
-    await this.orderProvider.addOrderFamily({
-      items: this.newList,
-      tableOpening: this.tableOpening,
-      tableOpeningFamilyId: this.tableOpeningFamilyRef,
-      store: this.store,
-      increDate
-    });
-
-    this.viewCtrl.dismiss({ addedItem: true });
-
-    if (this.srIntegrationProvider.isSRStore(this.store)) {
-      this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+    try {
+      const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
+      const increDate = await this.generalProvider.getServerIncrementalAndDate();
+      let orders: Order[] = await this.orderProvider.add({
+        items: this.newList,
+        tableOpeningFamilyId: this.tableOpeningFamilyRef,
+        tableOpening: this.tableOpening,
+        incremental: increDate,
         store: this.store,
-        orders: orders,
-        tableNumber: this.tableOpening.tableNumber,
-        tableOpening: this.tableOpening
+        orderNum: orderNum
       });
+      await this.orderProvider.addOrderFamily({
+        items: this.newList,
+        tableOpening: this.tableOpening,
+        tableOpeningFamilyId: this.tableOpeningFamilyRef,
+        store: this.store,
+        increDate
+      });
+
+      this.viewCtrl.dismiss({ addedItem: true });
+
+      if (this.srIntegrationProvider.isSRStore(this.store)) {
+        this.srIntegrationProvider.sendOrdersToSoftRestaurant({
+          store: this.store,
+          orders: orders,
+          tableNumber: this.tableOpening.tableNumber,
+          tableOpening: this.tableOpening
+        });
+      }
+      this.dismiss();
+      this.loadingProvider.dismiss();
+    } catch (error) {
+      const errorText = error;
+      this.showErrorMessage(errorText);
+      this.loadingProvider.dismiss();
     }
-    this.dismiss();
-    this.loadingProvider.dismiss();
   }
 
   isAddingItems(value) {

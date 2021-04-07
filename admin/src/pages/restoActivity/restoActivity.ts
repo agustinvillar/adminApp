@@ -168,10 +168,10 @@ export class RestoActivityPage {
       if (this.selectedTable && this.listenToSubscription) {
         this.checkIfMovement();
       }
-      // this.giftUsed = this.checkActiveGiftedProducts();
-      // if (this.giftUsed) {
-      //   this.askForGifts(this.tablesCollectionFamily);
-      // }
+      this.giftUsed = this.checkActiveGiftedProducts();
+      if (this.giftUsed) {
+        this.askForGifts(this.tablesCollectionFamily);
+      }
     });
     this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
       this.adminOrders = res;
@@ -183,15 +183,15 @@ export class RestoActivityPage {
   }
 
 
-  // askForGifts(movements) {
-  //   if (this.hasGifts) {
-  //     for (let movement of movements) {
-  //       if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
-  //         return this.setCutlery(movement);
-  //       }
-  //     }
-  //   }
-  // }
+  askForGifts(movements) {
+    if (this.hasGifts) {
+      for (let movement of movements) {
+        if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
+          return this.administrateTable();
+        }
+      }
+    }
+  }
 
   ionViewDidEnter() {
     this.nav.viewDidEnter.subscribe((view) => {
