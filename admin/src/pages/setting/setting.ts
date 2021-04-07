@@ -176,6 +176,7 @@ export class SettingPage {
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
+      distinguished: new FormControl(this.restaurant.distinguished),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       market: new FormControl(),
@@ -371,6 +372,7 @@ export class SettingPage {
       this.restaurant.isMarket = controls.isMarket.value;
       this.restaurant.marketAskTableNumber = controls.marketTableNum.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
+      this.restaurant.distinguished = controls.distinguished.value;
       if (!this.restaurant.disableBookings) {
         this.restaurant.bookingGuestQty = controls.bookingGuestQty.value;
         this.restaurant.maxUsQty = controls.maxUsQty.value;
