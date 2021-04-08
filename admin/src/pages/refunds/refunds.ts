@@ -76,7 +76,6 @@ export class RefundsPage {
     this.paymentProvider.getPaymentItemsFirebase(paymentId).then(res => {
       this.waiting = false;
       const payment = res.payment;
-      debugger;
       const tOpening: any = res.entity;
       tOpening.orders ? this.orders = tOpening.orders : this.orders = [];
       this.createDetailToShow(tOpening, payment);
