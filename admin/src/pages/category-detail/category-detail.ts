@@ -17,7 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { CATEGORY_DELETED } from '../../providers/errors';
+import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -254,15 +254,17 @@ export class CategoryDetailPage {
   
   validate() {
     if (!this.categoryStore.name)
-      throw "Por favor, ingrese un nombre de categoría";
+      throw ERROR_CATEGORY_NAME_UNDEFINED;
+    if (this.hasPromoType(this.categoryStore.promotions))
+      throw ERROR_PROMOTION_TYPE_UNDEFINED;
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     const promo = this.categoryStore.promotions;
     if (!this.hideProm) {
       if (promo.name.trim().length == 0)
-        throw `Nombre de promoción incorrecto: ${promo.name}`;
+        throw ERROR_PROMO_NAME_NOT_VALID + promo.name;
       if (!regexNumber.test(promo.discount + ''))
-        throw `Promoción tiene un descuento no valido.`;
+        throw ERROR_PROMO_DISCOUNT_NOT_VALID;
 
       //Pass all validations
       promo.name = promo.name.trim();
@@ -273,6 +275,10 @@ export class CategoryDetailPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  hasPromoType(promotion){
+    return promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
   }
 
   searchByWord() {
