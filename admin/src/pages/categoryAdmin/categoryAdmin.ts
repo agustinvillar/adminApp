@@ -2,7 +2,6 @@ import { Component, ViewChild } from '@angular/core';
 import { Events, NavParams, Navbar, NavController, ModalController } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import Swal from 'sweetalert2';
-import * as firebase from 'firebase'
 import { UserProvider } from '../../providers/user/user';
 import { NewCategory } from '../../models/newCategory';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
@@ -96,7 +95,10 @@ export class CategoryAdminPage {
   updateStoreCustomCategories() {
     this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
       if (this.isEditing) {
-        if (this.prevCustomCategory.name != this.customCategory.name || this.prevCustomCategory.photo != this.customCategory.photo) {
+        if (this.prevCustomCategory.name != this.customCategory.name || 
+            this.prevCustomCategory.photo != this.customCategory.photo || 
+            this.prevCustomCategory.systemCategories != this.customCategory.systemCategories 
+          ) {
           let id = this.customCategory.id;
           this.customCategory.previous = this.prevCustomCategory;
           this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(() => {
