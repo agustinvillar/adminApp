@@ -49,6 +49,7 @@ import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { CondimentosPage } from '../pages/condimentos/condimentos';
 import { CargaCondimentosPage } from '../pages/cargacondimentos/cargacondimentos';
+import { FormasPage } from '../pages/formas/formas';
 // import models
 import { User } from "../models/user";
 import { Store } from '../models/store';
@@ -59,6 +60,8 @@ import { TableOpening } from '../models/tableOpening';
 import { Print } from '../models/print';
 
 import * as Enums from '../app/enums';
+import { MedidasPage } from '../pages/medidas/medidas';
+
 
 
 
@@ -186,6 +189,18 @@ export class MyApp {
     count: 0,
     component: CondimentosPage
   };
+  public pageMedidas = {
+    title: 'Medidas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: MedidasPage
+  };
+  public pageFormas = {
+    title: 'Formas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: FormasPage
+  };
 
   public pageCargaCondimentos = {
     title: 'Ingreso de Compras',
@@ -252,7 +267,7 @@ export class MyApp {
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
           console.log("time now");
-       
+
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -324,8 +339,8 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-            this.orderProvider.takeAwayOrdersSubject.subscribe(res =>{
-              this.takeAwayPendingOrders = res.filter(ta=>{return ta.status == Enums.orderStatus.Pendiente});
+            this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
+              this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
             })
             setInterval(() => {
               if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
@@ -442,7 +457,7 @@ export class MyApp {
   setAliveLogic() {
     this.generalProvider.getServerTime().then(serverTime => {
       let time = moment(serverTime).toISOString();
-      let formatTime =  moment(serverTime).format('YYYY-MM-DD');
+      let formatTime = moment(serverTime).format('YYYY-MM-DD');
       let arrayAlive = [];
       if (!this.isSuperUser && this.restaurant) {
         this.storeProvider.getAliveArray().subscribe((alive: any) => {
@@ -803,6 +818,8 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
         this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);
@@ -831,6 +848,8 @@ export class MyApp {
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
         this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         break;
@@ -876,6 +895,8 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
         this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubUsers);

@@ -26,6 +26,7 @@ export class CargaDetallesService {
     }
 
     AllxIdCarga(idCarga: string) {
+        console.log('llega', idCarga)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetDetallesCondimentos/' + idCarga
             const options = {
@@ -60,6 +61,7 @@ export class CargaDetallesService {
 
     New2(Datos: any) {
         const Datos2 = JSON.stringify(Datos);
+        console.log('jsn', Datos2)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostDetalleCargaCondimento'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };

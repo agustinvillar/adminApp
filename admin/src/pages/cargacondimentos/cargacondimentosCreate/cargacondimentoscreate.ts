@@ -13,6 +13,7 @@ import * as Enums from '../../../app/enums';
 import { Events } from 'ionic-angular';
 import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
 import { NavController } from 'ionic-angular';
+import { FormasService } from '../../../service/formas/formas.service';
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',
@@ -22,7 +23,8 @@ export class CargaCondimentoscreatePage {
     submitted = false;
     mForma: FormGroup;
     mCargaCondimentosSelect: ICargaCondimentos;
-    DatosCondimentos: any;
+    DatosCondimentosFormasVenta: any;
+    mMedidascondimentos: any;
     idStore: any
     extraTab: Enums.extraTab;
     customExtrasTA: ICargaDetallesForm[];
@@ -35,6 +37,7 @@ export class CargaCondimentoscreatePage {
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCondimentos: CondimentosService,
+        private serviceCoFormas: FormasService,
         public events: Events,
         public nav: NavController,
 
@@ -43,10 +46,11 @@ export class CargaCondimentoscreatePage {
         this.descripcionvalidator = false;
         this.validaterdatallecarga = false;
         this.idStore = this.storeProvider.getCurrent().id;
-        this.getAllCondimentos();
+        this.getAllCondimentosFormas();
         this.customExtrasTA = [];
         this.mCargaCondimentosSelect = CargaCondimentos.empy();
         this.mForma = this.generarFormulario();
+        this.mMedidascondimentos = [];
     }
 
 
@@ -101,17 +105,37 @@ export class CargaCondimentoscreatePage {
         }
     }
 
-    getAllCondimentos() {
-        this.serviceCondimentos.AllPage(this.idStore).then(data => {
-            this.DatosCondimentos = data;
+    getAllCondimentosFormas() {
+        this.serviceCoFormas.FormaVentCondimentos().then(data => {
+            this.DatosCondimentosFormasVenta = data;
+            console.log('todos', this.DatosCondimentosFormasVenta)
         }).catch(error => {
             this.presentToastError();
         });
     }
 
 
-    guardar2() {
+    //aqui sera el onchange
+    //     onChange(CondimentoId, numero) {
+    //         console.log('parametro', CondimentoId)
+    //         console.log('numero', numero)
 
+    //         const text = selectBox.options[1].text;
+    // const value = selectBox.options[1].value;
+
+    //         // this.serviceCoFormas.AllMedidasCondimentos(CondimentoId).then(data => {
+    //         //     /// this.mMedidascondimentos = data;
+    //         //     var input = document.getElementById("Medida" + numero);
+
+    //         //     input.setAttribute("1", "1");
+    //         //     console.log('res', this.mMedidascondimentos)
+    //         // }).catch(error => {
+    //         //     this.presentToastError();
+    //         // });
+    //     }
+
+
+    guardar2() {
         this.mCargaCondimentosSelect.StoreId = this.idStore
         const body = {
             Nombre: this.mCargaCondimentosSelect.Nombre,
@@ -134,11 +158,9 @@ export class CargaCondimentoscreatePage {
             duration: 3000,
             position: 'top'
         });
-
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
 
@@ -164,11 +186,9 @@ export class CargaCondimentoscreatePage {
             duration: 3000,
             position: 'top'
         });
-
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
 
@@ -182,14 +202,12 @@ export class CargaCondimentoscreatePage {
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
-
-
     addOption() {
+        console.log(1)
         let option = {
-            CondimentoId: undefined,
+            FormaVentaId: undefined,
             Totalidad: 1,
         };
 

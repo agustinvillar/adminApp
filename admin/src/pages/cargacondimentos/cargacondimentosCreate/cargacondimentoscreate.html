@@ -63,15 +63,18 @@
                     <ion-row>
                         <ion-col col-8>
                             <ion-item>
-                                <ion-select [(ngModel)]="customExtra.CondimentoId">
-                                    <ion-option *ngFor="let x of DatosCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
+                                <ion-select id="Condimento" name="Condimento" [(ngModel)]="customExtra.FormaVentaId">
+                                    <ion-option *ngFor="let x of DatosCondimentosFormasVenta" [value]="x.FormaVentaId">
+                                        {{x.Condimento}}
                                     </ion-option>
                                 </ion-select>
                             </ion-item>
                         </ion-col>
+
                         <ion-col col-2>
                             <ion-item>
-                                <ion-input type="number" min="0" [(ngModel)]="customExtra.Totalidad" placeholder="Totalidad">
+                                <ion-input type="number" min="0" [(ngModel)]="customExtra.Totalidad"
+                                    placeholder="Totalidad">
                                 </ion-input>
                             </ion-item>
                         </ion-col>

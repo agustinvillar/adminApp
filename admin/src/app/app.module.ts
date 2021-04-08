@@ -149,12 +149,18 @@ import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/co
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
+import { MedidasviewPage } from '../pages/medidas/medidasView/medidasview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
 import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
 import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
 import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
-
-
+import { MedidasPage } from '../pages/medidas/medidas';
+import { MedidascreatePage } from '../pages/medidas/medidasCreate/medidascreate';
+import { MedidasService } from '../service/medidas/medidas.service';
+import { FormasPage } from '../pages/formas/formas';
+import { FormascreatePage } from '../pages/formas/formasCreate/formascreate';
+import { FormasviewPage } from '../pages/formas/formasView/formasview';
+import { FormasService } from '../service/formas/formas.service';
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //  authDomain: "comemosya.firebaseapp.com",
@@ -182,10 +188,16 @@ export const firebaseConfig = {
     MyApp,
     ItemDetailPage,
     CategoriesPage,
+    MedidasPage,
+    FormasPage,
     CondimentosPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
+    MedidascreatePage,
+    FormascreatePage,
     CargaCondimentoscreatePage,
+    MedidasviewPage,
+    FormasviewPage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
@@ -303,9 +315,15 @@ export const firebaseConfig = {
     ItemDetailPage,
     CategoriesPage,
     CondimentosPage,
+    MedidasPage,
+    FormasPage,
     CargaCondimentosPage,
     CondimentoscreatePage,
+    MedidascreatePage,
+    FormascreatePage,
     CargaCondimentoscreatePage,
+    MedidasviewPage,
+    FormasviewPage,
     CargaCondimentosviewPage,
     CondimentosviewPage,
     CategoriesAdminPage,
@@ -376,6 +394,11 @@ export const firebaseConfig = {
   ],
   providers: [
     CondimentosService,
+    MedidasService,
+    FormasPage,
+    FormascreatePage,
+    FormasviewPage,
+    FormasService,
     CargaCondimentosService,
     CargaDetallesService,
     ItemsCondimentosService,

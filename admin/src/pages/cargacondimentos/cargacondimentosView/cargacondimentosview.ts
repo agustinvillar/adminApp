@@ -14,6 +14,7 @@ import { ICargaDetalles, ICargaDetallesForm } from '../../../service/cargadetall
 import Swal from 'sweetalert2'
 import { CargaCondimentosPage } from '../cargacondimentos';
 import { NavController } from 'ionic-angular';
+import { FormasService } from '../../../service/formas/formas.service';
 @Component({
     selector: 'page-cargacondimentosview',
     templateUrl: 'cargacondimentosview.html',
@@ -31,15 +32,17 @@ export class CargaCondimentosviewPage {
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
     validaterdatallecarga: boolean;
+    mMedidascondimentos: any;
+    DatosCondimentosFormasVenta: any;
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
-        private service: CargaCondimentosService,
         private serviceDetalleCarga: CargaDetallesService,
         private toastr: ToastController,
         private serviceCondimentos: CondimentosService,
         public storeProvider: StoreProvider,
         public nav: NavController,
+        private serviceCoFormas: FormasService,
     ) {
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
@@ -48,16 +51,16 @@ export class CargaCondimentosviewPage {
         this.idStore = this.storeProvider.getCurrent().id;
         this.mForma = this.generarFormulario();
         this.DatosDetalleCarga = [];
-        this.getAllCondimentos();
+        this.getAllCondimentosFormas();
         this.customExtrasTA = [];
         this.CargaCondimentosById();
+        this.mMedidascondimentos = [];
     }
 
     CargaCondimentosById() {
         let cargacondiParam = this.navParams.get('Datos');
         if (cargacondiParam.Estado === 'Finalizado') {
             this.EstadoCarga = true;
-            console.log("estadocarga", this.EstadoCarga)
         } else {
             this.EstadoCarga = false;
         }
@@ -68,7 +71,7 @@ export class CargaCondimentosviewPage {
                 Descripcion: this.DatosDetalleCarga[0].CargaCondimento.Descripcion,
                 Estado: 'Activo'
             });
-            console.log(this.mForma.value)
+
         }).catch(error => {
             this.presentToastError();
         });
@@ -176,13 +179,14 @@ export class CargaCondimentosviewPage {
         });
     }
 
-    getAllCondimentos() {
-        this.serviceCondimentos.AllPage(this.idStore).then(data => {
-            this.DatosCondimentos = data;
+    getAllCondimentosFormas() {
+        this.serviceCoFormas.FormaVentCondimentos().then(data => {
+            this.DatosCondimentosFormasVenta = data;
         }).catch(error => {
             this.presentToastError();
         });
     }
+
 
     presentToast() {
         let toast = this.toastr.create({
@@ -214,7 +218,7 @@ export class CargaCondimentosviewPage {
 
     addOption() {
         let option = {
-            CondimentoId: this.DatosDetalleCarga[0].CondimentoId,
+            FormaVentaId: this.DatosDetalleCarga[0].FormaVentaId,
             Totalidad: 1,
             CargaCondimentoId: this.DatosDetalleCarga[0].CargaCondimentoId,
         };
@@ -272,4 +276,8 @@ export class CargaCondimentosviewPage {
         });
         toast.present();
     }
+
+
+
+
 }

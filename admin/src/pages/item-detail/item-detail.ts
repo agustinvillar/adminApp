@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events, Select } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events, Select, Option } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
@@ -851,6 +851,7 @@ export class ItemDetailPage {
             && opt.description == prevOpt.description && (!option.optionalSelect || opt.price == prevOpt.price)
         }
       } else {
+
         return isSame;
       }
     }
@@ -872,9 +873,11 @@ export class ItemDetailPage {
           if (opt.active != prevOpt.active) return false;
         }
       } else {
+
         return false;
       }
     }
+
     return true;
   }
 

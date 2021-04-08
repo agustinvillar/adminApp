@@ -1,0 +1,65 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Formas'"></header>
+    </ion-navbar>
+</ion-header>
+
+<ion-content>
+
+    <ion-grid>
+        <ion-row>
+            <ion-col col-6 col-lg-6>
+                <ion-list class="list-no-border list-form">
+                    <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
+                        <ion-item>
+                            <ion-label color="primary" stacked>Condimento</ion-label>
+                            <ion-select formControlName="CondimentoId">
+                                <ion-option *ngFor="let x of mCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
+                                </ion-option>
+                            </ion-select>
+                        </ion-item>
+                        <ion-label *ngIf="this.CondimentoValidator" style="color: red;">Condimento es requerido
+                        </ion-label>
+                        <ion-item>
+                            <ion-label color="primary" stacked>Medidas</ion-label>
+                            <ion-select formControlName="MedidaId">
+                                <ion-option *ngFor="let x of mMedidas" [value]="x.MedidaId">{{x.Nombre}}
+                                </ion-option>
+                            </ion-select>
+                        </ion-item>
+                        <ion-label *ngIf="this.MedidaValidator" style="color: red;">Medida es requerido</ion-label>
+
+
+                        <ion-item>
+                            <ion-label color="primary" stacked>Unidad</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" formControlName="Unidad" placeholder="Unidad"
+                                type="number" name="Unidad"></ion-input>
+                        </ion-item>
+                        <ion-label *ngIf="this.Unidadvalidator" style="color: red;">Unidad es requerido
+                        </ion-label>
+                        <ion-item>
+                            <ion-label color="primary" stacked>Cantidad</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" formControlName="Cantidad"
+                                placeholder="Cantidad" type="number" name="Cantidad"></ion-input>
+                        </ion-item>
+                        <ion-label *ngIf="this.Cantidadvalidator" style="color: red;">Cantidad es requerido
+                        </ion-label>
+
+                        <ion-item>
+                            <ion-label color="primary" stacked>Totalidad</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" formControlName="Totalidad" disabled
+                                placeholder="Totalidad" type="number" name="Totalidad"></ion-input>
+                        </ion-item>
+
+                        <br>
+                        <button style="align-content: center;" ion-button style="margin: 5px">
+                            <i class="fa fa-save"></i>
+                            <span> Guardar </span>
+                        </button>
+                    </form>
+                </ion-list>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
+
+</ion-content>
