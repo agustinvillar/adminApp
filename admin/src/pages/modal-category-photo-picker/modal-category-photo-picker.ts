@@ -48,9 +48,9 @@ export class ModalCategoryPhotoPickerPage {
         })
       } else {
         this.loadingProvider.dismiss();
-          this.dismiss();
+        this.dismiss();
       }
-    }else{
+    } else {
       this.commonProvider.showErrorMsg(ERROR_PICK_IMAGE);
     }
   }
@@ -61,11 +61,6 @@ export class ModalCategoryPhotoPickerPage {
 
   cloneArrayAndSort() {
     let aux = this.commonProvider.cloneArray(category_images);
-    aux = aux.sort(function(a, b) {
-      if (a.fileName > b.fileName) { return 1 }
-      if (a.fileName < b.fileName) { return -1 }
-      return 0;
-    });
     this.imageArray = aux;
   }
 

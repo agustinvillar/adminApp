@@ -55,8 +55,8 @@ export let ADMIN_PAGES = { PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PA
 // export const API_URL = 'https://menooservices.com/';
 export const API_URL = 'https://testing.menooservices.com/';
 
-
 export const category_images = [
+    {fileName: DEFAULT_CUSTOM_CATEGORY_IMG},
     {fileName: 'americana.png'},
     {fileName: 'armenia.png'},
     {fileName: 'bebidas_alcoholicas.png'},
@@ -103,5 +103,6 @@ export const category_images = [
     {fileName: 'venezolana.png'},
     {fileName: 'vinos.png'},
     {fileName: 'wraps.png'},
+  
 ]
 
