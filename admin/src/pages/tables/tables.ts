@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, Events, Loading, LoadingController } from 'ionic-angular';
+import { NavController, ActionSheetController, Events, Loading, LoadingController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -10,6 +10,8 @@ import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2'
 import { userType } from '../../app/enums';
+import { User } from '../../models/user';
+import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
 
 @Component({
   selector: 'page-tables',
@@ -23,19 +25,32 @@ export class TablesPage {
   subjectSubscription: Subscription;
   loading: Loading;
   userType: any;
+  readonly filters = {
+    tables: 'tables',
+    waiters: 'waiters'
+  };
+  tableFilter = this.filters.tables;
+  waiters: Array<User>;
+  userSubscription: Subscription;
+
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public loadingCtrl: LoadingController, public events: Events, public userProvider: UserProvider
+    public loadingCtrl: LoadingController, public events: Events, public userProvider: UserProvider, 
+    public modalCtrl:ModalController
   ) {
     this.store = storeProvider.getCurrent();
   }
 
   ionViewDidLeave() {
     this.subjectSubscription.unsubscribe();
+    if (this.userSubscription) this.userSubscription.unsubscribe();
   }
   ionViewWillEnter() {
+    this.userSubscription = this.userProvider.getAllUsers(this.store.id).subscribe(async (users) => {
+      this.waiters = users.filter(us => { return us.userType == userType.waiter });
+    });
     this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
       this.tables.sort((n1, n2) => {
@@ -62,8 +77,8 @@ export class TablesPage {
         showCancelButton: false,
         allowOutsideClick: true,
         showConfirmButton: false,
-        showCloseButton:true,
-      
+        showCloseButton: true,
+
       });
       let btn = document.getElementById("btnCashConfirmationOk");
       btn.addEventListener("click", (e: Event) => {
@@ -119,5 +134,22 @@ export class TablesPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  showSegment() {
+    switch (this.tableFilter) {
+      case this.filters.tables:
+        break;
+      case this.filters.waiters:
+        break;
+    }
+  }
+
+  assignTables(waiter){
+    let modal = this.modalCtrl.create(ModalAssignWaiterPage, {waiter:waiter})
+    modal.onDidDismiss(()=>{
+
+    })
+    modal.present();
   }
 }

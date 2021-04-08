@@ -193,6 +193,10 @@ export class UserProvider {
     });
   }
 
+  updateAssignedTables(user: User, tables) {
+    return this.afs.doc<User>('admins/' + user.id).update({ 'assignedTables': tables });
+  }
+
   updateAdminName(restoId: string, newName: string){
     return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
     .subscribe(actions =>{

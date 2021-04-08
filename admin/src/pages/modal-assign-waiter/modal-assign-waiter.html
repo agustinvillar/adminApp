@@ -1,0 +1,40 @@
+<!--
+  Generated template for the ModalAssignWaiterPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Agregar mesas</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="saveChanges()">
+        guardar
+      </button>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div *ngIf="waiter">
+    <div *ngFor="let table of tables">
+      <div class="tableNumber" [ngClass]="{assignedToUser: table.assignedWaiter && table.assignedWaiter.id == waiter.id, 
+        assignedToAnother: table.assignedWaiter && table.assignedWaiter.id != waiter.id,
+        notAssigned: !table.assignedWaiter }" (click)="toggleAssigment(table)">
+        <span *ngIf="table.numberToShow">
+          {{table.numberToShow}}
+        </span>
+        <span *ngIf="!table.numberToShow">
+          {{table.numberId}}
+        </span>
+      </div>
+    </div>
+  </div>
+
+</ion-content>
