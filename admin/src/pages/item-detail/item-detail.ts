@@ -366,7 +366,7 @@ export class ItemDetailPage {
         this.validatePromo(this.item.promotions);
       }
       if(this.item.promotions.activated && !this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
-        throw ERROR_PROMOTION_TYPE_UNDEFINED;
+        throw errors.ERROR_PROMOTION_TYPE_UNDEFINED;
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
