@@ -99,7 +99,7 @@ export class TablesPage {
   }
 
   // show options
-  showOptions(table) {
+ showOptions(table) {
     this.table = Object.assign({}, table);
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Acción',
@@ -107,12 +107,15 @@ export class TablesPage {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
+          handler: async  () => {
             this.loading = this.loadingCtrl.create({
               content: 'Eliminando mesa ...',
               duration: 2000,
             });
             this.loading.present();
+            if(table.assignedWaiter){
+              await this.userProvider.removeTable(table.assignedWaiter,table); 
+            }
             this.storeProvider.removeTable(table).then(res => {
               this.loading.dismiss();
             })

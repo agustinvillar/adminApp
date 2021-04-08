@@ -72,10 +72,18 @@ export class WaitersPage {
       showConfirmButton: false,
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
-      this.userProvider.deleteUser(waiter.email).then(() => {
-        this.userProvider.delete(waiter);
-      });
+    btn.addEventListener("click", async (e: Event) => {
+      debugger;
+      if(waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length){
+        let store = this.storeProvider.getCurrent(); 
+        store.tables = store.tables.filter(t=>{
+          return !t.assignedWaiter || t.assignedWaiter.id != waiter.id;
+        })
+        await this.storeProvider.updateTables(store);
+      }
+      // this.userProvider.deleteUser(waiter.email).then(() => {
+      //   this.userProvider.delete(waiter);
+      // });
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");

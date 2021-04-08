@@ -59,7 +59,7 @@
               <span *ngIf="!table.numberToShow">{{table.numberId}}, </span>
             </span>
           </span>
-          <span *ngIf="!waiter.assignedTables">No tiene mesas aún</span>
+          <span *ngIf="!waiter.assignedTables || !waiter.assignedTables.length"> No tiene mesas aún</span>
         </ion-col>
         <ion-col>
           <button ion-button color="danger" (click)="assignTables(waiter)">
