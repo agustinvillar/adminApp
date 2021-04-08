@@ -48,7 +48,7 @@ export class TablesPage {
     if (this.userSubscription) this.userSubscription.unsubscribe();
   }
   ionViewWillEnter() {
-    this.userSubscription = this.userProvider.getAllUsers(this.store.id).subscribe(async (users) => {
+    this.userSubscription = this.userProvider.getWaiters(this.store.id).subscribe(async (users) => {
       this.waiters = users.filter(us => { return us.userType == userType.waiter });
     });
     this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {

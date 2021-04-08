@@ -25,6 +25,9 @@
             <div class="align-bottom">
               <h6 *ngIf="table.numberToShow" ion-text color="white">Mesa {{ table.numberToShow }}</h6>
               <h6 *ngIf="!table.numberToShow" ion-text color="white">Mesa {{ table.numberId }}</h6>
+              <ion-badge *ngIf="table.assignedWaiter">
+                {{ table.assignedWaiter.name }}
+              </ion-badge>
             </div>
             <div style="position:absolute; top:0px; right:0px; "
               (click)="presentPopover($event, table);$event.stopPropagation()">
@@ -50,7 +53,12 @@
           {{ waiter.name }}
         </ion-col>
         <ion-col>
-          <span *ngIf="waiter.assignedTables">{{ waiter.assignedTables }}</span>
+          <span *ngIf="waiter.assignedTables">
+            <span *ngFor="let table of waiter.assignedTables">
+              <span *ngIf="table.numberToShow">{{table.numberToShow}}, </span>
+              <span *ngIf="!table.numberToShow">{{table.numberId}}, </span>
+            </span>
+          </span>
           <span *ngIf="!waiter.assignedTables">No tiene mesas aún</span>
         </ion-col>
         <ion-col>

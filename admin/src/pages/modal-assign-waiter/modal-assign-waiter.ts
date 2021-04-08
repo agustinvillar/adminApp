@@ -8,6 +8,7 @@ import { UserProvider } from '../../providers/user/user';
 import { Store } from '../../models/store';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 /**
  * Generated class for the ModalAssignWaiterPage page.
@@ -28,7 +29,7 @@ export class ModalAssignWaiterPage {
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider,
     public viewCtrl: ViewController, private userProvider: UserProvider, 
-    public commonProvider:CommonCodeProvider) {
+    public commonProvider:CommonCodeProvider, private loadingProvider:LoadingProvider) {
     this.store = this.storeProvider.getCurrent();
     this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
@@ -57,6 +58,7 @@ export class ModalAssignWaiterPage {
   }
 
   saveChanges() {
+    this.loadingProvider.present("guardando...");
     let tablesToWaiter = [];
     for (let table of this.tables) {
       if (table.assignedWaiter && table.assignedWaiter.id == this.waiter.id) {
@@ -66,14 +68,13 @@ export class ModalAssignWaiterPage {
         });
       }
     }
-    debugger;
     this.store.tables = this.tables; 
     this.storeProvider.updateTables(this.store).then(res=>{
       this.userProvider.updateAssignedTables(this.waiter, tablesToWaiter).then( res => {
-        debugger;
         this.dismiss();
+        this.loadingProvider.dismiss();
       }).catch(err=>{
-        debugger;
+        this.loadingProvider.dismiss();
       });
     })
   }
