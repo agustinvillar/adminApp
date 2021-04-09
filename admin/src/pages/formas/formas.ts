@@ -55,7 +55,6 @@ export class FormasPage {
   getAll() {
     this.service.AllPage(this.idStore).then(data => {
       this.Datos = data;
-      console.log(this.Datos)
     }).catch(error => {
       this.presentToastError();
     });

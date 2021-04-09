@@ -108,31 +108,12 @@ export class CargaCondimentoscreatePage {
     getAllCondimentosFormas() {
         this.serviceCoFormas.FormaVentCondimentos().then(data => {
             this.DatosCondimentosFormasVenta = data;
-            console.log('todos', this.DatosCondimentosFormasVenta)
         }).catch(error => {
             this.presentToastError();
         });
     }
 
 
-    //aqui sera el onchange
-    //     onChange(CondimentoId, numero) {
-    //         console.log('parametro', CondimentoId)
-    //         console.log('numero', numero)
-
-    //         const text = selectBox.options[1].text;
-    // const value = selectBox.options[1].value;
-
-    //         // this.serviceCoFormas.AllMedidasCondimentos(CondimentoId).then(data => {
-    //         //     /// this.mMedidascondimentos = data;
-    //         //     var input = document.getElementById("Medida" + numero);
-
-    //         //     input.setAttribute("1", "1");
-    //         //     console.log('res', this.mMedidascondimentos)
-    //         // }).catch(error => {
-    //         //     this.presentToastError();
-    //         // });
-    //     }
 
 
     guardar2() {
