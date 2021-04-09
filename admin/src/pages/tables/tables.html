@@ -6,7 +6,7 @@
 
 
 <ion-content padding>
-  <ion-segment *ngIf="waiters" [(ngModel)]="tableFilter" (click)="showSegment()" color="primary">
+  <ion-segment *ngIf="waiters && waiters.length" [(ngModel)]="tableFilter" (click)="showSegment()" color="primary">
     <ion-segment-button [value]="filters.tables">
       <ion-label>Mesas</ion-label>
     </ion-segment-button>
