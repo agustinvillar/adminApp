@@ -109,6 +109,7 @@ export class ItemDetailPage {
     public extraProvider: ExtraProvider,
 
   ) {
+    this.DetalleItemsById();
     this.BanderaOpcion = 0;
     this.idStore = this.storeProvider.getCurrent().id;
     this.DatosDetalleItem = [];
@@ -117,7 +118,6 @@ export class ItemDetailPage {
     this.ItemIdVar = '';
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
-    this.DetalleItemsById();
     this.getAllCondimentosFormas();
     this.filterExtrasToShow();
     this.DetalleItemsAdicionalesById();
@@ -893,14 +893,14 @@ export class ItemDetailPage {
   DetalleItemsById() {
     this.BanderaOpcion = 0;
     let ItemId = this.navParams.get('item')
-
+    console.log('aqui', ItemId)
     //rpeubas
     // this.item = this.navParams.get('item');
-
     if (ItemId === undefined) {
       this.validatorCondimento = false;
     } else {
       this.validatorCondimento = true;
+      console.log('2', this.validatorCondimento)
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
         this.DatosDetalleItem = data;
         if (this.DatosDetalleItem.length == 0) {
