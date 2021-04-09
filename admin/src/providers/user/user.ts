@@ -380,7 +380,13 @@ export class UserProvider {
   }
 
   getAllUsers(storeId){
-    return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).valueChanges();
+    return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as User;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
   }
 
   getCustomer(id) {

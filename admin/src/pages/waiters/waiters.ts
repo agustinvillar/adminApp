@@ -8,6 +8,7 @@ import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { ModalusertypePage } from '../modalusertype/modalusertype';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-waiters',
@@ -24,7 +25,8 @@ export class WaitersPage {
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public navParams: NavParams,
-    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController
+    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController,
+    private loadingProvider: LoadingProvider
   ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
     this.searchTerm = "";
@@ -34,22 +36,22 @@ export class WaitersPage {
       this.userTypeList = Enums.userType.waiter;
     }
     this.resto = this.storeProvider.getCurrent();
-    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users)=>{
+    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users) => {
       this.users = await users;
-      this.filteredUsers = this.users.filter(us=> {return us.userType == this.userTypeList});
+      this.filteredUsers = this.users.filter(us => { return us.userType == this.userTypeList });
     });
   }
 
-  segmentChanged(){
+  segmentChanged() {
     console.log(this.users);
-    if(this.userTypeList == Enums.userType.waiter){
-     this.filteredUsers = this.users.filter(us=> {return us.userType == Enums.userType.waiter})
+    if (this.userTypeList == Enums.userType.waiter) {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.waiter })
     }
-    else if(this.userTypeList == Enums.userType.cahseer){
-     this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.cahseer})
+    else if (this.userTypeList == Enums.userType.cahseer) {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.cahseer })
     }
-    else{
-      this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.admin});
+    else {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.admin });
     }
   }
 
@@ -73,18 +75,19 @@ export class WaitersPage {
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
     btn.addEventListener("click", async (e: Event) => {
-      debugger;
-      if(waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length){
-        let store = this.storeProvider.getCurrent(); 
-        store.tables = store.tables.filter(t=>{
-          return !t.assignedWaiter || t.assignedWaiter.id != waiter.id;
-        })
+      Swal.close();
+      this.loadingProvider.present("eliminando...");
+      if (waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length) {
+        let store = this.storeProvider.getCurrent();
+        for (let t of store.tables) {
+          if (t.assignedWaiter && t.assignedWaiter.id == waiter.id) t.assignedWaiter = null;
+        }
         await this.storeProvider.updateTables(store);
       }
-      // this.userProvider.deleteUser(waiter.email).then(() => {
-      //   this.userProvider.delete(waiter);
-      // });
-      Swal.close();
+      this.userProvider.deleteUser(waiter.email).then(async () => {
+        await this.userProvider.delete(waiter);
+        this.loadingProvider.dismiss();
+      });
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
@@ -92,13 +95,13 @@ export class WaitersPage {
     })
   }
 
-  editUserRol(user: User){
-    let modal = this.modalCtrl.create(ModalusertypePage, {user: user})
+  editUserRol(user: User) {
+    let modal = this.modalCtrl.create(ModalusertypePage, { user: user })
     modal.present();
   }
 
-  ionViewDidLeave(){
-    if(this.userSubscription){
+  ionViewDidLeave() {
+    if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }
   }
