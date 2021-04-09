@@ -1,6 +1,6 @@
 <ion-header color="primary">
     <ion-navbar color="primary">
-        <header [pageTitle]="'Formas'"></header>
+        <header [pageTitle]="'Configuración de Compras'"></header>
     </ion-navbar>
 </ion-header>
 
@@ -12,7 +12,7 @@
                 <ion-list class="list-no-border list-form">
                     <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
                         <ion-item>
-                            <ion-label color="primary" stacked>Condimento</ion-label>
+                            <ion-label color="primary" stacked>Ingredientes</ion-label>
                             <ion-select formControlName="CondimentoId">
                                 <ion-option *ngFor="let x of mCondimentos" [value]="x.CondimentoId">{{x.Nombre}}
                                 </ion-option>

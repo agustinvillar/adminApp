@@ -38,7 +38,6 @@ export class CondimentosviewPage {
         this.mForma.setValue({
             Nombre: categoryParam.Nombre,
             Descripcion: categoryParam.Descripcion,
-            Cantidad: categoryParam.Cantidad,
             CreatedAt: categoryParam.CreatedAt,
             StoreId: categoryParam.CreatedAt,
             CondimentoId: categoryParam.CondimentoId
@@ -52,7 +51,6 @@ export class CondimentosviewPage {
             CondimentoId: [''],
             Nombre: [''],
             Descripcion: [''],
-            Cantidad: [0],
             CreatedAt: [''],
             StoreId: [''],
         });
@@ -97,7 +95,7 @@ export class CondimentosviewPage {
 
     presentToast() {
         let toast = this.toastr.create({
-            message: 'Condimento Actualizado Exitosamente',
+            message: 'Ingrediente Actualizado Exitosamente',
             duration: 3000,
             position: 'top'
         });
@@ -111,7 +109,7 @@ export class CondimentosviewPage {
 
     presentToastError() {
         let toast = this.toastr.create({
-            message: 'Error en Condimentos',
+            message: 'Error en Ingredientes',
             duration: 3000,
             position: 'top'
         });

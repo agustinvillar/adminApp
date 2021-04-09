@@ -100,8 +100,8 @@ export class FormasviewPage {
             FormaVentaId: [''],
             MedidaId: [''],
             CondimentoId: [''],
-            Unidad: [''],
-            Cantidad: [''],
+            Unidad: [0],
+            Cantidad: [0],
             Totalidad: [''],
             StoreId: [''],
             FormaVentafkId: ['']
@@ -156,7 +156,7 @@ export class FormasviewPage {
 
     presentToast() {
         let toast = this.toastr.create({
-            message: 'Forma Actualizada Exitosamente',
+            message: 'Configuración de Compras Actualizado Exitosamente',
             duration: 3000,
             position: 'top'
         });
@@ -170,7 +170,7 @@ export class FormasviewPage {
 
     presentToastError() {
         let toast = this.toastr.create({
-            message: 'Error en Medida',
+            message: 'Error en Configuración de Compras',
             duration: 3000,
             position: 'top'
         });

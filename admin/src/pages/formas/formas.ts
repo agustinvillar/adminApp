@@ -6,11 +6,9 @@ import { PopoverController } from 'ionic-angular';
 import { ToastController, LoadingController } from 'ionic-angular';
 // import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2'
-import { ICondimentos } from '../../service/condimentos/condimentos.interface';
 import { FormasviewPage } from './formasView/formasview';
 import { FormascreatePage } from './formasCreate/formascreate';
 import { FormasService } from '../../service/formas/formas.service';
-import { IMedidas } from '../../service/medidas/medidas.interface';
 import { IFormas } from '../../service/formas/formas.interface';
 export interface PeriodicElement {
   name: string;
@@ -105,7 +103,7 @@ export class FormasPage {
 
   presentToastDelete() {
     let toast = this.toastr.create({
-      message: 'Condimento Eliminado Exitosamente',
+      message: 'Configuración de Compras Eliminado Exitosamente',
       duration: 3000,
       position: 'top'
     });
@@ -117,7 +115,7 @@ export class FormasPage {
 
   presentToastError() {
     let toast = this.toastr.create({
-      message: 'Error en Condimentos',
+      message: 'Error en Configuración de Compras',
       duration: 3000,
       position: 'top'
     });

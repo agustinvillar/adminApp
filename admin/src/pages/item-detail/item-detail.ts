@@ -32,6 +32,7 @@ import { ToastController } from 'ionic-angular';
 import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
 import { Extra } from '../../models/extra';
 import { ExtraProvider } from "../../providers/extra/extra";
+import { FormasService } from '../../service/formas/formas.service';
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -83,6 +84,7 @@ export class ItemDetailPage {
   validatorAdicional: boolean = false;
   DatosExtras: any;
   BanderaOpcion: number;
+  DatosCondimentosFormasVenta: any;
   restaurant: Store;
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
@@ -94,7 +96,7 @@ export class ItemDetailPage {
     public storeProvider: StoreProvider,
     public userProvider: UserProvider,
     public events: Events,
-    private serviceCondimentos: CondimentosService,
+    private serviceCoFormas: FormasService,
     public toastProvider: ToastProvider,
     public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider,
@@ -116,7 +118,7 @@ export class ItemDetailPage {
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
     this.DetalleItemsById();
-    this.getAllCondimentos();
+    this.getAllCondimentosFormas();
     this.filterExtrasToShow();
     this.DetalleItemsAdicionalesById();
     // define form validator
@@ -891,12 +893,21 @@ export class ItemDetailPage {
   DetalleItemsById() {
     this.BanderaOpcion = 0;
     let ItemId = this.navParams.get('item')
+
+    //rpeubas
+    // this.item = this.navParams.get('item');
+
     if (ItemId === undefined) {
       this.validatorCondimento = false;
     } else {
       this.validatorCondimento = true;
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
         this.DatosDetalleItem = data;
+        if (this.DatosDetalleItem.length == 0) {
+          this.validatorCondimento = false;
+        } else {
+          this.validatorCondimento = true;
+        }
       }).catch(error => {
         //this.presentToastError();
       });
@@ -911,7 +922,6 @@ export class ItemDetailPage {
     } else {
       this.validatorAdicional = true;
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
-        //aqui va donde se metera los adicionales que tengan
         this.DatosDetalleItemAdicional = data;
       }).catch(error => {
         //this.presentToastError();
@@ -927,28 +937,40 @@ export class ItemDetailPage {
   }
 
 
-
-
-  getAllCondimentos() {
-    this.serviceCondimentos.AllPage(this.idStore).then(data => {
-      this.DatosCondimentos = data;
+  getAllCondimentosFormas() {
+    this.serviceCoFormas.FormaVentCondimentos().then(data => {
+      this.DatosCondimentosFormasVenta = data;
     }).catch(error => {
       // this.presentToastError();
     });
   }
+
+
+  // getAllCondimentos() {
+  //   this.serviceCondimentos.AllPage(this.idStore).then(data => {
+  //     this.DatosCondimentos = data;
+  //   }).catch(error => {
+  //     // this.presentToastError();
+  //   });
+  // }
 
   addOptionCondimeto(opcion) {
     let ItemId = this.navParams.get('item');
     let option = {
       Adicional: opcion,
       ItemId: ItemId.id,
-      CondimentoId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem[0].CondimentoId : -1),
+      FormaVentaId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem[0].FormaVentaId : -1),
       Cantidad: 0,
       StoreIdAux: this.idStore,
     };
     if (opcion === 0) {
       this.serviceItemsCondimentos.NewSingle(option).then(data => {
         this.DatosDetalleItem.push(data);
+        if (this.DatosDetalleItem.length == 0) {
+          this.validatorCondimento = false;
+        } else {
+          this.validatorCondimento = true;
+        }
         this.presentToastCondimentoAdd();
       }).catch(error => {
         //this.presentToastError();
@@ -980,6 +1002,11 @@ export class ItemDetailPage {
       if (opcion === 0) {
         this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
           this.DatosDetalleItem = this.DatosDetalleItem.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
+          if (this.DatosDetalleItem.length == 0) {
+            this.validatorCondimento = false;
+          } else {
+            this.validatorCondimento = true;
+          }
           // this.presentToastDelete();
         }).catch(error => {
           // this.presentToastError();

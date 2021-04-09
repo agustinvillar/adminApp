@@ -184,7 +184,7 @@ export class MyApp {
     component: CategoriesAdminPage
   };
   public pageCondimentos = {
-    title: 'Condimentos',
+    title: 'Ingredientes',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: CondimentosPage

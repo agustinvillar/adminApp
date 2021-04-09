@@ -45,7 +45,6 @@ export class CondimentoscreatePage {
         return this.formBuilder.group({
             Nombre: [""],
             Descripcion: [""],
-            Cantidad: [0],
         });
 
     }

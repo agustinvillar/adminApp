@@ -57,7 +57,7 @@ export class FormascreatePage {
             CondimentoId: [""],
             Unidad: [""],
             Cantidad: [""],
-            Totalidad: [""],
+            Totalidad: [0],
             FormaVentaFkId: [""],
         });
 

@@ -89,6 +89,7 @@ export class ItemProvider {
   }
 
   getAllItemsWithExtras() {
+    console.log("alls")
     return this.commonCodeProvider.cloneArray(this.allItems).filter(it => {
       return it.options && it.options.length > 0;
     })
