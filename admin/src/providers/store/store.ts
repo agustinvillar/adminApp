@@ -753,6 +753,21 @@ export class StoreProvider {
     });
   }
 
+  updateCategoryStoreArray(store: Store) {
+    this.logProvider.addError({
+      newStore: store,
+      storeId: this.getCurrent().id,
+      updateCategoryStore: store.categoryStore,
+      userMail: this.user.email,
+      timeStamp: new Date(),
+      page: 'storepROVIDER updateCategory',
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+    });
+    return this.afs.doc('stores/' + store.id).update({
+      categoryStore: store.categoryStore,
+    })
+  }
+
   updateCategoryStore(category: CategoryStore) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
@@ -767,9 +782,11 @@ export class StoreProvider {
           //   return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
           // });
           store.categoryStore = store.categoryStore.filter(cat => {
+            if(category.id == cat.id && cat.orderInList!=undefined && category.orderInList == undefined) category.orderInList = cat.orderInList;
             return !(category.id == cat.id || category.categoryId == cat.id);
           });
           store.categoryStore.push(category);
+          this.commonCodeProvider.attemptPreviousOrderArray(store.categoryStore); 
           if (store.services == undefined) {
             store.services = [];
           }
@@ -782,7 +799,7 @@ export class StoreProvider {
             page: 'storepROVIDER updateCategory',
             time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
-          t.update(documentReference.ref, {
+          return t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
         });
@@ -799,7 +816,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
@@ -823,7 +840,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
@@ -864,7 +881,7 @@ export class StoreProvider {
             page: 'storepROVIDER removeCategoryStore',
             time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
-          t.update(documentReference.ref, {
+          return t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
         });

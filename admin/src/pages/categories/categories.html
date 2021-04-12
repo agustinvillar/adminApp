@@ -1,15 +1,15 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <header [pageTitle]="'Platos'"></header>
+    <header [pageTitle]="'Platos'" [submitAction]="'saveCategoryOrder'"></header>
   </ion-navbar>
 </ion-header>
 
 <ion-content padding>
   <ion-grid>
     <ion-row>
-      <div [dragula]='"categriesDrag"' [dragulaModel]="categoryStore" class="categories-div">
+      <div [dragula]='"categriesDrag"' [(dragulaModel)]="categoryStore" class="categories-div">
         <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let cat of categoryStore"
-          (click)="viewCat(cat)" [ngStyle]="{'background-image': 'url(' + cat.fileName? 'assets/img/categories/'+cat.fileName:cat.photo + ')'}">
+          (click)="viewCat(cat)" [ngStyle]="{'background-image': 'url(' + cat.photo + ')'}">
           <div class="bg">
             <!-- <div class="align-top">
             <ion-badge color="primary" style="width:40%;" *ngIf="cat.pendingItems && cat.pendingItems>0">

@@ -20,6 +20,8 @@ import { Store } from '../../models/store';
 import { AuditProvider } from '../../providers/audit/audit';
 import * as Enums from '../../app/enums';
 import { DragulaService } from 'ng2-dragula';
+import Swal from 'sweetalert2';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 
 @Component({
@@ -35,6 +37,7 @@ export class CategoriesPage {
   categoriesSubscription: Subscription
   itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
+  orderChanged: boolean;
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider,
@@ -42,6 +45,7 @@ export class CategoriesPage {
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
     public auditProvider: AuditProvider, private dragulaService: DragulaService,
+    private loadingProvider: LoadingProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
@@ -60,17 +64,7 @@ export class CategoriesPage {
       },
     });
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
-      // if (value.name == "categriesDrag") {
-      //   this.menu.categories = value.sourceModel;
-      // } else {
-      //   let cate = this.menu.categories[value.target.id]
-      //   if (value.source.id == 'right') {
-      //     let itemExists = cate.items.find(it => {
-      //       return it.id == value.item.id;
-      //     })
-      //     if (!itemExists) cate.items.push({ id: value.item.id, name: value.item.name });
-      //   }
-      // }
+      this.orderChanged = true;
     });
     this.destroySecDrag();
     this.createSecDrag();
@@ -114,12 +108,10 @@ export class CategoriesPage {
 
   viewCat(cat) {
     this.nav.push(CategoryDetailPage, { category: cat });
-    this.categoryStore = this.storeProvider.getCategories();
   }
 
   addCat() {
     this.nav.push(ItemDetailPage, { categorys: this.categorys });
-    this.categoryStore = this.storeProvider.getCategories();
   }
 
   // show options
@@ -148,7 +140,6 @@ export class CategoriesPage {
                 let cate: any = cat;
                 this.categoryProvider.deleteStoreInCategory(category.id ? category.id : category.categoryId);
               })
-              this.categoryStore = this.storeProvider.getCategories();
             });
           }
         }, {
@@ -169,16 +160,68 @@ export class CategoriesPage {
     })
   }
 
+
+  applyOrderToCategoryStore() {
+    this.commonCodeProvider.reOrderCategoryArray(this.categoryStore);
+    this.store.categoryStore = this.categoryStore;
+    return this.storeProvider.updateCategoryStoreArray(this.store)
+  }
+
+  ionViewCanLeave() {
+    if (!this.orderChanged) return true;
+    return this.canLeaveResult();
+  }
+
+  async canLeaveResult() {
+    let resolveLeaving;
+    const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
+    Swal({
+      title: 'Desea salir sin guardar el orden de las categorias?',
+      type: 'question',
+      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Descartar' + '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Guardar' + '</button><br></div>',
+      showCancelButton: false,
+      allowOutsideClick: false,
+      showConfirmButton: false,
+    });
+    let btn = document.getElementById("btnCashConfirmationOk");
+    btn.addEventListener("click", async (e: Event) => {
+      Swal.close();
+      await this.loadingProvider.present("guardando cambios...");
+      await this.applyOrderToCategoryStore();
+      await this.loadingProvider.dismiss();
+      resolveLeaving(true);
+    });
+    let btn2 = document.getElementById("btnCashConfirmationCancel");
+    btn2.addEventListener("click", (e: Event) => {
+      Swal.close();
+      resolveLeaving(true)
+    });
+    return canLeave;
+  }
+
+  submit(){
+    this.commonCodeProvider.showConfirmationSwal("Desea guardar los cambios?", async ()=>{
+      await this.loadingProvider.present("guardando cambios...");
+      await this.applyOrderToCategoryStore();
+      await this.loadingProvider.dismiss();
+      this.orderChanged = false;
+    });
+  }
+
   ionViewWillEnter() {
     this.subscription = this.storeProvider.storeSubject.subscribe(res => {
       this.categoryStore = res.categoryStore;
       this.checkCategories();
     });
+    this.events.subscribe('saveCategoryOrder', () => { this.submit(); });
   }
 
   ionViewWillLeave() {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     if (this.categoriesSubscription) this.categoriesSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
+    this.categoryStore = this.storeProvider.getCategories();
+    this.events.unsubscribe('saveCategoryOrder');
   }
 }
