@@ -1,3 +1,5 @@
+import { User } from "./user";
+
 export class Table {
   id?: string;
   storeId: string;
@@ -11,6 +13,7 @@ export class Table {
   myTable?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
+  assignedWaiter?:User;
 
   constructor() {
   }

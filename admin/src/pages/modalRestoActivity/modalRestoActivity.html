@@ -1,6 +1,6 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }} <span *ngIf="tableOpeningFamily.waiter"> - atendida por: {{tableOpeningFamily.waiter.name}}</span></ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
