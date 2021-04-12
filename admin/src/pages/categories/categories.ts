@@ -19,6 +19,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { Store } from '../../models/store';
 import { AuditProvider } from '../../providers/audit/audit';
 import * as Enums from '../../app/enums';
+import { DragulaService } from 'ng2-dragula';
 
 
 @Component({
@@ -40,7 +41,7 @@ export class CategoriesPage {
     public itemProvider: ItemProvider, public storeProvider: StoreProvider, public events: Events,
     public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public auditProvider: AuditProvider
+    public auditProvider: AuditProvider, private dragulaService: DragulaService,
   ) {
     this.store = storeProvider.getCurrent();
     this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
@@ -49,6 +50,44 @@ export class CategoriesPage {
     this.checkCategories();
     this.itemSubscription = this.itemProvider.itemSubject.subscribe(res => {
       this.checkCategories();
+    });
+    this.dragulaService.destroy("categriesDrag");
+    this.dragulaService.createGroup('categriesDrag', {
+      revertOnSpill: true,
+      accepts: (el, target, source, sibling) => {
+        // To avoid dragging from right to left container
+        return true;
+      },
+    });
+    this.subscription = this.dragulaService.dropModel().subscribe((value) => {
+      // if (value.name == "categriesDrag") {
+      //   this.menu.categories = value.sourceModel;
+      // } else {
+      //   let cate = this.menu.categories[value.target.id]
+      //   if (value.source.id == 'right') {
+      //     let itemExists = cate.items.find(it => {
+      //       return it.id == value.item.id;
+      //     })
+      //     if (!itemExists) cate.items.push({ id: value.item.id, name: value.item.name });
+      //   }
+      // }
+    });
+    this.destroySecDrag();
+    this.createSecDrag();
+  }
+
+  destroySecDrag() {
+    this.dragulaService.destroy("categriesDrag");
+  }
+
+  createSecDrag() {
+    this.destroySecDrag();
+    this.dragulaService.createGroup('categriesDrag', {
+      revertOnSpill: true,
+      accepts: (el, target, source, sibling) => {
+        // To avoid dragging from right to left container
+        return true;
+      },
     });
   }
 
