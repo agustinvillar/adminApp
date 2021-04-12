@@ -31,16 +31,16 @@
 
 
                         <ion-item>
-                            <ion-label color="primary" stacked>Unidad</ion-label>
-                            <ion-input spellcheck=“true” maxlength="25" formControlName="Unidad" placeholder="Unidad"
+                            <ion-label color="primary" stacked>Unidades mínimas</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" formControlName="Unidad" placeholder="Unidad" disabled
                                 type="number" name="Unidad"></ion-input>
                         </ion-item>
                         <ion-label *ngIf="this.Unidadvalidator" style="color: red;">Unidad es requerido
                         </ion-label>
                         <ion-item>
-                            <ion-label color="primary" stacked>Cantidad</ion-label>
+                            <ion-label color="primary" stacked>Contenido en unidad mínima</ion-label>
                             <ion-input spellcheck=“true” maxlength="25" formControlName="Cantidad"
-                                placeholder="Cantidad" type="number" name="Cantidad"></ion-input>
+                                placeholder="Contenido" type="number" name="Cantidad"></ion-input>
                         </ion-item>
                         <ion-label *ngIf="this.Cantidadvalidator" style="color: red;">Cantidad es requerido
                         </ion-label>

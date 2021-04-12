@@ -196,7 +196,7 @@ export class MyApp {
     component: MedidasPage
   };
   public pageFormas = {
-    title: 'Formas',
+    title: 'Configuración de Compras',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: FormasPage
