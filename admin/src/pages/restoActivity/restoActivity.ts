@@ -171,7 +171,7 @@ export class RestoActivityPage {
   askForGifts(movements) {
     if (this.hasGifts) {
       for (let movement of movements) {
-        if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
+        if (!movement.giftsQty && !movement.closed && !movement.confirmationCash && !movement.isPayingFlow && !this.cutleryAlertInProgress) {
           return this.setCutlery(movement);
         }
       }
