@@ -17,7 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID } from '../../providers/errors';
+import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID, ERROR_PROMOTION_UNDEFINED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -251,10 +251,12 @@ export class CategoryDetailPage {
 
     return porcentaje;
   }
-  
+
   validate() {
     if (!this.categoryStore.name)
       throw ERROR_CATEGORY_NAME_UNDEFINED;
+    if (!this.categoryStore.promotions )
+      throw ERROR_PROMOTION_UNDEFINED;
     if (this.hasPromoType(this.categoryStore.promotions))
       throw ERROR_PROMOTION_TYPE_UNDEFINED;
 
@@ -277,8 +279,8 @@ export class CategoryDetailPage {
     })
   }
 
-  hasPromoType(promotion){
-    return promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
+  hasPromoType(promotion) {
+    return promotion && promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
   }
 
   searchByWord() {
