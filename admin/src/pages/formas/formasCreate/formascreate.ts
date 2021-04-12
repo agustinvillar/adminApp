@@ -83,8 +83,8 @@ export class FormascreatePage {
 
 
     onSubmit() {
-        if (this.mForma.value.Unidad === "" && this.mForma.value.Cantidad === "" && this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "") {
-            this.Unidadvalidator = true;
+        if ( this.mForma.value.Cantidad === "" && this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "") {
+
             this.Cantidadvalidator = true;
             this.CondimentoValidator = true;
             this.MedidaValidator = true;
@@ -94,15 +94,10 @@ export class FormascreatePage {
         } if (this.mForma.value.CondimentoId === "") {
             this.CondimentoValidator = true;
             return;
-        }
-        if (this.mForma.value.Unidad === "") {
-            this.Unidadvalidator = true;
-            return;
         } if (this.mForma.value.Cantidad === "") {
             this.Cantidadvalidator = true;
             return;
         } else {
-            this.Unidadvalidator = false;
             this.Cantidadvalidator = false;
             this.CondimentoValidator = false;
             this.MedidaValidator = false;
