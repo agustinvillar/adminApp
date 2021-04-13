@@ -80,6 +80,7 @@
   <br>
   <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport(reportQty)">Mostrar Datos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
+  <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePersonalMovementsPDF()">Generar PDF Total Movimientos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
 
   <div class="table-container"  *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">

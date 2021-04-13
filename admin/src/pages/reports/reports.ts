@@ -255,6 +255,18 @@ export class ReportsPage {
     }
   }
 
+  async generatePersonalMovementsPDF(){
+    let columns = [];
+    let rows = [];
+    let documentName;
+    let doc;
+    ({ documentName, doc, columns } = await this.createPersonalMovementsPDF(columns, rows));
+    if(columns && columns.length !=0 && rows && rows.length !=0 && documentName != ''){
+      doc.autoTable(columns,rows);
+      doc.save(documentName);
+    }
+  }
+
   private createPersonalPDF(columns: any[], rows: any[]) {
     let documentName = '';
     if (this.waitersTables && this.waitersTables.length != 0) {
@@ -282,6 +294,14 @@ export class ReportsPage {
         type: 'error'
       });
     }
+    return { documentName, doc, columns };
+  }
+
+  private async createPersonalMovementsPDF(columns: any[], rows: any[]){
+    let documentName = 'MovimientosPersonal.pdf';
+    let doc = new jsPDF('p', 'pt');
+    columns = await this.createTableForWaiterMovements(columns, rows);
+
     return { documentName, doc, columns };
   }
 
@@ -345,6 +365,57 @@ export class ReportsPage {
         "tipPercentage": element.tipPercentage
       });
     });
+    return columns;
+  }
+
+  private async createTableForWaiterMovements(columns: any[], rows: any[]) {
+    let addedWaiter = [];
+    columns = [
+      {
+        title: "Mozo",
+        dataKey: "waiter"
+      },
+      {
+        title: "Mesa",
+        dataKey: "table"
+      },
+      {
+        title: "Consumo",
+        dataKey: "consumption"
+      },
+      {
+        title: "Propina Mesa",
+        dataKey: "tipTable"
+      },
+      {
+        title: "Fecha",
+        dataKey: "date"
+      }
+    ];
+    for (let i = 0; i < this.listOfWaiters.length; i++) {
+      const waiter = this.listOfWaiters[i];
+      if(!addedWaiter.find(w=>{ return w.id == waiter.id})){
+        addedWaiter.push(waiter);
+        rows.push({
+          "waiter": waiter.name,
+          "table": "-",
+          "consumption": "-",
+          "tipTable": "-",
+          "date": "-"
+        });
+      }
+      let waiterMovements = await this.tableProvider.getTableMovementsFromWaiterPromise(waiter.id);
+      for (let n = 0; n < waiterMovements.length; n++) {
+        const movement = waiterMovements[n];
+        rows.push({
+          "waiter": "-",
+          "table": movement.tableNumberToShow,
+          "consumption": movement.totalPaidByClient,
+          "tipTable": movement.propina,
+          "date": movement.openedAt
+        })
+      }
+    }
     return columns;
   }
 
