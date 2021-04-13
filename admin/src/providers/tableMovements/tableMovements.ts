@@ -347,6 +347,24 @@ export class TableMovementsProvider {
     });
   }
 
+  getTableMovementsFromWaiterBetweenDatesPromise(waiterId, startDate, endDate){
+    let movement;
+    let movements = [];
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    let query = collection.where('storeId', '==', this.storeId).where('waiter.id', '==', waiterId).orderBy('openedAt', 'asc').startAt(startDate).endAt(endDate)
+    return new Promise<any[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          movement = doc.data();
+          movement.id = doc.id;
+          movements.push(movement);
+        });
+        resolve(movements);
+      });
+    });
+  }
+
   getRollBackHasWaiter() {
     return this.rollBackHasWaiter;
   }

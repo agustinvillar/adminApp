@@ -265,6 +265,12 @@ export class ReportsPage {
       doc.autoTable(columns,rows);
       doc.save(documentName);
     }
+    else{
+      swal({
+        title: 'No hay datos para generar',
+        type: 'error'
+      })
+    }
   }
 
   private createPersonalPDF(columns: any[], rows: any[]) {
@@ -371,6 +377,7 @@ export class ReportsPage {
   private async createTableForWaiterMovements(columns: any[], rows: any[]) {
     let addedWaiter = [];
     let totalPropina = 0;
+    let waiterMovements = null;
     columns = [
       {
         title: "Mozo",
@@ -410,7 +417,21 @@ export class ReportsPage {
           "total": "-"
         });
       }
-      let waiterMovements = await this.tableProvider.getTableMovementsFromWaiterPromise(waiter.id);
+      if(this.typeReportFilter == 0){
+        let today = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterBetweenDatesPromise(waiter.id, today, today);
+      }
+      else if(this.typeReportFilter == 1){
+        let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD HH:mm');
+        let end = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterBetweenDatesPromise(waiter.id, start, end);
+      }
+      else{
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterPromise(waiter.id);
+      }
+      if(waiterMovements.length == 0){
+        return null;
+      }
       for (let n = 0; n < waiterMovements.length; n++) {
         const movement = waiterMovements[n];
         totalPropina += movement.propina
