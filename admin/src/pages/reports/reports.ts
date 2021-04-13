@@ -370,6 +370,7 @@ export class ReportsPage {
 
   private async createTableForWaiterMovements(columns: any[], rows: any[]) {
     let addedWaiter = [];
+    let totalPropina = 0;
     columns = [
       {
         title: "Mozo",
@@ -390,6 +391,10 @@ export class ReportsPage {
       {
         title: "Fecha",
         dataKey: "date"
+      },
+      {
+        title: "Total Propina",
+        dataKey: "total"
       }
     ];
     for (let i = 0; i < this.listOfWaiters.length; i++) {
@@ -401,20 +406,31 @@ export class ReportsPage {
           "table": "-",
           "consumption": "-",
           "tipTable": "-",
-          "date": "-"
+          "date": "-",
+          "total": "-"
         });
       }
       let waiterMovements = await this.tableProvider.getTableMovementsFromWaiterPromise(waiter.id);
       for (let n = 0; n < waiterMovements.length; n++) {
         const movement = waiterMovements[n];
+        totalPropina += movement.propina
         rows.push({
           "waiter": "-",
           "table": movement.tableNumberToShow,
           "consumption": movement.totalPaidByClient,
           "tipTable": movement.propina,
-          "date": movement.openedAt
+          "date": movement.openedAt,
+          "total": "-"
         })
       }
+      rows.push({
+        "waiter": "-",
+        "table": "-",
+        "consumption": "-",
+        "tipTable": "-",
+        "date": "-",
+        "total": totalPropina
+      })
     }
     return columns;
   }
