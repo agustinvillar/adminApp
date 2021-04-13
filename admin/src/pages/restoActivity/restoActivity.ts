@@ -783,9 +783,9 @@ export class RestoActivityPage {
         }
       });
       modal.present();
-      if (!this.hasGifts &&
-        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) ||
-          (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
+      if (!this.hasGifts && 
+        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) || 
+        (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
     }
   }
 
