@@ -169,10 +169,15 @@ export class RestoActivityPage {
 
 
   askForGifts(movements) {
+    let canAsk = false;
     if (this.hasGifts) {
       for (let movement of movements) {
         if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
-          return this.setCutlery(movement);
+          canAsk = true;
+          for (let tableOp of movement.tableOpenings) {
+            canAsk = canAsk && !tableOp.confirmationCash && !tableOp.isPayingFlow
+          }
+          if (canAsk) return this.setCutlery(movement);
         }
       }
     }
