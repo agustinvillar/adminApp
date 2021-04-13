@@ -40,17 +40,17 @@ export class ReportsPage {
   subsciptions = [];
 
   isReportLoaded = false;
-  
+
   dataSource: MatTableDataSource<any>;
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
     public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider) {
-      this.store = navParams.get('store');
+    this.store = navParams.get('store');
   }
 
-  getReport(reportQty) {
+  async getReport(reportQty) {
     switch (this.reportType) {
       case "consumos": {
         //consumos
@@ -63,32 +63,27 @@ export class ReportsPage {
         break;
       }
       case "personal": {
+        let tables = null;
         this.waitersTables = [];
-        if(this.waiterReportType == 0){
-          if(this.waiter) {
-            let waiterSub = this.tableProvider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
-              tables = this.filterByDate(tables);
-              if(reportQty!=-1){
-                if(tables.length > reportQty)
-                  tables.length = reportQty;
-              }
-              this.createListTablesFromWaiter(tables);
-            });
-            this.subsciptions.push(waiterSub);
-          }else {
+        if (this.waiterReportType == 0) {
+          if (this.waiter) {
+            tables = await this.filterByDates();
+            if (reportQty != -1) {
+              if (tables.length > reportQty)
+                tables.length = reportQty;
+            }
+            this.createListTablesFromWaiter(tables);
+          } else {
             swal({
               title: 'Error',
               titleText: 'Debe seleccionar un mozo',
               type: 'error'
             });
           }
-        }else if(this.waiterReportType == 1){
-          let waiterSub = this.tableProvider.getAllTableMovements().subscribe(tables =>{
-            tables = tables.filter(t=> t.waiter)
-            tables = this.filterByPeriod(tables);
-            this.createListTableForTips(tables);
-          });
-          this.subsciptions.push(waiterSub);
+        } else if (this.waiterReportType == 1) {
+          let tables = await this.filterByPeriod();
+          tables = tables.filter(t => t.waiter)
+          this.createListTableForTips(tables);
         }
         break;
       }
@@ -97,13 +92,26 @@ export class ReportsPage {
     this.isReportLoaded = true;
   }
 
+  async filterByDates() {
+    let tables = null;
+    if (!this.desde && !this.hasta)
+      tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id);
+    else {
+      let from = this.desde.format('YYYY-MM-DD HH:mm');
+      let to = this.hasta.add(23.99, 'hours').format('YYYY-MM-DD HH:mm')
+      console.log('from', from, 'to', to);
+      tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id, from, to);
+    }
+    return tables;
+  }
+
   private createListTableForTips(tables) {
     tables.forEach(table => {
-      if(table.waiter){
-        if(!table.propina) table.propina = 0;
+      if (table.waiter) {
+        if (!table.propina) table.propina = 0;
         let instance = this.waitersTables.find(t => t.waiter == table.waiter.name);
         if (!instance) {
-          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0)});
+          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0) });
         } else {
           this.waitersTables = this.waitersTables.filter(t => t.waiter != instance.waiter);
           instance.tip += table.propina;
@@ -114,21 +122,25 @@ export class ReportsPage {
       }
     });
     this.waitersTables.forEach(table => {
-      if(table.tip != 0) table.tipPercentage = ((100 * table.tip)/(table.totalPaid)).toFixed(2);
+      if (table.tip != 0) table.tipPercentage = ((100 * table.tip) / (table.totalPaid)).toFixed(2);
       else table.tipPercentage = 0;
     });
   }
 
-  private filterByPeriod(tables) {
-    this.hasta = moment();
+  private async filterByPeriod() {
+    let tables = null;
     if (this.typeReportFilter == 0) {
-      this.desde = moment(moment().startOf('day'), 'YYYY-MM-DD, h:mm:ss');
-    } else if (this.typeReportFilter == 1) {
-      this.desde = moment().subtract(1, 'months').date(1);
-    } else {
-      this.desde = null;
+      let start = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+      let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm')
+      tables = await this.tableProvider.getAllTableMovements(start, end);
     }
-    tables = this.filterByDate(tables);
+    else if (this.typeReportFilter == 1) {
+      let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
+      let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+      tables = await this.tableProvider.getAllTableMovements(start, end);
+    }
+    else
+      tables = await this.tableProvider.getAllTableMovements();
     return tables;
   }
 
@@ -136,7 +148,7 @@ export class ReportsPage {
     tables.forEach(table => {
       let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
       if (!instance) {
-        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1 , 'totalPaid': table.totalPaidByClient, 'tip': table.propina});
+        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
       } else {
         this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
         instance.occurrences++;
@@ -147,47 +159,35 @@ export class ReportsPage {
     });
   }
 
-  private filterByDate(list) {
-    if (this.desde && this.hasta) {
-      list = list.filter(p =>{ 
-        let aux = moment(p.openedAt, 'YYYY-MM-DD');
-        let aux2 = aux <= this.hasta;
-         let aux3 = aux >= this.desde;
-        return aux2 && aux3
-      });
-    }
-    return list;
-  }
-
-  getWaiters(){
+  getWaiters() {
     this.waitersTables = [];
-    if(this.reportType=="personal" && this.waiterReportType==0){
+    if (this.reportType == "personal" && this.waiterReportType == 0) {
       let subWaiters = this.userProvider.getWaiters(this.store.id).subscribe(waiters => {
-        if(!waiters || waiters.length <= 0){
+        if (!waiters || waiters.length <= 0) {
           swal({
             title: 'Error',
             titleText: 'El restonar no tiene mozos registrados',
             type: 'error'
           });
           this.reportType = "pagos";
-        }else{
+        } else {
           this.listOfWaiters = waiters;
           this.waiter = this.listOfWaiters[0];
           this.getReport(this.reportQty);
         }
         this.subsciptions.push(subWaiters);
       });
-    }else{
+    } else {
     }
   }
 
-  defaultReport(){
+  defaultReport() {
     this.waitersTables = [];
     this.isReportLoaded = false;
   }
 
   openCalendar() {
-    let firstDayOfYear =  this.generalProvider.getCalculatedTime().subtract(1, 'y');
+    let firstDayOfYear = this.generalProvider.getCalculatedTime().subtract(1, 'y');
     const options: CalendarModalOptions = {
       title: 'Selecione fechas',
       monthFormat: 'MMM YYYY',
@@ -221,9 +221,9 @@ export class ReportsPage {
     this.selectedDate = null;
     this.selectedDate2 = null;
   }
-  
+
   generatePDF() {
-    if(this.waitersTables && this.waitersTables.length > 0){
+    if (this.waitersTables && this.waitersTables.length > 0) {
       var columns = [];
       var rows = [];
       switch (this.reportType) {
@@ -240,7 +240,7 @@ export class ReportsPage {
           var doc;
           ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
 
-          if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
+          if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
             doc.autoTable(columns, rows);
             doc.save(documentName);
           }
@@ -255,17 +255,17 @@ export class ReportsPage {
     }
   }
 
-  async generatePersonalMovementsPDF(){
+  async generatePersonalMovementsPDF() {
     let columns = [];
     let rows = [];
     let documentName;
     let doc;
     ({ documentName, doc, columns } = await this.createPersonalMovementsPDF(columns, rows));
-    if(columns && columns.length !=0 && rows && rows.length !=0 && documentName != ''){
-      doc.autoTable(columns,rows);
+    if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
+      doc.autoTable(columns, rows);
       doc.save(documentName);
     }
-    else{
+    else {
       swal({
         title: 'No hay datos para generar',
         type: 'error'
@@ -293,7 +293,7 @@ export class ReportsPage {
         documentName = 'PropinasPorMozos.pdf';
         columns = this.createTableForTips(columns, rows);
       }
-    } else{
+    } else {
       swal({
         title: 'Error',
         titleText: 'No hay datos',
@@ -303,7 +303,7 @@ export class ReportsPage {
     return { documentName, doc, columns };
   }
 
-  private async createPersonalMovementsPDF(columns: any[], rows: any[]){
+  private async createPersonalMovementsPDF(columns: any[], rows: any[]) {
     let documentName = 'MovimientosPersonal.pdf';
     let doc = new jsPDF('p', 'pt');
     columns = await this.createTableForWaiterMovements(columns, rows);
@@ -360,7 +360,7 @@ export class ReportsPage {
         title: "Porcentaje de propina",
         dataKey: "tipPercentage"
       },
-      
+
     ];
 
     this.waitersTables.forEach(element => {
@@ -406,7 +406,7 @@ export class ReportsPage {
     ];
     for (let i = 0; i < this.listOfWaiters.length; i++) {
       const waiter = this.listOfWaiters[i];
-      if(!addedWaiter.find(w=>{ return w.id == waiter.id})){
+      if (!addedWaiter.find(w => { return w.id == waiter.id })) {
         addedWaiter.push(waiter);
         rows.push({
           "waiter": waiter.name,
@@ -417,19 +417,20 @@ export class ReportsPage {
           "total": "-"
         });
       }
-      if(this.typeReportFilter == 0){
-        let today = moment(moment.now()).format('YYYY-MM-DD HH:mm');
-        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterBetweenDatesPromise(waiter.id, today, today);
+      if (this.typeReportFilter == 0) {
+        let start = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+        let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiter(waiter.id, start, end);
       }
-      else if(this.typeReportFilter == 1){
+      else if (this.typeReportFilter == 1) {
         let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD HH:mm');
-        let end = moment(moment.now()).format('YYYY-MM-DD HH:mm');
-        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterBetweenDatesPromise(waiter.id, start, end);
+        let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiter(waiter.id, start, end);
       }
-      else{
-        waiterMovements = await this.tableProvider.getTableMovementsFromWaiterPromise(waiter.id);
+      else {
+        waiterMovements = await this.tableProvider.getTableMovementsFromWaiter(waiter.id);
       }
-      if(waiterMovements.length == 0){
+      if (waiterMovements.length == 0) {
         return null;
       }
       for (let n = 0; n < waiterMovements.length; n++) {
@@ -462,22 +463,22 @@ export class ReportsPage {
     let documentName = '';
     var doc;
     ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
-    if(columns && columns.length!=0 && rows && rows.length!=0 && documentName != ''){
+    if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
       var jsonRows = JSON.parse(JSON.stringify(rows))
       let properties = [];
-      if(documentName == 'MesasPorMozo.pdf'){
+      if (documentName == 'MesasPorMozo.pdf') {
         properties.push(
-          {field: 'number', displayName: 'Numero'},
-          {field: 'occurrences', displayName: 'Ocurrencias'},
-          {field: 'totalPaid', displayName: 'Consumo en mesa'},
-          {field: 'tip', displayName: 'Propina acumulada'}
+          { field: 'number', displayName: 'Numero' },
+          { field: 'occurrences', displayName: 'Ocurrencias' },
+          { field: 'totalPaid', displayName: 'Consumo en mesa' },
+          { field: 'tip', displayName: 'Propina acumulada' }
         );
-      }else if (documentName == 'PropinasPorMozos.pdf'){
+      } else if (documentName == 'PropinasPorMozos.pdf') {
         properties.push(
-          {field: 'waiter', displayName: 'Mozo'},
-          {field: 'tip', displayName: 'Propina'},
-          {field: 'occurrences', displayName: 'Aperturas de mesa'},
-          {field: 'tipPercentage', displayName: 'Porcentaje de propina'}
+          { field: 'waiter', displayName: 'Mozo' },
+          { field: 'tip', displayName: 'Propina' },
+          { field: 'occurrences', displayName: 'Aperturas de mesa' },
+          { field: 'tipPercentage', displayName: 'Porcentaje de propina' }
         );
       }
       printJS({
@@ -485,8 +486,8 @@ export class ReportsPage {
         type: 'json',
         properties: properties,
         gridHeaderStyle: 'color: black;  border: 2px solid black',
-	      gridStyle: 'border: 2px solid black;',
-		    style: '.custom-h3 { color: red; }'
+        gridStyle: 'border: 2px solid black;',
+        style: '.custom-h3 { color: red; }'
       });
     }
   }
@@ -497,18 +498,16 @@ export class ReportsPage {
     });
   }
 
-  showWaiterMovements(waiter){
+  async showWaiterMovements(waiter) {
     this.loadingProvider.present("Cargando movimientos");
-    let waiterSub = this.tableProvider.getAllTableMovements().subscribe(tables =>{
-      tables = tables.filter(t => t.waiter && t.waiter.name == waiter);
-      tables = this.filterByPeriod(tables);
-      this.showWaiterDetail(tables);
-      this.loadingProvider.dismiss();
-    });
-    this.subsciptions.push(waiterSub);
+    let tables = null;
+    tables = this.filterByPeriod();
+    tables = tables.filter(t => t.waiter && t.waiter.name == waiter);
+    this.showWaiterDetail(tables);
+    this.loadingProvider.dismiss();
   }
 
-  showWaiterDetail(tables){
+  showWaiterDetail(tables) {
     let html = '<table class="items-table"><tr><th>Mesa</th><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
     for (const table of tables) {
       html += `<tr>
@@ -527,18 +526,16 @@ export class ReportsPage {
     });
   }
 
-  showTableMovements(tableNumber){
+  async showTableMovements(tableNumber) {
     this.loadingProvider.present("Cargando movimientos");
-    let waiterSub = this.tableProvider.getTableMovementsFromWaiter(this.waiter.id).subscribe(tables => {
-      tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
-      tables = this.filterByDate(tables);
-      this.showTableDetail(tables, tableNumber);
-      this.loadingProvider.dismiss();
-    });
-    this.subsciptions.push(waiterSub);
+    let tables = null;
+    tables = await this.filterByDates();
+    tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
+    this.showTableDetail(tables, tableNumber);
+    this.loadingProvider.dismiss();
   }
 
-  showTableDetail(tables, tableNumber){
+  showTableDetail(tables, tableNumber) {
     let html = '<table class="items-table"><tr><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
     for (const table of tables) {
       html += `<tr>
