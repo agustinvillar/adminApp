@@ -190,11 +190,13 @@ export class CategoriesPage {
       await this.loadingProvider.present("guardando cambios...");
       await this.applyOrderToCategoryStore();
       await this.loadingProvider.dismiss();
+      this.orderChanged = false;
       resolveLeaving(true);
     });
     let btn2 = document.getElementById("btnCashConfirmationCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
+      this.orderChanged = false;
       resolveLeaving(true)
     });
     return canLeave;
