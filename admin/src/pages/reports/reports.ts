@@ -99,7 +99,6 @@ export class ReportsPage {
     else {
       let from = this.desde.format('YYYY-MM-DD HH:mm');
       let to = this.hasta.add(23.99, 'hours').format('YYYY-MM-DD HH:mm')
-      console.log('from', from, 'to', to);
       tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id, from, to);
     }
     return tables;
@@ -501,7 +500,7 @@ export class ReportsPage {
   async showWaiterMovements(waiter) {
     this.loadingProvider.present("Cargando movimientos");
     let tables = null;
-    tables = this.filterByPeriod();
+    tables = await this.filterByPeriod();
     tables = tables.filter(t => t.waiter && t.waiter.name == waiter);
     this.showWaiterDetail(tables);
     this.loadingProvider.dismiss();
