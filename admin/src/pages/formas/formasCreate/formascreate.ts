@@ -55,7 +55,7 @@ export class FormascreatePage {
         return this.formBuilder.group({
             MedidaId: [""],
             CondimentoId: [""],
-            Unidad: [""],
+            Unidad: [0],
             Cantidad: [""],
             Totalidad: [0],
             FormaVentaFkId: [""],

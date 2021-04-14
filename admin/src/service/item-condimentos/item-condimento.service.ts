@@ -88,9 +88,9 @@ export class ItemsCondimentosService {
 
 
     AllxIdDetallesItems(ItemId: string, BOpcion: number) {
-        console.log('4', ItemId)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetItem/' + ItemId + '/' + BOpcion
+            console.log("url",url)
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }

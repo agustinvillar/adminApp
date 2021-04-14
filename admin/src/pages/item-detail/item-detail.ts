@@ -33,6 +33,7 @@ import { IItemsCondimentos } from '../../service/item-condimentos/item-condiment
 import { Extra } from '../../models/extra';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { FormasService } from '../../service/formas/formas.service';
+import { AdicionalextraPage } from '../adicionalextra/adicionalextra';
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -893,14 +894,12 @@ export class ItemDetailPage {
   DetalleItemsById() {
     this.BanderaOpcion = 0;
     let ItemId = this.navParams.get('item')
-    console.log('aqui', ItemId)
     //rpeubas
     // this.item = this.navParams.get('item');
     if (ItemId === undefined) {
       this.validatorCondimento = false;
     } else {
       this.validatorCondimento = true;
-      console.log('2', this.validatorCondimento)
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
         this.DatosDetalleItem = data;
         if (this.DatosDetalleItem.length == 0) {
@@ -1070,6 +1069,15 @@ export class ItemDetailPage {
     });
 
     toast.present();
+  }
+
+
+
+
+  verCondimentos() {
+    this.item = this.navParams.get('item');
+   // let valor=0;
+    this.nav.push(AdicionalextraPage, { Datos: this.item});
   }
 
 }

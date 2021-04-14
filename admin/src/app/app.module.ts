@@ -149,6 +149,7 @@ import { CondimentoscreatePage } from '../pages/condimentos/condimentosCreate/co
 import { CondimentosviewPage } from '../pages/condimentos/condimentosView/condimentosview';
 import { CargaCondimentoscreatePage } from '../pages/cargacondimentos/cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from '../pages/cargacondimentos/cargacondimentosView/cargacondimentosview';
+import {AdicionalextraPage  } from '../pages/adicionalextra/adicionalextra';
 import { MedidasviewPage } from '../pages/medidas/medidasView/medidasview';
 import { CondimentosService } from '../service/condimentos/condimentos.service';
 import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
@@ -199,6 +200,7 @@ export const firebaseConfig = {
     MedidasviewPage,
     FormasviewPage,
     CargaCondimentosviewPage,
+    AdicionalextraPage,
     CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
@@ -325,6 +327,7 @@ export const firebaseConfig = {
     MedidasviewPage,
     FormasviewPage,
     CargaCondimentosviewPage,
+    AdicionalextraPage,
     CondimentosviewPage,
     CategoriesAdminPage,
     CategoryAdminPage,
