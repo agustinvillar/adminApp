@@ -102,7 +102,8 @@ export class AdicionalextraPage {
         toast.present();
       }
       getAllCondimentosFormas() {
-        this.serviceCoFormas.FormaVentCondimentos().then(data => {
+
+        this.serviceCoFormas.FormaVentCondimentosUnidad(this.idStore).then(data => {
           this.DatosCondimentosFormasVenta = data;
         }).catch(error => {
           // this.presentToastError();

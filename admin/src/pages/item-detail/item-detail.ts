@@ -87,6 +87,7 @@ export class ItemDetailPage {
   BanderaOpcion: number;
   DatosCondimentosFormasVenta: any;
   restaurant: Store;
+  
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
@@ -937,7 +938,7 @@ export class ItemDetailPage {
 
 
   getAllCondimentosFormas() {
-    this.serviceCoFormas.FormaVentCondimentos().then(data => {
+    this.serviceCoFormas.FormaVentCondimentosUnidad(this.idStore).then(data => {
       this.DatosCondimentosFormasVenta = data;
     }).catch(error => {
       // this.presentToastError();

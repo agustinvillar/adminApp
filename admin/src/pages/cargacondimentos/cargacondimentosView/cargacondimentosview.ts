@@ -180,7 +180,7 @@ export class CargaCondimentosviewPage {
     }
 
     getAllCondimentosFormas() {
-        this.serviceCoFormas.FormaVentCondimentos().then(data => {
+        this.serviceCoFormas.FormaVentCondimentos(this.idStore).then(data => {
             this.DatosCondimentosFormasVenta = data;
         }).catch(error => {
             this.presentToastError();
