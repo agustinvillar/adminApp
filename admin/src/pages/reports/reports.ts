@@ -158,24 +158,22 @@ export class ReportsPage {
     });
   }
 
-  getWaiters() {
+  async getWaiters() {
     this.waitersTables = [];
     if (this.reportType == "personal" && this.waiterReportType == 0) {
-      let subWaiters = this.userProvider.getWaiters(this.store.id).subscribe(waiters => {
-        if (!waiters || waiters.length <= 0) {
-          swal({
-            title: 'Error',
-            titleText: 'El restonar no tiene mozos registrados',
-            type: 'error'
-          });
-          this.reportType = "pagos";
-        } else {
-          this.listOfWaiters = waiters;
-          this.waiter = this.listOfWaiters[0];
-          this.getReport(this.reportQty);
-        }
-        this.subsciptions.push(subWaiters);
-      });
+      let waiters = await this.userProvider.getWaitersOnce(this.store.id);
+      if (!waiters || waiters.length <= 0) {
+        swal({
+          title: 'Error',
+          titleText: 'El restonar no tiene mozos registrados',
+          type: 'error'
+        });
+        this.reportType = "pagos";
+      } else {
+        this.listOfWaiters = waiters;
+        this.waiter = this.listOfWaiters[0];
+        this.getReport(this.reportQty);
+      }
     } else {
     }
   }
