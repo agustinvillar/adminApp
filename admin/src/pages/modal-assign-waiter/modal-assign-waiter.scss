@@ -1,24 +1,44 @@
 page-modal-assign-waiter {
+  ion-content {
+    min-height: 100%;
 
-    .tableNumber{
-        padding: 5%;
-        margin: 6px;
-        float: left;
-        font-size: 2rem;
-        border-radius: 10px;
+    .tableNumber {
+      margin: 6px;
+      float: left;
+      font-size: 2rem;
+      border-radius: 10px;
+      height: 80px;
+      min-width: 80px;
+      max-width: 100px;
+    
+      .number-container {
+        text-align: center;
+        justify-content: center;
+        margin-top: 25px;
+        margin-right: 25px;
+        margin-left: 25px;
+      }
+
+      ion-badge {
+        word-wrap: break-word
+      }
     }
 
-    .notAssigned{
-        color: white;
-        background-color: color($colors, secondary);
+    .notAssigned {
+      color: white;
+      background-color: color($colors, secondary);
     }
-    .assignedToUser{
-        color: white;
-        background-color: orangered;
+
+    .assignedToUser {
+      color: white;
+      background-color: orangered;
     }
-    .assignedToAnother{
-        color: white;
-        background-color: darkgray;
+
+    .assignedToAnother {
+      color: white;
+      background-color: darkgray;
     }
+
+  }
 
 }

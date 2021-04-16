@@ -83,4 +83,4 @@ export const ERROR_UNSPECIFIED_TIME_START = 'Debe especificar un horario inicial
 export const ERROR_UNSPECIFIED_TIME_END = 'Debe especificar un horario final';
 export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
 export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno de:';
-export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a:';
+export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';

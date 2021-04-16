@@ -27,13 +27,15 @@
       <div class="tableNumber" [ngClass]="{assignedToUser: table.assignedToMe, 
         assignedToAnother: table.unavailabe,
         notAssigned: !table.assignedToMe && !table.unavailabe }" (click)="toggleAssigment(table)">
-        <span *ngIf="table.numberToShow">
-          {{table.numberToShow}}
-        </span>
-        <span *ngIf="!table.numberToShow">
-          {{table.numberId}}
-        </span>
-        <ion-badge *ngIf="table.unavailabe">
+        <div class="number-container">
+          <span *ngIf="table.numberToShow">
+            {{table.numberToShow}}
+          </span>
+          <span *ngIf="!table.numberToShow">
+            {{table.numberId}}
+          </span>
+        </div>
+        <ion-badge *ngIf="table.unavailabe" text-wrap>
           {{table.waiter}}
         </ion-badge>
       </div>

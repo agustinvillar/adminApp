@@ -59,7 +59,7 @@ export class ModalWaiterAddShiftPage {
         })
       }
     }
-    if(this.isEditing){
+    if (this.isEditing) {
       this.userSubscription = this.userProvider.getWaiters(this.store.id).subscribe((users) => {
         this.waiters = users;
       });
@@ -68,7 +68,7 @@ export class ModalWaiterAddShiftPage {
 
   dismiss() {
     this.viewCtrl.dismiss();
-    if(this.userSubscription) this.userSubscription.unsubscribe();
+    if (this.userSubscription) this.userSubscription.unsubscribe();
   }
 
   ionViewWillLoad() {
@@ -129,10 +129,14 @@ export class ModalWaiterAddShiftPage {
           if (dayOfWeek.day == this.waiterDayOfWeek.day && dayOfWeek.shifts) {
             for (let shift of dayOfWeek.shifts) {
               if (shift.tables && shift.tables.length &&
-                ((shift.timeEnd <= this.shift.timeEnd && shift.timeEnd >= this.shift.timeStart) ||
-                  (shift.timeStart <= this.shift.timeEnd && shift.timeStart >= this.shift.timeStart))) {
-                this.commonProvider.throwSystemError(error.ERROR_SHIFT_TABLE_CONFLICT +
-                  waiter.name + ' para su turno de ' + shift.timeStart + ' - ' + shift.timeEnd + ' del ' + dayOfWeek.dayName);
+                ((shift.timeStart <= this.shift.timeEnd && shift.timeEnd >= this.shift.timeEnd) ||
+                  (this.shift.timeStart <= shift.timeEnd && this.shift.timeEnd >= shift.timeEnd))) {
+                for (let table of shift.tables) {
+                  if (this.shift.tables.find(t => {
+                    return t.numberId == table.numberId
+                  })) this.commonProvider.throwSystemError(error.ERROR_SHIFT_TABLE_CONFLICT +
+                    waiter.name + ' para su turno de ' + shift.timeStart + ' - ' + shift.timeEnd + ' del ' + dayOfWeek.dayName);
+                }
               }
             }
           }
