@@ -24,15 +24,18 @@
 <ion-content padding>
   <div *ngIf="waiter">
     <div *ngFor="let table of tables">
-      <div class="tableNumber" [ngClass]="{assignedToUser: table.assignedWaiter && table.assignedWaiter.id == waiter.id, 
-        assignedToAnother: table.assignedWaiter && table.assignedWaiter.id != waiter.id,
-        notAssigned: !table.assignedWaiter }" (click)="toggleAssigment(table)">
+      <div class="tableNumber" [ngClass]="{assignedToUser: table.assignedToMe, 
+        assignedToAnother: table.unavailabe,
+        notAssigned: !table.assignedToMe && !table.unavailabe }" (click)="toggleAssigment(table)">
         <span *ngIf="table.numberToShow">
           {{table.numberToShow}}
         </span>
         <span *ngIf="!table.numberToShow">
           {{table.numberId}}
         </span>
+        <ion-badge *ngIf="table.unavailabe">
+          {{table.waiter}}
+        </ion-badge>
       </div>
     </div>
   </div>

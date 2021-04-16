@@ -627,5 +627,34 @@ export class CommonCodeProvider {
       })
     })
   }
+  
+  generateTimeArray(start, end, book) {
+    let arrayToReturn = [];
+    if (book) {
+      arrayToReturn.push("(Dejar Vacío)")
+    }
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
+    let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
+    while (momentEnd >= momentStart) {
+      arrayToReturn.push(momentStart.format('HH:mm'));
+      momentStart.add(15, 'minutes');
+    }
+    return arrayToReturn;
+  }
+
+  sortWaiterDays(waiter){
+    if(waiter.waiterShiftsDays){
+      waiter.waiterShiftsDays = waiter.waiterShiftsDays.sort((a,b)=>{
+        if (a.day < b.day) { return -1 }
+        if (a.day > b.day) { return 1 }
+        return 0;
+      })
+    }
+  }
+
+  throwSystemError(msg){
+    throw {systemError:true, msg:msg};
+  }
 }
 

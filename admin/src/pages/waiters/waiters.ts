@@ -77,13 +77,13 @@ export class WaitersPage {
     btn.addEventListener("click", async (e: Event) => {
       Swal.close();
       this.loadingProvider.present("eliminando...");
-      if (waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length) {
-        let store = this.storeProvider.getCurrent();
-        for (let t of store.tables) {
-          if (t.assignedWaiter && t.assignedWaiter.id == waiter.id) t.assignedWaiter = null;
-        }
-        await this.storeProvider.updateTables(store);
-      }
+      // if (waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length) {
+      //   let store = this.storeProvider.getCurrent();
+      //   for (let t of store.tables) {
+      //     if (t.assignedWaiter && t.assignedWaiter.id == waiter.id) t.assignedWaiter = null;
+      //   }
+      //   await this.storeProvider.updateTables(store);
+      // }
       this.userProvider.deleteUser(waiter.email).then(async () => {
         await this.userProvider.delete(waiter);
         this.loadingProvider.dismiss();

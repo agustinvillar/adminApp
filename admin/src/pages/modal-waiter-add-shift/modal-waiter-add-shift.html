@@ -1,0 +1,45 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Turno para</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="saveChanges()">
+        guardar
+      </button>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <ion-item *ngIf="!isAdding">
+  </ion-item>
+  <ion-item *ngIf="isAdding">
+    <ion-label stacked>Día</ion-label>
+    <ion-select okText="Ok" multiple=" false" cancelText="Salir" [(ngModel)]="selectedDay">
+      <ion-option *ngFor="let day of daysOfWeek" [value]="{number:day.number, name:day.name}" selected-text="day.name">
+        {{day.name}}
+      </ion-option>
+    </ion-select>
+  </ion-item>
+  <ion-item>
+    <ion-label stacked>Hora inicio:</ion-label>
+    <ion-select [(ngModel)]="shift.timeStart" multiple=" false" okText="Ok" cancelText="Cancelar">
+      <ion-option *ngFor="let hour of timeArray" [value]="hour" selected-text="hour">
+        {{hour}}
+      </ion-option>
+    </ion-select>
+  </ion-item>
+  <ion-item>
+    <ion-label stacked>Hora fin: </ion-label>
+    <ion-select [(ngModel)]="shift.timeEnd" multiple="false" okText="Ok" cancelText="Cancelar">
+      <ion-option *ngFor="let hour of timeArray" [value]="hour" selected-text="hour">
+        {{hour}}
+      </ion-option>
+    </ion-select>
+  </ion-item>
+</ion-content>

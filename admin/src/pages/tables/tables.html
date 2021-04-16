@@ -25,9 +25,6 @@
             <div class="align-bottom">
               <h6 *ngIf="table.numberToShow" ion-text color="white">Mesa {{ table.numberToShow }}</h6>
               <h6 *ngIf="!table.numberToShow" ion-text color="white">Mesa {{ table.numberId }}</h6>
-              <ion-badge *ngIf="table.assignedWaiter">
-                {{ table.assignedWaiter.name }}
-              </ion-badge>
             </div>
             <div style="position:absolute; top:0px; right:0px; "
               (click)="presentPopover($event, table);$event.stopPropagation()">
@@ -47,26 +44,77 @@
   </div>
 
   <div *ngIf="tableFilter == filters.waiters" class="waiterTables">
-    <ion-item *ngFor="let waiter of waiters">
-      <ion-row>
-        <ion-col>
-          {{ waiter.name }}
-        </ion-col>
-        <ion-col>
-          <span *ngIf="waiter.assignedTables">
-            <span *ngFor="let table of waiter.assignedTables">
-              <span *ngIf="table.numberToShow">{{table.numberToShow}}, </span>
-              <span *ngIf="!table.numberToShow">{{table.numberId}}, </span>
-            </span>
-          </span>
-          <span *ngIf="!waiter.assignedTables || !waiter.assignedTables.length"> No tiene mesas aún</span>
-        </ion-col>
-        <ion-col>
-          <button ion-button color="danger" (click)="assignTables(waiter)">
-            Asignar
+    <ion-row>
+      <ion-col>
+        <h3 *ngIf="!selectedWaiter" stacked> Seleccione un mozo para ver sus turnos</h3>
+        <h3 *ngIf="selectedWaiter" stacked> Viendo turnos de {{selectedWaiter.name}}</h3>
+        <ion-select class="waiter-select" okText="Ok" multiple=" false" cancelText="Salir" 
+        [(ngModel)]="selectedWaiter" (ionChange)="sortDays()">
+          <ion-option *ngFor="let waiter of waiters" [value]="waiter" selected-text="selectedWaiter.name">
+            {{waiter.name}}
+          </ion-option>
+        </ion-select>
+      </ion-col>
+      <ion-col>
+
+        <ion-item>
+          <ion-label>Asignacion automatica a mesas:
+            <span *ngIf="store.automaticTableAssignment">Habilitada</span>
+            <span *ngIf="!store.automaticTableAssignment">Deshabilitada</span>
+          </ion-label>
+          <ion-toggle [(ngModel)]="store.automaticTableAssignment"></ion-toggle>
+        </ion-item>
+      </ion-col>
+    </ion-row>
+
+
+
+
+    <ion-row *ngIf="selectedWaiter" class="waiter-shifts">
+      <ion-item *ngFor="let day of selectedWaiter.waiterShiftsDays">
+        <h1>{{day.dayName}}</h1>
+        <div *ngIf="day">
+          <ion-row *ngFor="let shift of day.shifts" class="day-shifts">
+            <ion-col>
+              {{shift.timeStart}} - {{shift.timeEnd}}
+            </ion-col>
+            <ion-col>
+              <span *ngFor="let table of shift.tables">
+                {{table.numberToShow}},
+              </span>
+              <span *ngIf="!shift.tables.length">
+                No hay mesas aun
+              </span>
+            </ion-col>
+            <ion-col>
+              <button ion-button color="danger" (click)="assignTables(shift, day)">
+                Asignar mesas
+              </button>
+            </ion-col>
+            <ion-col>
+              <button ion-button color="danger" (click)="editShift(shift,day)">
+                Editar turno
+              </button>
+            </ion-col>
+            <ion-col>
+              <button ion-button color="danger" (click)="deleteShift(shift, day);$event.stopPropagation()">
+                <ion-icon name="trash" item-start>
+                </ion-icon>
+              </button>
+            </ion-col>
+          </ion-row>
+        </div>
+        <ion-row>
+          <button ion-button color="secondary" (click)="addShift(day)">
+            + turno para el {{day.dayName}}
           </button>
-        </ion-col>
-      </ion-row>
-    </ion-item>
+        </ion-row>
+      </ion-item>
+    </ion-row>
+    <ion-row *ngIf="selectedWaiter && (!selectedWaiter.waiterShiftsDays || selectedWaiter.waiterShiftsDays.length<7)">
+      <button ion-button block outline color="primary" (click)="addDay()">
+        Agregar día
+      </button>
+    </ion-row>
   </div>
 </ion-content>
