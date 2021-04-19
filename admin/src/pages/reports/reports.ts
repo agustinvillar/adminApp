@@ -55,21 +55,25 @@ export class ReportsPage {
     this.store = navParams.get('store');
   }
 
-  async getReport(reportQty) {
+  async getReport() {
     this.loadingProvider.present('cargando...');
     switch (this.reportType) {
       case "consumos": {
         //consumos
         this.waitersTables = [];
-        this.consumptions = await this.filterByPeriod();
-        this.consumptions = this.consumptions.sort((a,b)=>{
-          if(a.orderDate < b.orderDate)
+        if (!this.desde && !this.hasta)
+          this.consumptions = await this.filterByPeriod();
+        else
+          this.consumptions = await this.filterByDates(this.reportType);
+        this.consumptions = this.consumptions.sort((a, b) => {
+          if (a.orderDate < b.orderDate)
             return 1;
-          if(a.orderDate > b.orderDate)
+          if (a.orderDate > b.orderDate)
             return -1;
           return 0;
-        })
-        console.log(this.consumptions);
+        });
+        if (this.reportQty != -1 && this.consumptions.length > this.reportQty)
+          this.consumptions = this.consumptions.slice(0, this.reportQty);
         this.dataSourceConsumptions = new MatTableDataSource(this.consumptions);
         this.loadingProvider.dismiss();
         break;
@@ -86,11 +90,9 @@ export class ReportsPage {
         this.consumptions = [];
         if (this.waiterReportType == 0) {
           if (this.waiter) {
-            tables = await this.filterByDates();
-            if (reportQty != -1) {
-              if (tables.length > reportQty)
-                tables.length = reportQty;
-            }
+            tables = await this.filterByDates(this.reportType);
+            if (this.reportQty != -1 && tables.length > this.reportQty)
+              tables = tables.slice(0, this.reportQty);
             this.createListTablesFromWaiter(tables);
           } else {
             swal({
@@ -101,6 +103,8 @@ export class ReportsPage {
           }
         } else if (this.waiterReportType == 1) {
           let tables = await this.filterByPeriod();
+          if (this.reportQty != -1 && tables.length > this.reportQty)
+            tables = tables.slice(0, this.reportQty);
           tables = tables.filter(t => t.waiter)
           this.createListTableForTips(tables);
         }
@@ -112,16 +116,21 @@ export class ReportsPage {
     this.isReportLoaded = true;
   }
 
-  async filterByDates() {
-    let tables = [];
-    if (!this.desde && !this.hasta)
-      tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id);
+  async filterByDates(type) {
+    let data = [];
+    if (!this.desde && !this.hasta) {
+      if (type == 'personal')
+        data = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id, null, null);
+    }
     else {
       let from = this.desde.format('YYYY-MM-DD HH:mm');
       let to = this.hasta.add(23.99, 'hours').format('YYYY-MM-DD HH:mm')
-      tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id, from, to);
+      if (type == 'personal')
+        data = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id, from, to);
+      else
+        data = await this.orderProvider.getAllOrders(from, to);
     }
-    return tables;
+    return data;
   }
 
   private createListTableForTips(tables) {
@@ -148,9 +157,9 @@ export class ReportsPage {
 
   private async filterByPeriod() {
     let data = null;
-    let startDay = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+    let startDay = moment(moment.now()).format('YYYY-MM-DD' + ' 00:00');
     let startMonth = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
-    let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+    let end = moment(startDay).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
     if (this.typeReportFilter == 0)
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startDay, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startDay, end) : null);
@@ -192,7 +201,7 @@ export class ReportsPage {
       } else {
         this.listOfWaiters = waiters;
         this.waiter = this.listOfWaiters[0];
-        this.getReport(this.reportQty);
+        this.getReport();
       }
     } else {
     }
@@ -240,35 +249,34 @@ export class ReportsPage {
   }
 
   generatePDF() {
-    
-      let columns = [];
-      let rows = [];
-      let documentName;
-      let doc;
-      switch (this.reportType) {
-        case "consumos": {
-          if(this.consumptions && this.consumptions.length > 0){
-            ({ documentName, doc, columns } = this.createConsumptionsPDF(columns, rows));
-            if(columns && columns.length != 0 && rows && rows.length != 0 && documentName != ''){
-              doc.autoTable(columns, rows);
-              doc.save(documentName);
-            }
+    let columns = [];
+    let rows = [];
+    let documentName;
+    let doc;
+    switch (this.reportType) {
+      case "consumos": {
+        if (this.consumptions && this.consumptions.length > 0) {
+          ({ documentName, doc, columns } = this.createConsumptionsPDF(columns, rows));
+          if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
+            doc.autoTable(columns, rows);
+            doc.save(documentName);
           }
-          else {
-            swal({
-              title: 'Error',
-              titleText: 'No hay datos',
-              type: 'error'
-            });
-          }
-          break;
         }
-        case "stock": {
-          //stock
-          break;
+        else {
+          swal({
+            title: 'Error',
+            titleText: 'No hay datos',
+            type: 'error'
+          });
         }
-        case "personal": {
-          if (this.waitersTables && this.waitersTables.length > 0) {
+        break;
+      }
+      case "stock": {
+        //stock
+        break;
+      }
+      case "personal": {
+        if (this.waitersTables && this.waitersTables.length > 0) {
           ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
 
           if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
@@ -335,7 +343,7 @@ export class ReportsPage {
     return { documentName, doc, columns };
   }
 
-  private createConsumptionsPDF(columns: any[], rows: any[]){
+  private createConsumptionsPDF(columns: any[], rows: any[]) {
     let doc = new jsPDF('p', 'pt');
     let documentName = 'Consumos.pdf'
     columns = this.createTableForConsumptions(columns, rows);
@@ -414,7 +422,7 @@ export class ReportsPage {
     return columns;
   }
 
-  private createTableForConsumptions(columns: any[], rows: any[]){
+  private createTableForConsumptions(columns: any[], rows: any[]) {
     columns = [
       {
         title: "Tipo",
@@ -434,7 +442,7 @@ export class ReportsPage {
       }
     ];
 
-    this.consumptions.forEach(element=>{
+    this.consumptions.forEach(element => {
       rows.push({
         "type": element.orderType,
         "status": element.status,
@@ -476,6 +484,7 @@ export class ReportsPage {
       }
     ];
     for (let i = 0; i < this.listOfWaiters.length; i++) {
+      totalPropina = 0;
       const waiter = this.listOfWaiters[i];
       if (!addedWaiter.find(w => { return w.id == waiter.id })) {
         addedWaiter.push(waiter);
@@ -489,13 +498,13 @@ export class ReportsPage {
         });
       }
       if (this.typeReportFilter == 0) {
-        let start = moment(moment.now()).format('YYYY-MM-DD HH:mm');
-        let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+        let start = moment(moment.now()).format('YYYY-MM-DD' + ' 00:00');
+        let end = moment(start).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
         waiterMovements = await this.tableProvider.getTableMovementsFromWaiter(waiter.id, start, end);
       }
       else if (this.typeReportFilter == 1) {
-        let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD HH:mm');
-        let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+        let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD' + ' 00:00');
+        let end = moment(moment(moment.now()).format('YYYY-MM-DD' + ' 00:00')).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
         waiterMovements = await this.tableProvider.getTableMovementsFromWaiter(waiter.id, start, end);
       }
       else {
@@ -594,7 +603,7 @@ export class ReportsPage {
   async showTableMovements(tableNumber) {
     this.loadingProvider.present("Cargando movimientos");
     let tables = null;
-    tables = await this.filterByDates();
+    tables = await this.filterByDates(this.reportType);
     tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
     this.showTableDetail(tables, tableNumber);
     this.loadingProvider.dismiss();
