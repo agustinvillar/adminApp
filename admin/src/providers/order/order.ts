@@ -393,7 +393,6 @@ export class OrderProvider {
     }).then(() => {
       order.status = status;
       this.updateTableOrders(order);
-      debugger;
       if (cancelMotive != null) {
         try {
           let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.system);
