@@ -9,6 +9,8 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import swal from 'sweetalert2';
 import printJS from 'print-js';
 import { MatTableDataSource } from '@angular/material';
+import { OrderProvider } from '../../providers/order/order';
+import { Order } from '../../models/order';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -36,35 +38,52 @@ export class ReportsPage {
   typeReportFilter = 0;
 
   waitersTables = [];
-
-  subsciptions = [];
+  consumptions: Order[] = [];
 
   isReportLoaded = false;
 
   dataSource: MatTableDataSource<any>;
+  dataSourceConsumptions: MatTableDataSource<Order>
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
+  displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider, public userProvider: UserProvider,
-    public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider) {
+  constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
+    public userProvider: UserProvider, public modalCtrl: ModalController, public viewCtrl: ViewController,
+    public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider,
+    public orderProvider: OrderProvider) {
     this.store = navParams.get('store');
   }
 
   async getReport(reportQty) {
+    this.loadingProvider.present('cargando...');
     switch (this.reportType) {
       case "consumos": {
         //consumos
         this.waitersTables = [];
+        this.consumptions = await this.filterByPeriod();
+        this.consumptions = this.consumptions.sort((a,b)=>{
+          if(a.orderDate < b.orderDate)
+            return 1;
+          if(a.orderDate > b.orderDate)
+            return -1;
+          return 0;
+        })
+        console.log(this.consumptions);
+        this.dataSourceConsumptions = new MatTableDataSource(this.consumptions);
+        this.loadingProvider.dismiss();
         break;
       }
       case "stock": {
-        //stock
+        //esperando endpoint
+        this.consumptions = [];
         this.waitersTables = [];
         break;
       }
       case "personal": {
         let tables = null;
         this.waitersTables = [];
+        this.consumptions = [];
         if (this.waiterReportType == 0) {
           if (this.waiter) {
             tables = await this.filterByDates();
@@ -85,15 +104,16 @@ export class ReportsPage {
           tables = tables.filter(t => t.waiter)
           this.createListTableForTips(tables);
         }
+        this.dataSource = new MatTableDataSource(this.waitersTables);
+        this.loadingProvider.dismiss();
         break;
       }
     }
-    this.dataSource = new MatTableDataSource(this.waitersTables);
     this.isReportLoaded = true;
   }
 
   async filterByDates() {
-    let tables = null;
+    let tables = [];
     if (!this.desde && !this.hasta)
       tables = await this.tableProvider.getTableMovementsFromWaiter(this.waiter.id);
     else {
@@ -127,20 +147,20 @@ export class ReportsPage {
   }
 
   private async filterByPeriod() {
-    let tables = null;
-    if (this.typeReportFilter == 0) {
-      let start = moment(moment.now()).format('YYYY-MM-DD HH:mm');
-      let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm')
-      tables = await this.tableProvider.getAllTableMovements(start, end);
-    }
-    else if (this.typeReportFilter == 1) {
-      let start = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
-      let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
-      tables = await this.tableProvider.getAllTableMovements(start, end);
-    }
+    let data = null;
+    let startDay = moment(moment.now()).format('YYYY-MM-DD HH:mm');
+    let startMonth = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
+    let end = moment(moment.now()).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
+    if (this.typeReportFilter == 0)
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startDay, end) :
+        (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startDay, end) : null);
+    else if (this.typeReportFilter == 1)
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startMonth, end) :
+        (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startMonth, end) : null);
     else
-      tables = await this.tableProvider.getAllTableMovements();
-    return tables;
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements() :
+        (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders() : null);
+    return data;
   }
 
   private createListTablesFromWaiter(tables) {
@@ -220,12 +240,27 @@ export class ReportsPage {
   }
 
   generatePDF() {
-    if (this.waitersTables && this.waitersTables.length > 0) {
-      var columns = [];
-      var rows = [];
+    
+      let columns = [];
+      let rows = [];
+      let documentName;
+      let doc;
       switch (this.reportType) {
         case "consumos": {
-          //consumos
+          if(this.consumptions && this.consumptions.length > 0){
+            ({ documentName, doc, columns } = this.createConsumptionsPDF(columns, rows));
+            if(columns && columns.length != 0 && rows && rows.length != 0 && documentName != ''){
+              doc.autoTable(columns, rows);
+              doc.save(documentName);
+            }
+          }
+          else {
+            swal({
+              title: 'Error',
+              titleText: 'No hay datos',
+              type: 'error'
+            });
+          }
           break;
         }
         case "stock": {
@@ -233,8 +268,7 @@ export class ReportsPage {
           break;
         }
         case "personal": {
-          let documentName;
-          var doc;
+          if (this.waitersTables && this.waitersTables.length > 0) {
           ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
 
           if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
@@ -242,13 +276,14 @@ export class ReportsPage {
             doc.save(documentName);
           }
         }
+        else {
+          swal({
+            title: 'Error',
+            titleText: 'No hay datos',
+            type: 'error'
+          });
+        }
       }
-    } else {
-      swal({
-        title: 'Error',
-        titleText: 'No hay datos',
-        type: 'error'
-      });
     }
   }
 
@@ -297,6 +332,14 @@ export class ReportsPage {
         type: 'error'
       });
     }
+    return { documentName, doc, columns };
+  }
+
+  private createConsumptionsPDF(columns: any[], rows: any[]){
+    let doc = new jsPDF('p', 'pt');
+    let documentName = 'Consumos.pdf'
+    columns = this.createTableForConsumptions(columns, rows);
+
     return { documentName, doc, columns };
   }
 
@@ -366,6 +409,37 @@ export class ReportsPage {
         "tip": "$" + element.tip,
         "occurrences": element.occurrences,
         "tipPercentage": element.tipPercentage
+      });
+    });
+    return columns;
+  }
+
+  private createTableForConsumptions(columns: any[], rows: any[]){
+    columns = [
+      {
+        title: "Tipo",
+        dataKey: "type"
+      },
+      {
+        title: "Estado",
+        dataKey: "status"
+      },
+      {
+        title: "Pago Total",
+        dataKey: "totalPay"
+      },
+      {
+        title: "Fecha",
+        dataKey: "date"
+      }
+    ];
+
+    this.consumptions.forEach(element=>{
+      rows.push({
+        "type": element.orderType,
+        "status": element.status,
+        "totalPay": element.total,
+        "date": element.orderDate
       });
     });
     return columns;
@@ -487,12 +561,6 @@ export class ReportsPage {
         style: '.custom-h3 { color: red; }'
       });
     }
-  }
-
-  ionViewWillLeave() {
-    this.subsciptions.forEach(sub => {
-      sub.unsubscribe();
-    });
   }
 
   async showWaiterMovements(waiter) {

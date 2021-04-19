@@ -28,7 +28,6 @@
       </ion-select>
     </ion-item>
   </ion-col>
-
   <!--Reporte de mozos-->
   <ion-col *ngIf="reportType=='personal'">
     <ion-item>
@@ -47,7 +46,7 @@
       </ion-select>
     </ion-item>
   </ion-col>
-  <ion-col *ngIf="reportType=='personal' && waiterReportType==1">
+  <ion-col *ngIf="(reportType=='personal' && waiterReportType==1) || reportType == 'consumos'">
     <ion-item>
       <ion-label>Seleccione filtro</ion-label>
       <ion-select [(ngModel)]="typeReportFilter">
@@ -64,29 +63,33 @@
   <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
     <button ion-button (click)="openCalendar()">Seleccionar fecha</button>
     <button style=" margin-left: 3em;" ion-button (click)="eraseDate()">Borrar fecha</button>
-    
-    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))" style=" width: 25%">
+
+    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))"
+      style=" width: 25%">
       <ion-label>Fecha de inicio:</ion-label>
       <ion-label class="text-1xPrimary">{{selectedDate}}</ion-label>
     </ion-item>
-    
-    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))" style=" width: 25%">
+
+    <ion-item *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))"
+      style=" width: 25%">
       <ion-label>Fecha de fin:</ion-label>
       <ion-label class="text-1xPrimary">{{selectedDate2}}</ion-label>
     </ion-item>
-  
+
   </ion-col>
 
   <br>
   <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport(reportQty)">Mostrar Datos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
-  <button *ngIf="reportType!='pagos' && waiterReportType == 1" style="width: 25%;" ion-button (click)="generatePersonalMovementsPDF()">Generar PDF Total Movimientos</button>
+  <button *ngIf="reportType!='pagos' && waiterReportType == 1" style="width: 25%;" ion-button
+    (click)="generatePersonalMovementsPDF()">Generar PDF Total Movimientos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="print()">Imprimir</button>
 
-  <div class="table-container"  *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">
+  <div class="table-container"
+    *ngIf="reportType=='personal' && waiterReportType==0 && waitersTables && waitersTables.length > 0">
     <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
       [dataSource]="dataSource">
-  
+
       <ng-container matColumnDef="Number">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Nro de mesa</mat-header-cell>
         <mat-cell *matCellDef="let element" class="bold"> {{element.number}} </mat-cell>
@@ -109,23 +112,25 @@
 
       <ng-container matColumnDef="Movements">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
-        <mat-cell *matCellDef="let element"> 
+        <mat-cell *matCellDef="let element">
           <button ion-fab color="primary" (click)="showTableMovements(element.number)">
             <ion-icon name="add"></ion-icon>
-          </button> 
+          </button>
         </mat-cell>
       </ng-container>
-  
+
       <mat-header-row *matHeaderRowDef="displayedTableColumns"></mat-header-row>
       <mat-row *matRowDef="let row; columns: displayedTableColumns;"></mat-row>
-  
+
     </mat-table>
   </div>
 
-  <div class="table-container"  *ngIf="reportType=='personal' && waiterReportType==1 && waitersTables && waitersTables.length > 0">
+
+  <div class="table-container"
+    *ngIf="reportType=='personal' && waiterReportType==1 && waitersTables && waitersTables.length > 0">
     <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
       [dataSource]="dataSource">
-  
+
       <ng-container matColumnDef="Waiter">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Mozo</mat-header-cell>
         <mat-cell *matCellDef="let element" class="bold"> {{element.waiter}} </mat-cell>
@@ -148,25 +153,55 @@
 
       <ng-container matColumnDef="Movements">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
-        <mat-cell *matCellDef="let element"> 
+        <mat-cell *matCellDef="let element">
           <button ion-fab color="primary" (click)="showWaiterMovements(element.waiter)">
             <ion-icon name="add"></ion-icon>
-          </button> 
+          </button>
         </mat-cell>
       </ng-container>
-  
+
       <mat-header-row *matHeaderRowDef="displayedWaiterColumns"></mat-header-row>
       <mat-row *matRowDef="let row; columns: displayedWaiterColumns;"></mat-row>
-  
+
     </mat-table>
   </div>
 
   <ion-row>
-    <div *ngIf="(!waitersTables || waitersTables.length == 0) && isReportLoaded" class="center">
-      <img src="../assets/img/unavailabe_image.svg" class="not-found center"/>
+    <div *ngIf="(reportType == 'personal' && (!waitersTables || waitersTables.length == 0)) || (reportType == 'consumos' && (!consumptions || consumptions.length == 0)) && isReportLoaded" class="center">
+      <img src="../assets/img/unavailabe_image.svg" class="not-found center" />
       <div class="error-not-found center">No se han encontrado datos.
       </div>
     </div>
   </ion-row>
+
+  <div class="table-container" *ngIf="reportType=='consumos' && consumptions && consumptions.length > 0">
+    <mat-table
+      *ngIf="this.dataSourceConsumptions && this.dataSourceConsumptions.data && this.dataSourceConsumptions.data.length > 0"
+      #table [dataSource]="dataSourceConsumptions">
+      <ng-container matColumnDef="Type">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.orderType}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.status.toUpperCase()}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalPaid">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.total}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Date">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.orderDate}} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedConsumptionsColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedConsumptionsColumns;"></mat-row>
+
+    </mat-table>
+  </div>
 
 </ion-content>

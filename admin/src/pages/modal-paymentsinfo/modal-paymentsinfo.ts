@@ -37,19 +37,17 @@ export class ModalPaymentsinfoPage extends ModalPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public modalCtrl: ModalController, public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider) {
     super(viewCtrl, events)
-    loadingProvider.present("Cargando pagos...");
     this.getPayments(this.paymentQty);
   }
 
-  getPayments(paymentQty) {
-    this.generalProvider.getPaymentsList(paymentQty).then(ListOfPayments => {
-      let paymentList = ListOfPayments as Array<PaymentDto>
-      this.payments = paymentList;
-      this.fereshListOfPayments();
-      this.dataSource = new MatTableDataSource(this.filterPayments);
-      this.loadingProvider.dismiss()
-    }).catch(ex => {
-    })
+  async getPayments(paymentQty) {
+    this.loadingProvider.present('cargando...');
+    let ListOfPayments = await this.generalProvider.getPaymentsList(paymentQty);
+    let paymentList = ListOfPayments as Array<PaymentDto>
+    this.payments = paymentList;
+    this.refreshListOfPayments();
+    this.dataSource = new MatTableDataSource(this.filterPayments);
+    this.loadingProvider.dismiss();
   }
 
 
@@ -90,8 +88,7 @@ export class ModalPaymentsinfoPage extends ModalPage {
     this.selectedDate2 = null;
   }
 
-  fereshListOfPayments() {
-
+  refreshListOfPayments() {
     this.filterPayments = this.payments;
     if (this.status && this.status != 'Todo') {
       this.filterPayments = this.filterPayments.filter(p => p.StatusName.toUpperCase() == this.status.toUpperCase())
@@ -109,7 +106,6 @@ export class ModalPaymentsinfoPage extends ModalPage {
       this.filterPayments = this.filterPayments.filter(p => moment(p.DateCreated, 'DD-MM-YYYY') <= this.hasta
         && moment(p.DateCreated, 'DD-MM-YYYY') >= this.desde)
     }
-
     this.orderListOfPayments();
   }
 
