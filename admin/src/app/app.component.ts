@@ -234,7 +234,7 @@ export class MyApp {
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
           console.log("time now");
-       
+
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -306,8 +306,8 @@ export class MyApp {
             this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-            this.orderProvider.takeAwayOrdersSubject.subscribe(res =>{
-              this.takeAwayPendingOrders = res.filter(ta=>{return ta.status == Enums.orderStatus.Pendiente});
+            this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
+              this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
             })
             setInterval(() => {
               if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
@@ -424,7 +424,7 @@ export class MyApp {
   setAliveLogic() {
     this.generalProvider.getServerTime().then(serverTime => {
       let time = moment(serverTime).toISOString();
-      let formatTime =  moment(serverTime).format('YYYY-MM-DD');
+      let formatTime = moment(serverTime).format('YYYY-MM-DD');
       let arrayAlive = [];
       if (!this.isSuperUser && this.restaurant) {
         this.storeProvider.getAliveArray().subscribe((alive: any) => {
@@ -445,21 +445,23 @@ export class MyApp {
     });
   }
 
-
-
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
-    if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
-      this.openModal();
-      this.modalInProcess = true;
-      if (this.modal) {
-        this.modal.onDidDismiss((data) => {
+    let cashConfirmations = this.storeProvider.getCashConfirmations();
+    if (cashConfirmations && cashConfirmations.length) {
+      this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(cashConfirmations);
+      if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
+        this.openModal();
+        this.modalInProcess = true;
+        if (this.modal) {
+          this.modal.onDidDismiss((data) => {
+            this.modalInProcess = false;
+          });
+        } else {
           this.modalInProcess = false;
-        });
-      } else {
-        this.modalInProcess = false;
+        }
       }
     }
+
   }
 
   checkNewClosedTables() {
@@ -669,8 +671,7 @@ export class MyApp {
     }
   }
 
-  // logout
-  logout() {
+  logoutBtnClick(){
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
@@ -681,19 +682,24 @@ export class MyApp {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      let loader = this.loadingCtrl.create({
-        content: 'Cerrando sesión ...',
-      });
-      loader.present();
-      this.userProvider.logout().then(after => {
-        this.unsubscribeAll();
-        window.location.reload();
-      })
+      this.logout();
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
       Swal.close();
-    })
+    });
+  }
+
+  // logout
+  logout() {
+    let loader = this.loadingCtrl.create({
+      content: 'Cerrando sesión ...',
+    });
+    loader.present();
+    this.userProvider.logout().then(after => {
+      this.unsubscribeAll();
+      window.location.reload();
+    });
   }
 
   turnSound(value) {

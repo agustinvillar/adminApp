@@ -8,7 +8,7 @@
   <ion-grid>
     <ion-row>
       <ion-col *ngFor="let customCategory of customCategories" col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-        (press)="showOptions(customCategory)" (click)="viewCat(customCategory)"  [ngStyle]="{ 'background-image':!customCategory.fileName?'none':'url(../'+ path + customCategory.fileName +')' }">
+        (press)="showOptions(customCategory)" (click)="viewCat(customCategory)" [ngStyle]="{ 'background-image':!customCategory.fileName?'url(../'+  path + DEFAULT_CUSTOM_CATEGORY_IMG +')':'url(../'+ path + customCategory.fileName +')' }">
         <div class="bg">
           <div class="align-bottom">
             <ion-badge *ngIf="customCategory.isActive === false" color="light">Inactivo</ion-badge>
