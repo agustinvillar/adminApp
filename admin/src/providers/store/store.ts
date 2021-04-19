@@ -198,6 +198,12 @@ export class StoreProvider {
     });
   }
 
+  updateAutomaticTableAssignment(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      automaticTableAssignment: store.automaticTableAssignment,
+    });
+  }
+
   getGrantedGift(famId) {
     let gift;
     const db = firebase.firestore();
@@ -799,7 +805,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
@@ -823,7 +829,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });

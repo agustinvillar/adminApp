@@ -62,7 +62,7 @@
             <span *ngIf="store.automaticTableAssignment">Habilitada</span>
             <span *ngIf="!store.automaticTableAssignment">Deshabilitada</span>
           </ion-label>
-          <ion-toggle [(ngModel)]="store.automaticTableAssignment"></ion-toggle>
+          <ion-toggle [(ngModel)]="store.automaticTableAssignment" (ionChange)="saveAutomaticTableConfig()"></ion-toggle>
         </ion-item>
       </ion-col>
     </ion-row>
