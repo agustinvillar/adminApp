@@ -138,11 +138,11 @@ export class OrderPage {
         }
         catch (err) {
           swal({
-            title: msg.ERROR_CANT_CONFIRM_ORDER,
+            title: msg.ERROR_CANT_PROCESS_PAYMENT,
             html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
             type: 'error'
           });
-          await this.orderProvider.updateStatus(taOrder, taOrder.status, inc, taOrder.userId, false)
+          await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado ,inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system)
           this.events.publish('statusFinished')
         }
       }
@@ -406,11 +406,11 @@ export class OrderPage {
                   })
                 }).catch(() => {
                   swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
+                    title: msg.ERROR_CANT_PROCESS_PAYMENT,
                     html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                     type: 'error'
                   });
-                  this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
@@ -435,15 +435,15 @@ export class OrderPage {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
-              })
+              }); 
             }).catch(() => {
-              this.revertOnSource(value, inc, userId, loader);
               swal({
-                title: msg.ERROR_CANT_CONFIRM_ORDER,
+                title: msg.ERROR_CANT_PROCESS_PAYMENT,
                 html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                 type: 'error'
               });
-              this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system).then(res => {
+                this.finishSucces(loader);
                 this.events.publish('statusFinished')
               })
             });

@@ -22,6 +22,7 @@ import { OrderFamily } from '../../models/orderFamily';
 import { PaymentProvider } from '../payment/payment';
 import { orderType } from '../../app/enums';
 import { TableProvider } from '../table/table';
+import * as Enums from '../../app/enums';
 const FOUR_HOURS = 4;
 
 @Injectable()
@@ -41,7 +42,7 @@ export class OrderProvider {
 
   constructor(
     public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, 
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
     public paymentProvider: PaymentProvider, public tableProvider: TableProvider
   ) { }
@@ -291,7 +292,7 @@ export class OrderProvider {
     if (this.bookingOrderSubscription) this.bookingOrderSubscription.unsubscribe();
   }
 
-  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string) {
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string, paymentFailed?: boolean) {
     let text;
     let qty;
     let moreItems;
@@ -317,8 +318,13 @@ export class OrderProvider {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su orden fue cancelada"
-        text += " fue cancelada por el restaurante.";
+        if (paymentFailed) {
+          title = "Pago rechazado por la financiera"
+          text += "ha sido cancelada"
+        } else {
+          title = "Su orden fue cancelada"
+          text += " fue cancelada por el restaurante.";
+        }
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
@@ -339,7 +345,7 @@ export class OrderProvider {
       updatedAt: incremental,
     }).then(() => {
       order.status = status;
-      this.updateTableOrders(order);      
+      this.updateTableOrders(order);
       if (notify) {
         try {
           let res = this.textByStatus(order, status);
@@ -387,9 +393,10 @@ export class OrderProvider {
     }).then(() => {
       order.status = status;
       this.updateTableOrders(order);
+      debugger;
       if (cancelMotive != null) {
         try {
-          let res = this.textByStatus(order, status);
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.system);
           this.pushProvider.sendPush(res.title, res.text, userId);
           this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
         } catch (error) {
@@ -421,11 +428,11 @@ export class OrderProvider {
   }
 
   async add(data: {
-    item: CartItem, 
-    tableOpeningFamilyId: string, 
-    tableOpening: TableOpening, 
-    incremental: any, 
-    store: Store, 
+    item: CartItem,
+    tableOpeningFamilyId: string,
+    tableOpening: TableOpening,
+    incremental: any,
+    store: Store,
     orderNum: any
   }) {
     try {
@@ -435,7 +442,7 @@ export class OrderProvider {
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpening.id,
-        items: [ data.item ],
+        items: [data.item],
         takeAwayHour: "Resto",
         orderType: orderType.Mesa,
         bookingId: "0",
@@ -454,9 +461,9 @@ export class OrderProvider {
         }
       };
       await this.afs.collection<Order>('orders').add(order);
-      this.updateTableOrders(order);     
+      this.updateTableOrders(order);
       return Promise.resolve(order);
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.tableOpeningFamilyId,
@@ -467,19 +474,19 @@ export class OrderProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      throw(e);
+      throw (e);
     }
   }
 
   async addOrderFamily(data: {
-    items: Array<CartItem>, 
+    items: Array<CartItem>,
     tableOpening: TableOpening,
-    tableOpeningFamilyId: string, 
+    tableOpeningFamilyId: string,
     store: Store,
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date);      
+      const now = moment(data.increDate.Date);
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -515,7 +522,7 @@ export class OrderProvider {
   async updateTableOrders(order: Order) {
     if (order.tableOpeningFamilyId) {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
-      this.tableProvider.updateOrdersTransaction(order, allTableOrders);    
+      this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
   }
 }
