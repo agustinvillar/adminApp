@@ -1,6 +1,28 @@
 page-tables {
-    .mailIcon{
-        margin-top: -2em;
-        color: white;
+  .mailIcon {
+    margin-top: -2em;
+    color: white;
+  }
+
+  .waiterTables {
+    width: 100%;
+
+    table {
+      width: 100%;
+
+      thead {
+        width: 100%;
       }
+
+      tbody {
+        width: 100%;
+
+        tr {
+          min-width: 30%;
+          padding: 10px;
+        }
+      }
+
+    }
+  }
 }

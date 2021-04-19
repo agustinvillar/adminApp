@@ -450,7 +450,7 @@ export class StoreProvider {
   }
 
   updateTables(store) {
-    this.afs.doc('stores/' + store.id).update({
+    return this.afs.doc('stores/' + store.id).update({
       tables: store.tables,
     })
   }

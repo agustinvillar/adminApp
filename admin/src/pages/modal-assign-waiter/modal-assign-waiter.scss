@@ -1,0 +1,24 @@
+page-modal-assign-waiter {
+
+    .tableNumber{
+        padding: 5%;
+        margin: 6px;
+        float: left;
+        font-size: 2rem;
+        border-radius: 10px;
+    }
+
+    .notAssigned{
+        color: white;
+        background-color: color($colors, secondary);
+    }
+    .assignedToUser{
+        color: white;
+        background-color: orangered;
+    }
+    .assignedToAnother{
+        color: white;
+        background-color: darkgray;
+    }
+
+}
