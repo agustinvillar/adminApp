@@ -26,9 +26,6 @@ export class TablepopoverPage {
       duration: 2000,
     });
     this.loading.present();
-    if(this.table.assignedWaiter){
-      await this.userProvider.removeTable(this.table.assignedWaiter,this.table); 
-    }
     this.storeProvider.removeTable(this.table).then(res => {
       this.tables = this.storeProvider.getTables();
       this.viewCtrl.dismiss();
