@@ -66,8 +66,8 @@ export class ModalAssignWaiterPage {
             if (dayOfWeek.day == this.dayToCheck.day) {
               for (let shift of dayOfWeek.shifts) {
                 if (shift.tables && shift.tables.length &&
-                  ((shift.timeStart <= this.shift.timeEnd && shift.timeEnd >= this.shift.timeEnd) ||
-                    (this.shift.timeStart <= shift.timeEnd && this.shift.timeEnd >= shift.timeEnd))) {
+                  ((shift.timeStart < this.shift.timeEnd && shift.timeEnd > this.shift.timeEnd) ||
+                    (this.shift.timeStart < shift.timeEnd && this.shift.timeEnd > shift.timeEnd))) {
                   for (let table of shift.tables) {
                     let tableToModify = this.tables.find(t => {
                       return t.numberId == table.numberId

@@ -113,8 +113,8 @@ export class ModalWaiterAddShiftPage {
     if (this.shift.timeEnd <= this.shift.timeStart) this.commonProvider.throwSystemError(error.ERROR_WRONG_TIME_ORDER);
     if (this.waiterDayOfWeek && this.waiterDayOfWeek.shifts.length) {
       for (let shift of this.waiterDayOfWeek.shifts) {
-        if (shift.id != this.shift.id && ((shift.timeEnd <= this.shift.timeEnd && shift.timeEnd >= this.shift.timeStart) ||
-          (shift.timeStart <= this.shift.timeEnd && shift.timeStart >= this.shift.timeStart))) {
+        if (shift.id != this.shift.id && ((shift.timeEnd < this.shift.timeEnd && shift.timeEnd > this.shift.timeStart) ||
+          (shift.timeStart < this.shift.timeEnd && shift.timeStart > this.shift.timeStart))) {
           this.commonProvider.throwSystemError(error.ERROR_SHIFT_CONFLICT + shift.timeStart + ' - ' + shift.timeEnd);
         }
       }
@@ -129,8 +129,8 @@ export class ModalWaiterAddShiftPage {
           if (dayOfWeek.day == this.waiterDayOfWeek.day && dayOfWeek.shifts) {
             for (let shift of dayOfWeek.shifts) {
               if (shift.tables && shift.tables.length &&
-                ((shift.timeStart <= this.shift.timeEnd && shift.timeEnd >= this.shift.timeEnd) ||
-                  (this.shift.timeStart <= shift.timeEnd && this.shift.timeEnd >= shift.timeEnd))) {
+                ((shift.timeStart < this.shift.timeEnd && shift.timeEnd > this.shift.timeEnd) ||
+                  (this.shift.timeStart < shift.timeEnd && this.shift.timeEnd > shift.timeEnd))) {
                 for (let table of shift.tables) {
                   if (this.shift.tables.find(t => {
                     return t.numberId == table.numberId
