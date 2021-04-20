@@ -158,7 +158,7 @@ export class GiftsPage {
       currentHalfOfMonth = moment(currentYear + '-' + currentMonth + '-' + 15, 'YYYY-MM-DD');
       currentStartOfMonth = currentHalfOfMonth.clone().startOf('month');
       currentEndOfMonth = currentHalfOfMonth.clone().endOf("month");
-      if (isFirstQuarter && nowMoment >= currentStartOfMonth) {
+      if (isFirstQuarter && nowMoment >= currentStartOfMonth && giftLastDate>currentStartOfMonth) {
         lastQuarterInfo = this.getLastQuarterInfo(gift, currentMonth, currentYear, true);
         currentInterval = {
           from: currentStartOfMonth.format("YYYY-MM-DD"),
