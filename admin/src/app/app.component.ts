@@ -58,6 +58,7 @@ import { TableOpening } from '../models/tableOpening';
 import { Print } from '../models/print';
 
 import * as Enums from '../app/enums';
+import { GiftsPage } from '../pages/gifts/gifts';
 
 declare var html2canvas: any;
 // end import pages
@@ -198,6 +199,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: MenuCreationPage
+  };
+  public pageSubGifts= {
+    title: 'Regalos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: GiftsPage
   };
 
   public pages = [];
@@ -761,6 +768,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;
@@ -830,6 +838,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;

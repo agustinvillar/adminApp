@@ -145,6 +145,9 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
+import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 
 
 // export const firebaseConfig = {
@@ -239,6 +242,8 @@ export const firebaseConfig = {
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
     ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
     /* import pages */
   ],
   imports: [
@@ -353,6 +358,8 @@ export const firebaseConfig = {
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
     ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
     /* import pages */
   ],
   providers: [
@@ -396,6 +403,7 @@ export const firebaseConfig = {
     ApiStoreProvider,
     SRIntegrationProvider,
     AuditProvider,
+    GiftedProductsProvider,
     /* import services */
   ]
 })
