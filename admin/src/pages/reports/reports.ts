@@ -11,6 +11,7 @@ import printJS from 'print-js';
 import { MatTableDataSource } from '@angular/material';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
+import { orderType } from '../../app/enums';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -47,6 +48,7 @@ export class ReportsPage {
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
+  consumptionType: string;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public userProvider: UserProvider, public modalCtrl: ModalController, public viewCtrl: ViewController,
@@ -65,6 +67,7 @@ export class ReportsPage {
           this.consumptions = await this.filterByPeriod();
         else
           this.consumptions = await this.filterByDates(this.reportType);
+        this.consumptions = this.filterByConsumptionType(this.consumptions);
         this.consumptions = this.consumptions.sort((a, b) => {
           if (a.orderDate < b.orderDate)
             return 1;
@@ -169,6 +172,12 @@ export class ReportsPage {
     else
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements() :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders() : null);
+    return data;
+  }
+
+  private filterByConsumptionType(data: Order[]){
+    if(this.consumptionType)
+      data = data.filter(d=> {return d.orderType == this.consumptionType})
     return data;
   }
 
@@ -380,11 +389,12 @@ export class ReportsPage {
     ];
 
     this.waitersTables.forEach(element => {
+      let tip = element.tip.toFixed(2)
       rows.push({
         "number": element.number,
         "occurrences": element.occurrences,
         "totalPaid": element.totalPaid,
-        "tip": element.tip
+        "tip": element.tip.toFixed(2)
       });
     });
     return columns;
@@ -410,15 +420,16 @@ export class ReportsPage {
       },
 
     ];
-
-    this.waitersTables.forEach(element => {
+    for (let i = 0; i < this.waitersTables.length; i++) {
+      const element = this.waitersTables[i];
+      let tip = Number(element.tip).toFixed(2);
       rows.push({
         "waiter": element.waiter,
-        "tip": "$" + element.tip,
+        "tip": "$" + tip,
         "occurrences": element.occurrences,
         "tipPercentage": element.tipPercentage
       });
-    });
+    }
     return columns;
   }
 
@@ -520,7 +531,7 @@ export class ReportsPage {
           "waiter": "-",
           "table": movement.tableNumberToShow,
           "consumption": movement.totalPaidByClient,
-          "tipTable": movement.propina,
+          "tipTable": movement.propina.toFixed(2),
           "date": movement.openedAt,
           "total": "-"
         })
@@ -531,7 +542,7 @@ export class ReportsPage {
         "consumption": "-",
         "tipTable": "-",
         "date": "-",
-        "total": totalPropina
+        "total": totalPropina.toFixed(2)
       })
     }
     return columns;
@@ -542,7 +553,10 @@ export class ReportsPage {
     var rows = [];
     let documentName = '';
     var doc;
-    ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
+    if(this.reportType == 'personal')
+      ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
+    else if(this.reportType == 'consumos')
+      ({ documentName, doc, columns } = this.createConsumptionsPDF(columns, rows));
     if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
       var jsonRows = JSON.parse(JSON.stringify(rows))
       let properties = [];
@@ -560,6 +574,14 @@ export class ReportsPage {
           { field: 'occurrences', displayName: 'Aperturas de mesa' },
           { field: 'tipPercentage', displayName: 'Porcentaje de propina' }
         );
+      }
+      else if (documentName == 'Consumos.pdf'){
+        properties.push(
+          { field: 'type', displayName: 'Tipo' },
+          { field: 'status', displayName: 'Estado'},
+          { field: 'totalPay', displayName: 'Pago Total'},
+          { field: 'date', displayName: 'Fecha'}
+        )
       }
       printJS({
         printable: jsonRows,

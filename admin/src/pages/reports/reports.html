@@ -11,7 +11,7 @@
       <ion-select [(ngModel)]="reportType" (ionChange)="getWaiters()">
         <ion-option selected value="pagos">Pagos</ion-option>
         <ion-option value="consumos">Consumos</ion-option>
-        <ion-option value="stock">Stock</ion-option>
+        <!-- <ion-option value="stock">Stock</ion-option> -->
         <ion-option value="personal">Personal</ion-option>
       </ion-select>
     </ion-item>
@@ -28,6 +28,29 @@
       </ion-select>
     </ion-item>
   </ion-col>
+  <ion-row>
+    <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
+      <ion-item>
+        <ion-label>Cantidad</ion-label>
+        <ion-select [(ngModel)]="reportQty">
+          <ion-option value=15>15</ion-option>
+          <ion-option value=30>30</ion-option>
+          <ion-option value=45>45</ion-option>
+          <ion-option selected value=-1>Todos</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+    <ion-col *ngIf="reportType == 'consumos'">
+      <ion-item>
+        <ion-label>Tipo de consumo</ion-label>
+        <ion-select [(ngModel)]="consumptionType">
+          <ion-option value=TakeAway>Take Away</ion-option>
+          <ion-option value=Mesas>Mesa</ion-option>
+          <ion-option value=Reserva>Reserva</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+  </ion-row>
   <!--Reporte de mozos-->
   <ion-col *ngIf="reportType=='personal'">
     <ion-item>
@@ -138,7 +161,7 @@
 
       <ng-container matColumnDef="Tip">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
-        <mat-cell *matCellDef="let element"> $ {{element.tip}} </mat-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.tip | roundNumberPipe:2}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Occurrences">
