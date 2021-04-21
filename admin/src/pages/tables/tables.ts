@@ -167,7 +167,7 @@ export class TablesPage {
   }
 
   addShift(day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: false, shift: null, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: true, isEditing: false, shift: null, waiterDayOfWeek: day, waiter: this.selectedWaiter })
     modal.present();
   }
 

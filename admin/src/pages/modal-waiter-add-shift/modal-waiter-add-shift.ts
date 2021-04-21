@@ -91,9 +91,7 @@ export class ModalWaiterAddShiftPage {
     try {
       this.validateShiftTimes();
       if (!this.isEditing) {
-        if (this.isAdding) {
-          this.validateAndCreateShiftsForSelectedDays();
-        }
+        this.validateAndCreateShiftsForSelectedDays();
       } else if (this.shift.tables) this.validateNewTime();
       this.commonProvider.sortWaiterDays(this.waiter);
       await this.userProvider.updateAssignedTables(this.waiter, this.waiter.waiterShiftsDays);
