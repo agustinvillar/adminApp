@@ -11,7 +11,7 @@ import printJS from 'print-js';
 import { MatTableDataSource } from '@angular/material';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { orderType } from '../../app/enums';
+import { orderType, orderStatus } from '../../app/enums';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -49,6 +49,7 @@ export class ReportsPage {
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
   consumptionType: string;
+  totalConsumptions: number;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public userProvider: UserProvider, public modalCtrl: ModalController, public viewCtrl: ViewController,
@@ -61,13 +62,18 @@ export class ReportsPage {
     this.loadingProvider.present('cargando...');
     switch (this.reportType) {
       case "consumos": {
-        //consumos
+        this.totalConsumptions = 0;
         this.waitersTables = [];
         if (!this.desde && !this.hasta)
           this.consumptions = await this.filterByPeriod();
         else
           this.consumptions = await this.filterByDates(this.reportType);
         this.consumptions = this.filterByConsumptionType(this.consumptions);
+        for (let i = 0; i < this.consumptions.length; i++) {
+          const consumption = this.consumptions[i];
+          if(consumption.status != orderStatus.Cancelado)
+            this.totalConsumptions += consumption.total
+        }
         this.consumptions = this.consumptions.sort((a, b) => {
           if (a.orderDate < b.orderDate)
             return 1;
@@ -176,7 +182,7 @@ export class ReportsPage {
   }
 
   private filterByConsumptionType(data: Order[]){
-    if(this.consumptionType)
+    if(this.consumptionType && this.consumptionType != "-1")
       data = data.filter(d=> {return d.orderType == this.consumptionType})
     return data;
   }

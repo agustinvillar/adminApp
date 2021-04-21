@@ -17,7 +17,7 @@
     </ion-item>
     <br>
   </ion-col>
-  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
+  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0)) && reportType !='consumos'">
     <ion-item>
       <ion-label>Cantidad</ion-label>
       <ion-select [(ngModel)]="reportQty">
@@ -44,6 +44,7 @@
       <ion-item>
         <ion-label>Tipo de consumo</ion-label>
         <ion-select [(ngModel)]="consumptionType">
+          <ion-option selected value=-1>Todos</ion-option>
           <ion-option value=TakeAway>Take Away</ion-option>
           <ion-option value=Mesas>Mesa</ion-option>
           <ion-option value=Reserva>Reserva</ion-option>
@@ -102,7 +103,7 @@
   </ion-col>
 
   <br>
-  <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport(reportQty)">Mostrar Datos</button>
+  <button *ngIf="reportType!='pagos'" ion-button color="primary" (click)="getReport()">Mostrar Datos</button>
   <button *ngIf="reportType!='pagos'" style="width: 25%;" ion-button (click)="generatePDF()">Generar PDF</button>
   <button *ngIf="reportType!='pagos' && waiterReportType == 1" style="width: 25%;" ion-button
     (click)="generatePersonalMovementsPDF()">Generar PDF Total Movimientos</button>
@@ -198,6 +199,11 @@
   </ion-row>
 
   <div class="table-container" *ngIf="reportType=='consumos' && consumptions && consumptions.length > 0">
+    <br>
+    <ion-item text-center>
+      <h1 *ngIf="totalConsumptions && totalConsumptions != 0">Total Consumo: ${{ totalConsumptions | roundNumberPipe:2 }}</h1>
+    </ion-item>
+    <br>
     <mat-table
       *ngIf="this.dataSourceConsumptions && this.dataSourceConsumptions.data && this.dataSourceConsumptions.data.length > 0"
       #table [dataSource]="dataSourceConsumptions">
