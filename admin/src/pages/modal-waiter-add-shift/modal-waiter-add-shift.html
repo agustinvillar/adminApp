@@ -24,14 +24,19 @@
 
 
 <ion-content padding>
-  <ion-item *ngIf="isAdding">
-    <ion-label stacked>Día</ion-label>
-    <ion-select okText="Ok" multiple=" true" cancelText="Salir" [(ngModel)]="selectedDays">
-      <ion-option *ngFor="let day of daysOfWeek" [value]="{number:day.number, name:day.name}" selected-text="day.name">
-        {{day.name}}
-      </ion-option>
-    </ion-select>
-  </ion-item>
+  <ion-row>
+    <ion-col class="timeLabel">
+      <ion-label>Día</ion-label>
+    </ion-col>
+    <ion-col>
+      <ion-select okText="Ok" multiple=" true" cancelText="Salir" [(ngModel)]="selectedDays">
+        <ion-option *ngFor="let day of daysOfWeek" [value]="{number:day.number, name:day.name}"
+          selected-text="day.name">
+          {{day.name}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+  </ion-row>
   <ion-row>
     <ion-col class="timeLabel">
       <ion-label>Hora inicio:</ion-label>
