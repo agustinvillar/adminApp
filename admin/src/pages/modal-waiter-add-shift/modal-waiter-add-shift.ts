@@ -102,7 +102,6 @@ export class ModalWaiterAddShiftPage {
       await this.userProvider.updateAssignedTables(this.waiter, this.waiter.waiterShiftsDays);
       this.viewCtrl.dismiss();
     } catch (err) {
-      console.log(err);
       if (err.systemError) {
         this.commonProvider.showErrorMsg(err.msg);
       } else {
@@ -121,6 +120,7 @@ export class ModalWaiterAddShiftPage {
         }
       }
     }
+    this.waiterDayOfWeek.shifts.push(this.shift);
   }
 
   validateAndCreateShiftsForSelectedDays() {
