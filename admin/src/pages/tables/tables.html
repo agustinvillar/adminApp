@@ -109,9 +109,9 @@
         </ion-row>
       </ion-item>
     </ion-row>
-    <ion-row *ngIf="selectedWaiter && (!selectedWaiter.waiterShiftsDays || selectedWaiter.waiterShiftsDays.length<7)">
+    <ion-row *ngIf="selectedWaiter">
       <button ion-button block outline color="primary" (click)="addDay()">
-        Agregar día
+        Agregar por días 
       </button>
     </ion-row>
     <div *ngIf="!selectedWaiter || !selectedWaiter.waiterShiftsDays || !selectedWaiter.waiterShiftsDays.length">

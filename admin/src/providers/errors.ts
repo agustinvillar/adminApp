@@ -78,9 +78,11 @@ export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devoluci�
 
 
 //TABLE WAITER ERRORS
-export const ERROR_UNSPECIFIED_DAY = 'Debe especificar un día';
-export const ERROR_UNSPECIFIED_TIME_START = 'Debe especificar un horario inicial';
-export const ERROR_UNSPECIFIED_TIME_END = 'Debe especificar un horario final';
+export const ERROR_UNSPECIFIED_DAY = 'Debe especificar al menos un día';
+export const ERROR_UNSPECIFIED_HOUR_START = 'Debe especificar una hora para hora inicial';
+export const ERROR_UNSPECIFIED_MINUTES_START = 'Debe especificar minutos para hora inicial';
+export const ERROR_UNSPECIFIED_HOUR_END = 'Debe especificar una hora para horafinal';
+export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora final';
 export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
-export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno de:';
+export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
 export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';
