@@ -536,7 +536,7 @@ export class CommonCodeProvider {
     });
   }
 
-  showSuccessMsg(success: string){
+  showSuccessMsg(success: string) {
     Swal({
       type: 'success',
       title: 'Éxito',
@@ -562,7 +562,7 @@ export class CommonCodeProvider {
     });
   }
 
-  showConfirmationSwal(title, callback) {
+  showConfirmationSwal(title, callback, cancelCallback?) {
     Swal({
       title: title,
       type: 'question',
@@ -580,6 +580,7 @@ export class CommonCodeProvider {
     let btn2 = document.getElementById("btnCashConfirmationCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
+      if (cancelCallback) cancelCallback();
       this.loadingProvider.dismiss();
     });
   }
@@ -608,7 +609,7 @@ export class CommonCodeProvider {
 
   cancelSwalConfirmation() {
     return new Promise<SweetAlertResult>(resolve => {
-       Swal({
+      Swal({
         title: 'Ingrese motivo de cancelación',
         input: 'textarea',
         allowEnterKey: false,
@@ -626,6 +627,26 @@ export class CommonCodeProvider {
         resolve(res);
       })
     })
+  }
+
+  attemptPreviousOrderArray(categoryStore) {
+    if (categoryStore[0] && categoryStore[0].orderInList!=undefined) {
+      categoryStore = categoryStore.sort(function (a, b) {
+        if (a.orderInList < b.orderInList) {
+          return -1;
+        }
+        if (a.orderInList > b.orderInList) {
+          return 1;
+        }
+        return 0;
+      });
+    }
+  }
+
+  reOrderCategoryArray(categoryStore) {
+    for (let i = 0; i < categoryStore.length; i++) {
+      categoryStore[i].orderInList = i;
+    }
   }
 }
 

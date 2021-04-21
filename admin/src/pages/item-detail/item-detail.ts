@@ -614,10 +614,12 @@ export class ItemDetailPage {
   }
 
   setCategoryValues() {
+    this.commonCodeProvider.reOrderCategoryArray(this.store.categoryStore);
     let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
+    this.categoryStore.orderInList = this.store.categoryStore.length;
     if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 

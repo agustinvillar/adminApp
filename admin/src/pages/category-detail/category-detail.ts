@@ -50,6 +50,7 @@ export class CategoryDetailPage {
   categoryStore: CategoryStore;
   hideProm: boolean = true;
   subjectSubscription: Subscription;
+  itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
   itemsFiltered: any;
@@ -63,18 +64,32 @@ export class CategoryDetailPage {
     public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
     public loadingProvider: LoadingProvider,
   ) {
+
+   
+  }
+
+  ionViewWillLeave() {
+    this.subjectSubscription.unsubscribe();
+    if (this.pendingSubscription) {
+      this.pendingSubscription.unsubscribe();
+    }
+    if(this.itemSubscription) this.itemSubscription.unsubscribe();
+    this.events.unsubscribe('saveCategoryDetail');
+  }
+
+  ionViewWillEnter(){
     this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
-    if (navParams.get('category')) {
+    if (this.navParams.get('category')) {
       this.isEditing = true;
-      this.categoryStore = navParams.get('category');
+      this.categoryStore = this.navParams.get('category');
       if (this.categoryStore.promotions && this.categoryStore.promotions.name) {
         this.hideProm = false;
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(async items => {
+       this.itemSubscription = this.itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
         await this.loadResizedImgs();
         this.items.sort((a, b) => {
@@ -100,13 +115,14 @@ export class CategoryDetailPage {
     } else {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
+      this.loadingProvider.dismiss();
     }
 
     if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
       this.imageToShow = this.categoryStore.thumbnail;
 
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
-      let categories = storeProvider.getCategories();
+      let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
         return cat.id == this.categoryStore.id;
       })
@@ -124,14 +140,6 @@ export class CategoryDetailPage {
     });
 
     this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
-  }
-
-  ionViewWillLeave() {
-    this.subjectSubscription.unsubscribe();
-    if (this.pendingSubscription) {
-      this.pendingSubscription.unsubscribe();
-    }
-    this.events.unsubscribe('saveCategoryDetail');
   }
 
   subscribeToPending() {
