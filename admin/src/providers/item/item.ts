@@ -89,11 +89,11 @@ export class ItemProvider {
   }
 
   getAllItemsWithExtras() {
-    console.log("alls")
     return this.commonCodeProvider.cloneArray(this.allItems).filter(it => {
       return it.options && it.options.length > 0;
     })
   }
+
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
@@ -325,6 +325,7 @@ export class ItemProvider {
 
     let batch = this.afs.firestore.batch();
     for (let item of items) {
+      console.log(item)
       const itemRef = this.afs.doc<Item>('items/' + item.id);
       batch.update(itemRef.ref, { sectors: item.sectors });
     }

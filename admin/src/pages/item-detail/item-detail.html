@@ -240,7 +240,7 @@
                       <ion-icon name="add" color="white"></ion-icon>
                     </button> -->
 
-                    <button ion-button no-margin color="primary" (click)="verCondimentos()">
+                    <button ion-button no-margin color="primary" (click)="verCondimentos(opt)">
                       <ion-icon name="add" color="white"></ion-icon>
                     </button>
                   </ion-col>
@@ -263,7 +263,7 @@
               </ion-grid>
             </ion-item>
 
-    
+
             <button ion-button no-margin color="primary" (click)="addSubOption(i)">
               Agregar opción
             </button>
@@ -332,7 +332,8 @@
                   </ion-item>
                 </ion-col>
                 <ion-col col-2>
-                  <button ion-button no-margin color="danger"  (click)="Eliminar(customExtradosAdicional.ItemCondimentoId,1)">
+                  <button ion-button no-margin color="danger"
+                    (click)="Eliminar(customExtradosAdicional.ItemCondimentoId,1)">
                     <ion-icon name="close" color="white"></ion-icon>
                   </button>
                 </ion-col>
@@ -345,7 +346,7 @@
         </button>
         <button *ngIf="validatorAdicional" ion-button no-margin color="primary" (click)="actualizar(1)">
           Guardar
-        </button> 
+        </button>
       </ion-col>
     </ion-row>
   </ion-grid>

@@ -1,11 +1,12 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, Navbar, Events, Select, Option } from 'ionic-angular';
+import { NavController, NavParams, Navbar, Events } from 'ionic-angular';
 import { FormBuilder, Validators, FormControl, FormGroup } from "@angular/forms";
 import { ItemProvider } from "../../providers/item/item";
 import { StoreProvider } from "../../providers/store/store";
 import { Item } from "../../models/item";
 import { NewCategory } from "../../models/newCategory";
 import { CategoryStore } from "../../models/categoryStore";
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import * as firebase from 'firebase'
 import { Promotion } from '../../models/promotion';
 import { CategoriesPage } from '../categories/categories';
@@ -25,15 +26,13 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
-import { CondimentosService } from '../../service/condimentos/condimentos.service';
 import { ToastController } from 'ionic-angular';
 import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
-import { Extra } from '../../models/extra';
 import { ExtraProvider } from "../../providers/extra/extra";
 import { FormasService } from '../../service/formas/formas.service';
 import { AdicionalextraPage } from '../adicionalextra/adicionalextra';
+import { AngularFirestore } from 'angularfire2/firestore';
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',
@@ -87,7 +86,7 @@ export class ItemDetailPage {
   BanderaOpcion: number;
   DatosCondimentosFormasVenta: any;
   restaurant: Store;
-  
+
   constructor(
     private serviceItemsCondimentos: ItemsCondimentosService,
     public nav: NavController,
@@ -109,6 +108,7 @@ export class ItemDetailPage {
     public loadingProvider: LoadingProvider,
     private toastr: ToastController,
     public extraProvider: ExtraProvider,
+    public afs: AngularFirestore,
 
   ) {
     this.DetalleItemsById();
@@ -131,6 +131,7 @@ export class ItemDetailPage {
       priceTA: new FormControl('', Validators.compose([Validators.pattern(this.onlyNumbers)])),
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
+      stockId: new FormControl('', Validators.compose([Validators.nullValidator])),
       sectors: new FormControl('', Validators.compose([Validators.nullValidator])),
       recommended: new FormControl('')
     });
@@ -213,10 +214,11 @@ export class ItemDetailPage {
       this.subjectSubscription.unsubscribe();
     }
     if (this.catsSub) { this.catsSub.unsubscribe(); }
-    this.events.unsubscribe('saveItemDetail');
+    // editar volviendo de pagina
+    //this.events.unsubscribe('saveItemDetail');
   }
 
-  subscribeIfNecesary(categoryId) {
+  subscribeIfNecesary(categoryId: string) {
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
       let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
@@ -526,10 +528,14 @@ export class ItemDetailPage {
     this.loadingProvider.present('guardando cambios ...');
     try {
       this.validateForm();
-      if (this.isEditing)
+      if (this.isEditing) {
+        this.events.unsubscribe('saveItemDetail');
         this.updateItem();
-      else if (this.isFromCategoryCreated)
+      }
+      else if (this.isFromCategoryCreated) {
+        this.events.unsubscribe('saveItemDetail');
         this.createItem();
+      }
       else
         this.createItemAndCategory();
     } catch (error) {
@@ -765,7 +771,8 @@ export class ItemDetailPage {
       name: undefined,
       price: 0,
       active: true,
-      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? null : '',
+      stockId: '',
+      softId: this.store.softIntegrated && this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT ? null : ''
     });
   }
   // remove variation from list
@@ -797,6 +804,7 @@ export class ItemDetailPage {
 
     return porcentaje;
   }
+
   ionViewWillEnter() {
     this.amDeleting = false;
   }
@@ -881,16 +889,10 @@ export class ItemDetailPage {
         return false;
       }
     }
-
     return true;
   }
 
-
-
-
   //codigo
-
-
 
   DetalleItemsById() {
     this.BanderaOpcion = 0;
@@ -1019,7 +1021,6 @@ export class ItemDetailPage {
           // this.presentToastError();
         });
       }
-
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
@@ -1029,6 +1030,7 @@ export class ItemDetailPage {
 
 
   actualizar(opcion: number) {
+    console.log(111)
     let Datos: any;
     if (opcion === 0) {
       Datos = this.DatosDetalleItem;
@@ -1048,11 +1050,9 @@ export class ItemDetailPage {
       duration: 3000,
       position: 'top'
     });
-
     toast.onDidDismiss(() => {
       console.log('Dismissed toast');
     });
-
     toast.present();
   }
 
@@ -1064,21 +1064,19 @@ export class ItemDetailPage {
       duration: 3000,
       position: 'top'
     });
-
     toast.onDidDismiss(() => {
       console.log('Dismissed toast');
     });
-
     toast.present();
   }
 
-
-
-
-  verCondimentos() {
+  verCondimentos(obj: ItemVariableDetail) {
     this.item = this.navParams.get('item');
-   // let valor=0;
-    this.nav.push(AdicionalextraPage, { Datos: this.item});
+    if (!obj.stockId) {
+      let ref = this.afs.collection<Item>('itemsVariableDetails').ref.doc().id;
+      obj.stockId = ref;
+    }
+    this.nav.push(AdicionalextraPage, { Datos: this.item, StockId: obj.stockId });
   }
 
 }

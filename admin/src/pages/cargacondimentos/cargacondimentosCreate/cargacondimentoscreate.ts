@@ -6,7 +6,6 @@ import {
 import { ToastController } from 'ionic-angular';
 import { CargaCondimentos, ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
-import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { CargaCondimentosPage } from '../cargacondimentos';
 import { StoreProvider } from '../../../providers/store/store';
 import * as Enums from '../../../app/enums';
@@ -36,7 +35,6 @@ export class CargaCondimentoscreatePage {
         private servicecargadetalles: CargaDetallesService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
-        private serviceCondimentos: CondimentosService,
         private serviceCoFormas: FormasService,
         public events: Events,
         public nav: NavController,
@@ -186,7 +184,6 @@ export class CargaCondimentoscreatePage {
         toast.present();
     }
     addOption() {
-        console.log(1)
         let option = {
             FormaVentaId: undefined,
             Totalidad: 1,

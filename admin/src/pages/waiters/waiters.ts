@@ -34,22 +34,21 @@ export class WaitersPage {
       this.userTypeList = Enums.userType.waiter;
     }
     this.resto = this.storeProvider.getCurrent();
-    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users)=>{
+    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users) => {
       this.users = await users;
-      this.filteredUsers = this.users.filter(us=> {return us.userType == this.userTypeList});
+      this.filteredUsers = this.users.filter(us => { return us.userType == this.userTypeList });
     });
   }
 
-  segmentChanged(){
-    console.log(this.users);
-    if(this.userTypeList == Enums.userType.waiter){
-     this.filteredUsers = this.users.filter(us=> {return us.userType == Enums.userType.waiter})
+  segmentChanged() {
+    if (this.userTypeList == Enums.userType.waiter) {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.waiter })
     }
-    else if(this.userTypeList == Enums.userType.cahseer){
-     this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.cahseer})
+    else if (this.userTypeList == Enums.userType.cahseer) {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.cahseer })
     }
-    else{
-      this.filteredUsers = this.users.filter(us=>{ return us.userType == Enums.userType.admin});
+    else {
+      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.admin });
     }
   }
 
@@ -84,13 +83,13 @@ export class WaitersPage {
     })
   }
 
-  editUserRol(user: User){
-    let modal = this.modalCtrl.create(ModalusertypePage, {user: user})
+  editUserRol(user: User) {
+    let modal = this.modalCtrl.create(ModalusertypePage, { user: user })
     modal.present();
   }
 
-  ionViewDidLeave(){
-    if(this.userSubscription){
+  ionViewDidLeave() {
+    if (this.userSubscription) {
       this.userSubscription.unsubscribe();
     }
   }

@@ -1,6 +1,6 @@
 <ion-header color="primary">
   <ion-navbar color="primary">
-    <header [pageTitle]="'Ingredientes'"></header>
+    <header [pageTitle]="'Ingredientes'" [submitAction]="'saveItemDetails'" [showMenuButton]="false"></header>
   </ion-navbar>
 </ion-header>
 
@@ -16,19 +16,12 @@
     <button style="margin: 50px" ion-button no-margin color="primary" (click)="addOptionCondimeto(0)">
       <ion-icon name="add" color="white"></ion-icon>
     </button>
-    <button style="margin: 50px" *ngIf="validatorCondimento" ion-button no-margin  color="primary" (click)="actualizar(0)">
-      Guardar
-    </button>
+
     <ion-card-content>
       <ion-list>
         <ion-grid>
-
-
           <!-- inicio -->
           <ion-list *ngIf="validatorCondimento" class="list-no-border list-form">
-            <ion-list-header>
-
-            </ion-list-header>
             <ion-item *ngFor="let customExtrados of DatosDetalleItem, let i = index">
               <ion-grid no-padding>
                 <ion-row>
