@@ -176,7 +176,7 @@ export class CategoriesPage {
     let resolveLeaving;
     const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
     Swal({
-      title: 'Desea salir sin guardar el orden de las categorias?',
+      title: '¿Desea salir sin guardar el orden de las categorías?',
       type: 'question',
       html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Descartar' + '</button>' +
         '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Guardar' + '</button><br></div>',
@@ -187,7 +187,7 @@ export class CategoriesPage {
     let btn = document.getElementById("btnCashConfirmationOk");
     btn.addEventListener("click", async (e: Event) => {
       Swal.close();
-      await this.loadingProvider.present("guardando cambios...");
+      await this.loadingProvider.present("guardando cambios ...");
       await this.applyOrderToCategoryStore();
       await this.loadingProvider.dismiss();
       this.orderChanged = false;
@@ -203,8 +203,8 @@ export class CategoriesPage {
   }
 
   submit(){
-    this.commonCodeProvider.showConfirmationSwal("Desea guardar los cambios?", async ()=>{
-      await this.loadingProvider.present("guardando cambios...");
+    this.commonCodeProvider.showConfirmationSwal("¿Desea guardar los cambios?", async ()=>{
+      await this.loadingProvider.present("guardando cambios ...");
       await this.applyOrderToCategoryStore();
       await this.loadingProvider.dismiss();
       this.orderChanged = false;
