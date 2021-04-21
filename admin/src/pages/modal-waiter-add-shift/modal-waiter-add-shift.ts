@@ -151,7 +151,7 @@ export class ModalWaiterAddShiftPage {
         }
         this.waiter.waiterShiftsDays.push(weekDay);
       }
-      weekDay.shifts.push(this.shift)
+      weekDay.shifts.push(this.commonProvider.cloneObject(this.shift));
     }
   }
 
