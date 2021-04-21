@@ -90,13 +90,19 @@ export class ModalWaiterAddShiftPage {
   async saveChanges() {
     try {
       this.validateShiftTimes();
-      if (!this.isEditing) {
+      if (this.isAdding) {
         this.validateAndCreateShiftsForSelectedDays();
-      } else if (this.shift.tables) this.validateNewTime();
+      } else {
+        this.validateShiftForDay();
+        if (this.isEditing && this.shift.tables) {
+          this.validateNewTime();
+        }
+      }
       this.commonProvider.sortWaiterDays(this.waiter);
       await this.userProvider.updateAssignedTables(this.waiter, this.waiter.waiterShiftsDays);
       this.viewCtrl.dismiss();
     } catch (err) {
+      console.log(err);
       if (err.systemError) {
         this.commonProvider.showErrorMsg(err.msg);
       } else {
@@ -105,6 +111,17 @@ export class ModalWaiterAddShiftPage {
     }
   }
 
+
+  validateShiftForDay() {
+    if (this.waiterDayOfWeek && this.waiterDayOfWeek.shifts.length) {
+      for (let shift of this.waiterDayOfWeek.shifts) {
+        if (shift.id != this.shift.id && ((shift.timeEnd < this.shift.timeEnd && shift.timeEnd > this.shift.timeStart) ||
+          (shift.timeStart < this.shift.timeEnd && shift.timeStart > this.shift.timeStart))) {
+          this.commonProvider.throwSystemError(error.ERROR_SHIFT_CONFLICT + shift.timeStart + ' - ' + shift.timeEnd);
+        }
+      }
+    }
+  }
 
   validateAndCreateShiftsForSelectedDays() {
     this.shift.id = Date.now();
@@ -148,16 +165,6 @@ export class ModalWaiterAddShiftPage {
     this.shift.timeStart = this.selectedStartHour + ":" + this.selectedStartMinutes;
     this.shift.timeEnd = this.selectedEndHour + ":" + this.selectedEndMinutes;
     if (this.shift.timeEnd <= this.shift.timeStart) this.commonProvider.throwSystemError(error.ERROR_WRONG_TIME_ORDER);
-    if (this.isEditing) {
-      if (this.waiterDayOfWeek && this.waiterDayOfWeek.shifts.length) {
-        for (let shift of this.waiterDayOfWeek.shifts) {
-          if (shift.id != this.shift.id && ((shift.timeEnd < this.shift.timeEnd && shift.timeEnd > this.shift.timeStart) ||
-            (shift.timeStart < this.shift.timeEnd && shift.timeStart > this.shift.timeStart))) {
-            this.commonProvider.throwSystemError(error.ERROR_SHIFT_CONFLICT + shift.timeStart + ' - ' + shift.timeEnd);
-          }
-        }
-      }
-    }
   }
 
   validateNewTime() {
