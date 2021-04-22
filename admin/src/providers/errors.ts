@@ -1,3 +1,5 @@
+export const UNSECIFIED_SYSTEM_ERROR = 'Ha ocurrido un error, por favor contáctese con el soporte técnico de Menoo'
+
 export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
 export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
 
@@ -74,3 +76,14 @@ export const ERROR_CATEGORY_NAME_UNDEFINED = "Por favor, ingrese un nombre de ca
 export const ERROR_PROMO_NAME_NOT_VALID = "Nombre de promoción incorrecto: ";
 export const ERROR_PROMO_DISCOUNT_NOT_VALID = "Promoción tiene un descuento no valido."
 export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devolución?'
+
+
+//TABLE WAITER ERRORS
+export const ERROR_UNSPECIFIED_DAY = 'Debe especificar al menos un día';
+export const ERROR_UNSPECIFIED_HOUR_START = 'Debe especificar una hora para hora inicial';
+export const ERROR_UNSPECIFIED_MINUTES_START = 'Debe especificar minutos para hora inicial';
+export const ERROR_UNSPECIFIED_HOUR_END = 'Debe especificar una hora para hora final';
+export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora final';
+export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
+export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
+export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';

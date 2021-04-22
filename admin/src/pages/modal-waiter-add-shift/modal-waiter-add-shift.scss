@@ -1,0 +1,29 @@
+page-modal-waiter-add-shift {
+  ion-row {
+    ion-select {
+      min-width: 100%;
+      border: 1px lightgrey solid;
+    }
+
+    .timeLabel {
+      max-width: 16%;
+      min-width: 16%;
+    }
+
+    .timeTwoDots {
+      width: 4%;
+    }
+
+    .timeStart {
+      min-width: 40%;
+    }
+
+    .timeEnds {
+      min-width: 40%;
+    }
+  }
+
+
+
+
+}

@@ -145,6 +145,7 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
 
 
 // export const firebaseConfig = {
@@ -239,6 +240,7 @@ export const firebaseConfig = {
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
     ModalAssignWaiterPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   imports: [
@@ -353,6 +355,7 @@ export const firebaseConfig = {
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
     ModalAssignWaiterPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   providers: [
