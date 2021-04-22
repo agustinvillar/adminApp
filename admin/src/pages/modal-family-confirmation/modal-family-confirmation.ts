@@ -166,8 +166,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       ).then(paymentId => {
         let closed = this.tableMovementProvider.evaluateIfClose(this.tableFamily, this.tableOpening.userId, this.tableOpening.payingForAll);
         if (closed) {
-          this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(res => {
-            this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
+          this.tableMovementProvider.transactionFreeTable(this.tableFamily, false, false).then(async res => {
+            await this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
           }, () => {
             this.listenToSubscription = true;
             this.showErrorSwal('Error', 'Hubo un problema al intentar liberar la mesa', "error");
@@ -246,7 +246,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed, isPOs).then(async tableFamily => {
       try {
         let store = this.storeProvider.getCurrent();
-        this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
+        await this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
         await this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders);
         let customer = await this.userProvider.getCustomerOnce(this.tableOpening.userId);
         this.tableOpening.storeLogoImage = store.logoImage;
@@ -257,7 +257,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           paymentId: Number(paymentId),
           paidAll: this.ordersToPayAll
         });
-        this.loading.dismiss();
+        await this.loading.dismiss();
         this.dismiss(this.confirmationCash.id);
       } catch (err) {
         this.loading.dismiss();

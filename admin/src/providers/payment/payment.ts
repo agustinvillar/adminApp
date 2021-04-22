@@ -59,11 +59,11 @@ export class PaymentProvider {
       if (storeId) {
 
         let params = new HttpParams().append('storeId', storeId);
-        if(args.from) params = params.append('from',args.from.toISOString())
-        if(args.to) params = params.append('to',args.to.toISOString())
-        if(args.provider) params = params.append('provider',args.provider.toString())
-        if(args.status) params = params.append('status',args.status.toString())
-        if(args.groupBy) params = params.append('groupBy',args.groupBy.toString())
+        if (args.from) params = params.append('from', args.from.toISOString())
+        if (args.to) params = params.append('to', args.to.toISOString())
+        if (args.provider) params = params.append('provider', args.provider.toString())
+        if (args.status) params = params.append('status', args.status.toString())
+        if (args.groupBy) params = params.append('groupBy', args.groupBy.toString())
 
         const url = API_URL + '/api/Payments/GetPaymentByStore';
         const options = {
@@ -101,8 +101,8 @@ export class PaymentProvider {
   payWithCash(to: TableOpening, amount: number, tipo: PaymentOrderType, tableFamily: TableOpeningFamily, cardBin?: string) {
     let offerCupons = [];
     let offerCouponDiscount = 0;
-    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) { 
-      offerCupons.push(tableFamily.offerCupon.id); 
+    if (to.offerCupon || (to.payingForAll && tableFamily.offerCupon)) {
+      offerCupons.push(tableFamily.offerCupon.id);
       offerCouponDiscount = tableFamily.discountAmmount ? tableFamily.discountAmmount : to.discountAmmount;
     }
 
@@ -118,7 +118,7 @@ export class PaymentProvider {
         Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
         OfferCupons: JSON.stringify(offerCupons),
         DiscountAmount: offerCouponDiscount,
-        CardBin : cardBin
+        CardBin: cardBin
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -184,9 +184,9 @@ export class PaymentProvider {
     }
     let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
-    this.getPaymentItemsFirebase(data.paymentId).then(() => {
+    return this.getPaymentItemsFirebase(data.paymentId).then(() => {
     }, () => {
-      this.getPaymentInfo(data.paymentId).then(pay => {
+      return this.getPaymentInfo(data.paymentId).then(pay => {
         let payment: Payment = {
           userId: data.tableOpening.userId,
           user: data.user,
@@ -212,7 +212,7 @@ export class PaymentProvider {
           payment.firstSixDigits = pay.Card.FirstSixDigits
           payment.lastFourDigits = pay.Card.LastFourDigits
         }
-        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+        return this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       });
     });
   }
@@ -298,7 +298,7 @@ export class PaymentProvider {
     });
   }
 
-  toCurrency(number : number) : string{
+  toCurrency(number: number): string {
     const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
     return currencyFormat.format(number);
   }
