@@ -22,7 +22,6 @@ import { OrderFamily } from '../../models/orderFamily';
 import { PaymentProvider } from '../payment/payment';
 import { orderType } from '../../app/enums';
 import { TableProvider } from '../table/table';
-import * as Enums from '../../app/enums';
 const FOUR_HOURS = 4;
 
 @Injectable()
@@ -320,7 +319,7 @@ export class OrderProvider {
       } else if (status == Enums.orderStatus.Cancelado) {
         if (paymentFailed) {
           title = "Lo sentimos, tu pago fue rechazado."
-          text += "ha sido cancelada"
+          text += " ha sido cancelada"
         } else {
           title = "Su orden fue cancelada"
           text += " ha sido cancelada.";
