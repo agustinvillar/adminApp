@@ -142,7 +142,7 @@ export class OrderPage {
             html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
             type: 'error'
           });
-          await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado ,inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system)
+          await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado ,inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
           this.events.publish('statusFinished')
         }
       }
@@ -410,7 +410,7 @@ export class OrderPage {
                     html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                     type: 'error'
                   });
-                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
@@ -442,7 +442,7 @@ export class OrderPage {
                 html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                 type: 'error'
               });
-              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.system).then(res => {
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado ,inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
               })

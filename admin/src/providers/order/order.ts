@@ -299,7 +299,7 @@ export class OrderProvider {
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su orden de ";
+      text = "Tu orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
@@ -319,11 +319,11 @@ export class OrderProvider {
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
         if (paymentFailed) {
-          title = "Pago rechazado por la financiera"
+          title = "Lo sentimos, tu pago fue rechazado."
           text += "ha sido cancelada"
         } else {
           title = "Su orden fue cancelada"
-          text += " fue cancelada por el restaurante.";
+          text += " ha sido cancelada.";
         }
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
@@ -395,9 +395,9 @@ export class OrderProvider {
       this.updateTableOrders(order);
       if (cancelMotive != null) {
         try {
-          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.system);
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
           this.pushProvider.sendPush(res.title, res.text, userId);
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
         } catch (error) {
           this.generalProvider.getServerIncremental().then(time => {
             let errors: ErrorLog = {
