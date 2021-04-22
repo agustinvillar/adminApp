@@ -49,7 +49,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   store: Store;
   originalPayByClient: number;
   cardDiscounts = [];
-  isWaiter:boolean = true;
+  isWaiter: boolean = true;
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,
@@ -78,7 +78,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           });
           if (!this.tableOpening) {
             this.dismiss();
-          }else{
+          } else {
             if (this.tableOpening.closed) {
               endTime = moment(this.tableOpening.closedAt, "DD-MM-YYYY HH:mm:ss");
             }
@@ -243,25 +243,22 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   executeCloseTableTransaction(closed, paymentId, isPOs) {
-    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed, isPOs).then(tableFamily => {
+    this.tableMovementProvider.transactionCloseTableOpeningCash(this.tableFamily, this.tableOpening, paymentId, closed, isPOs).then(async tableFamily => {
       try {
         let store = this.storeProvider.getCurrent();
         this.srIntegrationProvider.checkSoftRestPayment(store, this.tableOpening, tableFamily);
-
-        this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders).then(() => {
-          this.userProvider.getCustomer(this.tableOpening.userId).take(1).subscribe((customer: any) => {
-            this.tableOpening.storeLogoImage = store.logoImage;
-            this.paymentProvider.add({
-              user: customer,
-              tableOpening: this.tableOpening,
-              tableOpeningFamily: this.tableFamily,
-              paymentId: Number(paymentId),
-              paidAll: this.ordersToPayAll
-            });
-            this.loading.dismiss();
-            this.dismiss(this.confirmationCash.id);
-          });
+        await this.tableMovementProvider.batchExecuteConfirmationCash(this.confirmationCash.id, this.tableOpening.payingForAll ? this.ordersToPayAll : this.tableOpening.orders);
+        let customer = await this.userProvider.getCustomerOnce(this.tableOpening.userId);
+        this.tableOpening.storeLogoImage = store.logoImage;
+        await this.paymentProvider.add({
+          user: customer,
+          tableOpening: this.tableOpening,
+          tableOpeningFamily: this.tableFamily,
+          paymentId: Number(paymentId),
+          paidAll: this.ordersToPayAll
         });
+        this.loading.dismiss();
+        this.dismiss(this.confirmationCash.id);
       } catch (err) {
         this.loading.dismiss();
       }
