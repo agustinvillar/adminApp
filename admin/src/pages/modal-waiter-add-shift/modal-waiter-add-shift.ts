@@ -27,7 +27,7 @@ export class ModalWaiterAddShiftPage {
   timeArray: any[];
   waiterDayOfWeek: WaiterDayOfWeek;
   shift: WaiterShift;
-  shiftInMemory:WaiterShift;
+  shiftInMemory: WaiterShift;
   isAdding: boolean;
   isEditing: boolean;
   selectedDays: any;
@@ -43,7 +43,7 @@ export class ModalWaiterAddShiftPage {
   selectedEndHour: string;
   selectedEndMinutes: string;
   hourSelectOptions: any;
-  
+
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private commonProvider: CommonCodeProvider, private viewCtrl: ViewController,
@@ -87,6 +87,7 @@ export class ModalWaiterAddShiftPage {
     try {
       this.validateShiftTimes();
       if (this.isAdding) {
+        this.loadShiftTimes();
         this.validateAndCreateShiftsForSelectedDays();
       } else {
         this.validateShiftForDay();
@@ -94,9 +95,8 @@ export class ModalWaiterAddShiftPage {
         else if (this.isEditing && this.shift.tables) {
           this.validateNewTime();
         }
+        this.loadShiftTimes();
       }
-      this.shift.timeStart = this.shiftInMemory.timeStart;
-      this.shift.timeEnd = this.shiftInMemory.timeEnd;
       this.commonProvider.sortWaiterDays(this.waiter);
       await this.userProvider.updateAssignedTables(this.waiter, this.waiter.waiterShiftsDays);
       this.viewCtrl.dismiss();
@@ -185,6 +185,11 @@ export class ModalWaiterAddShiftPage {
         }
       }
     }
+  }
+
+  loadShiftTimes() {
+    this.shift.timeStart = this.shiftInMemory.timeStart;
+    this.shift.timeEnd = this.shiftInMemory.timeEnd;
   }
 
   resetTimes() {
