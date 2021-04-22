@@ -536,7 +536,7 @@ export class CommonCodeProvider {
     });
   }
 
-  showSuccessMsg(success: string){
+  showSuccessMsg(success: string) {
     Swal({
       type: 'success',
       title: 'Éxito',
@@ -608,7 +608,7 @@ export class CommonCodeProvider {
 
   cancelSwalConfirmation() {
     return new Promise<SweetAlertResult>(resolve => {
-       Swal({
+      Swal({
         title: 'Ingrese motivo de cancelación',
         input: 'textarea',
         allowEnterKey: false,
@@ -627,7 +627,7 @@ export class CommonCodeProvider {
       })
     })
   }
-  
+
   generateTimeArray(start, end, book) {
     let arrayToReturn = [];
     if (book) {
@@ -643,9 +643,9 @@ export class CommonCodeProvider {
     return arrayToReturn;
   }
 
-  sortWaiterDays(waiter){
-    if(waiter.waiterShiftsDays){
-      waiter.waiterShiftsDays = waiter.waiterShiftsDays.sort((a,b)=>{
+  sortWaiterDays(waiter) {
+    if (waiter.waiterShiftsDays) {
+      waiter.waiterShiftsDays = waiter.waiterShiftsDays.sort((a, b) => {
         if (a.day < b.day) { return -1 }
         if (a.day > b.day) { return 1 }
         return 0;
@@ -653,8 +653,15 @@ export class CommonCodeProvider {
     }
   }
 
-  throwSystemError(msg){
-    throw {systemError:true, msg:msg};
+  throwSystemError(msg) {
+    throw { systemError: true, msg: msg };
+  }
+
+  isInShiftConflict(shift1, shift2) {
+    return ((shift1.timeStart == shift2.timeStart) ||
+      (shift1.timeEnd == shift2.timeEnd) ||
+      (shift1.timeStart < shift2.timeEnd && shift1.timeEnd > shift2.timeEnd) ||
+      (shift2.timeStart < shift1.timeEnd && shift2.timeEnd > shift1.timeEnd))
   }
 }
 

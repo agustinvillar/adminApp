@@ -27,6 +27,7 @@ export class ModalWaiterAddShiftPage {
   timeArray: any[];
   waiterDayOfWeek: WaiterDayOfWeek;
   shift: WaiterShift;
+  shiftInMemory:WaiterShift;
   isAdding: boolean;
   isEditing: boolean;
   selectedDays: any;
@@ -42,6 +43,7 @@ export class ModalWaiterAddShiftPage {
   selectedEndHour: string;
   selectedEndMinutes: string;
   hourSelectOptions: any;
+  
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private commonProvider: CommonCodeProvider, private viewCtrl: ViewController,
@@ -59,15 +61,9 @@ export class ModalWaiterAddShiftPage {
         tables: [],
       }
     } else if (this.isEditing) {
-      if (this.shift.timeStart) {
-        this.selectedStartHour = moment(this.shift.timeStart, "HH:mm").format('HH');
-        this.selectedStartMinutes = moment(this.shift.timeStart, "HH:mm").format('mm');
-      }
-      if (this.shift.timeEnd) {
-        this.selectedEndHour = moment(this.shift.timeEnd, "HH:mm").format('HH');
-        this.selectedEndMinutes = moment(this.shift.timeEnd, "HH:mm").format('mm');
-      }
+      this.resetTimes();
     }
+    this.shiftInMemory = this.commonProvider.cloneObject(this.shift);
     this.daysOfWeek = this.commonProvider.cloneArray(DAY_OF_WEEK_ARRAY);
     this.hours = this.commonProvider.cloneArray(HOURS);
     this.minutes = this.commonProvider.cloneArray(MINUTES);
@@ -94,14 +90,18 @@ export class ModalWaiterAddShiftPage {
         this.validateAndCreateShiftsForSelectedDays();
       } else {
         this.validateShiftForDay();
-        if (this.isEditing && this.shift.tables) {
+        if (!this.isEditing) this.waiterDayOfWeek.shifts.push(this.shift);
+        else if (this.isEditing && this.shift.tables) {
           this.validateNewTime();
         }
       }
+      this.shift.timeStart = this.shiftInMemory.timeStart;
+      this.shift.timeEnd = this.shiftInMemory.timeEnd;
       this.commonProvider.sortWaiterDays(this.waiter);
       await this.userProvider.updateAssignedTables(this.waiter, this.waiter.waiterShiftsDays);
       this.viewCtrl.dismiss();
     } catch (err) {
+      this.resetTimes();
       if (err.systemError) {
         this.commonProvider.showErrorMsg(err.msg);
       } else {
@@ -114,13 +114,11 @@ export class ModalWaiterAddShiftPage {
   validateShiftForDay() {
     if (this.waiterDayOfWeek && this.waiterDayOfWeek.shifts.length) {
       for (let shift of this.waiterDayOfWeek.shifts) {
-        if (shift.id != this.shift.id && ((shift.timeEnd < this.shift.timeEnd && shift.timeEnd > this.shift.timeStart) ||
-          (shift.timeStart < this.shift.timeEnd && shift.timeStart > this.shift.timeStart))) {
+        if (shift.id != this.shiftInMemory.id && this.commonProvider.isInShiftConflict(shift, this.shiftInMemory)) {
           this.commonProvider.throwSystemError(error.ERROR_SHIFT_CONFLICT + shift.timeStart + ' - ' + shift.timeEnd);
         }
       }
     }
-    this.waiterDayOfWeek.shifts.push(this.shift);
   }
 
   validateAndCreateShiftsForSelectedDays() {
@@ -137,8 +135,7 @@ export class ModalWaiterAddShiftPage {
       if (weekDay) {
         if (weekDay && weekDay.shifts.length) {
           for (let shift of weekDay.shifts) {
-            if (shift.id != this.shift.id && ((shift.timeEnd < this.shift.timeEnd && shift.timeEnd > this.shift.timeStart) ||
-              (shift.timeStart < this.shift.timeEnd && shift.timeStart > this.shift.timeStart))) {
+            if (shift.id != this.shiftInMemory.id && this.commonProvider.isInShiftConflict(shift, this.shiftInMemory)) {
               this.commonProvider.throwSystemError(error.ERROR_SHIFT_CONFLICT + day.name + ' ' + shift.timeStart + ' - ' + shift.timeEnd);
             }
           }
@@ -162,9 +159,11 @@ export class ModalWaiterAddShiftPage {
     if (!this.selectedStartMinutes) this.commonProvider.throwSystemError(error.ERROR_UNSPECIFIED_MINUTES_START);
     if (!this.selectedEndHour) this.commonProvider.throwSystemError(error.ERROR_UNSPECIFIED_HOUR_END);
     if (!this.selectedEndMinutes) this.commonProvider.throwSystemError(error.ERROR_UNSPECIFIED_MINUTES_END);
-    this.shift.timeStart = this.selectedStartHour + ":" + this.selectedStartMinutes;
-    this.shift.timeEnd = this.selectedEndHour + ":" + this.selectedEndMinutes;
-    if (this.shift.timeEnd <= this.shift.timeStart) this.commonProvider.throwSystemError(error.ERROR_WRONG_TIME_ORDER);
+    let start = this.selectedStartHour + ":" + this.selectedStartMinutes;
+    let end = this.selectedEndHour + ":" + this.selectedEndMinutes;
+    if (end <= start) this.commonProvider.throwSystemError(error.ERROR_WRONG_TIME_ORDER);
+    this.shiftInMemory.timeStart = start;
+    this.shiftInMemory.timeEnd = end;
   }
 
   validateNewTime() {
@@ -173,9 +172,7 @@ export class ModalWaiterAddShiftPage {
         for (let dayOfWeek of waiter.waiterShiftsDays) {
           if (dayOfWeek.day == this.waiterDayOfWeek.day && dayOfWeek.shifts) {
             for (let shift of dayOfWeek.shifts) {
-              if (shift.tables && shift.tables.length &&
-                ((shift.timeStart < this.shift.timeEnd && shift.timeEnd > this.shift.timeEnd) ||
-                  (this.shift.timeStart < shift.timeEnd && this.shift.timeEnd > shift.timeEnd))) {
+              if (shift.tables && shift.tables.length && this.commonProvider.isInShiftConflict(shift, this.shiftInMemory)) {
                 for (let table of shift.tables) {
                   if (this.shift.tables.find(t => {
                     return t.numberId == table.numberId
@@ -187,6 +184,17 @@ export class ModalWaiterAddShiftPage {
           }
         }
       }
+    }
+  }
+
+  resetTimes() {
+    if (this.shift.timeStart) {
+      this.selectedStartHour = moment(this.shift.timeStart, "HH:mm").format('HH');
+      this.selectedStartMinutes = moment(this.shift.timeStart, "HH:mm").format('mm');
+    }
+    if (this.shift.timeEnd) {
+      this.selectedEndHour = moment(this.shift.timeEnd, "HH:mm").format('HH');
+      this.selectedEndMinutes = moment(this.shift.timeEnd, "HH:mm").format('mm');
     }
   }
 }
