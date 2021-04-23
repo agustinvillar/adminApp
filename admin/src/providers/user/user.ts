@@ -325,7 +325,7 @@ export class UserProvider {
     let waiter;
     let waiters = [];
     let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
-    return new Promise((resolve, reject) => {
+    return new Promise<any[]>((resolve, reject) => {
       query.get().then(snapshot => {
         if (!snapshot.empty) {
           snapshot.forEach(doc => {
