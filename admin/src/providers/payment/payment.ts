@@ -144,23 +144,26 @@ export class PaymentProvider {
   }
 
   getPaymentItemsFirebase(paymentId) {
-    let payment;
+    let payment = null;
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          payment = doc.data();
-          payment.id = doc.id;
+          if(doc.exists){
+            payment = doc.data();
+            payment.id = doc.id;
+          }
         })
-        !payment ? reject() :
+        if(payment){
           resolve({
             payment: payment,
             entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
           });
-      }).catch(err => {
-        return reject(err);
+        }else{
+          reject(null) 
+        }
       })
     })
   }
@@ -184,9 +187,9 @@ export class PaymentProvider {
     }
     let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
-    this.getPaymentItemsFirebase(data.paymentId).then(() => {
+    return  this.getPaymentItemsFirebase(data.paymentId).then(() => {
     }, () => {
-      this.getPaymentInfo(data.paymentId).then(pay => {
+      return this.getPaymentInfo(data.paymentId).then(pay => {
         let payment: Payment = {
           userId: data.tableOpening.userId,
           user: data.user,
@@ -212,7 +215,7 @@ export class PaymentProvider {
           payment.firstSixDigits = pay.Card.FirstSixDigits
           payment.lastFourDigits = pay.Card.LastFourDigits
         }
-        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+        return this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       });
     });
   }

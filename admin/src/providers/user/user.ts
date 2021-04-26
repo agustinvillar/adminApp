@@ -373,6 +373,21 @@ export class UserProvider {
   getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
+
+  getCustomerById(id) {
+    let customer = null;
+    let doc = firebase.firestore().doc('customers/' + id);
+    return new Promise<any[]>((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.exists) {
+          customer = doc.data();
+          customer.id = doc.id;
+        }
+        resolve(customer);
+      });
+    });
+  }
+
   getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];
