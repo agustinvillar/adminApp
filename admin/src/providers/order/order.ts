@@ -41,7 +41,7 @@ export class OrderProvider {
 
   constructor(
     public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, 
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
     public paymentProvider: PaymentProvider, public tableProvider: TableProvider
   ) { }
@@ -273,13 +273,13 @@ export class OrderProvider {
     });
   }
 
-  getAllOrders(start?, end?){
+  getAllOrders(start?, end?) {
     let order;
     let orders = [];
     let query = null;
     const db = firebase.firestore();
     const collection = db.collection('orders');
-    if(start && end)
+    if (start && end)
       query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc').startAt(start).endAt(end);
     else
       query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc');
@@ -363,7 +363,7 @@ export class OrderProvider {
       updatedAt: incremental,
     }).then(() => {
       order.status = status;
-      this.updateTableOrders(order);      
+      this.updateTableOrders(order);
       if (notify) {
         try {
           let res = this.textByStatus(order, status);
@@ -445,21 +445,22 @@ export class OrderProvider {
   }
 
   async add(data: {
-    item: CartItem, 
-    tableOpeningFamilyId: string, 
-    tableOpening: TableOpening, 
-    incremental: any, 
-    store: Store, 
+    item: CartItem,
+    tableOpeningFamilyId: string,
+    tableOpening: TableOpening,
+    incremental: any,
+    store: Store,
     orderNum: any
   }) {
     try {
       const now = moment(data.incremental.Date);
+      let orderRef = this.afs.collection<Order>('orders').ref.doc();
       const order = {
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpening.id,
-        items: [ data.item ],
+        items: [data.item],
         takeAwayHour: "Resto",
         orderType: orderType.Mesa,
         bookingId: "0",
@@ -477,10 +478,16 @@ export class OrderProvider {
           logoImage: data.store.logoImage || "",
         }
       };
-      await this.afs.collection<Order>('orders').add(order);
-      this.updateTableOrders(order);     
+      await this.afs.doc<Order>('orders/' + orderRef.id).set(order);
+      this.updateTableOrders(order);
+      await firebase.firestore().collection('printEvent').add({
+        event: Enums.PrintEvents.NEW_TABLE_ORDER,
+        entityId: null,
+        entityIdArray: [orderRef.id],
+        read: false,
+      });
       return Promise.resolve(order);
-    } catch(e) {
+    } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
         extraData: data.tableOpeningFamilyId,
@@ -491,19 +498,19 @@ export class OrderProvider {
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      throw(e);
+      throw (e);
     }
   }
 
   async addOrderFamily(data: {
-    items: Array<CartItem>, 
+    items: Array<CartItem>,
     tableOpening: TableOpening,
-    tableOpeningFamilyId: string, 
+    tableOpeningFamilyId: string,
     store: Store,
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date);      
+      const now = moment(data.increDate.Date);
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -539,7 +546,7 @@ export class OrderProvider {
   async updateTableOrders(order: Order) {
     if (order.tableOpeningFamilyId) {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
-      this.tableProvider.updateOrdersTransaction(order, allTableOrders);    
+      this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
   }
 }
