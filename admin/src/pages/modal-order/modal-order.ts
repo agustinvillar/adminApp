@@ -149,8 +149,9 @@ export class ModalOrderPage extends ModalPage {
       this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
         this.finishSucces();
       })
-    }).catch(() => {
-      this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+    }).catch(async () => {
+      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+      this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
     });
   }
 
@@ -164,8 +165,9 @@ export class ModalOrderPage extends ModalPage {
             this.finishSucces();
             this.events.publish('statusFinished')
           })
-        }).catch(() => {
-          this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+        }).catch(async () => {
+          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+          this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
         });
       }
       else {
