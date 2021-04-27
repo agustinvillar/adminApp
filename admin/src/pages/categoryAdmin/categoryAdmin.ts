@@ -93,36 +93,39 @@ export class CategoryAdminPage {
   }
 
   updateStoreCustomCategories() {
-    this.commonCodeProvider.showConfirmationSwal('Desea proseguir con los cambios?', () => {
-      if (this.isEditing) {
-        if (this.prevCustomCategory.name != this.customCategory.name || 
-            this.prevCustomCategory.photo != this.customCategory.photo || 
-            this.prevCustomCategory.systemCategories != this.customCategory.systemCategories 
+    try{
+      this.commonCodeProvider.showConfirmationSwal('¿Desea proseguir con los cambios?', () => {
+        if (this.isEditing) {
+          if (this.prevCustomCategory.name != this.customCategory.name ||
+            this.prevCustomCategory.photo != this.customCategory.photo ||
+            this.prevCustomCategory.systemCategories != this.customCategory.systemCategories
           ) {
-          let id = this.customCategory.id;
-          this.customCategory.previous = this.prevCustomCategory;
-          this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(() => {
-            this.updateCategoryStore(id).then(() => {
+            let id = this.customCategory.id;
+            this.customCategory.previous = this.prevCustomCategory;
+            this.customCategoryProvider.update(id, this.customCategory, this.user.userType != userType.backoffice).then(async () => {
+              await this.updateCategoryStore(id);
               this.toastProvider.show('¡Categoría actualizada!');
               this.nav.pop();
             });
-          });
+          } else {
+            this.nav.pop();
+          }
         } else {
-          this.nav.pop();
+          this.customCategoryProvider.add(this.customCategory, this.user.userType != userType.backoffice).then(() => {
+            this.toastProvider.show('¡Categoría creada!');
+            this.nav.pop();
+          });
         }
-      } else {
-        this.customCategoryProvider.add(this.customCategory, this.user.userType != userType.backoffice).then(() => {
-          this.toastProvider.show('¡Categoría creada!');
-          this.nav.pop();
-        });
-      }
-    });
+      });
+    }catch(err){
+
+    }
   }
 
   updateCategoryStore(customCategoryId: string) {
     let categoryStore: CategoryStore = this.storeProvider.getCustomCategoryById(customCategoryId);
     if (!categoryStore) {
-      return Promise.resolve();
+      return false
     } else {
       categoryStore.name = this.customCategory.name;
       categoryStore.thumbnail = this.customCategory.photo;

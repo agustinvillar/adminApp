@@ -96,7 +96,7 @@ export class UserProvider {
   }
 
 
-  wrongPasswordSwal(){
+  wrongPasswordSwal() {
     swal({
       type: 'error',
       html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
@@ -193,19 +193,19 @@ export class UserProvider {
     });
   }
 
-  updateAssignedTables(user: User, tables) {
-    return this.afs.doc<User>('admins/' + user.id).update({ 'assignedTables': tables });
+  updateAssignedTables(user: User, shifts) {
+    return this.afs.doc<User>('admins/' + user.id).update({ waiterShiftsDays: shifts });
   }
 
-  removeTable(user, table){
+  removeTable(user, table) {
     const documentReference = this.afs.doc<User>('admins/' + user.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if(user.assignedTables){
-            user.assignedTables = user.assignedTables.filter(t=>{
+          if (user.assignedTables) {
+            user.assignedTables = user.assignedTables.filter(t => {
               return t.numberId != table.numberId;
             })
           }
@@ -216,15 +216,15 @@ export class UserProvider {
     });
   }
 
-  updateAdminName(restoId: string, newName: string){
-    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
-    .subscribe(actions =>{
-      actions.forEach(action =>{
-        this.afs.doc('admins/' + action.payload.doc.id).update({
-          storeName: newName
+  updateAdminName(restoId: string, newName: string) {
+    return this.afs.collection('admins/', ref => ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
+      .subscribe(actions => {
+        actions.forEach(action => {
+          this.afs.doc('admins/' + action.payload.doc.id).update({
+            storeName: newName
+          })
         })
       })
-    })
   }
 
   resetUser() {
@@ -344,9 +344,9 @@ export class UserProvider {
     let waiter;
     let waiters = [];
     let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
-    return new Promise((resolve, reject) => {
+    return new Promise<any[]>((resolve, reject) => {
       query.get().then(snapshot => {
-        if(!snapshot.empty){
+        if (!snapshot.empty) {
           snapshot.forEach(doc => {
             waiter = doc.data();
             waiter.id = doc.id;
@@ -379,7 +379,7 @@ export class UserProvider {
       });
   }
 
-  getAllUsers(storeId){
+  getAllUsers(storeId) {
     return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as User;
@@ -392,6 +392,25 @@ export class UserProvider {
   getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
+
+  getCustomerOnce(id) {
+    let customer;
+    const db = firebase.firestore();
+    const doc = db.collection('customers').doc(id);
+    return new Promise<User>((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          customer = doc.data() as User;
+          customer.id = doc.id;
+          resolve(customer);
+        } else {
+          resolve(null);
+        }
+      });
+    });
+  }
+
+
   getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];

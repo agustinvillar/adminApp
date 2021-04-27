@@ -1,5 +1,5 @@
 import * as Enums from '../app/enums';
-import { Table } from './table';
+import { WaiterDayOfWeek } from './waiterDayOfWeek';
 
 export class User {
   id?: string;
@@ -14,12 +14,7 @@ export class User {
   chosenSound?: string;
   activeSound?: boolean;
   pinMenu?: boolean;
-  waiterSelectedTable?: boolean;
-  assignedTables?: Array<
-    {
-      numberId: number;
-      numberToShow?: number;
-    }>;
+  waiterShiftsDays?:Array<WaiterDayOfWeek>;
 
   constructor() {
   }

@@ -48,13 +48,13 @@ export class ModalRestoActivityPage extends ModalPage {
   totalPaidByClient: number;
   surcharge: number;
   booking: Bookings;
-  personPayingForAll:TableOpening;
+  personPayingForAll: TableOpening;
 
   constructor(
-    public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController, 
-    public storeProvider: StoreProvider, public userProvider: UserProvider, public settingsProvider: SettingProvider, 
-    public events: Events, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider, 
-    public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public orderProvider: OrderProvider, 
+    public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController,
+    public storeProvider: StoreProvider, public userProvider: UserProvider, public settingsProvider: SettingProvider,
+    public events: Events, public tableMovementsProvider: TableMovementsProvider, public paymentProvider: PaymentProvider,
+    public commonCodeProvider: CommonCodeProvider, public afs: AngularFirestore, public orderProvider: OrderProvider,
     public loadingProvider: LoadingProvider, public generalProvider: GeneralProvider, public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider
   ) {
@@ -73,7 +73,7 @@ export class ModalRestoActivityPage extends ModalPage {
         this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         this.tableMovementsProvider.calculateTotalToPayFamily(this.tableOpeningFamily);
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
-      }else{
+      } else {
         this.sortTableOpeningsIntoFamily();
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
@@ -107,7 +107,7 @@ export class ModalRestoActivityPage extends ModalPage {
   sortOrders() {
     if (this.tableOpeningFamily && this.tableOpeningFamily.tableOpenings && this.tableOpeningFamily.tableOpenings.length > 0) {
       this.tableOpeningFamily.tableOpenings.forEach(tableOpening => {
-        tableOpening.orders = tableOpening.orders.sort(function(a, b) {
+        tableOpening.orders = tableOpening.orders.sort(function (a, b) {
           if (a.madeAt && b.madeAt) {
             if (a.madeAt < b.madeAt) { return -1 };
             if (a.madeAt > b.madeAt) { return 1 };
@@ -127,23 +127,23 @@ export class ModalRestoActivityPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
-  sortTableOpeningsIntoFamily(){
+  sortTableOpeningsIntoFamily() {
     let newOrder = [];
     let lastIndependentPayIndex = 0;
     let lastPaidByOtherIndex = 1;
-    this.personPayingForAll = this.tableOpeningFamily.tableOpenings.find(t=>{
+    this.personPayingForAll = this.tableOpeningFamily.tableOpenings.find(t => {
       return t.payingForAll;
     })
-    if(this.personPayingForAll){
-      for(let top of this.tableOpeningFamily.tableOpenings){
-        if(!top.paidByOther && !top.payingForAll){
+    if (this.personPayingForAll) {
+      for (let top of this.tableOpeningFamily.tableOpenings) {
+        if (!top.paidByOther && !top.payingForAll) {
           newOrder.splice(lastIndependentPayIndex, 0, top)
           lastIndependentPayIndex++;
           lastPaidByOtherIndex++;
-        }else if(top.paidByOther){
+        } else if (top.paidByOther) {
           newOrder.splice(lastPaidByOtherIndex, 0, top)
           lastPaidByOtherIndex++;
-        }else if(top.payingForAll){
+        } else if (top.payingForAll) {
           newOrder.splice(lastPaidByOtherIndex, 0, top)
         }
       }
@@ -195,7 +195,7 @@ export class ModalRestoActivityPage extends ModalPage {
       let evaluate: boolean = false;
       let cash = [];
       if (this.tableOpeningFamily.tableOpenings.length > 0) {
-        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+        this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
         for (let mov of this.tableOpeningFamily.tableOpenings) {
           evaluate = evaluate || mov.morose;
           if (mov.morose) {
@@ -257,20 +257,20 @@ export class ModalRestoActivityPage extends ModalPage {
     return ret;
   }
 
-  hasBookingOrders(tableOpening){
+  hasBookingOrders(tableOpening) {
     let hasBook = false;
-      tableOpening.orders.forEach(ord=>{
-        if(ord.isBooking){
-          hasBook = true;
-        }
-      });
+    tableOpening.orders.forEach(ord => {
+      if (ord.isBooking) {
+        hasBook = true;
+      }
+    });
     return hasBook;
   }
 
-  hasActualOrders(tableOpening){
+  hasActualOrders(tableOpening) {
     let hasActual = false;
-    tableOpening.orders.forEach(ord=>{
-      if(!ord.isBooking){
+    tableOpening.orders.forEach(ord => {
+      if (!ord.isBooking) {
         hasActual = true;
       }
     });
@@ -320,16 +320,14 @@ export class ModalRestoActivityPage extends ModalPage {
       to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
     ).then(async (paymentId) => {
       const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
-      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
-      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-        let customer: any = cus;
-        this.paymentProvider.add({
-          user: customer, 
-          tableOpening: to, 
-          tableOpeningFamily: this.tableOpeningFamily,
-          paymentId: Number(paymentId)
-        });
+      await this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
+      await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+      let customer = await this.userProvider.getCustomerOnce(to.userId);
+      await this.paymentProvider.add({
+        user: customer,
+        tableOpening: to,
+        tableOpeningFamily: this.tableOpeningFamily,
+        paymentId: Number(paymentId)
       });
     })
   }
@@ -338,7 +336,7 @@ export class ModalRestoActivityPage extends ModalPage {
     if (toOpenings.length == 0) {
       return;
     } else {
-      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily,null);
+      this.tableMovementsProvider.evaluateCulteryInFamily(this.tableOpeningFamily, null);
       this.tableMovementsProvider.prepareForCashPayment(toOpenings[0]);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], this.tableOpeningFamily.hasActiveBookOrders);
       if (pay > 0) {
@@ -360,5 +358,5 @@ export class ModalRestoActivityPage extends ModalPage {
   goToOrders(tableOpn) {
     this.viewCtrl.dismiss({ createAddOrderModal: true, tableOpening: tableOpn, tableOpeningFamilyRef: this.tableOpeningFamily.id });
   }
-  
+
 }

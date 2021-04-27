@@ -31,7 +31,7 @@ export class PendingTablesPage {
     public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
     public userProvider: UserProvider, private paymentProvider: PaymentProvider, private bookingProvider: BookingProvider,
     private loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider
-  ) {    
+  ) {
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
       content: 'Cargando mesas ...',
@@ -43,7 +43,7 @@ export class PendingTablesPage {
   async filterTheCorrectPendings() {
     this.storeProvider.getPendingTables().subscribe(res => {
       this.pendingTables = res.sort((a, b) => {
-        if(moment(a.family.openedAt) > moment(b.family.openedAt))
+        if (moment(a.family.openedAt) > moment(b.family.openedAt))
           return 1;
         if (moment(a.family.openedAt) < moment(b.family.openedAt))
           return -1;
@@ -66,7 +66,7 @@ export class PendingTablesPage {
     modal.present();
   }
 
-  confirmAllOk(){
+  confirmAllOk() {
     swal({
       type: 'info',
       title: '¿Desea confirmar regularidad en todas las mesas?',
@@ -80,7 +80,7 @@ export class PendingTablesPage {
     btn.addEventListener("click", () => {
       this.loadingProvider.present('confirmando...');
       swal.close();
-      for(let pend of this.pendingTables){
+      for (let pend of this.pendingTables) {
         pend.family.pending = false;
         let cash = [];
         for (let to of pend.family.tableOpenings) {
@@ -111,7 +111,7 @@ export class PendingTablesPage {
       if (pend.family.bookingId) {
         this.booking = this.bookingProvider.getBookingByIdMemory(pend.family.bookingId);
       }
-      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family,null);
+      this.tableMovementsProvider.evaluateCulteryInFamily(pend.family, null);
       this.tableMovementsProvider.prepareForCashPayment(toOpenings[0]);
       let pay = this.tableMovementsProvider.calculateTotalToPay(toOpenings[0], pend.family.hasActiveBookOrders);
       if (pay > 0) {
@@ -136,16 +136,14 @@ export class PendingTablesPage {
       to, total, PaymentOrderType.TABLE_OPENING, pend.family
     ).then(async (paymentId) => {
       const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
-      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
-      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-        let customer: any = cus;
-        this.paymentProvider.add({
-          user: customer, 
-          tableOpening: to, 
-          tableOpeningFamily: pend.family,
-          paymentId: Number(paymentId)
-        });
+      await this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
+      await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
+      let customer = await this.userProvider.getCustomerOnce(to.userId)
+      await this.paymentProvider.add({
+        user: customer,
+        tableOpening: to,
+        tableOpeningFamily: pend.family,
+        paymentId: Number(paymentId)
       });
     })
   }

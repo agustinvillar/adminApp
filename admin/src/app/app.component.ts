@@ -153,7 +153,7 @@ export class MyApp {
     component: SettingPage
   };
   public pageRefunds = {
-    title: 'Devoluciones',
+    title: 'Pagos y reembolsos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage

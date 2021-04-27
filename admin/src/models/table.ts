@@ -13,7 +13,6 @@ export class Table {
   myTable?:boolean;
   hasMovement?:boolean;
   notification?:boolean;
-  assignedWaiter?:User;
 
   constructor() {
   }

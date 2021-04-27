@@ -17,7 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID } from '../../providers/errors';
+import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID, ERROR_PROMOTION_UNDEFINED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -50,6 +50,7 @@ export class CategoryDetailPage {
   categoryStore: CategoryStore;
   hideProm: boolean = true;
   subjectSubscription: Subscription;
+  itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
   itemsFiltered: any;
@@ -63,18 +64,32 @@ export class CategoryDetailPage {
     public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
     public loadingProvider: LoadingProvider,
   ) {
+
+   
+  }
+
+  ionViewWillLeave() {
+    this.subjectSubscription.unsubscribe();
+    if (this.pendingSubscription) {
+      this.pendingSubscription.unsubscribe();
+    }
+    if(this.itemSubscription) this.itemSubscription.unsubscribe();
+    this.events.unsubscribe('saveCategoryDetail');
+  }
+
+  ionViewWillEnter(){
     this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
-    if (navParams.get('category')) {
+    if (this.navParams.get('category')) {
       this.isEditing = true;
-      this.categoryStore = navParams.get('category');
+      this.categoryStore = this.navParams.get('category');
       if (this.categoryStore.promotions && this.categoryStore.promotions.name) {
         this.hideProm = false;
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(async items => {
+       this.itemSubscription = this.itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
         await this.loadResizedImgs();
         this.items.sort((a, b) => {
@@ -100,13 +115,14 @@ export class CategoryDetailPage {
     } else {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
+      this.loadingProvider.dismiss();
     }
 
     if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
       this.imageToShow = this.categoryStore.thumbnail;
 
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
-      let categories = storeProvider.getCategories();
+      let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
         return cat.id == this.categoryStore.id;
       })
@@ -124,14 +140,6 @@ export class CategoryDetailPage {
     });
 
     this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
-  }
-
-  ionViewWillLeave() {
-    this.subjectSubscription.unsubscribe();
-    if (this.pendingSubscription) {
-      this.pendingSubscription.unsubscribe();
-    }
-    this.events.unsubscribe('saveCategoryDetail');
   }
 
   subscribeToPending() {
@@ -251,10 +259,12 @@ export class CategoryDetailPage {
 
     return porcentaje;
   }
-  
+
   validate() {
     if (!this.categoryStore.name)
       throw ERROR_CATEGORY_NAME_UNDEFINED;
+    if (!this.categoryStore.promotions )
+      throw ERROR_PROMOTION_UNDEFINED;
     if (this.hasPromoType(this.categoryStore.promotions))
       throw ERROR_PROMOTION_TYPE_UNDEFINED;
 
@@ -277,8 +287,8 @@ export class CategoryDetailPage {
     })
   }
 
-  hasPromoType(promotion){
-    return promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
+  hasPromoType(promotion) {
+    return promotion && promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
   }
 
   searchByWord() {

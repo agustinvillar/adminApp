@@ -19,6 +19,7 @@ import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { DiscountsPage } from '../discounts/discounts';
 import { CouponsPage } from '../coupons/coupons';
 import { FinancialPage } from '../financial/financial';
+import { ReportsPage } from '../reports/reports';
 
 export enum GRAPH_TYPE {
   ORDERS, MONEY
@@ -242,10 +243,6 @@ export class HomePage {
     }
   }
 
-  lisOfPaymentsPage() {
-    this.nav.push(ModalPaymentsinfoPage)
-  }
-
   clean() {
     this.barChartLabels = [];
     this.barChartData = [];
@@ -285,5 +282,9 @@ export class HomePage {
 
   goToCardDetails(){
     return this.nav.push(FinancialPage);
+  }
+
+  goToReports(){
+    return this.nav.push(ReportsPage, { store: this.store });
   }
 }
