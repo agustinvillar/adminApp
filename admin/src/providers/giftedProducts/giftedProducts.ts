@@ -9,7 +9,6 @@ import { GrantedGift } from '../../models/grantedGift';
 import { CommonCodeProvider } from '../common-code/common-code';
 @Injectable()
 export class GiftedProductsProvider {
-  public controlFields: string[] = ['createdBy', 'createdAt', 'updates'];
 
   constructor(
     public afs: AngularFirestore, public commonCodeProvider: CommonCodeProvider,
