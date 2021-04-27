@@ -48,7 +48,7 @@
                 <span *ngIf="isMarket">Local</span>
                 <span *ngIf="!isMarket"> Tarjeta</span>
             </mat-header-cell>
-            <mat-cell *matCellDef="let element"> <span style="text-transform: uppercase;"> {{ element.Key }} </span>
+            <mat-cell *matCellDef="let element"> <span> {{ element.Key || UpperCasePipe }} </span>
             </mat-cell>
         </ng-container>
 

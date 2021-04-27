@@ -26,7 +26,7 @@ export class MarketProvider {
             this.subscribeToStores();
             this.afs.doc('markets/' + marketId).valueChanges().subscribe(res => {
                 if (res) {
-                    let market: any = res;
+                    let market = res as Market;
                     market.id = marketId;
                     this.market = market;
                     // this.events.publish('GotStore', store);
