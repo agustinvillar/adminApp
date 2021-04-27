@@ -84,7 +84,7 @@ export class ModalRestoActivityPage extends ModalPage {
             let res = await this.paymentProvider.getPaymentItemsFirebase(tableOp.paymentId).catch(err => { });
             if (res && res.payment) {
               tableOp.paymentText = res.payment.paymentType;
-              if (res.payment.payMethod && res.payment.payMethod != 'Sin tarjeta') tableOp.paymentText += ' - '+res.payment.payMethod;
+              if (res.payment.payMethod && res.payment.payMethod != 'Sin tarjeta') tableOp.paymentText += ' - ' + res.payment.payMethod;
             }
           }
         }
@@ -270,23 +270,19 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   hasBookingOrders(tableOpening) {
-    let hasBook = false;
     tableOpening.orders.forEach(ord => {
       if (ord.isBooking) {
-        hasBook = true;
+        return true;
       }
     });
-    return hasBook;
+    return false;
   }
 
   hasActualOrders(tableOpening) {
-    let hasActual = false;
     tableOpening.orders.forEach(ord => {
-      if (!ord.isBooking) {
-        hasActual = true;
-      }
+      if (!ord.isBooking) return true
     });
-    return hasActual;
+    return false;
   }
 
   confirmOk() {
