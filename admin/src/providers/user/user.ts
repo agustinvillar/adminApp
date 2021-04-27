@@ -197,6 +197,25 @@ export class UserProvider {
     return this.afs.doc<User>('admins/' + user.id).update({ waiterShiftsDays: shifts });
   }
 
+  removeTable(user, table) {
+    const documentReference = this.afs.doc<User>('admins/' + user.id);
+    // running the transaction
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let user = doc.data();
+          if (user.assignedTables) {
+            user.assignedTables = user.assignedTables.filter(t => {
+              return t.numberId != table.numberId;
+            })
+          }
+          t.update(documentReference.ref, {
+            assignedTables: user.assignedTables
+          });
+        });
+    });
+  }
+
   updateAdminName(restoId: string, newName: string) {
     return this.afs.collection('admins/', ref => ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
       .subscribe(actions => {
@@ -374,16 +393,19 @@ export class UserProvider {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
 
-  getCustomerById(id) {
-    let customer = null;
-    let doc = firebase.firestore().doc('customers/' + id);
-    return new Promise<any[]>((resolve, reject) => {
+  getCustomerOnce(id) {
+    let customer;
+    const db = firebase.firestore();
+    const doc = db.collection('customers').doc(id);
+    return new Promise<User>((resolve, reject) => {
       doc.get().then(doc => {
-        if (doc.exists) {
-          customer = doc.data();
+        if (doc.data()) {
+          customer = doc.data() as User;
           customer.id = doc.id;
+          resolve(customer);
+        } else {
+          resolve(null);
         }
-        resolve(customer);
       });
     });
   }

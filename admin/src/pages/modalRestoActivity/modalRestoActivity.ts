@@ -332,16 +332,14 @@ export class ModalRestoActivityPage extends ModalPage {
       to, total, PaymentOrderType.TABLE_OPENING, this.tableOpeningFamily
     ).then(async (paymentId) => {
       const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(this.tableOpeningFamily, to, paymentId, true, to.payWithPOS);
-      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
-      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-        let customer: any = cus;
-        this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.tableOpeningFamily,
-          paymentId: Number(paymentId)
-        });
+      await this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
+      await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.tableOpeningFamily.id, to.id);
+      let customer = await this.userProvider.getCustomerOnce(to.userId);
+      await this.paymentProvider.add({
+        user: customer,
+        tableOpening: to,
+        tableOpeningFamily: this.tableOpeningFamily,
+        paymentId: Number(paymentId)
       });
     })
   }
