@@ -20,7 +20,7 @@ export class TablepopoverPage {
     this.table = this.navParams.get('tables')
   }
 
-  deleteTable() {
+  async deleteTable() {
     this.loading = this.loadingCtrl.create({
       content: 'Eliminando mesa ...',
       duration: 2000,

@@ -154,7 +154,7 @@ export class MyApp {
     component: SettingPage
   };
   public pageRefunds = {
-    title: 'Devoluciones',
+    title: 'Pagos y reembolsos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
@@ -454,7 +454,7 @@ export class MyApp {
           if (this.daysLog) {
             if (alive.daysArray && alive.daysArray.length) {
               arrayAlive = alive.daysArray;
-              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') > formatTime)
+              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') < formatTime)
                 arrayAlive.push(formatTime);
             }
             else {
@@ -468,21 +468,23 @@ export class MyApp {
     });
   }
 
-
-
   checkPendingcashConfirmation() {
-    this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(this.storeProvider.getCashConfirmations());
-    if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
-      this.openModal();
-      this.modalInProcess = true;
-      if (this.modal) {
-        this.modal.onDidDismiss((data) => {
+    let cashConfirmations = this.storeProvider.getCashConfirmations();
+    if (cashConfirmations && cashConfirmations.length) {
+      this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(cashConfirmations);
+      if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
+        this.openModal();
+        this.modalInProcess = true;
+        if (this.modal) {
+          this.modal.onDidDismiss((data) => {
+            this.modalInProcess = false;
+          });
+        } else {
           this.modalInProcess = false;
-        });
-      } else {
-        this.modalInProcess = false;
+        }
       }
     }
+
   }
 
   checkNewClosedTables() {
@@ -692,8 +694,7 @@ export class MyApp {
     }
   }
 
-  // logout
-  logout() {
+  logoutBtnClick(){
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
@@ -704,19 +705,24 @@ export class MyApp {
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
-      let loader = this.loadingCtrl.create({
-        content: 'Cerrando sesión ...',
-      });
-      loader.present();
-      this.userProvider.logout().then(after => {
-        this.unsubscribeAll();
-        window.location.reload();
-      })
+      this.logout();
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
       Swal.close();
-    })
+    });
+  }
+
+  // logout
+  logout() {
+    let loader = this.loadingCtrl.create({
+      content: 'Cerrando sesión ...',
+    });
+    loader.present();
+    this.userProvider.logout().then(after => {
+      this.unsubscribeAll();
+      window.location.reload();
+    });
   }
 
   turnSound(value) {

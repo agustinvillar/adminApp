@@ -203,9 +203,9 @@ export class PaymentProvider {
     }
     let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
-    this.getPaymentItemsFirebase(data.paymentId).then(() => {
+    return this.getPaymentItemsFirebase(data.paymentId).then(() => {
     }, () => {
-      this.getPaymentInfo(data.paymentId).then(pay => {
+      return this.getPaymentInfo(data.paymentId).then(pay => {
         let payment: Payment = {
           userId: data.tableOpening.userId,
           user: data.user,
@@ -231,7 +231,7 @@ export class PaymentProvider {
           payment.firstSixDigits = pay.Card.FirstSixDigits
           payment.lastFourDigits = pay.Card.LastFourDigits
         }
-        this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
+        return this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
       });
     });
   }

@@ -20,7 +20,7 @@ import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
-import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT, TAKE_AWAY_SOUND_TIME } from '../../providers/constants';
+import { TAKEAWAY_SERV_TIME, BOOKING_ORDER_SERVE_LIMIT, TAKE_AWAY_SOUND_TIME, AUTO_ACCEPT_INTERVAL } from '../../providers/constants';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { User } from '../../models/user';
@@ -79,6 +79,7 @@ export class OrderPage {
   user: User;
   tableFamiliesWithWaiter: Array<TableOpeningFamily>;
   statusUpdateInProgress: boolean = false;
+  autoAcceptOrders: string[] = [];
 
   constructor(
     public modalCtrl: ModalController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -113,6 +114,41 @@ export class OrderPage {
       this.viewOrder(this.order);
     }
     this.init();
+  }
+
+  ionViewDidLoad() {
+    setInterval(() => {
+      this.autoAcceptOrdersFunc();
+    }, AUTO_ACCEPT_INTERVAL)
+  }
+
+  async autoAcceptOrdersFunc() {
+    if (this.takeAwayOrders && !this.user.isSuperUser && this.store.autoTakeAway) {
+      let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
+      for (let i = 0; i < pendingOrders.length; i++) {
+        const taOrder = pendingOrders[i];
+        let inc = await this.generalProvider.getServerIncremental();
+        if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
+          this.autoAcceptOrders.push(taOrder.id);
+          await this.paymentProvider.confirmPayment(taOrder.id).then(async res => {
+            await this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
+            this.events.publish('statusFinished');
+          }).catch(async err => {
+            swal({
+              title: msg.ERROR_CANT_PROCESS_PAYMENT,
+              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+              type: 'error'
+            });
+            await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado, inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+            this.events.publish('statusFinished')
+          })
+        }
+      }
+      if (!this.statusUpdateInProgress) {
+        this.generateSortedOrderListsTakeAway();
+        this.segmentChanged();
+      }
+    }
   }
 
 
@@ -154,28 +190,11 @@ export class OrderPage {
     }
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
-      if (this.store.autoTakeAway) {
-        for (let i = 0; i < this.takeAwayOrders.length; i++) {
-          const taOrder = this.takeAwayOrders[i];
-          if (taOrder.status == Enums.orderStatus.Pendiente) {
-            taOrder.status = Enums.orderStatus.Aceptado;
-            this.generalProvider.getServerIncremental().then(async (inc) => {
-              this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
-            });
-          }
-        }
-        if (!this.statusUpdateInProgress) {
-          this.generateSortedOrderListsTakeAway();
+      if (!this.statusUpdateInProgress) {
+        this.generateSortedOrderListsTakeAway();
+        this.addTimerToTa().then(res => {
           this.segmentChanged();
-        }
-      }
-      else {
-        if (!this.statusUpdateInProgress) {
-          this.generateSortedOrderListsTakeAway();
-          this.addTimerToTa().then(res => {
-            this.segmentChanged();
-          });
-        }
+        });
       }
     });
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
@@ -385,11 +404,11 @@ export class OrderPage {
                   })
                 }).catch(() => {
                   swal({
-                    title: msg.ERROR_CANT_CONFIRM_ORDER,
+                    title: msg.ERROR_CANT_PROCESS_PAYMENT,
                     html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                     type: 'error'
                   });
-                  this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+                  this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
@@ -414,14 +433,15 @@ export class OrderPage {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
-              })
+              });
             }).catch(() => {
               swal({
-                title: msg.ERROR_CANT_CONFIRM_ORDER,
+                title: msg.ERROR_CANT_PROCESS_PAYMENT,
                 html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
                 type: 'error'
               });
-              this.orderProvider.updateStatus(value.item, value.item.status, inc, userId, false).then(res => {
+              this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
+                this.finishSucces(loader);
                 this.events.publish('statusFinished')
               })
             });
@@ -538,7 +558,7 @@ export class OrderPage {
   // show order modal
   viewOrder(order) {
     this.resetBadge();
-    let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
+    let modal = this.modalCtrl.create(ModalOrderPage, { order: order }, { cssClass: 'modal-order' });
     modal.present();
   }
 

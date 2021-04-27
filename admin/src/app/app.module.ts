@@ -148,6 +148,9 @@ import { MarketDetailsPage } from '../pages/market-details/market-details';
 import { MarketFinancesPage } from '../pages/market-finances/market-finances';
 import { MarketProvider } from '../providers/market/market';
 import { FinancialComponent } from '../components/financial/financial';
+import { ReportsPage } from '../pages/reports/reports';
+import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
 
 
 // export const firebaseConfig = {
@@ -222,6 +225,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -244,6 +248,8 @@ export const firebaseConfig = {
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
+    ModalAssignWaiterPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   imports: [
@@ -339,6 +345,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -360,6 +367,8 @@ export const firebaseConfig = {
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
+    ModalAssignWaiterPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   providers: [

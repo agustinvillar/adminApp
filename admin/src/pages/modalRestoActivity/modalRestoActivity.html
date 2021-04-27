@@ -1,6 +1,6 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }}</ion-title>
+    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }} <span *ngIf="tableOpeningFamily.waiter"> - atendida por: {{tableOpeningFamily.waiter.name}}</span></ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -154,7 +154,7 @@
               <h5 class="pull-left"><strong>SUBTOTAL A FACTURAR</strong></h5>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge!=null && tableOpening.totalToPayWithSurcharge!=undefined"
-                class="pull-right"><strong>${{ tableOpening.totalToPayWithSurcharge.toFixed(2) }}</strong></span>
+                class="pull-right"><strong>${{ (tableOpening.totalToPayWithSurcharge - tableOpening.propina).toFixed(2) }}</strong></span>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge==null || tableOpening.totalToPayWithSurcharge==undefined"
                 class="pull-right"><strong>${{tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
@@ -180,7 +180,7 @@
           <span
             *ngIf="tableOpeningFamily.totalToPayWithSurcharge!=null && tableOpeningFamily.totalToPayWithSurcharge!=undefined"
             class="pull-right"
-            style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithSurcharge.toFixed(2) }}</strong></span>
+            style="color:red"><strong>${{ (tableOpeningFamily.totalToPayWithSurcharge - tableOpeningFamily.propina).toFixed(2) }}</strong></span>
           <span
             *ngIf="tableOpeningFamily.totalToPayWithSurcharge==null || tableOpeningFamily.totalToPayWithSurcharge==undefined"
             class="pull-right"
