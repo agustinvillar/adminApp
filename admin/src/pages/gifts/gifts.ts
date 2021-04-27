@@ -47,6 +47,12 @@ export class GiftsPage {
     this.subscriptionsArray.push(sub3);
   }
 
+  ionViewWillLeave() {
+    for (let sub of this.subscriptionsArray) {
+      sub.unsubscribe();
+    }
+  }
+
   async loadAllGifts(gifts) {
     const time = await this.generalProvider.getServerTime();
     const now = moment(time).format('YYYY-MM-DD');
@@ -158,7 +164,7 @@ export class GiftsPage {
       currentHalfOfMonth = moment(currentYear + '-' + currentMonth + '-' + 15, 'YYYY-MM-DD');
       currentStartOfMonth = currentHalfOfMonth.clone().startOf('month');
       currentEndOfMonth = currentHalfOfMonth.clone().endOf("month");
-      if (isFirstQuarter && nowMoment >= currentStartOfMonth && giftLastDate>currentStartOfMonth) {
+      if (isFirstQuarter && nowMoment >= currentStartOfMonth && giftLastDate > currentStartOfMonth) {
         lastQuarterInfo = this.getLastQuarterInfo(gift, currentMonth, currentYear, true);
         currentInterval = {
           from: currentStartOfMonth.format("YYYY-MM-DD"),
