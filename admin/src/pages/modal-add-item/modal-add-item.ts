@@ -288,6 +288,7 @@ export class ModalAddItemPage extends ModalPage {
 
         Swal.close();
         this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
+        if(!this.cartItem.storeId) this.cartItem.storeId = this.store.id;
         const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
         const increDate = await this.generalProvider.getServerIncrementalAndDate();
         const order: Order = await this.orderProvider.add({
