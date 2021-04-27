@@ -24,12 +24,12 @@
         </ion-row>
       </div>
     </ion-list>
-    <ion-grid *ngIf="!stores || !stores.length" style="height: 100%">
-      <ion-row justify-content-center align-items-center style="margin-top:10%; height: 50%;">
+    <ion-grid *ngIf="!stores || !stores.length">
+      <ion-row justify-content-center align-items-center class="noStoresImgRow">
         <img src="../assets/img/unavailabe_image.svg" />
         <br>
       </ion-row>
-      <ion-row justify-content-center align-items-center style="height: 50%, margin-top: 90%;">
+      <ion-row justify-content-center align-items-center class="noStoresTextRow">
         <div class="error-not-found">
           No hay restaurantes asociados al mercado aún.
         </div>
