@@ -270,18 +270,16 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   hasBookingOrders(tableOpening) {
-    tableOpening.orders.forEach(ord => {
-      if (ord.isBooking) {
-        return true;
-      }
-    });
+    for (let ord of tableOpening.orders) {
+      if (ord.isBooking) return true;
+    };
     return false;
   }
 
   hasActualOrders(tableOpening) {
-    tableOpening.orders.forEach(ord => {
+    for (let ord of tableOpening.orders) {
       if (!ord.isBooking) return true
-    });
+    }
     return false;
   }
 
