@@ -99,11 +99,6 @@
             <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ element.TotalCurrency }} </mat-cell>
         </ng-container>
-        <ng-container matColumnDef="restoAmount">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso neto</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.RestoAmount }} </mat-cell>
-        </ng-container>
-
         <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
         <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
 
