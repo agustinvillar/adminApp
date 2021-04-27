@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { FileUploadModule } from 'ng2-file-upload';
 import { HeaderComponent } from './header/header';
 import { IonicModule } from 'ionic-angular';
+import { FinancialComponent } from './financial/financial';
 
 @NgModule({
     declarations: [MultiFileUploadComponent, MultiFileUploadComponent,
@@ -13,9 +14,9 @@ import { IonicModule } from 'ionic-angular';
         CommonModule,
         FormsModule,
         FileUploadModule,
-        IonicModule
+        IonicModule,
     ],
     exports: [MultiFileUploadComponent,
-    HeaderComponent]
+    HeaderComponent, FinancialComponent]
 })
 export class ComponentsModule {}

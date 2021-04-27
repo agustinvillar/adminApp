@@ -144,6 +144,10 @@ import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { MarketDetailsPage } from '../pages/market-details/market-details';
+import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { MarketProvider } from '../providers/market/market';
+import { FinancialComponent } from '../components/financial/financial';
 import { ReportsPage } from '../pages/reports/reports';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
 import { GiftsPage } from '../pages/gifts/gifts';
@@ -244,6 +248,9 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
     ModalAssignWaiterPage,
     GiftsPage,
     ModalQuarterInfoPage,
@@ -362,6 +369,9 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
     ModalAssignWaiterPage,
     GiftsPage,
     ModalQuarterInfoPage,
@@ -409,6 +419,7 @@ export const firebaseConfig = {
     ApiStoreProvider,
     SRIntegrationProvider,
     AuditProvider,
+    MarketProvider,
     GiftedProductsProvider,
     /* import services */
   ]

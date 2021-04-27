@@ -52,6 +52,25 @@ export class PaymentProvider {
     })
   }
 
+  async getPaymentsForMarketStores(data: { storeIds?: Array<string>, from?: Date, to?: Date, status?: StatusEnum }) {
+    if (!data) throw new Error("object 'params' is undefinded");
+
+    const token = await this.generalProvider.getJsonWebToken();
+    const url = API_URL + '/api/Payments/GetPaymentsByListStore';
+    const body = {
+      storeIds: data.storeIds,
+      from: data.from.toISOString(),
+      to: data.to.toISOString(),
+      status: data.status.toString(),
+    };
+    const options = {
+      headers: new HttpHeaders()
+        .append('Content-Type', 'application/json')
+        .append('Authorization', token)
+    };
+    return this.http.post<any>(url, body, options).toPromise();
+  }
+
   getPaymentsByStore(args: { from?: Date, to?: Date, provider?: ProviderEnum, status?: StatusEnum, groupBy?: GroupByField }) {
     if (!args) throw new Error("object 'params' is undefinded");
     return this.generalProvider.getJsonWebToken().then(token => {
