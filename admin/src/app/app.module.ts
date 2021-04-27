@@ -150,6 +150,9 @@ import { MarketProvider } from '../providers/market/market';
 import { FinancialComponent } from '../components/financial/financial';
 import { ReportsPage } from '../pages/reports/reports';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
+import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
 
 
@@ -249,6 +252,8 @@ export const firebaseConfig = {
     MarketFinancesPage,
     FinancialComponent,
     ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     /* import pages */
   ],
@@ -368,6 +373,8 @@ export const firebaseConfig = {
     MarketFinancesPage,
     FinancialComponent,
     ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     /* import pages */
   ],
@@ -413,6 +420,7 @@ export const firebaseConfig = {
     SRIntegrationProvider,
     AuditProvider,
     MarketProvider,
+    GiftedProductsProvider,
     /* import services */
   ]
 })

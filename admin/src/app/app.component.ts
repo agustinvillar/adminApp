@@ -60,6 +60,8 @@ import { Print } from '../models/print';
 import * as Enums from '../app/enums';
 import { MarketDetailsPage } from '../pages/market-details/market-details';
 import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { PaymentProvider } from '../providers/payment/payment';
 
 declare var html2canvas: any;
 // end import pages
@@ -213,6 +215,12 @@ export class MyApp {
     count: 0,
     component: MenuCreationPage
   };
+  public pageSubGifts= {
+    title: 'Regalos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: GiftsPage
+  };
 
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
@@ -229,7 +237,7 @@ export class MyApp {
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider: SoundsProvider
+    public soundsProvider: SoundsProvider, private paymentProvider: PaymentProvider
   ) {
     platform.ready().then(() => {
       this.intervalsProvider.init();
@@ -527,10 +535,21 @@ export class MyApp {
     }
   }
 
-  showClosedTableNot(closedTable) {
+  async showClosedTableNot(closedTable) {
+    let text = 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '<br> Usuario: ' + (closedTable.userName || 'Anónimo');
+    if (closedTable.noOrders) text += '<br> Sin consumo'
+    if (closedTable.paymentId) {
+      let res = await this.paymentProvider.getPaymentItemsFirebase(closedTable.paymentId).catch(err=>{})
+      if (res && res.payment) {
+        text += ' <br>' + res.payment.paymentType;
+        if (res.payment.payMethod) {
+          text += ' - ' + res.payment.payMethod;
+        }
+      }
+    }
     Swal({
       title: 'Mesa Paga',
-      text: 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '\n Usuario: ' + (closedTable.userName || 'Anónimo'),
+      html: text,
       type: 'success'
     })
     this.storeProvider.updateClosedTable(closedTable.tableId);
@@ -694,7 +713,7 @@ export class MyApp {
     }
   }
 
-  logoutBtnClick(){
+  logoutBtnClick() {
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
@@ -788,6 +807,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;
@@ -857,6 +877,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;

@@ -24,6 +24,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Bookings } from '../../models/bookings';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { Payment } from '../../models/payment';
 
 @Component({
   selector: 'page-modalRestoActivity',
@@ -31,7 +32,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 })
 export class ModalRestoActivityPage extends ModalPage {
   table: Table;
-  tableOpeningFamily: TableOpeningFamily;
+  tableOpeningFamily: any;
   timeInTable = "01:25";
   tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedTable: number;
@@ -59,12 +60,15 @@ export class ModalRestoActivityPage extends ModalPage {
     public srIntegrationProvider: SRIntegrationProvider
   ) {
     super(viewCtrl, events)
-    this.loadingProvider.present("cargando...");
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
+  }
+
+  async ionViewWillEnter() {
+    this.loadingProvider.present("cargando...");
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
@@ -75,6 +79,15 @@ export class ModalRestoActivityPage extends ModalPage {
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       } else {
         this.sortTableOpeningsIntoFamily();
+        for (let tableOp of this.tableOpeningFamily.tableOpenings) {
+          if (tableOp.paymentId) {
+            let res = await this.paymentProvider.getPaymentItemsFirebase(tableOp.paymentId).catch(err => { });
+            if (res && res.payment) {
+              tableOp.paymentText = res.payment.paymentType;
+              if (res.payment.payMethod && res.payment.payMethod != 'Sin tarjeta') tableOp.paymentText += ' - ' + res.payment.payMethod;
+            }
+          }
+        }
       }
       this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
     }
@@ -86,9 +99,7 @@ export class ModalRestoActivityPage extends ModalPage {
     this.userProvider.getCurrent().take(1).subscribe(usu => {
       this.user = usu;
     });
-    this.orderProvider.getOrdersByFamily(this.tableOpeningFamily).then(res => {
-      this.loadingProvider.dismiss();
-    });
+    await this.orderProvider.getOrdersByFamily(this.tableOpeningFamily);
     // Sets the Time in Table with how many hours passed since it opened
     var rightNow = this.generalProvider.getCalculatedTime();
     var endTime = rightNow;
@@ -102,6 +113,7 @@ export class ModalRestoActivityPage extends ModalPage {
       differenceInMinutes = "0" + differenceInMinutes;
     }
     this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+    this.loadingProvider.dismiss();
   }
 
   sortOrders() {
@@ -258,23 +270,17 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   hasBookingOrders(tableOpening) {
-    let hasBook = false;
-    tableOpening.orders.forEach(ord => {
-      if (ord.isBooking) {
-        hasBook = true;
-      }
-    });
-    return hasBook;
+    for (let ord of tableOpening.orders) {
+      if (ord.isBooking) return true;
+    };
+    return false;
   }
 
   hasActualOrders(tableOpening) {
-    let hasActual = false;
-    tableOpening.orders.forEach(ord => {
-      if (!ord.isBooking) {
-        hasActual = true;
-      }
-    });
-    return hasActual;
+    for (let ord of tableOpening.orders) {
+      if (!ord.isBooking) return true
+    }
+    return false;
   }
 
   confirmOk() {

@@ -440,7 +440,7 @@ export class RestoActivityPage {
     this.loading.present(loadCont);
 
     let table = this.selectedTable;
-    this.generalProvider.getServerIncremental().then(incremental => {
+    this.generalProvider.getServerIncremental().then(async incremental => {
       if (open) {
         this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, true, false).then(res => {
           table.isBusy = false;
@@ -483,7 +483,7 @@ export class RestoActivityPage {
               this.tableMovementsProvider.prepareForCashPayment(to);
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
-                this.payWithCash(to);
+                await this.payWithCash(to);
               }
             }
           }
@@ -585,24 +585,11 @@ export class RestoActivityPage {
     });
   }
 
-  payWithCash(to: TableOpening) {
+  async payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    this.paymentProvider.payWithCash(
+    let paymentId = await this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
-    ).then(paymentId => {
-      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-        let customer: any = cus;
-        to.storeLogoImage = this.store.logoImage;
-        this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.selectedMovement,
-          paymentId: Number(paymentId)
-        });
-      });
-    }).catch(e => {
+    ).catch(e => {
       const error = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -613,6 +600,16 @@ export class RestoActivityPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+    });
+    this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
+    this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+    let customer: any = await this.userProvider.getCustomerOnce(to.userId);
+    to.storeLogoImage = this.store.logoImage;
+    this.paymentProvider.add({
+      user: customer,
+      tableOpening: to,
+      tableOpeningFamily: this.selectedMovement,
+      paymentId: Number(paymentId)
     });
   }
 
@@ -782,9 +779,9 @@ export class RestoActivityPage {
         }
       });
       modal.present();
-      if (!this.hasGifts && 
-        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) || 
-        (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
+      if (!this.hasGifts &&
+        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) ||
+          (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
     }
   }
 

@@ -163,23 +163,26 @@ export class PaymentProvider {
   }
 
   getPaymentItemsFirebase(paymentId) {
-    let payment;
+    let payment = null;
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          payment = doc.data();
-          payment.id = doc.id;
+          if(doc.exists){
+            payment = doc.data();
+            payment.id = doc.id;
+          }
         })
-        !payment ? reject() :
+        if(payment){
           resolve({
             payment: payment,
             entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
           });
-      }).catch(err => {
-        return reject(err);
+        }else{
+          reject(null) 
+        }
       })
     })
   }
