@@ -410,7 +410,6 @@ export class UserProvider {
     });
   }
 
-
   getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];
