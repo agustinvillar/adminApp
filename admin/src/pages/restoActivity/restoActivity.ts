@@ -603,7 +603,7 @@ export class RestoActivityPage {
     });
     this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
     this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-    let customer: any = await this.userProvider.getCustomerById(to.userId);
+    let customer: any = await this.userProvider.getCustomerOnce(to.userId);
     to.storeLogoImage = this.store.logoImage;
     this.paymentProvider.add({
       user: customer,
