@@ -1,0 +1,57 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title *ngIf="store">Quincenas previas de {{store.name}}</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div *ngIf="allQuartersInfo">
+
+    <div>
+      <ion-row>
+        <ion-col>
+          <ion-item pull-left>
+            <h2>Quincena</h2>
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item pull-left>
+            <h2>Valor</h2>
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item pull-left>
+            <h2>Cantidad</h2>
+          </ion-item>
+        </ion-col>
+      </ion-row>
+      <ion-row *ngFor="let quarter of allQuartersInfo" [ngClass]="{currentQuarter: quarter.pending}">
+        <ion-col>
+          <ion-item pull-left>
+            {{ quarter.from }} - {{ quarter.to }}
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item pull-left>
+            ${{ quarter.amount }}
+          </ion-item>
+        </ion-col>
+        <ion-col>
+          <ion-item pull-left>
+            {{ quarter.quantity }}
+          </ion-item>
+        </ion-col>
+      </ion-row>
+    </div>
+
+
+  </div>
+</ion-content>
