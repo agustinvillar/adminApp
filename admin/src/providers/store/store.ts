@@ -198,6 +198,12 @@ export class StoreProvider {
     });
   }
 
+  updateAutomaticTableAssignment(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      automaticTableAssignment: store.automaticTableAssignment,
+    });
+  }
+
   getGrantedGift(famId) {
     let gift;
     const db = firebase.firestore();

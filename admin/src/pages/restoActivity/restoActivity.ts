@@ -656,7 +656,6 @@ export class RestoActivityPage {
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
-    this.selectedMovement.waiter.waiterSelectedTable = true;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }

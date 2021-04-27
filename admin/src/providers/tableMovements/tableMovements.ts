@@ -306,6 +306,50 @@ export class TableMovementsProvider {
         });
   }
 
+  getAllTableMovements(startDate?, endDate?) {
+    let movement;
+    let movements = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    if (startDate && endDate)
+      query = collection.where('storeId', '==', this.storeId).orderBy('openedAt', 'asc').startAt(startDate).endAt(endDate);
+    else
+      query = collection.where('storeId', '==', this.storeId);
+    return new Promise<any[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          movement = doc.data();
+          movement.id = doc.id;
+          movements.push(movement);
+        });
+        resolve(movements);
+      });
+    });
+  }
+
+  getTableMovementsFromWaiter(waiterId, startDate?, endDate?) {
+    let movement;
+    let movements = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    if(startDate && endDate)
+      query = collection.where('storeId', '==', this.storeId).where('waiter.id', '==', waiterId).orderBy('openedAt', 'asc').startAt(startDate).endAt(endDate);
+    else
+      query = collection.where('storeId', '==', this.storeId).where('waiter.id', '==', waiterId);
+    return new Promise<any[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          movement = doc.data();
+          movement.id = doc.id;
+          movements.push(movement);
+        });
+        resolve(movements);
+      });
+    });
+  }
+
   getRollBackHasWaiter() {
     return this.rollBackHasWaiter;
   }

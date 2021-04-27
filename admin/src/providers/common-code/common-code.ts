@@ -629,8 +629,23 @@ export class CommonCodeProvider {
     })
   }
 
+  generateTimeArray(start, end, book) {
+    let arrayToReturn = [];
+    if (book) {
+      arrayToReturn.push("(Dejar Vacío)")
+    }
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
+    let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
+    while (momentEnd >= momentStart) {
+      arrayToReturn.push(momentStart.format('HH:mm'));
+      momentStart.add(15, 'minutes');
+    }
+    return arrayToReturn;
+  }
+
   attemptPreviousOrderArray(categoryStore) {
-    if (categoryStore[0] && categoryStore[0].orderInList!=undefined) {
+    if (categoryStore[0] && categoryStore[0].orderInList != undefined) {
       categoryStore = categoryStore.sort(function (a, b) {
         if (a.orderInList < b.orderInList) {
           return -1;
@@ -647,6 +662,27 @@ export class CommonCodeProvider {
     for (let i = 0; i < categoryStore.length; i++) {
       categoryStore[i].orderInList = i;
     }
+  }
+
+  sortWaiterDays(waiter) {
+    if (waiter.waiterShiftsDays) {
+      waiter.waiterShiftsDays = waiter.waiterShiftsDays.sort((a, b) => {
+        if (a.day < b.day) { return -1 }
+        if (a.day > b.day) { return 1 }
+        return 0;
+      })
+    }
+  }
+
+  throwSystemError(msg) {
+    throw { systemError: true, msg: msg };
+  }
+
+  isInShiftConflict(shift1, shift2) {
+    return ((shift1.timeStart == shift2.timeStart) ||
+      (shift1.timeEnd == shift2.timeEnd) ||
+      (shift1.timeStart < shift2.timeEnd && shift1.timeEnd > shift2.timeEnd) ||
+      (shift2.timeStart < shift1.timeEnd && shift2.timeEnd > shift1.timeEnd))
   }
 }
 

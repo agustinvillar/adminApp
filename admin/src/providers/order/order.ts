@@ -273,6 +273,30 @@ export class OrderProvider {
     });
   }
 
+  getAllOrders(start?, end?){
+    let order;
+    let orders = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    if(start && end)
+      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc').startAt(start).endAt(end);
+    else
+      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc');
+    return new Promise<Order[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+        }
+        resolve(orders);
+      });
+    });
+  }
+
   getCurrentShiftBadges() {
     return {
       'bookings': this.bookingOrders && this.bookingOrders.length > 0 ? this.bookingOrders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length : 0,

@@ -193,8 +193,8 @@ export class UserProvider {
     });
   }
 
-  updateAssignedTables(user: User, tables) {
-    return this.afs.doc<User>('admins/' + user.id).update({ 'assignedTables': tables });
+  updateAssignedTables(user: User, shifts) {
+    return this.afs.doc<User>('admins/' + user.id).update({ waiterShiftsDays: shifts });
   }
 
   removeTable(user, table) {
@@ -344,7 +344,7 @@ export class UserProvider {
     let waiter;
     let waiters = [];
     let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
-    return new Promise((resolve, reject) => {
+    return new Promise<any[]>((resolve, reject) => {
       query.get().then(snapshot => {
         if (!snapshot.empty) {
           snapshot.forEach(doc => {

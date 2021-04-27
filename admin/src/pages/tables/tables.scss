@@ -25,4 +25,26 @@ page-tables {
 
     }
   }
+
+  .item-cover {
+    width: 0;
+    height: 0;
+  }
+
+  .waiter-select {
+    border: 1px lightgrey solid;
+  }
+
+  .waiter-shifts{
+    margin-top: 3%;
+
+    .day-shifts{
+      border-bottom: 1px lightgrey solid;
+    }
+
+    ion-toggle {
+      max-width: 10%;
+    }
+  }
+
 }

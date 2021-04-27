@@ -12,6 +12,11 @@ import Swal from 'sweetalert2'
 import { userType } from '../../app/enums';
 import { User } from '../../models/user';
 import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
+import { WaiterDayOfWeek } from '../../models/waiterDayOfWeek';
+import { WaiterShift } from '../../models/waiterShift';
+import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-tables',
@@ -32,13 +37,16 @@ export class TablesPage {
   tableFilter = this.filters.tables;
   waiters: Array<User>;
   userSubscription: Subscription;
+  waiterWeekDays?: Array<WaiterDayOfWeek>;
+  selectedWaiter: User;
 
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public loadingCtrl: LoadingController, public events: Events, public userProvider: UserProvider, 
-    public modalCtrl:ModalController
+    public loadingCtrl: LoadingController, private loadingProvider: LoadingProvider,
+    public events: Events, public userProvider: UserProvider,
+    public modalCtrl: ModalController, private commonProvider: CommonCodeProvider
   ) {
     this.store = storeProvider.getCurrent();
   }
@@ -99,7 +107,7 @@ export class TablesPage {
   }
 
   // show options
- showOptions(table) {
+  showOptions(table) {
     this.table = Object.assign({}, table);
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Acción',
@@ -107,15 +115,12 @@ export class TablesPage {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: async  () => {
+          handler: async () => {
             this.loading = this.loadingCtrl.create({
               content: 'Eliminando mesa ...',
               duration: 2000,
             });
             this.loading.present();
-            if(table.assignedWaiter){
-              await this.userProvider.removeTable(table.assignedWaiter,table); 
-            }
             this.storeProvider.removeTable(table).then(res => {
               this.loading.dismiss();
             })
@@ -148,11 +153,56 @@ export class TablesPage {
     }
   }
 
-  assignTables(waiter){
-    let modal = this.modalCtrl.create(ModalAssignWaiterPage, {waiter:waiter})
-    modal.onDidDismiss(()=>{
+  assignTables(shift: WaiterShift, day) {
+    let modal = this.modalCtrl.create(ModalAssignWaiterPage, { waiter: this.selectedWaiter, shift: shift, waiterDayOfWeek: day })
+    modal.onDidDismiss(() => {
 
     })
     modal.present();
   }
+
+  editShift(shift: WaiterShift, day: WaiterDayOfWeek) {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: true, shift: shift, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    modal.present();
+  }
+
+  addShift(day: WaiterDayOfWeek) {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: false, shift: null, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    modal.present();
+  }
+
+  addDay() {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: true, isEditing: false, shift: null, waiterDayOfWeek: null, waiter: this.selectedWaiter })
+    modal.onDidDismiss(result => {
+      this.sortDays();
+    })
+    modal.present();
+  }
+
+  deleteShift(shift: WaiterShift, day: WaiterDayOfWeek) {
+    this.commonProvider.showConfirmationSwal("Desea borrar el turno?", async () => {
+      this.loadingProvider.present("eliminando turno...");
+      day.shifts = day.shifts.filter(s => {
+        return s.id != shift.id;
+      })
+      if (!day.shifts.length) {
+        this.selectedWaiter.waiterShiftsDays = this.selectedWaiter.waiterShiftsDays.filter(dayShift => {
+          return dayShift.day != day.day;
+        })
+      }
+      await this.userProvider.updateAssignedTables(this.selectedWaiter, this.selectedWaiter.waiterShiftsDays);
+      this.loadingProvider.dismiss();
+    })
+  }
+
+  sortDays() {
+    this.commonProvider.sortWaiterDays(this.selectedWaiter);
+  }
+
+  async saveAutomaticTableConfig() {
+    this.loadingProvider.present("guardando cambios");
+    await this.storeProvider.updateAutomaticTableAssignment(this.store);
+    this.loadingProvider.dismiss();
+  }
+
 }
