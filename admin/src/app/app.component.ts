@@ -215,7 +215,7 @@ export class MyApp {
     count: 0,
     component: MenuCreationPage
   };
-  public pageSubGifts= {
+  public pageSubGifts = {
     title: 'Regalos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
@@ -412,8 +412,8 @@ export class MyApp {
     })
   }
 
-  userLoginMarket(){
-     this.pagesBuilder(Enums.userType.MARKET, true, true, true);
+  userLoginMarket() {
+    this.pagesBuilder(Enums.userType.MARKET, true, true, true);
     this.nav.setRoot(this.homePage.component);
   }
 
@@ -539,7 +539,7 @@ export class MyApp {
     let text = 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '<br> Usuario: ' + (closedTable.userName || 'Anónimo');
     if (closedTable.noOrders) text += '<br> Sin consumo'
     if (closedTable.paymentId) {
-      let res = await this.paymentProvider.getPaymentItemsFirebase(closedTable.paymentId).catch(err=>{})
+      let res = await this.paymentProvider.getPaymentItemsFirebase(closedTable.paymentId).catch(err => { })
       if (res && res.payment) {
         text += ' <br>' + res.payment.paymentType;
         if (res.payment.payMethod) {
@@ -885,15 +885,10 @@ export class MyApp {
     if (type == Enums.userType.MARKET) {
       this.homePage = this.pageMarketDetails;
     } else {
-      switch (this.orderPageNav) {
-        case Enums.typeOfRestaurant.onlyTa: {
-          this.homePage = this.pageOrder;
-          break;
-        }
-        default: {
-          this.homePage = this.pageActivity;
-          break;
-        }
+      if (this.orderPageNav == Enums.typeOfRestaurant.onlyTa) {
+        this.homePage = this.pageOrder;
+      } else {
+        this.homePage = this.pageActivity;
       }
       this.userProvider.setTypeOfRestaurant(this.orderPageNav);
     }
