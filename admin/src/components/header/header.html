@@ -9,17 +9,15 @@
     </ion-buttons>
   </ion-col>
 
-  <ion-col 
-    class="page-title"
-    [attr.col-8]="!pinMenu && showMenuButton ? '' : null" 
-    [attr.col-10]="pinMenu || !showMenuButton ? '' : null"
-  >
+  <ion-col class="page-title" [attr.col-8]="!pinMenu && showMenuButton ? '' : null"
+    [attr.col-10]="pinMenu || !showMenuButton ? '' : null">
     <ion-title text-left>{{ pageTitle }}</ion-title>
   </ion-col>
-  
-  <ion-col col-2>      
+
+  <ion-col col-2>
     <ion-buttons end>
-      <button *ngIf="!submitAction" (click)="showMessages()" class="mail-button" ion-button icon-only tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
+      <button *ngIf="!submitAction && !isMarket" (click)="showMessages()" class="mail-button" ion-button icon-only
+        tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
         <ion-icon name="mail">
           <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
         </ion-icon>
@@ -30,5 +28,5 @@
         <span class="submit-text-button">Guardar</span>
       </button>
     </ion-buttons>
-    </ion-col>
+  </ion-col>
 </ion-row>

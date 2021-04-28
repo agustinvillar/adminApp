@@ -70,10 +70,10 @@
             </ion-item>
             <ion-item>
               <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
-              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality" [items]="localitiesArray"
-              [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
-              headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
-              (onChange)="localityChange()">
+              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality"
+                [items]="localitiesArray" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
+                modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id"
+                [hasVirtualScroll]="true" (onChange)="localityChange()">
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="citiesArray">
@@ -125,8 +125,8 @@
               </label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
-              <span class="pull-right text-12xSec"
-                style="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+              <span class="pull-right text-12xSec stay-margin" >{{
+                restaurant.stay }}</span>
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
             </ion-item>
@@ -262,23 +262,7 @@
               </ion-label>
               <ion-toggle formControlName="isResto"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="isSuper && markets && markets.length>0">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Es mercado
-                <ion-icon
-                  (click)="informationBtn('Mercado ', 'Si se une a un mercado su local se verá en la lista de restaurantes del mercado, permitiendole al usuario pedir por la app escaneando el código QR del mercado.')"
-                  name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-toggle formControlName="isMarket"></ion-toggle>
-            </ion-item>
-            <ion-item *ngIf="isSuper && settingsForm.controls.isMarket.value && markets && markets.length>0">
-              <ion-label floating>Mercado</ion-label>
-              <ionic-selectable item-content formControlName="market" [(ngModel)]="restaurant.market"
-                modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
-                [items]="markets" [canSearch]="false" itemTextField="marketName" itemValueField="id"
-                groupValueField="group" groupTextField="group">
-              </ionic-selectable>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Pedir número de mesa
                 <ion-icon
                   (click)="informationBtn('Pedir número de mesa', 'Al marcar esta opción se le pedirá al usuario ingresar su número de mesa antes de cada pedido')"
@@ -286,14 +270,14 @@
               </ion-label>
               <ion-toggle formControlName="marketTableNum"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Mercado
                 <ion-icon
                   (click)="informationBtn('QR de mercado', 'Escaneando éste codigo QR los usuarios acceden al mercado.')"
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket && markets && markets.length>0">
               <button ion-button block color="primary" (click)="showMarketQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item>

@@ -183,9 +183,7 @@ export class SettingPage {
       merchantId: new FormControl(this.restaurant.merchantId),
       priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
       isResto: new FormControl(this.restaurant.isResto),
-      isMarket: new FormControl(this.restaurant.isMarket),
-      market: new FormControl(),
-      marketTableNum: new FormControl(this.restaurant.marketAskTableNumber),
+      marketTableNum: new FormControl(this.restaurant.marketAskTableNumber ? true : false),
       isCeliac: new FormControl(this.restaurant.isCeliac),
       isTakeAway: new FormControl(this.restaurant.isTakeAway),
       autoTakeAway: new FormControl(this.restaurant.autoTakeAway),
@@ -196,7 +194,7 @@ export class SettingPage {
       allowNotifications: new FormControl(this.restaurant.allowNotifications),
       allowBookings: new FormControl(this.restaurant.disableBookings == false ? true : false),
       allowPrinting: new FormControl(this.restaurant.allowPrinting),
-      collapseCategories: new FormControl(this.restaurant.collapseCategories!=null&&this.restaurant.collapseCategories!=undefined?this.restaurant.collapseCategories:true),
+      collapseCategories: new FormControl(this.restaurant.collapseCategories != null && this.restaurant.collapseCategories != undefined ? this.restaurant.collapseCategories : true),
       printHostNumber: new FormControl(this.restaurant.printHostNumber, Validators.compose([Validators.pattern("^[0-9]*$")])),
       maxUsQty: new FormControl(this.restaurant.maxUsQty),
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
@@ -212,7 +210,6 @@ export class SettingPage {
     });
     this.storeProvider.marketSubject.subscribe(res => {
       this.markets = res;
-      if (this.restaurant.market) this.settingsForm.controls.market.setValue({ id: this.restaurant.market.id, name: this.restaurant.market.marketName });
     });
     this.toggleCutlery();
     this.toggleArtisticCutlery();
@@ -342,9 +339,6 @@ export class SettingPage {
       else if (controls.bookingGuestQty.valid && controls.bookingGuestQty.value != 0 && Number(controls.bookingGuestQty.value) < controls.maxUsQty.value)
         throw 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
     }
-    if (controls.isMarket.value && !controls.market.value) {
-      throw 'Seleccione un mercado'
-    }
     if (!controls.paymentProvider.value) {
       if (this.isSuper) throw 'Debe especificar un procesador de Pagos'
       else throw 'Información de procesador de pagos incompleta. Por favor contacte soporte técnico al respecto'
@@ -375,7 +369,6 @@ export class SettingPage {
         this.restaurant.softIntegrated = false;
       }
       this.restaurant.isResto = controls.isResto.value;
-      this.restaurant.isMarket = controls.isMarket.value;
       this.restaurant.marketAskTableNumber = controls.marketTableNum.value;
       this.restaurant.disableBookings = !controls.allowBookings.value;
       if (!this.restaurant.disableBookings) {
@@ -500,7 +493,7 @@ export class SettingPage {
     try {
       let geocoder = new google.maps.Geocoder();
       let dirToQuery = this.restaurant.address.toLowerCase();
-      if(this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
+      if (this.restaurant.city) dirToQuery += ', ' + this.restaurant.city.name;
       else dirToQuery += ', ' + this.restaurant.city;
       if (geocoder) {
         let auxThis = this;
@@ -509,11 +502,11 @@ export class SettingPage {
           componentRestrictions: {
             country: 'UY',
           }
-        }, function(result, status) {
+        }, function (result, status) {
           if (status == 'OK') {
             auxThis.restaurant.lat = result[0].geometry.location.lat();
             auxThis.restaurant.long = result[0].geometry.location.lng();
-          } 
+          }
         });
       }
     } catch (e) {
@@ -625,7 +618,7 @@ export class SettingPage {
             showConfirmButton: false,
           });
         }).catch(err => {
-          if(err.status == 500)this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
+          if (err.status == 500) this.commonCodeProvider.showErrorMsg(ERROR_PERMISSION_CANCEL_PREORDER);
           this.loadingProvider.dismiss();
         })
       })
@@ -856,9 +849,9 @@ export class SettingPage {
   }
 
   showMarketQr() {
-    if (this.settingsForm.controls.isMarket.value && this.settingsForm.controls.market.value) {
+    if (this.restaurant.isMarket) {
       let market = this.restaurant.market = this.markets.find(mark => {
-        return this.settingsForm.controls.market.value.id == mark.id;
+        return this.restaurant.market.id == mark.id;
       });
       this.modalController.create(ModalViewQRPage, { qr: market.marketQRCode, market: true }).present();
     }
@@ -896,7 +889,7 @@ export class SettingPage {
                   showConfirmButton: false,
                 });
               }).catch(err => {
-                if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                if (err.status == 500) this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
                 this.loadingProvider.dismiss();
               })
             }, err => {
@@ -935,7 +928,7 @@ export class SettingPage {
       this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
       this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
       this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
-      this.restaurant.isResto == controls.isResto.value && this.restaurant.isMarket == controls.isMarket.value &&
+      this.restaurant.isResto == controls.isResto.value &&
       this.restaurant.marketAskTableNumber == controls.marketTableNum.value &&
       this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
       this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&

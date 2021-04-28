@@ -108,6 +108,7 @@ export class Store {
   collapseCategories?:boolean;
   locality?: Locality;
   adminModules?: Array<AdminModule>;
+  automaticTableAssignment?:boolean;
 
   constructor() {}
 }

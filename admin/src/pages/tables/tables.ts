@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, Events, Loading, LoadingController } from 'ionic-angular';
+import { NavController, ActionSheetController, Events, Loading, LoadingController, ModalController } from 'ionic-angular';
 import { StoreProvider } from "../../providers/store/store";
 import { Table } from "../../models/table";
 import { Store } from "../../models/store";
@@ -10,6 +10,13 @@ import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2'
 import { userType } from '../../app/enums';
+import { User } from '../../models/user';
+import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
+import { WaiterDayOfWeek } from '../../models/waiterDayOfWeek';
+import { WaiterShift } from '../../models/waiterShift';
+import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-tables',
@@ -23,19 +30,35 @@ export class TablesPage {
   subjectSubscription: Subscription;
   loading: Loading;
   userType: any;
+  readonly filters = {
+    tables: 'tables',
+    waiters: 'waiters'
+  };
+  tableFilter = this.filters.tables;
+  waiters: Array<User>;
+  userSubscription: Subscription;
+  waiterWeekDays?: Array<WaiterDayOfWeek>;
+  selectedWaiter: User;
+
 
   constructor(
     public nav: NavController, public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public loadingCtrl: LoadingController, public events: Events, public userProvider: UserProvider
+    public loadingCtrl: LoadingController, private loadingProvider: LoadingProvider,
+    public events: Events, public userProvider: UserProvider,
+    public modalCtrl: ModalController, private commonProvider: CommonCodeProvider
   ) {
     this.store = storeProvider.getCurrent();
   }
 
   ionViewDidLeave() {
     this.subjectSubscription.unsubscribe();
+    if (this.userSubscription) this.userSubscription.unsubscribe();
   }
   ionViewWillEnter() {
+    this.userSubscription = this.userProvider.getWaiters(this.store.id).subscribe((users) => {
+      this.waiters = users;
+    });
     this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
       this.tables = res;
       this.tables.sort((n1, n2) => {
@@ -62,8 +85,8 @@ export class TablesPage {
         showCancelButton: false,
         allowOutsideClick: true,
         showConfirmButton: false,
-        showCloseButton:true,
-      
+        showCloseButton: true,
+
       });
       let btn = document.getElementById("btnCashConfirmationOk");
       btn.addEventListener("click", (e: Event) => {
@@ -92,7 +115,7 @@ export class TablesPage {
         {
           text: 'Eliminar',
           role: 'destructive',
-          handler: () => {
+          handler: async () => {
             this.loading = this.loadingCtrl.create({
               content: 'Eliminando mesa ...',
               duration: 2000,
@@ -120,4 +143,66 @@ export class TablesPage {
       ev: myEvent,
     })
   }
+
+  showSegment() {
+    switch (this.tableFilter) {
+      case this.filters.tables:
+        break;
+      case this.filters.waiters:
+        break;
+    }
+  }
+
+  assignTables(shift: WaiterShift, day) {
+    let modal = this.modalCtrl.create(ModalAssignWaiterPage, { waiter: this.selectedWaiter, shift: shift, waiterDayOfWeek: day })
+    modal.onDidDismiss(() => {
+
+    })
+    modal.present();
+  }
+
+  editShift(shift: WaiterShift, day: WaiterDayOfWeek) {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: true, shift: shift, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    modal.present();
+  }
+
+  addShift(day: WaiterDayOfWeek) {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: false, shift: null, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    modal.present();
+  }
+
+  addDay() {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: true, isEditing: false, shift: null, waiterDayOfWeek: null, waiter: this.selectedWaiter })
+    modal.onDidDismiss(result => {
+      this.sortDays();
+    })
+    modal.present();
+  }
+
+  deleteShift(shift: WaiterShift, day: WaiterDayOfWeek) {
+    this.commonProvider.showConfirmationSwal("Desea borrar el turno?", async () => {
+      this.loadingProvider.present("eliminando turno...");
+      day.shifts = day.shifts.filter(s => {
+        return s.id != shift.id;
+      })
+      if (!day.shifts.length) {
+        this.selectedWaiter.waiterShiftsDays = this.selectedWaiter.waiterShiftsDays.filter(dayShift => {
+          return dayShift.day != day.day;
+        })
+      }
+      await this.userProvider.updateAssignedTables(this.selectedWaiter, this.selectedWaiter.waiterShiftsDays);
+      this.loadingProvider.dismiss();
+    })
+  }
+
+  sortDays() {
+    this.commonProvider.sortWaiterDays(this.selectedWaiter);
+  }
+
+  async saveAutomaticTableConfig() {
+    this.loadingProvider.present("guardando cambios");
+    await this.storeProvider.updateAutomaticTableAssignment(this.store);
+    this.loadingProvider.dismiss();
+  }
+
 }

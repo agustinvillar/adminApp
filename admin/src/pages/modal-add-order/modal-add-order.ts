@@ -38,17 +38,7 @@ export class ModalAddOrderPage extends ModalPage {
   ionViewDidLoad() {
     this.itemsInCategories = [];
     this.categoryStore = this.storeProvider.getCategories();
-    this.categoryStore = this.categoryStore.sort(function(a, b) {
-      let nameA = a.name.toUpperCase(); // ignore upper and lowercase
-      let nameB = b.name.toUpperCase(); // ignore upper and lowercase
-      if (nameA < nameB) {
-        return -1;
-      }
-      if (nameA > nameB) {
-        return 1;
-      }
-      return 0;
-    }).filter(cat => {
+    this.categoryStore = this.categoryStore.filter(cat => {
       return cat.isActive != false;
     });
     let category;
