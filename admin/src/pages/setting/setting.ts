@@ -394,11 +394,6 @@ export class SettingPage {
         this.restaurant.takeAwayMargin = null;
         this.restaurant.takeAwayBeforeClose = null;
       }
-      if (controls.isMarket.value && controls.market.value) {
-        this.restaurant.market = this.markets.find(mark => {
-          return controls.market.value.id == mark.id;
-        })
-      }
       this.restaurant.collapseCategories = controls.collapseCategories.value;
       this.restaurant.address = controls.address.value;
       this.restaurant.isCeliac = controls.isCeliac.value;
