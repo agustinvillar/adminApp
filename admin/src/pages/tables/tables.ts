@@ -17,6 +17,8 @@ import { WaiterShift } from '../../models/waiterShift';
 import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import * as jsPDF from 'jspdf';
+
 
 @Component({
   selector: 'page-tables',
@@ -39,6 +41,7 @@ export class TablesPage {
   userSubscription: Subscription;
   waiterWeekDays?: Array<WaiterDayOfWeek>;
   selectedWaiter: User;
+  isSuperAdmin: boolean;
 
 
   constructor(
@@ -66,6 +69,7 @@ export class TablesPage {
       });
     });
     this.userType = this.userProvider.getCurrentUser().userType;
+    this.isSuperAdmin = this.userProvider.getCurrentUser().isSuperUser;
   }
 
   // view table detail
@@ -104,6 +108,55 @@ export class TablesPage {
       this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
       this.tables = this.storeProvider.getTables();
     }
+  }
+
+  async generateQRPDF() {
+    var doc = new jsPDF("p", "pt", "a4");
+
+    doc.autoTable({
+      html: '#pdfTable',
+      startY: false,
+      theme: 'grid',
+      tableWidth: 'auto',
+      cellWidth: 'wrap',
+      showHead: 'everyPage',
+      tableLineColor: 200,
+      tableLineWidth: 0,
+      headStyles: {
+        theme: 'grid'
+      },
+      columnStyles:{
+        0:{
+          cellWidth: 'auto'
+        },
+      },
+      //   1:{
+      //     cellWidth: 'auto'
+      //   }
+      // },
+      styles: {
+        overflow: 'linebreak',
+        cellWidth: 'wrap',
+        fontSize: 10,
+        cellPadding: 8,
+        overflowColumns: 'linebreak'
+      },
+      didDrawCell: function (data) {
+        if (data.column.index === 1 && data.cell.section === 'body') {
+          var td = data.cell.raw;
+          var img = td.getElementsByTagName('img')[0];
+          if (img) {
+            var textPos = data.cell.textPos;
+            doc.addImage(img.src, textPos.x - 20, textPos.y - 20, 90, 90);
+          }
+        }
+      },
+      didParseCell: function(data, opts){
+        console.log('cell', data);
+        data.cell.styles.cellPadding = 90;
+      },
+    });
+    doc.save('prueba.pdf');
   }
 
   // show options
