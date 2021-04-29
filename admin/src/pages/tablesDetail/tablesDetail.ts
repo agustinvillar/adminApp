@@ -95,7 +95,7 @@ export class TablesDetailPage {
     let reader = new FileReader();
     reader.addEventListener('load', async ()=>{
       this.qrImg = await reader.result;
-      if(this.qrImg && this.table.qrCode.startsWith('h', 0)){
+      if(this.qrImg && this.table.qrCode && this.table.qrCode.startsWith('h', 0)){
         this.table.qrCode = this.qrImg;
         this.storeProvider.updateTable(this.table); 
       }
@@ -115,7 +115,7 @@ export class TablesDetailPage {
   }
 
   ionViewWillEnter(){
-    if(this.table.qrCode.startsWith('h', 0))
+    if(this.table.qrCode && this.table.qrCode.startsWith('h', 0))
       this.showLoading();
   }
 

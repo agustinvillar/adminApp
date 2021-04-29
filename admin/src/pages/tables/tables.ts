@@ -111,6 +111,7 @@ export class TablesPage {
   }
 
   async generateQRPDF() {
+    this.loadingProvider.present('generando...');
     var doc = new jsPDF("p", "pt", "a4");
 
     doc.autoTable({
@@ -130,10 +131,6 @@ export class TablesPage {
           cellWidth: 'auto'
         },
       },
-      //   1:{
-      //     cellWidth: 'auto'
-      //   }
-      // },
       styles: {
         overflow: 'linebreak',
         cellWidth: 'wrap',
@@ -145,18 +142,19 @@ export class TablesPage {
         if (data.column.index === 1 && data.cell.section === 'body') {
           var td = data.cell.raw;
           var img = td.getElementsByTagName('img')[0];
-          if (img) {
+          if (img && img.src.startsWith('data:image')) {
             var textPos = data.cell.textPos;
-            doc.addImage(img.src, textPos.x - 20, textPos.y - 20, 90, 90);
+            doc.addImage(img.src, textPos.x + 10, textPos.y - 40, 90, 90);
           }
         }
       },
       didParseCell: function(data, opts){
-        console.log('cell', data);
-        data.cell.styles.cellPadding = 90;
+        if(data.section === 'body')
+          data.cell.styles.cellPadding = 60;
       },
     });
-    doc.save('prueba.pdf');
+    doc.save('QRMesas.pdf');
+    this.loadingProvider.dismiss();
   }
 
   // show options

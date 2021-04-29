@@ -7,7 +7,7 @@
 
 <ion-content padding>
   <div *ngIf="isSuperAdmin" style="text-align: center;">
-    <button ion-button (click)="generateQRPDF()">Imprimir QR de Mesas</button>
+    <button ion-button (click)="generateQRPDF()">Generar QR de Mesas</button>
   </div>
   <ion-segment *ngIf="waiters && waiters.length" [(ngModel)]="tableFilter" (click)="showSegment()" color="primary">
     <ion-segment-button [value]="filters.tables">

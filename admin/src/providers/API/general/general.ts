@@ -50,9 +50,11 @@ export class GeneralProvider {
       return this.http.post(url, body, options).toPromise();
     });
   }
-  getImage(qrUrl): Observable<Blob>{
+
+  
+  getImage(qrUrl): Promise<Blob>{
     const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
-    return this.http.get(url, {responseType: 'blob'})
+    return this.http.get(url, {responseType: 'blob'}).toPromise();
   }
   
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
