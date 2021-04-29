@@ -105,13 +105,11 @@ export class TablesDetailPage {
     }
   }
 
- getImageFromService(qrUrl){
-  let qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+ async getImageFromService(qrUrl){
+   let data = await this.generalProvider.getImage(qrUrl);
       this.createImageFromBlob(data).then(()=>{
         this.loading.dismiss();
-        qrSubscription.unsubscribe();
       });
-    });
   }
 
   ionViewWillEnter(){
