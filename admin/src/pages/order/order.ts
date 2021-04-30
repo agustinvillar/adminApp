@@ -333,7 +333,7 @@ export class OrderPage {
                       if(this.user.isSuperUser) await this.checkPassword();
                       this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
                         if (!cancel.dismiss) {
-                          this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                          this.paymentProvider.refundByOrder(value.item.id, this.store.id).then(res => {
                             this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
                               this.finishSucces(loader);
                               this.events.publish('statusFinished')
@@ -446,7 +446,7 @@ export class OrderPage {
               this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
                 this.statusInProgress();
                 if (!motive.dismiss) {
-                  this.paymentProvider.refundByOrder(value.item.id).then(res => {
+                  this.paymentProvider.refundByOrder(value.item.id, this.store.id).then(res => {
                     this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, motive.value, Enums.cancelSource.restaurant).then(res => {
                       this.srIntegrationProvider.checkCancelSR(this.store, value.item);
                       this.finishSucces(loader);

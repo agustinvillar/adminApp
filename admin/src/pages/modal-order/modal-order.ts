@@ -87,7 +87,7 @@ export class ModalOrderPage extends ModalPage {
         case Enums.orderType.TakeAway:
           this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
             if (!cancel.dismiss) {
-              this.paymentProvider.refundByOrder(order.id).then(res => {
+              this.paymentProvider.refundByOrder(order.id, order.storeId).then(res => {
                 this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
                   this.srIntegrationProvider.checkCancelSR(this.store, order);
                   this.finishSucces();
@@ -110,7 +110,7 @@ export class ModalOrderPage extends ModalPage {
             if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
               this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
                 if (!cancel.dismiss) {
-                  this.paymentProvider.refundByOrder(order.id).then(res => {
+                  this.paymentProvider.refundByOrder(order.id, order.storeId).then(res => {
                     this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
                       this.finishSucces();
                     })

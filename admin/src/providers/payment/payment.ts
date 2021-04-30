@@ -77,11 +77,12 @@ export class PaymentProvider {
     });
   }
 
-  refundByOrder(orderId) {
+  refundByOrder(orderId, storeId) {
+    console.log(orderId, storeId);
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + '/api/Payments/RefundByOrder';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { Id: orderId };
+      const body = { Id: orderId, StoreId: storeId };
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
