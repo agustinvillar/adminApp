@@ -13,7 +13,7 @@ import { CustomCategoryPopOverPage } from '../customCategoryPopOver/customCatego
 import { PopoverController } from 'ionic-angular';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { CATEGORY_IMAGES_PATH } from '../../providers/constants';
+import { CATEGORY_IMAGES_PATH, DEFAULT_CUSTOM_CATEGORY_IMG } from '../../providers/constants';
 import { AuditProvider } from '../../providers/audit/audit';
 import * as Enums from '../../app/enums';
 
@@ -22,6 +22,8 @@ import * as Enums from '../../app/enums';
   templateUrl: 'categoriesAdmin.html',
 })
 export class CategoriesAdminPage {
+  readonly DEFAULT_CUSTOM_CATEGORY_IMG: string = DEFAULT_CUSTOM_CATEGORY_IMG;
+
   customCategories: Array<CustomCategory>;
   catsSub: Subscription;
   store: Store;

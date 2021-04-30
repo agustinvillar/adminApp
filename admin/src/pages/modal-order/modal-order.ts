@@ -24,6 +24,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
+import { PrintProvider } from '../../providers/print/print';
 
 @Component({
   selector: 'page-modal-order',
@@ -38,6 +39,7 @@ export class ModalOrderPage extends ModalPage {
   userUsername: string;
   store: Store;
   user: User
+
 
   constructor(public viewCtrl: ViewController,
     public navParams: NavParams,
@@ -55,6 +57,7 @@ export class ModalOrderPage extends ModalPage {
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
     public serviceItemsCondimentos: ItemsCondimentosService,
+    public printProvider: PrintProvider
   ) {
 
     super(viewCtrl, events)
@@ -160,8 +163,9 @@ export class ModalOrderPage extends ModalPage {
       this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
         this.finishSucces();
       })
-    }).catch(() => {
-      this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+    }).catch(async () => {
+      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+      this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
     });
   }
 
@@ -175,8 +179,9 @@ export class ModalOrderPage extends ModalPage {
             this.finishSucces();
             this.events.publish('statusFinished')
           })
-        }).catch(() => {
-          this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+        }).catch(async () => {
+          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+          this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
         });
       }
       else {
@@ -208,6 +213,47 @@ export class ModalOrderPage extends ModalPage {
           this.finishSucces();
         })
         break;
+    }
+  }
+
+  reprintOrder(order){
+    let canPrint: boolean = false;
+    if(!this.store.sectors){
+      return swal({
+        title: "No hay sectores de impresión, imposible imprimir",
+        type: 'error',
+        timer: 2000
+      });
+    }
+    else{
+      for (let i = 0; i < this.store.sectors.length; i++) {
+        const sector = this.store.sectors[i];
+        if(sector.allowPrinting){
+          canPrint = true;
+          break;
+        }
+      }
+    }
+    if(canPrint){
+      this.loadingProvider.present('reimprimiendo...');
+      this.printProvider.reprint(order.id).then(()=>{
+        this.loadingProvider.dismiss();
+        swal({
+          title: "Reimpresión exitosa!",
+          type: 'success',
+          timer: 2000
+        });
+      }).catch((e)=>{
+        this.loadingProvider.dismiss();
+        throw(e);
+      });
+    }
+    else{
+      swal({
+        title: "No se han encontrado sectores de impresión activos",
+        type: 'error',
+        timer: 2000
+      });
     }
   }
 

@@ -33,14 +33,20 @@ export enum userType {
   cahseer = 'Cajero',
   waiter = 'Mozo',
   admin = 'admin',
-  backoffice = 'backoffice'
+  backoffice = 'backoffice',
+  MARKET = 'market'
 }
 
 export enum cancelSource {
   customer = 'cliente',
   restaurant = 'restaurante',
   system = 'sistema',
-  pending = 'pendiente'
+  pending = 'pendiente',
+  paymentProvider = 'paymentProvider',
+}
+export enum cancelMotive {
+  PAYMENT_FAILED = 'paymentFailed',
+  MANUAL = 'manual',
 }
 
 export enum StoreIntegration {

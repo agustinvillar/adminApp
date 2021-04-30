@@ -13,6 +13,9 @@ export class CategoryStore {
   systemCategories?: Array<NewCategory>;
   pendingItems?:number;
   isActive?: boolean;
+  takeAway?: boolean;
+  table?: boolean;
+  orderInList?:number;
   constructor() {
   }
 }

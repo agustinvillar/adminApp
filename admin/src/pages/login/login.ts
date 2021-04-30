@@ -25,7 +25,6 @@ export class LoginPage {
   login() {
     if(this.formIsValid()) {
       this.loadingProvider.present('Ingresando ...');
-
       this.userProvider.login(this.email, this.password).subscribe(authData => {
         this.loadingProvider.dismiss();
       }, error => {

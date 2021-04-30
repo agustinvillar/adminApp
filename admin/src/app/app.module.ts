@@ -162,6 +162,18 @@ import { FormasPage } from '../pages/formas/formas';
 import { FormascreatePage } from '../pages/formas/formasCreate/formascreate';
 import { FormasviewPage } from '../pages/formas/formasView/formasview';
 import { FormasService } from '../service/formas/formas.service';
+import { MarketDetailsPage } from '../pages/market-details/market-details';
+import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { MarketProvider } from '../providers/market/market';
+import { FinancialComponent } from '../components/financial/financial';
+import { ReportsPage } from '../pages/reports/reports';
+import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
+import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
+import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
+
+
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //  authDomain: "comemosya.firebaseapp.com",
@@ -247,6 +259,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -265,7 +278,14 @@ export const firebaseConfig = {
     ModalCalendarPage,
     FinancialPage,
     ModalCategoryPhotoPickerPage,
-    ReviewsModalPage
+    ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
+    ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   imports: [
@@ -375,6 +395,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -393,6 +414,13 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
+    ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   providers: [
@@ -445,6 +473,8 @@ export const firebaseConfig = {
     ApiStoreProvider,
     SRIntegrationProvider,
     AuditProvider,
+    MarketProvider,
+    GiftedProductsProvider,
     /* import services */
   ]
 })

@@ -4,6 +4,7 @@ export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
 export let DEFAULT_STORE_LOGO = './assets/img/Menoo_Logo-Final_color-3.png';
 export let RESIZED_IMG_FOLDER = 'resized';
+export let DEFAULT_CUSTOM_CATEGORY_IMG = 'plato_cubiertos.png';
 export let CATEGORY_IMAGES_PATH = 'assets/img/categories/';
 // export let ORDER_STATUS_pendiente = 'pendiente';
 export let ORDER_STATUS_DELIVERING = 'delivering';
@@ -18,6 +19,7 @@ export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
 export let BOOKING_ORDER_SERVE_LIMIT = 15
 export let INTERVAL_MINUTES = 15;
+export const AUTO_ACCEPT_INTERVAL = 10000;
 export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
 export const TWENTY_THREE_FORTY_FIVE = '23:45';
@@ -41,6 +43,8 @@ export const DAY_OF_WEEK_ARRAY = [{ number: 0, name: 'Domingo' },
 { number: 5, name: 'Viernes' },
 { number: 6, name: 'Sábado' },
 ]
+export const HOURS = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]
+export const MINUTES = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"]
 
 export const ALPHA_NUMERIC_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -53,8 +57,8 @@ export let ADMIN_PAGES = { PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PA
 export const API_URL = 'https://testing.menooservices.com/';
 //export const API_URL = 'https://localhost:44391/';
 
-
 export const category_images = [
+    { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
     { fileName: 'americana.png' },
     { fileName: 'armenia.png' },
     { fileName: 'bebidas_alcoholicas.png' },

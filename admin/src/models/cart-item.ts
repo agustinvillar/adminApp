@@ -16,6 +16,7 @@ export class CartItem {
   priceTA?: number;
   priceWithDiscount?: number;
   priceWithDiscountTA?: number;
+  priceWithDiscountMarket?: number;
   subTotal: number;
   total:number;
   promotions?: CategoryPromotions;

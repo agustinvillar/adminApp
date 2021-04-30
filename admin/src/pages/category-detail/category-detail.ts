@@ -17,7 +17,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { ToastProvider } from '../../providers/toast/toast';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { CATEGORY_DELETED } from '../../providers/errors';
+import { CATEGORY_DELETED, ERROR_PROMOTION_TYPE_UNDEFINED, ERROR_CATEGORY_NAME_UNDEFINED, ERROR_PROMO_NAME_NOT_VALID, ERROR_PROMO_DISCOUNT_NOT_VALID, ERROR_PROMOTION_UNDEFINED } from '../../providers/errors';
 
 @Component({
   selector: 'page-category-detail',
@@ -50,6 +50,7 @@ export class CategoryDetailPage {
   categoryStore: CategoryStore;
   hideProm: boolean = true;
   subjectSubscription: Subscription;
+  itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
   itemsFiltered: any;
@@ -63,18 +64,32 @@ export class CategoryDetailPage {
     public generalProvider: GeneralProvider, private loadingCtrl: LoadingController, private toastProvider: ToastProvider,
     public loadingProvider: LoadingProvider,
   ) {
+
+   
+  }
+
+  ionViewWillLeave() {
+    this.subjectSubscription.unsubscribe();
+    if (this.pendingSubscription) {
+      this.pendingSubscription.unsubscribe();
+    }
+    if(this.itemSubscription) this.itemSubscription.unsubscribe();
+    this.events.unsubscribe('saveCategoryDetail');
+  }
+
+  ionViewWillEnter(){
     this.loadingProvider.present('cargando...');
     this.searchTerm = "";
     this.store = this.storeProvider.getCurrent();
-    if (navParams.get('category')) {
+    if (this.navParams.get('category')) {
       this.isEditing = true;
-      this.categoryStore = navParams.get('category');
+      this.categoryStore = this.navParams.get('category');
       if (this.categoryStore.promotions && this.categoryStore.promotions.name) {
         this.hideProm = false;
       }
       let catId;
       this.categoryStore.id ? catId = this.categoryStore.id : catId = this.categoryStore.categoryId;
-      itemProvider.findByCategory(catId).subscribe(async items => {
+       this.itemSubscription = this.itemProvider.findByCategory(catId).subscribe(async items => {
         this.items = items;
         await this.loadResizedImgs();
         this.items.sort((a, b) => {
@@ -100,13 +115,14 @@ export class CategoryDetailPage {
     } else {
       this.category = this.defaultCategory;
       this.category.storeId = this.store.id;
+      this.loadingProvider.dismiss();
     }
 
     if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
       this.imageToShow = this.categoryStore.thumbnail;
 
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(res => {
-      let categories = storeProvider.getCategories();
+      let categories = this.storeProvider.getCategories();
       let exists = categories.filter(cat => {
         return cat.id == this.categoryStore.id;
       })
@@ -124,14 +140,6 @@ export class CategoryDetailPage {
     });
 
     this.events.subscribe('saveCategoryDetail', () => { this.submit(); });
-  }
-
-  ionViewWillLeave() {
-    this.subjectSubscription.unsubscribe();
-    if (this.pendingSubscription) {
-      this.pendingSubscription.unsubscribe();
-    }
-    this.events.unsubscribe('saveCategoryDetail');
   }
 
   subscribeToPending() {
@@ -172,7 +180,6 @@ export class CategoryDetailPage {
     }
     this.storeProvider.setCurrent(this.store);
     this.storeProvider.updateCategoryStore(this.categoryStore).then(() => {
-      this.calculatePriceIfDiscount();
       this.nav.pop();
     });
     this.loading.dismiss();
@@ -241,20 +248,6 @@ export class CategoryDetailPage {
     this.hideProm = true;
   }
 
-  calculatePriceIfDiscount() {
-    for (let item of this.items) {
-      if (this.categoryStore.promotions && this.categoryStore.promotions.activated) {
-        item.priceWithDiscount = (item.price - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.price) / 100));
-        item.priceWithDiscountTA = (item.priceTA - ((Number(this.categoryStore.promotions.discount.replace('%', '')) * item.priceTA) / 100));
-      }
-      else {
-        item.priceWithDiscount = item.price;
-        item.priceWithDiscountTA = item.priceTA;
-      }
-      this.itemProvider.updateWithoutTime(item.id, item);
-    }
-  }
-
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
     if (!porcentajes)
@@ -266,17 +259,22 @@ export class CategoryDetailPage {
 
     return porcentaje;
   }
+
   validate() {
     if (!this.categoryStore.name)
-      throw "Por favor, ingrese un nombre de categoría";
+      throw ERROR_CATEGORY_NAME_UNDEFINED;
+    if (!this.categoryStore.promotions )
+      throw ERROR_PROMOTION_UNDEFINED;
+    if (this.hasPromoType(this.categoryStore.promotions))
+      throw ERROR_PROMOTION_TYPE_UNDEFINED;
 
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     const promo = this.categoryStore.promotions;
     if (!this.hideProm) {
       if (promo.name.trim().length == 0)
-        throw `Nombre de promoción incorrecto: ${promo.name}`;
+        throw ERROR_PROMO_NAME_NOT_VALID + promo.name;
       if (!regexNumber.test(promo.discount + ''))
-        throw `Promoción tiene un descuento no valido.`;
+        throw ERROR_PROMO_DISCOUNT_NOT_VALID;
 
       //Pass all validations
       promo.name = promo.name.trim();
@@ -287,6 +285,10 @@ export class CategoryDetailPage {
     popover.present({
       ev: myEvent,
     })
+  }
+
+  hasPromoType(promotion) {
+    return promotion && promotion.activated && !promotion.market && !promotion.table && !promotion.takeAway
   }
 
   searchByWord() {

@@ -50,9 +50,10 @@
     <div text-left padding class="menu-left" style="position: fixed; margin-top: 15%; margin-bottom: 30% !important;">
       <a menuClose>
         <!-- <img class="profile-picture" src="{{ user.photoUrl }}"> -->
-        <h1 *ngIf="user.isSuperUser == false" color="primary">{{ user.storeName }}</h1>
+        <h1 *ngIf="user.isSuperUser == false && user.userType != 'market'" color="primary">{{ user.storeName }}</h1>
         <h1 *ngIf="user.isSuperUser" color="primary">{{superUs}}</h1>
         <h1 *ngIf="user.type == 'Mozo' && mozoStore" color="primary">{{mozoStore.name}}</h1>
+        <h1 *ngIf="user.userType == 'market'" color="primary">{{user.marketName}}</h1>
         <h5 color="dark">{{ user.name }}</h5>
       </a>
       <h5 class="text-sm">v. {{ deployVersion }}</h5>
@@ -94,6 +95,7 @@
 
 
 
+
       <ion-list class="list-full-border" style="margin-top: -1em; margin-bottom: 0em;">
         <div *ngIf="submenusStock && submenusStock.length>0 ">
           <ion-item text-wrap (click)="toggleGroupStock(i)" [ngClass]="{active: isGroupShown(i)}">
@@ -121,7 +123,8 @@
 
 
 
-      <button ion-item menuClose (click)="logout()">
+      <button ion-item menuClose (click)="logoutBtnClick()">
+
         <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
         Salir
       </button>

@@ -8,6 +8,7 @@ import { UserProvider } from '../../providers/user/user';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { ModalusertypePage } from '../modalusertype/modalusertype';
+import { LoadingProvider } from '../../providers/loading/loading';
 
 @Component({
   selector: 'page-waiters',
@@ -24,7 +25,8 @@ export class WaitersPage {
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public navParams: NavParams,
-    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController
+    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController,
+    private loadingProvider: LoadingProvider
   ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
     this.searchTerm = "";
@@ -41,6 +43,7 @@ export class WaitersPage {
   }
 
   segmentChanged() {
+
     if (this.userTypeList == Enums.userType.waiter) {
       this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.waiter })
     }
@@ -71,11 +74,20 @@ export class WaitersPage {
       showConfirmButton: false,
     });
     let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", (e: Event) => {
-      this.userProvider.deleteUser(waiter.email).then(() => {
-        this.userProvider.delete(waiter);
-      });
+    btn.addEventListener("click", async (e: Event) => {
       Swal.close();
+      this.loadingProvider.present("eliminando...");
+      // if (waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length) {
+      //   let store = this.storeProvider.getCurrent();
+      //   for (let t of store.tables) {
+      //     if (t.assignedWaiter && t.assignedWaiter.id == waiter.id) t.assignedWaiter = null;
+      //   }
+      //   await this.storeProvider.updateTables(store);
+      // }
+      this.userProvider.deleteUser(waiter.email).then(async () => {
+        await this.userProvider.delete(waiter);
+        this.loadingProvider.dismiss();
+      });
     });
     let btn2 = document.getElementById("btnGiveOptionsCancel");
     btn2.addEventListener("click", (e: Event) => {
