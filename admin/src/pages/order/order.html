@@ -695,3 +695,81 @@
       </div>
     </div>
   </div>
+  <ion-content>
+    <ng-container *ngFor="let takeAway of takeAwayOrders">
+      <ion-card>
+        <div class="cardDiv">
+          <div class="padding-xs">
+    
+            <h1 ion-text style="font-size: 1.2em" color="primary">#{{ takeAway.orderNumber }}</h1>
+            <ion-row>
+              <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="takeAway.orderType=='TakeAway'">
+                <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+              </ion-col>
+              <ion-col style="padding: 5px 5px 0px 5px;">
+                <h4 ion-text color="primary" style="float:right;">{{ takeAway.orderDate|date: "HH:mm" }}</h4>
+              </ion-col>
+            </ion-row>
+            <ion-row>
+              <div ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{ takeAway.userName }}
+              </div>
+            </ion-row>
+            <ion-item style="padding-left: 0px;" *ngFor="let item of takeAway.items">
+              <div>
+                <span class="pull-left" ion-text color="primary"
+                  style="display: block; word-wrap: break-word; white-space: normal; font-size: 1em;">{{ item.name
+                      }}
+                  x {{ item.quantity }}</span>
+                <div class="clear"></div>
+              </div>
+              <div padding-left>
+                <span class="text-sm" *ngFor="let option of item.options, let i = index">
+                  <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1">
+                    x{{option.qty}} </span>
+                </span>
+              </div>
+              <div padding-left *ngIf="item.guestComment && item.guestComment != ''">
+                <div>
+                  <span class="pull-left" ion-text color="primary"
+                    style="display: contents;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                    *{{ item.guestComment }}
+                  </span>
+                </div>
+              </div>
+            </ion-item>
+            <ion-item *ngFor="let extra of takeAway.extras">
+              <div>
+                <span class="pull-left" ion-text color="primary"
+                  style="display: block;word-wrap: break-word;white-space: normal; font-size: 1em;">
+                  {{ extra.name }}
+                </span>
+              </div>
+            </ion-item>
+          </div>
+          <div text-center>
+            <button [disabled]="takeAway.status == 'pronto' || takeAway.status == 'cancelado'" color="{{takeAway.status}}"
+            ion-button (click)="deviceChangeOrderStatus(takeAway)">
+            {{takeAway.status == 'pendiente' ? 'ACEPTAR' :
+                (takeAway.status == 'aceptado' ? 'PASAR COMO PRONTO' : 
+                (takeAway.status == 'pronto' ? 'PRONTO' : 'CANCELADO'))}}
+            </button>
+          </div>
+          <br *ngIf="takeAway.status == 'pendiente'">
+          <div text-center>
+            <button *ngIf="takeAway.status == 'pendiente'" color="cancelado" ion-button (click)="deviceCancelOrder(takeAway)">
+              CANCELAR
+            </button>
+          </div>
+          <br>
+          <div class="light-bg padding-xs">
+            <span class="pull-left">TOTAL</span>
+            <strong class="pull-right">${{ takeAway.total + addExtrasTotal(takeAway) }}</strong>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </ion-card>
+      <div class="cardDiv">
+    
+      </div>
+    </ng-container>
+  </ion-content>

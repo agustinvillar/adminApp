@@ -518,6 +518,89 @@ export class OrderPage {
     this.resetBadge();
   }
 
+  deviceChangeOrderStatus(takeAway: Order) {
+    this.loadingProvider.present('cargando...');
+    this.generalProvider.getServerIncremental().then(inc => {
+      switch (takeAway.status) {
+        case 'pendiente':
+          this.paymentProvider.confirmPayment(takeAway.id).then(token => {
+            this.orderProvider.updateStatus(takeAway, Enums.orderStatus.Aceptado, inc, takeAway.userId, true).then(res => {
+              //imprimir POS
+              this.loadingProvider.dismiss();
+              this.events.publish('statusFinished');
+            })
+          }).catch(() => {
+            swal({
+              title: msg.ERROR_CANT_CONFIRM_ORDER,
+              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+              type: 'error'
+            });
+            this.orderProvider.updateStatus(takeAway, takeAway.status, inc, takeAway.userId, false).then(res => {
+              this.events.publish('statusFinished');
+              this.loadingProvider.dismiss();
+            })
+          });
+          break;
+        case 'aceptado':
+          this.generalProvider.getServerTime().then(time => {
+            let now = moment(time, 'YYYY-MM-DD HH:mm');
+            let taTime = moment(takeAway.orderDate, 'YYYY-MM-DD HH:mm')
+            if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
+              this.paymentProvider.confirmPayment(takeAway.id).then(paymentId => {
+                this.orderProvider.updateStatus(takeAway, Enums.orderStatus.Pronto, inc, takeAway.userId, true).then(res => {
+                  this.events.publish('statusFinished');
+                  this.loadingProvider.dismiss();
+                })
+              }).catch(() => {
+                swal({
+                  title: msg.ERROR_CANT_CONFIRM_ORDER,
+                  html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                  type: 'error'
+                });
+                this.orderProvider.updateStatus(takeAway, takeAway.status, inc, takeAway.userId, false).then(res => {
+                  this.events.publish('statusFinished');
+                  this.loadingProvider.dismiss();
+                })
+              });
+            }
+            else {
+              swal({
+                title: msg.ERROR_CANT_UPDATE_ORDER,
+                html: msg.ERROR_CANT_SERVE_ORDER_TIME,
+                type: 'error'
+              });
+              this.orderProvider.updateStatus(takeAway, takeAway.status, inc, takeAway.userId, false).then(res => {
+                this.events.publish('statusFinished');
+                this.loadingProvider.dismiss();
+              })
+            }
+          })
+          break;
+      }
+    });
+  }
+
+  deviceCancelOrder(takeAway: Order) {
+    this.generalProvider.getServerIncremental().then(inc => {
+      this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
+        this.statusInProgress();
+        if (!motive.dismiss) {
+          this.paymentProvider.refundByOrder(takeAway.id).then(res => {
+            this.orderProvider.updateStatusCancel(takeAway, Enums.orderStatus.Cancelado, inc, takeAway.userId, motive.value, Enums.cancelSource.restaurant).then(res => {
+              this.srIntegrationProvider.checkCancelSR(this.store, takeAway);
+              this.events.publish('statusFinished')
+            })
+          }).catch(error => {
+            swal('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES, 'warning');
+            this.events.publish('statusFinished')
+          });
+        } else {
+          this.events.publish('statusFinished')
+        }
+      });
+    });
+  }
+
   statusInProgress() {
     this.statusUpdateInProgress = true;
     this.events.subscribe('statusFinished', () => {
