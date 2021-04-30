@@ -148,20 +148,22 @@ export class ReportsPage {
         if (!table.propina) table.propina = 0;
         let instance = this.waitersTables.find(t => t.waiter == table.waiter.name);
         if (!instance) {
-          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0) });
+          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0),  'forTipTotal': (table.totalToPay ? table.totalToPay : 0) });
         } else {
           this.waitersTables = this.waitersTables.filter(t => t.waiter != instance.waiter);
           instance.tip += table.propina;
           instance.totalPaid += (table.totalPaidByClient ? table.totalPaidByClient : 0);
+          instance.forTipTotal += (table.totalToPay ? table.totalToPay : 0);
           instance.occurrences++;
           this.waitersTables.push(instance);
         }
       }
     });
-    this.waitersTables.forEach(table => {
-      if (table.tip != 0) table.tipPercentage = ((100 * table.tip) / (table.totalPaid)).toFixed(2);
-      else table.tipPercentage = 0;
-    });
+    for (let i = 0; i < this.waitersTables.length; i++) {
+      const table = this.waitersTables[i];
+      table.tipPercentage = 0;
+      if (table.tip != 0 && table.forTipTotal != 0) table.tipPercentage = ((100 * table.tip) / (table.forTipTotal)).toFixed(2);
+    }
   }
 
   private async filterByPeriod() {
