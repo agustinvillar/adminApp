@@ -95,7 +95,7 @@ export class TablesDetailPage {
     let reader = new FileReader();
     reader.addEventListener('load', async ()=>{
       this.qrImg = await reader.result;
-      if(this.qrImg && this.table.qrCode.startsWith('h', 0)){
+      if(this.qrImg && this.table.qrCode && this.table.qrCode.startsWith('h', 0)){
         this.table.qrCode = this.qrImg;
         this.storeProvider.updateTable(this.table); 
       }
@@ -105,17 +105,15 @@ export class TablesDetailPage {
     }
   }
 
- getImageFromService(qrUrl){
-  let qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data)=>{
+ async getImageFromService(qrUrl){
+   let data = await this.generalProvider.getImage(qrUrl);
       this.createImageFromBlob(data).then(()=>{
         this.loading.dismiss();
-        qrSubscription.unsubscribe();
       });
-    });
   }
 
   ionViewWillEnter(){
-    if(this.table.qrCode.startsWith('h', 0))
+    if(this.table.qrCode && this.table.qrCode.startsWith('h', 0))
       this.showLoading();
   }
 
