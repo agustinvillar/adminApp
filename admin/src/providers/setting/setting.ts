@@ -184,16 +184,11 @@ export class SettingProvider {
   }
 
   checkPassword(input: string, password: string) {
-    console.log(password);
     return new Promise<void>((resolve, reject) => {
       this.afs.collection("settings").doc("passwords").snapshotChanges().subscribe(doc => {
         var data = doc.payload.data();
         const hash = CryptoJS.SHA256(input).toString(CryptoJS.enc.Hex);
         const datahash = CryptoJS.SHA256(data[password]).toString(CryptoJS.enc.Hex);
-        console.log(input);
-        console.log(data[password]);
-        console.log(hash);
-        console.log(datahash);
         hash === datahash ? resolve() : reject('Constraseña incorrecta');
       }, error => {
         return reject(error);
