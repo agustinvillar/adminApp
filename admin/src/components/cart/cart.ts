@@ -6,6 +6,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalSeeCategoriesPage } from '../../pages/modal-see-categories/modal-see-categories';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
+import { StoreProvider } from '../../providers/store/store';
 
 @Component({
   selector: 'cart',
@@ -26,13 +27,13 @@ export class CartComponent {
 
   constructor(
     private loadingProvider: LoadingProvider, private commonProvider: CommonCodeProvider,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController, public storeProvider: StoreProvider,
   ) {
     this.loadingProvider.present("cargando...");
   }
 
 
-  sortList(){
+  sortList() {
     this.newItemList.sort(function (a, b) {
       if (a.isPaid && !b.isPaid) { return 1 }
       if (!a.isPaid && b.isPaid) { return -1 }
@@ -41,7 +42,7 @@ export class CartComponent {
   }
 
 
-  ngOnChanges(){
+  ngOnChanges() {
     if (this.itemList) {
       this.newItemList = this.commonProvider.cloneArray(this.itemList);
       this.sortList();
@@ -113,11 +114,13 @@ export class CartComponent {
   }
 
   confirmOrder() {
+    let store = this.storeProvider.getCurrent();
     this.canConfirm = false;
     this.newItemList.forEach(item => {
       item.wasModified = false;
       item.offset = 0;
       item.isNew = false;
+      item.storeId = store.id;
     })
     this.cartData.emit({
       items: this.newItemList,
