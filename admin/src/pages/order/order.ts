@@ -26,6 +26,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { User } from '../../models/user';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { BluetoothSerial } from '@ionic-native/bluetooth-serial';
 import * as msg from '../../providers/errors';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
@@ -88,7 +89,8 @@ export class OrderPage {
     public userProvider: UserProvider, public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
     public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
-    public srIntegrationProvider: SRIntegrationProvider, public loadingProvider: LoadingProvider
+    public srIntegrationProvider: SRIntegrationProvider, public loadingProvider: LoadingProvider,
+    private bluetoothSerial: BluetoothSerial
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
 
@@ -526,6 +528,15 @@ export class OrderPage {
           this.paymentProvider.confirmPayment(takeAway.id).then(token => {
             this.orderProvider.updateStatus(takeAway, Enums.orderStatus.Aceptado, inc, takeAway.userId, true).then(res => {
               //imprimir POS
+              this.bluetoothSerial.enable().then(()=>{
+                this.bluetoothSerial.list().then((devices)=>{
+                  if(devices){
+                    console.log(devices);
+                    this.bluetoothSerial.connect(devices[0].address);
+                    this.bluetoothSerial.write('datos')
+                  }
+                })
+              })
               this.loadingProvider.dismiss();
               this.events.publish('statusFinished');
             })

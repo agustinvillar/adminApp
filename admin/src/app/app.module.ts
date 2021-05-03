@@ -25,6 +25,7 @@ import { MatCardModule } from '@angular/material/card';
 import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
 import { AngularCropperjsModule } from 'angular-cropperjs';
+import { BluetoothSerial } from '@ionic-native/bluetooth-serial';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -370,6 +371,7 @@ export const firebaseConfig = {
     BookingProvider,
     OrderProvider,
     ReportProvider,
+    BluetoothSerial,
     SettingProvider,
     TaxProvider,
     StoreProvider,
