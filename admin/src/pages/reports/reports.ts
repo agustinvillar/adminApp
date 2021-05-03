@@ -47,7 +47,7 @@ export class ReportsPage {
   dataSourceConsumptions: MatTableDataSource<Order>
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
-  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
+  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'Movements'];
   consumptionType: string;
   totalConsumptions: number;
 
@@ -159,23 +159,19 @@ export class ReportsPage {
         }
       }
     });
-    for (let i = 0; i < this.waitersTables.length; i++) {
-      const table = this.waitersTables[i];
-      table.tipPercentage = 0;
-      if (table.tip != 0 && table.forTipTotal != 0) table.tipPercentage = ((100 * table.tip) / (table.forTipTotal)).toFixed(2);
-    }
   }
 
   private async filterByPeriod() {
     let data = null;
     let startDay = moment(moment.now()).format('YYYY-MM-DD' + ' 00:00');
     let startMonth = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
+    let startQuin = moment(moment.now()).subtract(15, 'days').format('YYYY-MM-DD');
     let end = moment(startDay).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
     if (this.typeReportFilter == 0)
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startDay, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startDay, end) : null);
     else if (this.typeReportFilter == 1)
-      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startMonth, end) :
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startQuin, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startMonth, end) : null);
     else
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements() :
@@ -421,12 +417,7 @@ export class ReportsPage {
       {
         title: "Aperturas de mesa",
         dataKey: "occurrences"
-      },
-      {
-        title: "Porcentaje de propina",
-        dataKey: "tipPercentage"
-      },
-
+      }
     ];
     for (let i = 0; i < this.waitersTables.length; i++) {
       const element = this.waitersTables[i];
@@ -434,8 +425,7 @@ export class ReportsPage {
       rows.push({
         "waiter": element.waiter,
         "tip": "$" + tip,
-        "occurrences": element.occurrences,
-        "tipPercentage": element.tipPercentage
+        "occurrences": element.occurrences
       });
     }
     return columns;
@@ -579,8 +569,7 @@ export class ReportsPage {
         properties.push(
           { field: 'waiter', displayName: 'Mozo' },
           { field: 'tip', displayName: 'Propina' },
-          { field: 'occurrences', displayName: 'Aperturas de mesa' },
-          { field: 'tipPercentage', displayName: 'Porcentaje de propina' }
+          { field: 'occurrences', displayName: 'Aperturas de mesa' }
         );
       }
       else if (documentName == 'Consumos.pdf'){
