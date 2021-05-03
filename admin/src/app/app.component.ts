@@ -796,9 +796,9 @@ export class MyApp {
     store?: Store,
     isSuperUser?: boolean
   }) {
-    const isResto = data.isSuperUser ? true : data.store.isResto;
-    const hasBookings = data.isSuperUser ? true : !data.store.disableBookings;
-    const hastA = data.isSuperUser ? true : data.store.isTakeAway || (data.store.isMarket && data.store.market);
+    const isResto = data.isSuperUser ? true : data.store && data.store.isResto;
+    const hasBookings = data.isSuperUser ? true :  data.store && !data.store.disableBookings;
+    const hastA = data.isSuperUser ? true : data.store && (data.store.isTakeAway || (data.store.isMarket && data.store.market));
 
     this.pages = [];
     this.submenus = [];
