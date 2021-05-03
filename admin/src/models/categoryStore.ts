@@ -15,6 +15,7 @@ export class CategoryStore {
   isActive?: boolean;
   takeAway?: boolean;
   table?: boolean;
+  orderInList?:number;
   constructor() {
   }
 }

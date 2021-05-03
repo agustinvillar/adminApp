@@ -165,6 +165,16 @@ import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-t
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { MarketDetailsPage } from '../pages/market-details/market-details';
+import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { MarketProvider } from '../providers/market/market';
+import { FinancialComponent } from '../components/financial/financial';
+import { ReportsPage } from '../pages/reports/reports';
+import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
+import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
+import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
 
 
 // export const firebaseConfig = {
@@ -239,6 +249,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -277,6 +288,14 @@ export const firebaseConfig = {
     ModalSelectItemsToPayPage,
     ModalDiscountsPage,
     ModalManualDetailsPage,
+    ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
+    ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   imports: [
@@ -372,6 +391,7 @@ export const firebaseConfig = {
     CategoryPopOverPage,
     ItemPopOverPage,
     ModalPaymentsinfoPage,
+    ReportsPage,
     ConnectionLostPage,
     InvoicesPage,
     PaymentsInvoicePage,
@@ -408,6 +428,14 @@ export const firebaseConfig = {
     ModalSelectItemsToPayPage,
     ModalDiscountsPage,
     ModalManualDetailsPage,
+    ReviewsModalPage,
+    MarketDetailsPage,
+    MarketFinancesPage,
+    FinancialComponent,
+    ModalAssignWaiterPage,
+    GiftsPage,
+    ModalQuarterInfoPage,
+    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   providers: [
@@ -454,6 +482,8 @@ export const firebaseConfig = {
     AdminCustomersProvider,
     AdminPaymentsProvider,
     AuditProvider,
+    MarketProvider,
+    GiftedProductsProvider,
     /* import services */
   ]
 })

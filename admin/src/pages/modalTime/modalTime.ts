@@ -33,8 +33,8 @@ export class ModalTimePage extends ModalPage {
     public events: Events, public generalProvider:GeneralProvider) {
     super(viewCtrl, events)
     this.restaurant = this.navParams.get("resto");
-    this.timeArray = this.generateTimeArray("00:00", "23:45", false);
-    this.timeBookArray = this.generateTimeArray("00:00", "23:45", true);
+    this.timeArray = this.commonCodeProvider.generateTimeArray("00:00", "23:45", false);
+    this.timeBookArray = this.commonCodeProvider.generateTimeArray("00:00", "23:45", true);
     this.type = this.navParams.get("type");
     if (!this.restaurant.daysSchedule || this.restaurant.daysSchedule.length != 7) {
       if (this.restaurant.daysSchedule && this.restaurant.daysSchedule.length != 7) {
@@ -223,20 +223,6 @@ export class ModalTimePage extends ModalPage {
     }
   }
 
-  generateTimeArray(start, end, book) {
-    let arrayToReturn = [];
-    if (book) {
-      arrayToReturn.push("(Dejar Vacío)")
-    }
-    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
-    let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
-    let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
-    while (momentEnd >= momentStart) {
-      arrayToReturn.push(momentStart.format('HH:mm'));
-      momentStart.add(15, 'minutes');
-    }
-    return arrayToReturn;
-  }
 
   checkSecondAvailable(day) {
     let firstOpen = this.timeForm.controls[day.name + "FirstOpen"].value;

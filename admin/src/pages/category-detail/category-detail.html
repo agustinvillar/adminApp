@@ -6,7 +6,7 @@
 </ion-header>
 
 <ion-content padding>
-  <ion-grid>
+  <ion-grid *ngIf="categoryStore">
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
         [ngStyle]="{'background-image': 'url(' + categoryStore.photo + ')'}">
@@ -34,7 +34,7 @@
     hay resultados
   </ion-label>
 
-  <ion-grid>
+  <ion-grid *ngIf="itemsFiltered">
     <ion-row>
       <ion-col col-12 col-sm-6 col-md-4 col-lg-3 class="item-block" *ngFor="let item of itemsFiltered" [ngStyle]="{
           'background-image': 'url(' + 

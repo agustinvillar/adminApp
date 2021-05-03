@@ -114,6 +114,7 @@ export class Store {
   mandatoryCutlery?:boolean;
   payMethods?:Array<PayMethod>;
   adminModules?: Array<AdminModule>;
+  automaticTableAssignment?:boolean;
 
   constructor() {}
 }

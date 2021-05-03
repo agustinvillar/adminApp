@@ -110,21 +110,11 @@ export class CommonCodeProvider {
 
   buildTimeText(open, closes, secondOpen, secondCloses) {
     let text = '24 Horas';
-    if (open && open != this.zeroMoment && closes && closes != this.midnightMoment) {
-      this.formatDateHmm(open) + "h a "
+    if (open != this.zeroMoment && closes != this.midnightMoment) {
+      text = this.formatDateHmm(open) + " a " + this.formatDateHmm(closes);
 
-      if (closes.day() != open.day()) {
-        text += this.formatDateHmm(closes) + "del " + closes.date();
-      } else {
-        text += this.formatDateHmm(closes);
-      }
       if (secondOpen) {
-        text += " y de " + this.formatDateHmm(secondOpen) + "h a "
-        if (secondCloses.day() != secondOpen.day()) {
-          text += this.formatDateHmm(secondCloses) + "del " + secondCloses.date();
-        } else {
-          text += this.formatDateHmm(secondCloses);
-        }
+        text += " y de " + this.formatDateHmm(secondOpen) + " a " + this.formatDateHmm(secondCloses);
       }
     }
     return text;
@@ -178,9 +168,29 @@ export class CommonCodeProvider {
   }
 
   checkIfDateIsWithinStoreTime(store, date) {
+    let i = date.day();
+    if (!store.availability || (store.daysSchedule && store.daysSchedule[i] && !store.daysSchedule[i].open)) {
+      return { text: 'Cerrado hoy', status: false };
+    }
+    let checkDate = this.checkCalendar(store, date);
+    if (!checkDate.status) return checkDate;
+
+    if (!store.daysSchedule || !store.daysSchedule[i]) {
+      return { text: 'Sin horarios', status: false };
+    }
     let result = this.checkShift(store, date);
     let text = this.buildTimeText(result.open, result.closes, result.secondOpen, result.secondCloses);
     return { text: text, status: result.currentOpen != null };
+  }
+
+  checkCalendar(store, date) {
+    if (store.closedDaysCalendar) {
+      let isDayInClosedDays = store.closedDaysCalendar.find(time => {
+        return moment(time).format('YYYY-MM-DD') == date.format('YYYY-MM-DD');
+      });
+      if (isDayInClosedDays) return { text: 'Cerrado por el día', status: false };
+    }
+    return { text: '', status: true };
   }
 
   checkIfDateIsValid(store, date) {
@@ -559,7 +569,7 @@ export class CommonCodeProvider {
     });
   }
 
-  showSuccessMsg(success: string){
+  showSuccessMsg(success: string) {
     Swal({
       type: 'success',
       title: 'Éxito',
@@ -585,7 +595,7 @@ export class CommonCodeProvider {
     });
   }
 
-  showConfirmationSwal(title, callback) {
+  showConfirmationSwal(title, callback, cancelCallback?) {
     Swal({
       title: title,
       type: 'question',
@@ -603,6 +613,7 @@ export class CommonCodeProvider {
     let btn2 = document.getElementById("btnCashConfirmationCancel");
     btn2.addEventListener("click", (e: Event) => {
       Swal.close();
+      if (cancelCallback) cancelCallback();
       this.loadingProvider.dismiss();
     });
   }
@@ -780,7 +791,7 @@ export class CommonCodeProvider {
 
   cancelSwalConfirmation() {
     return new Promise<SweetAlertResult>(resolve => {
-       Swal({
+      Swal({
         title: 'Ingrese motivo de cancelación',
         input: 'textarea',
         allowEnterKey: false,
@@ -798,6 +809,62 @@ export class CommonCodeProvider {
         resolve(res);
       })
     })
+  }
+
+  generateTimeArray(start, end, book) {
+    let arrayToReturn = [];
+    if (book) {
+      arrayToReturn.push("(Dejar Vacío)")
+    }
+    let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
+    let momentEnd = moment(now + " " + end, 'YYYY-MM-DD HH:mm');
+    let momentStart = moment(now + " " + start, 'YYYY-MM-DD HH:mm');
+    while (momentEnd >= momentStart) {
+      arrayToReturn.push(momentStart.format('HH:mm'));
+      momentStart.add(15, 'minutes');
+    }
+    return arrayToReturn;
+  }
+
+  attemptPreviousOrderArray(categoryStore) {
+    if (categoryStore[0] && categoryStore[0].orderInList != undefined) {
+      categoryStore = categoryStore.sort(function (a, b) {
+        if (a.orderInList < b.orderInList) {
+          return -1;
+        }
+        if (a.orderInList > b.orderInList) {
+          return 1;
+        }
+        return 0;
+      });
+    }
+  }
+
+  reOrderCategoryArray(categoryStore) {
+    for (let i = 0; i < categoryStore.length; i++) {
+      categoryStore[i].orderInList = i;
+    }
+  }
+
+  sortWaiterDays(waiter) {
+    if (waiter.waiterShiftsDays) {
+      waiter.waiterShiftsDays = waiter.waiterShiftsDays.sort((a, b) => {
+        if (a.day < b.day) { return -1 }
+        if (a.day > b.day) { return 1 }
+        return 0;
+      })
+    }
+  }
+
+  throwSystemError(msg) {
+    throw { systemError: true, msg: msg };
+  }
+
+  isInShiftConflict(shift1, shift2) {
+    return ((shift1.timeStart == shift2.timeStart) ||
+      (shift1.timeEnd == shift2.timeEnd) ||
+      (shift1.timeStart < shift2.timeEnd && shift1.timeEnd > shift2.timeEnd) ||
+      (shift2.timeStart < shift1.timeEnd && shift2.timeEnd > shift1.timeEnd))
   }
 }
 

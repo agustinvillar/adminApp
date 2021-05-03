@@ -365,6 +365,8 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
+      if(this.item.promotions.activated && !this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
+        throw errors.ERROR_PROMOTION_TYPE_UNDEFINED;
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
@@ -612,10 +614,12 @@ export class ItemDetailPage {
   }
 
   setCategoryValues() {
+    this.commonCodeProvider.reOrderCategoryArray(this.store.categoryStore);
     let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
+    this.categoryStore.orderInList = this.store.categoryStore.length;
     if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 

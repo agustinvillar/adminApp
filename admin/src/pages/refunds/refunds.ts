@@ -124,10 +124,16 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0)) {
+    if (tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
       html += `<tr>
       <td>Cubiertos:</td>
-      <td>$ ${tOpening.culteryPrice}</td>
+      <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
+      html += `<tr>
+      <td>Cubierto artístico:</td>
+      <td>$ ${tOpening.artisticCutleryTotal}</td>
      </tr>`
     }
     if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {

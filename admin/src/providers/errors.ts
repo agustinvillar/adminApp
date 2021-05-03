@@ -1,3 +1,5 @@
+export const UNSECIFIED_SYSTEM_ERROR = 'Ha ocurrido un error, por favor contáctese con el soporte técnico de Menoo'
+
 export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
 export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
 
@@ -80,11 +82,29 @@ export const ERROR_PERMISSION_CANCEL_PREORDER ='No se pudieron cancelar las rese
 export const INVALID_CVV = "Token no válido o expirado.";
 
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
-export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'No se ha podido confirmar el pago del cliente.'
+export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada.'
 export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
 export const ERROR_CANT_SERVE_BOOKING_UNTIL = 'No puede servir la orden de una reserva hasta ';
 export const ERROR_CANT_SERVE_BOOKING_UNTIL2 = ' minutos antes de la misma'
 export const ERROR_CANT_CANCEL_BOOKING_UNTIL = 'Solo se puede cancelar la orden de una reserva hasta '
-export const ERROR_CANT_CONFIRM_ORDER = 'Error al confirmar orden'
-export const ERROR_CANT_UPDATE_ORDER = 'Error al actualizar orden'
+export const ERROR_CANT_CONFIRM_ORDER = 'Error al confirmar orden';
+export const ERROR_CANT_PROCESS_PAYMENT = 'El pedido ha sido cancelado.';
+export const ERROR_PAYMENT_DENIED = 'Su pedido ha sido cancelado, la financiera rechazó el pago';
+export const ERROR_CANT_UPDATE_ORDER = 'Error al actualizar orden';
+export const ERROR_PROMOTION_TYPE_UNDEFINED = "Por favor, ingrese el tipo de la promoción";
+export const ERROR_PROMOTION_UNDEFINED = "No hay promociones que guardar";
+export const ERROR_CATEGORY_NAME_UNDEFINED = "Por favor, ingrese un nombre de categoría";
+export const ERROR_PROMO_NAME_NOT_VALID = "Nombre de promoción incorrecto: ";
+export const ERROR_PROMO_DISCOUNT_NOT_VALID = "Promoción tiene un descuento no valido."
 export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devolución?'
+
+
+//TABLE WAITER ERRORS
+export const ERROR_UNSPECIFIED_DAY = 'Debe especificar al menos un día';
+export const ERROR_UNSPECIFIED_HOUR_START = 'Debe especificar una hora para hora inicial';
+export const ERROR_UNSPECIFIED_MINUTES_START = 'Debe especificar minutos para hora inicial';
+export const ERROR_UNSPECIFIED_HOUR_END = 'Debe especificar una hora para hora final';
+export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora final';
+export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
+export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
+export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';

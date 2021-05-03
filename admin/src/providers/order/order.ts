@@ -41,7 +41,7 @@ export class OrderProvider {
 
   constructor(
     public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider, 
+    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
     public paymentProvider: PaymentProvider, public tableProvider: TableProvider
   ) { }
@@ -273,6 +273,30 @@ export class OrderProvider {
     });
   }
 
+  getAllOrders(start?, end?){
+    let order;
+    let orders = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    if(start && end)
+      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc').startAt(start).endAt(end);
+    else
+      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc');
+    return new Promise<Order[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (!snapshot.empty) {
+          snapshot.forEach(doc => {
+            order = doc.data();
+            order.id = doc.id;
+            orders.push(order);
+          });
+        }
+        resolve(orders);
+      });
+    });
+  }
+
   getCurrentShiftBadges() {
     return {
       'bookings': this.bookingOrders && this.bookingOrders.length > 0 ? this.bookingOrders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length : 0,
@@ -291,14 +315,14 @@ export class OrderProvider {
     if (this.bookingOrderSubscription) this.bookingOrderSubscription.unsubscribe();
   }
 
-  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string) {
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string, paymentFailed?: boolean) {
     let text;
     let qty;
     let moreItems;
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su orden de ";
+      text = "Tu orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
@@ -317,8 +341,13 @@ export class OrderProvider {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su orden fue cancelada"
-        text += " fue cancelada por el restaurante.";
+        if (paymentFailed) {
+          title = "Lo sentimos, tu pago fue rechazado."
+          text += " ha sido cancelada"
+        } else {
+          title = "Su orden fue cancelada"
+          text += " ha sido cancelada.";
+        }
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
@@ -339,7 +368,7 @@ export class OrderProvider {
       updatedAt: incremental,
     }).then(() => {
       order.status = status;
-      this.updateTableOrders(order);      
+      this.updateTableOrders(order);
       if (notify) {
         try {
           let res = this.textByStatus(order, status);
@@ -389,9 +418,9 @@ export class OrderProvider {
       this.updateTableOrders(order);
       if (cancelMotive != null) {
         try {
-          let res = this.textByStatus(order, status);
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
           this.pushProvider.sendPush(res.title, res.text, userId);
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
         } catch (error) {
           this.generalProvider.getServerIncremental().then(time => {
             let errors: ErrorLog = {
@@ -488,7 +517,7 @@ export class OrderProvider {
     increDate: any
   }) {
     try {
-      const now = moment(data.increDate.Date);      
+      const now = moment(data.increDate.Date);
       await this.afs.collection<OrderFamily>('orderFamily').add({
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -524,7 +553,7 @@ export class OrderProvider {
   async updateTableOrders(order: Order) {
     if (order.tableOpeningFamilyId) {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
-      this.tableProvider.updateOrdersTransaction(order, allTableOrders);    
+      this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
   }
 }
