@@ -76,11 +76,12 @@ export class CategoryPopOverPage {
             });
             loader.present();
             this.auditProvider.saveCategoryRecord(this.store, this.category, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.CATEGORY_STORE);
-            this.storeProvider.removeCategory(this.category).then(() => {
+            this.storeProvider.removeCategory(this.category).then(async () => {
+              this.store = await this.storeProvider.getStoreById(this.store.id);
               this.logProvider.addError({
-                newStore: this.storeProvider.getCurrent(),
+                newStore: this.store,
                 categoryRemoved: this.category,
-                storeId: this.storeProvider.getCurrent().id,
+                storeId: this.store.id,
                 userMail: this.userProvider.getCurrentUser().email,
                 timeStamp: new Date(),
                 page: 'category-pop-over deletecategory',
@@ -143,7 +144,7 @@ export class CategoryPopOverPage {
               this.setCategoryValues();
               await this.storeProvider.updateCategoryStore(this.categoryStore);
               await this.auditProvider.saveItemRecord(this.store,items,null,this.userProvider.getCurrentUser(),Enums.AuditActions.MOVE_CATEGORY,Enums.AuditType.ITEM, this.category, this.selectedCat);
-              await this.itemProvider.updateInBatch(items, this.selectedCat)
+              await this.itemProvider.updateInBatch(items, this.selectedCat)       
               this.loadingProvider.dismiss();
             }
           });
@@ -184,7 +185,11 @@ export class CategoryPopOverPage {
     if (this.catsSub) { this.catsSub.unsubscribe(); }
   }
 
-
+  applyOrderToCategoryStore() {
+    this.commonProvider.reOrderCategoryArray(this.categoryStore);
+    this.store.categoryStore = this.categoryStore;
+    return this.storeProvider.updateCategoryStoreArray(this.store)
+  }
 
   setCategoryValues() {
     if (this.selectedCat.storesWithCat) this.selectedCat.storesWithCat.push(this.store.id);

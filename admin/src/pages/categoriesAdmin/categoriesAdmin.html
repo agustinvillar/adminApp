@@ -8,19 +8,19 @@
   <ion-grid>
     <ion-row>
       <ion-col *ngFor="let customCategory of customCategories" col-12 col-sm-6 col-md-4 col-lg-3 class="item-block"
-        (press)="showOptions(customCategory)" (click)="viewCat(customCategory)" [ngStyle]="{ 'background-image':!customCategory.fileName?'url(../'+  path + DEFAULT_CUSTOM_CATEGORY_IMG +')':'url(../'+ path + customCategory.fileName +')' }">
+        (press)="showOptions(customCategory)" (click)="viewCat(customCategory)"
+        [ngStyle]="{ 'background-image':!customCategory.fileName?'url(../'+  path + DEFAULT_CUSTOM_CATEGORY_IMG +')':'url(../'+ path + customCategory.fileName +')' }">
         <div class="bg">
           <div class="align-bottom">
             <ion-badge *ngIf="customCategory.isActive === false" color="light">Inactivo</ion-badge>
+            <ion-badge color="primary" style="width:60%; margin-bottom:0px" *ngIf="customCategory.pending"> aprobación
+              pendiente
+            </ion-badge>
             <h6 ion-text color="white">{{ customCategory.name }}</h6>
           </div>
           <div style="position:absolute; top:0px; right:0px; "
             (click)="presentPopover($event, customCategory);$event.stopPropagation()">
             <ion-badge color="light">opciones <ion-icon name="ios-arrow-down"></ion-icon>
-            </ion-badge>
-          </div>
-          <div class="align-bottom">
-            <ion-badge color="primary" style="width:60%;" *ngIf="customCategory.pending"> aprobación pendiente
             </ion-badge>
           </div>
         </div>

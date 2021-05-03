@@ -3,5 +3,12 @@ export class Market {
   marketName?: string;
   marketCode?: string;
   marketQRCode?: string;
-  address?:string;
+  marketAddress?:string;
+  marketPhone?:string;
+  marketEmail?:string;
+  inProduction?: boolean;
+  inProductionAt?: string;
+  isBlocked?: boolean;
+  updatedAt?: number;  
 }
+

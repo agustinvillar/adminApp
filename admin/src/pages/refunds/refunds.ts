@@ -18,6 +18,7 @@ import { MatTableDataSource } from '@angular/material';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
 import moment from 'moment';
+import { WARNING_REFUND_QUESTION } from '../../providers/errors';
 
 @Component({
   selector: 'page-refunds',
@@ -40,7 +41,7 @@ export class RefundsPage {
 
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider:CommonCodeProvider,
+    public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider: CommonCodeProvider,
     public tableMovementsProvider: TableMovementsProvider, public orderProvider: OrderProvider, public alertCtrl: AlertController, public settingsProvider: SettingProvider
   ) {
     this.store = storeProvider.getCurrent();
@@ -101,11 +102,17 @@ export class RefundsPage {
 
   createDetailToShow(tOpening, payment) {
     let items = [];
+    let extras = [];
     this.orders.forEach(order => {
       if (order.status != Enums.orderStatus.Cancelado) {
         order.items.forEach(item => {
           items.push(item);
         });
+        if (order.extras) {
+          order.extras.forEach(extra => {
+            extras.push(extra);
+          });
+        }
       }
     });
     let html = '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
@@ -115,16 +122,28 @@ export class RefundsPage {
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
     }
+    for (const extra of extras) {
+      html += `<tr>
+                      <td>${extra.name}</td>
+                      <td>$ ${Number(extra.price).toFixed(2)} </td>
+                 </tr>`
+    }
     if (tOpening.propina) {
       html += `<tr>
       <td>Propina:</td>
       <td>$ ${tOpening.propina}</td>
      </tr>`
     }
-    if (tOpening.culteryPrice && tOpening.culteryPrice > 0 && (!tOpening.cutleryPriceTotal || tOpening.cutleryPriceTotal == 0)) {
+    if (tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
       html += `<tr>
       <td>Cubiertos:</td>
-      <td>$ ${tOpening.culteryPrice}</td>
+      <td>$ ${tOpening.cutleryPriceTotal}</td>
+     </tr>`
+    }
+    if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
+      html += `<tr>
+      <td>Cubierto artístico:</td>
+      <td>$ ${tOpening.artisticCutleryTotal}</td>
      </tr>`
     }
     if (tOpening.payingForAll && tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
@@ -163,47 +182,49 @@ export class RefundsPage {
   }
 
   refund(payment: PaymentDto) {
-        let sub = this.userProvider.getCurrent().subscribe(async user => {
-          try{
-            if(user.isSuperUser) await this.checkPassword();
-            this.loading.present('Devolucion en proceso ...');
-            this.paymentProvider.refund(payment.PaymentId).then(response => {
-              this.loading.dismiss();
-              this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-              this.paymentProvider.getPaymentsByStore({from : this.from, to : this.to}).then(payments => {
-                payments.sort(function(a, b) {
-                  if(moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')){
-                    return 1;
-                  }
-                  if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
-                    return -1;
-                  }
-                  return 0;
-                });;
-                Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
-                this.dataSource = new MatTableDataSource(payments);
-              }).catch(error => { throw error; });
-            }).catch(e => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.store.id,
-                page: "RefundsPage",
-                function: "refund L148",
-                module: "adminApp"
-              }
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.loading.dismiss();
-              Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
-            });
-          }catch(error) {
+    this.commonProvider.showConfirmationSwal(WARNING_REFUND_QUESTION, () => {
+      let sub = this.userProvider.getCurrent().subscribe(async user => {
+        try {
+          if (user.isSuperUser) await this.checkPassword();
+          this.loading.present('Devolucion en proceso ...');
+          this.paymentProvider.refund(payment.PaymentId).then(response => {
             this.loading.dismiss();
-            if(error != "cancel")
-              return this.showErrorMsg(error);
-          }
-          sub.unsubscribe();
-        });
+            this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
+            this.paymentProvider.getPaymentsByStore({ from: this.from, to: this.to }).then(payments => {
+              payments.sort(function (a, b) {
+                if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+                  return 1;
+                }
+                if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+                  return -1;
+                }
+                return 0;
+              });;
+              Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
+              this.dataSource = new MatTableDataSource(payments);
+            }).catch(error => { throw error; });
+          }).catch(e => {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.store.id,
+              page: "RefundsPage",
+              function: "refund L148",
+              module: "adminApp"
+            }
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+            this.loading.dismiss();
+            Swal({ title: 'No se ha generado la devolución.', type: 'warning', showConfirmButton: true });
+          });
+        } catch (error) {
+          this.loading.dismiss();
+          if (error != "cancel")
+            return this.showErrorMsg(error);
+        }
+        sub.unsubscribe();
+      });
+    });
   }
 
   getDiscount(tOpening: any, payment) {
@@ -252,10 +273,10 @@ export class RefundsPage {
       cancelButtonText: 'Cancelar',
       heightAuto: false
     });
-    if(!res.dismiss){
+    if (!res.dismiss) {
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
+    } else throw "cancel"
   }
 
   showErrorMsg(error: string) {
