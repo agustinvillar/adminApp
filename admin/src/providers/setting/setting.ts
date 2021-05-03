@@ -188,8 +188,8 @@ export class SettingProvider {
       this.afs.collection("settings").doc("passwords").snapshotChanges().subscribe(doc => {
         var data = doc.payload.data();
         const hash = CryptoJS.SHA256(input).toString(CryptoJS.enc.Hex);
-        const datahash = CryptoJS.SHA256(data[password]).toString(CryptoJS.enc.Hex);
-        hash === datahash ? resolve() : reject('Constraseña incorrecta');
+        // const datahash = CryptoJS.SHA256(data[password]).toString(CryptoJS.enc.Hex);
+        hash === data[password] ? resolve() : reject('Constraseña incorrecta');
       }, error => {
         return reject(error);
       })
