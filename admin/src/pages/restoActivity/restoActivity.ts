@@ -183,11 +183,16 @@ export class RestoActivityPage {
 
 
   askForGifts(movements) {
+    let canAsk = false;
     if (this.giftUsed) {
       for (let movement of movements) {
         if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
           this.cutleryAlertInProgress = true;
-          return this.administrateTable(movement, () => {
+          canAsk = true;
+          for (let tableOp of movement.tableOpenings) {
+            canAsk = canAsk && !tableOp.confirmationCash && !tableOp.isPayingFlow
+          }
+          if (canAsk) return this.administrateTable(movement, () => {
             setTimeout(() => {
               this.cutleryAlertInProgress = false;
               this.askForGifts(this.tablesCollectionFamily);
