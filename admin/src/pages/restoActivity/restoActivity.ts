@@ -619,15 +619,43 @@ export class RestoActivityPage {
     }
   }
 
-  manualOpen() {
+  async manualOpen() {
     let order = this.adminOrdersProvider.createNewTableOrder(this.selectedTable, this.user,
       this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true }, { enableBackdropDismiss: true });
+    let selectedWaiter = null;
+    if (this.store.automaticTableAssignment) selectedWaiter = await this.checkWaiterToAssign(order, this.store);
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter:selectedWaiter}, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       this.checkIfMovement();
     });
     modal.present();
     return modal;
+  }
+
+  async checkWaiterToAssign(tableFamily, store) {
+    let currentTime = this.generalProvider.getCalculatedTime();
+    let openingDayOfWeek = currentTime.day();
+    let currentTimeFormat = currentTime.format('HH:mm');
+    let waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
+    if (waiters && waiters.length) {
+      for (let waiter of waiters) {
+        if (waiter.waiterShiftsDays && waiter.waiterShiftsDays.length) {
+          for (let dayOfWeek of waiter.waiterShiftsDays) {
+            if (dayOfWeek.day == openingDayOfWeek) {
+              for (let shift of dayOfWeek.shifts) {
+                if (shift.tables && shift.tables.length &&
+                  shift.timeStart <= currentTimeFormat && shift.timeEnd > currentTimeFormat) {
+                  for (let table of shift.tables) {
+                    if (table.numberId == tableFamily.tableNumberId) return waiter;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
   }
 
   addOrder() {

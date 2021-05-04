@@ -14,6 +14,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { GrantedGift } from '../../models/grantedGift';
+import { IonicSelectableComponent } from 'ionic-selectable/src/app/components/ionic-selectable/ionic-selectable.module';
 
 /**
  * Generated class for the ModalAdministrateTablePage page.
@@ -47,7 +48,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   tableToEvaluate: any;
   store: Store;
   waiters: Array<User>;
-  selectedWaiter: User;
+  selectedWaiter: any;
   discountArray: Array<
     {
       name: string,
@@ -57,6 +58,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   giftUsed: GiftedProduct;
   hasGifts: boolean;
   grantedGift: GrantedGift;
+  emptWaiterListText ='No hay mozos '
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -101,15 +103,22 @@ export class ModalAdministrateTablePage extends ModalPage {
     this.loseFocus = true;
   }
 
-  async ionViewDidLoad() {
+  async ionViewWillLoad(){
     this.store = this.storeProvider.getCurrent();
     this.tableToEvaluate = this.navParams.get('tableFamily');
     this.manualTable = this.navParams.get('manual');
     this.createNewManual = this.navParams.get('createNew');
+    this.waiters = await this.userProvider.getWaitersOnce(this.store.id);
+  }
+
+  async ionViewDidLoad() {
     if (!this.createNewManual) {
       if (this.tableToEvaluate.cutlery) this.cutleryNum = this.prevCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.cutlery);
       if (this.tableToEvaluate.guestQuantity) this.guestQty = this.prevGuestQty = this.commonProvider.cloneObject(this.tableToEvaluate.guestQuantity);
       if (this.tableToEvaluate.artisticCutleryNumber) this.artisticCutleryNum = this.prevArtisticCutleryNum = this.commonProvider.cloneObject(this.tableToEvaluate.artisticCutleryNumber);
+    } else {
+      let waiter = this.navParams.get('selectedWaiter')
+      if (waiter) this.selectedWaiter = waiter;
     }
     if (this.manualTable) {
       if (this.tableToEvaluate.servicePerson) this.selectedWaiter = this.tableToEvaluate.servicePerson;
@@ -122,10 +131,17 @@ export class ModalAdministrateTablePage extends ModalPage {
         this.grantedGift = await this.storeProvider.getGrantedGift(this.tableToEvaluate.id);
       }
     }
-    this.userProvider.getWaitersOnce(this.store.id).then(res => {
-      let aux: any = res;
-      this.waiters = aux;
-    });
+  }
+
+  ngAfterViewInit(){
+    if (this.waiters) {
+      for (let waiter of this.waiters) {
+        if (waiter.id == this.selectedWaiter.id) {
+            this.selectedWaiter = waiter;
+          return;
+        }
+      }
+    }
   }
 
   validateFields() {
@@ -280,5 +296,10 @@ export class ModalAdministrateTablePage extends ModalPage {
     if (isNaN(this.giftNum) || this.giftNum < 0) this.giftNum = this.prevGiftNum;
     else if (this.giftNum && this.giftNum != "") this.prevGiftNum = this.giftNum;
   }
+
+  waiterChange(event: {
+    component: IonicSelectableComponent,
+    value: any
+  }) { }
 
 }
