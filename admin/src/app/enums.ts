@@ -140,10 +140,18 @@ export enum DiscountType{
 }
 
 export enum AdminOrderStatus{
+  EMPTY = 'Sin Consumo',
   OPEN = 'Abierto',
   PRINTED = 'Impreso', 
   PAYED = 'Pago',
   CLOSED = 'Cerrado'
+}
+
+export enum AdminPaymentStatus{
+  INVOICE_ISSUED = 'Facturado',
+  INVOICE_NULLED = 'Anulada',
+  INVOICE_REISSUED = 'Re Facturado',
+  PAY_COMPLETED = 'Pago'
 }
 
 export enum AdminOrderType {

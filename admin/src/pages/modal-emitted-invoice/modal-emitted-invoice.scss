@@ -1,3 +1,130 @@
 page-modal-emitted-invoice {
+    .payment-info {
+        padding: 2%;
+    
+        .payment-header{
+          font-size: 2rem;
+          font-weight: 600;
+          color: orangered;
+        }
+        .payment-date{
+          font-size: 1.3rem;
+        }
+    
+        .client-info{
+          font-size: 1.3rem;
+          margin-top: 2%;
+        
+        }
+      }
 
+    
+      .total-card {
+        margin-left: 70%;
+        max-width: 30%;
+        float: right;
+        min-height: 5%;
+        font-size: 1.7rem;
+        font-weight: 600;
+        padding: 2%;
+      }
+    
+      .subTotal-card {
+        margin-left: 70%;
+        max-width: 30%;
+        float: right;
+        min-height: 5%;
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+    
+      .discounts{
+        h2 {min-width: 100%;}
+      }
+    
+      .discount{
+        color:orangered;
+      }
+    
+      .total {
+     
+        min-width: 10%;
+        max-width: 10%;
+        float: right;
+        text-align: right;
+      }
+    
+      .totalValue {
+        float: right;
+        min-width: 10%;
+        text-align: right;
+      }
+    
+      .item {
+        border-bottom: 1px orangered dotted;
+        padding: 1%;
+        width: 100%;
+    
+        .item-name-col {
+          min-width: 80%;
+          height: 96%;
+          font-size: 1.4rem;
+        }
+    
+        .item-qty-col {
+          margin-top: 1%;
+          min-width: 3%;
+        }
+    
+        .item-price-col {
+          min-width: 10%;
+          height: 96%;
+          font-weight: 600;
+        }
+    
+        .other-name-col {
+          min-width: 90%;
+        }
+    
+        .other-total-col {
+          min-width: 10%;
+          height: 96%;
+          font-weight: 600;
+        }
+      }
+    
+      .content-card{
+        h2{
+          font-weight: 600;
+        }
+      }
+
+      .status-chip{
+        color:white;
+        border-radius: 12px;
+        padding: 1%;
+        font-size: 1.7rem;
+        text-transform: uppercase;
+        font-weight: 500;
+      }
+
+      .issued{
+        background-color: color($colors, 'billing');
+      }
+
+      .nulled{
+        background-color: color($colors, 'caducada');
+      }
+
+      .reIssued{
+        background-color: color($colors, 'print');
+      }
+
+      .payed{
+        background-color: color($colors, 'servido');
+      }
+
+      .actionButton{
+          float: right;
+      }
 }

@@ -688,7 +688,7 @@ export class CommonCodeProvider {
     let artisticTotal = 0;
     if (adminOrder.items && adminOrder.items.length > 0) {
       for (let item of adminOrder.items) {
-         subTotal += item.total;
+        subTotal += item.total;
       }
     }
     if (subTotal < 0) subTotal = 0;
@@ -699,10 +699,12 @@ export class CommonCodeProvider {
       let adminTableOrder: AdminTableOrder = adminOrder;
       if (adminTableOrder.payments && adminTableOrder.payments.length) {
         for (let payment of adminTableOrder.payments) {
-          cutleryTotal += payment.totalCutlery;
-          artisticTotal += payment.totalArtisticCutlery;
-          subTotal += payment.subTotal;
-          discount += payment.totalDiscounts ? payment.totalDiscounts : 0;
+          if(payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED){
+            cutleryTotal += payment.totalCutlery;
+            artisticTotal += payment.totalArtisticCutlery;
+            subTotal += payment.subTotal;
+            discount += payment.totalDiscounts ? payment.totalDiscounts : 0;
+          }
         }
       }
     }
@@ -832,6 +834,14 @@ export class CommonCodeProvider {
       (shift1.timeEnd == shift2.timeEnd) ||
       (shift1.timeStart < shift2.timeEnd && shift1.timeEnd > shift2.timeEnd) ||
       (shift2.timeStart < shift1.timeEnd && shift2.timeEnd > shift1.timeEnd))
+  }
+
+  setToPaid(adminOrder: AdminTableOrder) {
+    if (adminOrder.payments) {
+      for (let payment of adminOrder.payments) {
+        if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) payment.status = Enums.AdminPaymentStatus.PAY_COMPLETED;
+      }
+    }
   }
 }
 

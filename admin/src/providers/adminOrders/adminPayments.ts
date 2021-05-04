@@ -6,7 +6,7 @@ import { LogProvider } from '../log/log';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { AdminOrderStatus } from '../../app/enums';
+import { AdminOrderStatus, AdminPaymentStatus } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 
@@ -56,7 +56,6 @@ export class AdminPaymentsProvider {
         return t.update(orderRef.ref, {
           payment: paymentToSave,
           status: AdminOrderStatus.PAYED,
-          canClose: true,
         });
       }).then(() => {
         return t.set(paymentRef, payment);
@@ -64,7 +63,7 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionCreatePaymentMultiple(payment:AdminPayment, itemsToPay, partial) {
+  transactionCreatePaymentMultiple(payment: AdminPayment, itemsToPay, partial) {
     let paymentRef = this.afs.collection(`adminPayments/${this.storeId}/payments/`).ref.doc();
     payment.id = paymentRef.id;
     return firebase.firestore().runTransaction(t => {
@@ -75,9 +74,7 @@ export class AdminPaymentsProvider {
         paymentToSave.adminOrder = null;
         if (!adminOrder.payments) adminOrder.payments = [];
         adminOrder.payments.push(paymentToSave);
-        let canClose;
         adminOrder.items = payment.adminOrder.items;
-        canClose = !adminOrder.items.length;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
@@ -87,8 +84,7 @@ export class AdminPaymentsProvider {
           totalDiscounts: adminOrder.totalDiscounts,
           totalCutlery: adminOrder.totalCutlery,
           totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-          status: canClose ? AdminOrderStatus.PAYED : AdminOrderStatus.OPEN,
-          canClose: canClose,
+          status: this.tableStatus(adminOrder)
         });
       }).then(() => {
         return t.set(paymentRef, payment);
@@ -97,6 +93,59 @@ export class AdminPaymentsProvider {
   }
 
 
-  
+  tableStatus(adminOrder) {
+    let allPrinted;
+    let allPaid;
+    let allNulled;
+    if (!adminOrder.items || !adminOrder.items.length) {
+      if (adminOrder.payments && adminOrder.payments.length) {
+        allPrinted = true;
+        allPaid = true;
+        allNulled = true;
+        for (let payment of adminOrder.payments) {
+          if (payment.status != AdminPaymentStatus.INVOICE_ISSUED) allPrinted = false;
+          if (payment.status != AdminPaymentStatus.PAY_COMPLETED && payment.status != AdminPaymentStatus.INVOICE_NULLED) allPaid = false;
+          if (payment.status != AdminPaymentStatus.INVOICE_NULLED) allNulled = false;
+        }
+        if (allPrinted) return AdminOrderStatus.PRINTED
+        if (allPaid) return AdminOrderStatus.PAYED
+        if (allNulled) return AdminOrderStatus.OPEN
+      } else {
+        return AdminOrderStatus.EMPTY;
+      }
+    } else {
+      return AdminOrderStatus.OPEN;
+    }
+
+  }
+
+  nullInvoice(payment: AdminPayment, adminOrderId) {
+    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
+    payment.status = AdminPaymentStatus.INVOICE_NULLED;
+    return firebase.firestore().runTransaction(t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
+      return t.get(orderRef.ref).then(doc => {
+        let adminOrder = doc.data() as AdminTableOrder;
+        adminOrder.items = this.commonProvider.concatArray(adminOrder.items, payment.items);
+        let foundPayment = adminOrder.payments.find(p => { return p.id == payment.id });
+        if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
+        this.commonProvider.calculateAdminOrderTotal(adminOrder);
+        return t.update(orderRef.ref, {
+          payments: adminOrder.payments,
+          items: adminOrder.items,
+          subTotal: adminOrder.subTotal,
+          total: adminOrder.total,
+          totalDiscounts: adminOrder.totalDiscounts,
+          totalCutlery: adminOrder.totalCutlery,
+          totalArtisticCutlery: adminOrder.totalArtisticCutlery,
+          status: this.tableStatus(adminOrder)
+        });
+      }).then(() => {
+        return t.update(paymentRef, {
+          status: payment.status,
+        });
+      });
+    });
+  }
 
 }

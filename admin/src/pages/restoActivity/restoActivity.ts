@@ -94,6 +94,7 @@ export class RestoActivityPage {
   giftUsed: GiftedProduct;
   subscriptions: Array<Subscription>;
   cutleryAlertInProgress: boolean;
+  orderStatus = Enums.AdminOrderStatus;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -455,7 +456,14 @@ export class RestoActivityPage {
       }
     });
   }
-  payTable() {
+
+  async payTable() {
+    await this.loading.present('Efectuando pago...');
+    this.commonCodeProvider.setToPaid(this.selectedMovement);
+    await this.adminOrdersProvider.updateStatus(this.selectedMovement, Enums.AdminOrderStatus.PAYED);
+    this.loading.dismiss();
+  }
+  printTable() {
     this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement);
     if (this.selectedMovement.total && this.selectedMovement.total > 0) {
       let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement },
@@ -624,7 +632,7 @@ export class RestoActivityPage {
       this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
     let selectedWaiter = null;
     if (this.store.automaticTableAssignment) selectedWaiter = await this.checkWaiterToAssign(order, this.store);
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter:selectedWaiter}, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       this.checkIfMovement();
     });

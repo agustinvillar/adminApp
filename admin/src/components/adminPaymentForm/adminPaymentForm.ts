@@ -12,7 +12,7 @@ import { AdminPayment } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events, ModalController } from 'ionic-angular';
 import { CartItem } from '../../models/cart-item';
-import { AdminOrderType, DiscountType } from '../../app/enums';
+import * as Enums from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -30,7 +30,7 @@ export class AdminPaymentFormComponent {
   @Input() discounts: Array<
     {
       name: string,
-      type: DiscountType,
+      type: Enums.DiscountType,
       number: number,
     }> = [];
   @Output() payment = new EventEmitter<any>();
@@ -88,7 +88,7 @@ export class AdminPaymentFormComponent {
   ngOnInit() {
     setTimeout(() => {
       if (this.adminOrder) {
-        if (this.adminOrder.type == AdminOrderType.TABLE) {
+        if (this.adminOrder.type == Enums.AdminOrderType.TABLE) {
           this.adminOrderTable = this.adminOrder;
         }
         this.changePartialPayment();
@@ -102,7 +102,7 @@ export class AdminPaymentFormComponent {
   }
 
   calculateTotals() {
-    if (this.adminOrder.type == AdminOrderType.TABLE) {
+    if (this.adminOrder.type == Enums.AdminOrderType.TABLE) {
       if (this.adminOrderTable) {
         let result = this.commonProvider.calculatePartialPaymentTotal(this.adminForm.controls.parcialPayment.value ? this.itemsToPay : this.adminOrder.items, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
         this.total = result.total;
@@ -195,6 +195,7 @@ export class AdminPaymentFormComponent {
       payment.totalDiscounts = this.discountTotal;
       payment.discounts = this.discounts;
       payment.items = this.itemsToPay;
+      payment.status = Enums.AdminPaymentStatus.INVOICE_ISSUED;
       if (this.adminCustomer) payment.adminCustomer = this.adminCustomer;
     } else {
       payment.discounts = this.adminOrder.discounts;

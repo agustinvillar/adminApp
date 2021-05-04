@@ -17,6 +17,7 @@ import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-ad
 import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { Subscription } from 'rxjs';
+import { ModalEmittedInvoicePage } from '../modal-emitted-invoice/modal-emitted-invoice';
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -42,6 +43,7 @@ export class ModalManualTablePage extends ModalPage {
   subscription: Subscription;
   canLeave: boolean = false;
   addingItems: boolean = false;
+  orderStatus = AdminOrderStatus;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -92,7 +94,14 @@ export class ModalManualTablePage extends ModalPage {
     this.addingItems = value;
   }
 
-  payTable() {
+  async payTable() {
+    await this.loadingProvider.present('Efectuando pago...');
+    this.commonProvider.setToPaid(this.adminTableOrder);
+    await this.adminOrdersProvider.updateStatus(this.adminTableOrder, AdminOrderStatus.PAYED);
+    this.loadingProvider.dismiss();
+  }
+
+  printTable() {
     this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
       let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder },
@@ -105,6 +114,14 @@ export class ModalManualTablePage extends ModalPage {
         this.closeTable();
       })
     }
+  }
+
+  seeInvoices() {
+    let modal = this.modalCtrl.create(ModalEmittedInvoicePage, { adminOrder: this.adminTableOrder },
+      { cssClass: 'modal-align-center-larger' });
+    modal.onDidDismiss(res => {
+    });
+    modal.present();
   }
 
   closeTable() {

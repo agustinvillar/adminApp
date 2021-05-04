@@ -26,12 +26,22 @@
           ADMINISTRAR MESA
         </button>
       </ion-col>
-      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == 'Abierto'" block>
+      <ion-col *ngIf="adminTableOrder.payments && adminTableOrder.payments.length">
+        <button (click)="seeInvoices()" class="action-buttons" block>
+          FACTURAS EFECTUADAS
+        </button>
+      </ion-col>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.OPEN" block>
+        <button (click)="printTable()" class="action-buttons">
+          FACTURAR
+        </button>
+      </ion-col>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.PRINTED" block>
         <button (click)="payTable()" class="action-buttons">
           PAGAR
         </button>
       </ion-col>
-      <ion-col *ngIf="adminTableOrder && adminTableOrder.canClose" block>
+      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.PAYED" block>
         <button (click)="closeTable()" class="action-buttons">
           CERRAR
         </button>
@@ -61,6 +71,7 @@
     </ion-row>
   </div>
   <div class="cart-content" *ngIf="itemList">
-    <cart [itemList]="itemList" (cartData)="setNewList($event)" (wasModified)="itemListWasModified($event)" (isAddingItems)="isAddingItems($event)"></cart>
+    <cart [itemList]="itemList" (cartData)="setNewList($event)" (wasModified)="itemListWasModified($event)"
+      (isAddingItems)="isAddingItems($event)"></cart>
   </div>
 </ion-content>

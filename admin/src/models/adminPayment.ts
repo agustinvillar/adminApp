@@ -2,7 +2,7 @@ import { AdminOrder } from "./adminOrder";
 import { User } from "./user";
 import { PayMethod } from "./payMethod";
 import { AdminCustomer } from "./adminCustomer";
-import { DiscountType } from "../app/enums";
+import { AdminPaymentStatus, DiscountType } from "../app/enums";
 import { CartItem } from "./cart-item";
 
 
@@ -25,11 +25,18 @@ export class AdminPayment {
     type: DiscountType,
     number: number;
   }>;
-  items?:Array<CartItem>;
+  items?: Array<CartItem>;
   adminCustomer?: AdminCustomer;
-  pending?:boolean;
-  invoice?:any;
+  status?: AdminPaymentStatus;
+  currenntInvoice?: Invoice;
+  previousCfe?: Array<Invoice>;
+
 
   constructor() {
   }
+}
+
+export class Invoice {
+  cfe: string;
+  dateIssued: string;
 }

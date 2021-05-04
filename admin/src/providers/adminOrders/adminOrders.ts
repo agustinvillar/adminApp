@@ -128,16 +128,17 @@ export class AdminOrdersProvider {
   addNewItemsToTable(adminTableOrder, list) {
     adminTableOrder.items = list;
     this.commonProvider.calculateAdminOrderTotal(adminTableOrder);
-    adminTableOrder.canClose = false;
     adminTableOrder.status = AdminOrderStatus.OPEN;
     return this.updateOrder(adminTableOrder)
   }
 
-  updateStatus(orderId, status) {
-    return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
+  updateStatus(order, status) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update({
       status: status,
+      payments:order.payments?order.payments:[],
     })
   }
+
   deleteOrder(orderId: string) {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${orderId}`).update({
       isDeleted: true

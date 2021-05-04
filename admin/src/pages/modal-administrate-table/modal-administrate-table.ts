@@ -8,13 +8,13 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { UserProvider } from '../../providers/user/user';
 import { User } from '../../models/user';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { DiscountType } from '../../app/enums';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { GrantedGift } from '../../models/grantedGift';
 import { IonicSelectableComponent } from 'ionic-selectable/src/app/components/ionic-selectable/ionic-selectable.module';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
 /**
  * Generated class for the ModalAdministrateTablePage page.

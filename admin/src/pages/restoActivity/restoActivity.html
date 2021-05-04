@@ -264,11 +264,16 @@
             outline color="primary">
             Agregar orden
           </button>
-          <button *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.canClose)"
+          <button
+            *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.status == orderStatus.PAYED)"
             class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
             Cerrar mesa
           </button>
-          <button *ngIf="selectedTable.openedManually && selectedMovement.status == 'Abierto' "
+          <button *ngIf="selectedTable.openedManually && selectedMovement.status == orderStatus.OPEN "
+            class="right-menu-buttons" ion-button block color="primary" (click)="printTable()">
+            Facturar mesa
+          </button>
+          <button *ngIf="selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED "
             class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
             Pagar mesa
           </button>
