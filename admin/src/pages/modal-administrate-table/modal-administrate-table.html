@@ -59,7 +59,7 @@
           </ion-col>
         </ion-row>
 
-        <ion-row *ngIf="store && store.cutlery">
+        <ion-row *ngIf="!manualTable && store && store.cutlery">
           <ion-col class="admin-label-col">
             <ion-label class="manual-opening-input-label">{{cutleryNumText}}:</ion-label>
           </ion-col>
@@ -75,7 +75,7 @@
           </ion-col>
         </ion-row>
 
-        <ion-row *ngIf="store && store.artisticCutleryFlag">
+        <ion-row *ngIf="!manualTable && store && store.artisticCutleryFlag">
           <ion-col class="admin-label-col">
             <ion-label class="manual-opening-input-label">{{artisticCutleryNumText}}:</ion-label>
           </ion-col>
