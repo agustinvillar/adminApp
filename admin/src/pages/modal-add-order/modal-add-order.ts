@@ -18,9 +18,9 @@ import { OrderProvider } from '../../providers/order/order';
 import { Store } from '../../models/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { AdminOrderStatus } from '../../app/enums';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
 /**
  * Generated class for the ModalAddAdminOrderPage page.

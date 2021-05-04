@@ -34,8 +34,6 @@ export class AdminPaymentFormComponent {
       number: number,
     }> = [];
   @Output() payment = new EventEmitter<any>();
-  oldItemList: Array<CartItem> = [];
-  nonPaidItems: Array<CartItem> = [];
   itemsToPay: Array<CartItem> = [];
   adminForm: FormGroup;
   formDisabled: boolean = false;
@@ -76,10 +74,9 @@ export class AdminPaymentFormComponent {
   }
 
   selectItemsToPay() {
-    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.nonPaidItems, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.adminOrder.items, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res) {
-        if (res.oldItemList) this.nonPaidItems = res.oldItemList;
         if (res.itemsToPay) this.itemsToPay = res.itemsToPay;
 
         this.calculateTotals();
@@ -95,12 +92,6 @@ export class AdminPaymentFormComponent {
           this.adminOrderTable = this.adminOrder;
         }
         this.changePartialPayment();
-        this.oldItemList = this.adminOrder.items.filter(it => {
-          return it.isPaid;
-        });
-        this.nonPaidItems = this.adminOrder.items.filter(it => {
-          return !it.isPaid;
-        });
         this.calculateTotals();
       }
     }, 500);
@@ -113,7 +104,7 @@ export class AdminPaymentFormComponent {
   calculateTotals() {
     if (this.adminOrder.type == AdminOrderType.TABLE) {
       if (this.adminOrderTable) {
-        let result = this.commonProvider.calculatePartialPaymentTotal(this.adminForm.controls.parcialPayment.value ? this.itemsToPay : this.nonPaidItems, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
+        let result = this.commonProvider.calculatePartialPaymentTotal(this.adminForm.controls.parcialPayment.value ? this.itemsToPay : this.adminOrder.items, this.store, this.cutleryNum, this.artisticCutleryNum, this.discounts);
         this.total = result.total;
         this.subTotal = result.subTotal;
         this.discountTotal = result.discount;
@@ -159,20 +150,19 @@ export class AdminPaymentFormComponent {
     let partial = controls.parcialPayment.value;
     if (partial) {
       if (!this.itemsToPay || this.itemsToPay.length == 0) throw 'Seleccione items a pagar'
-      if (this.nonPaidItems && this.nonPaidItems.length) this.oldItemList = this.commonProvider.concatArray(this.oldItemList, this.nonPaidItems);
-    } else {
-      this.itemsToPay = this.nonPaidItems;
+    }else{
+      this.itemsToPay = this.commonProvider.cloneArray(this.adminOrder.items);
+      this.adminOrder.items = [];
     }
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
-    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.oldItemList, this.itemsToPay, partial).then(res => {
+    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, partial).then(res => {
       this.payment.emit(res);
     }).catch(err => {
       this.commonProvider.showErrorMsg(err);
       this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
         this.itemsToPay = [];
-        this.oldItemList = [];
         this.adminOrder = res;
         if (this.adminOrderTable) this.adminOrderTable = res;
         this.loadingProvider.dismiss();

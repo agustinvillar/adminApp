@@ -26,7 +26,6 @@
       </ion-row>
 
       <div *ngFor="let item of itemList, let i = index" class="item">
-        <div *ngIf="!item.isPaid">
           <div text-center>
             <ion-row align-end>
               <ion-col class="item-name-col">
@@ -50,7 +49,6 @@
           <ion-row *ngFor="let option of item.options">
             <ion-col padding-left>- {{ option.name }}</ion-col>
           </ion-row>
-        </div>
       </div>
 
       <ion-row margin-top>
@@ -89,7 +87,6 @@
         <ion-row *ngFor="let option of item.options">
           <ion-col padding-left>- {{ option.name }}</ion-col>
         </ion-row>
-
 
       </div>
     </div>

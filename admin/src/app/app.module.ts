@@ -64,7 +64,6 @@ import { CustomerNotificationProvider } from '../providers/customerNotification/
 import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
-import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
 import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
 
 import { NgxPaginationModule } from 'ngx-pagination';
@@ -176,6 +175,8 @@ import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
 import { InvoiceProvider } from '../providers/API/invoice/invoice';
+import { ModalEmittedInvoicePage } from '../pages/modal-emitted-invoice/modal-emitted-invoice';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
 
 
 // export const firebaseConfig = {
@@ -297,6 +298,7 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    ModalEmittedInvoicePage,
     /* import pages */
   ],
   imports: [
@@ -437,6 +439,7 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    ModalEmittedInvoicePage,
     /* import pages */
   ],
   providers: [

@@ -688,7 +688,7 @@ export class CommonCodeProvider {
     let artisticTotal = 0;
     if (adminOrder.items && adminOrder.items.length > 0) {
       for (let item of adminOrder.items) {
-        if (!item.isPaid) subTotal += item.total;
+         subTotal += item.total;
       }
     }
     if (subTotal < 0) subTotal = 0;
@@ -734,39 +734,6 @@ export class CommonCodeProvider {
     }
     return (!it1.options && !it2.options);
   }
-
-
-  checkCanPayAll(prevList: Array<CartItem>, newList: Array<CartItem>) {
-    let itemsToDiscount;
-    let totalQty = 0;
-    for (let item of newList) {
-      itemsToDiscount = prevList.filter(it => {
-        return this.isSameItemAndVariations(it, item);
-      });
-      if (itemsToDiscount) {
-        totalQty = 0;
-        for (let itemDisc of itemsToDiscount) {
-          if (!itemDisc.isPaid) totalQty += itemDisc.quantity;
-        }
-        if (totalQty - item.quantity < 0) return false;
-      }
-    }
-    return true;
-  }
-
-  setIsPaid(list: Array<CartItem>) {
-    for (let item of list) {
-      item.isPaid = true;
-    }
-  }
-
-  checkIfListIsPaid(list: Array<CartItem>) {
-    for (let item of list) {
-      if (!item.isPaid) return false;
-    }
-    return true;
-  }
-
 
   cancelOrderSwal(acceptCallback, rejectCallback) {
     Swal({

@@ -8,6 +8,7 @@ import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { AdminOrderStatus } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -63,28 +64,24 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionCreatePaymentMultiple(payment, oldItemList, itemsToPay, partial) {
+  transactionCreatePaymentMultiple(payment:AdminPayment, itemsToPay, partial) {
     let paymentRef = this.afs.collection(`adminPayments/${this.storeId}/payments/`).ref.doc();
     payment.id = paymentRef.id;
     return firebase.firestore().runTransaction(t => {
       const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + payment.adminOrder.id);
       return t.get(orderRef.ref).then(doc => {
-        let adminOrder = doc.data();
-        if (!this.commonProvider.checkCanPayAll(adminOrder.items, itemsToPay)) throw ERROR_CANT_PAY_ALL_CART;
+        let adminOrder = doc.data() as AdminTableOrder;
         let paymentToSave = this.commonProvider.cloneObject(payment);
         paymentToSave.adminOrder = null;
         if (!adminOrder.payments) adminOrder.payments = [];
         adminOrder.payments.push(paymentToSave);
         let canClose;
-        let list;
-        if (!partial) this.commonProvider.setIsPaid(itemsToPay);
-        list = this.commonProvider.concatArray(oldItemList, itemsToPay);
-        canClose = this.commonProvider.checkIfListIsPaid(list) ;
-        adminOrder.items = list;
+        adminOrder.items = payment.adminOrder.items;
+        canClose = !adminOrder.items.length;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
-          items: list,
+          items: adminOrder.items,
           subTotal: adminOrder.subTotal,
           total: adminOrder.total,
           totalDiscounts: adminOrder.totalDiscounts,
