@@ -27,6 +27,8 @@ export class AdminPayment {
   }>;
   items?:Array<CartItem>;
   adminCustomer?: AdminCustomer;
+  pending?:boolean;
+  invoice?:any;
 
   constructor() {
   }
