@@ -14,6 +14,7 @@ import { StoreProvider } from '../../providers/store/store';
 })
 export class CartComponent {
   @Input() itemList: Array<CartItem> = [];
+  @Input() tryAgain: boolean = false;
   newItemList: Array<any> = new Array<CartItem>();
   total: number = 0;
   canConfirm: boolean;
@@ -47,6 +48,9 @@ export class CartComponent {
       this.newItemList = this.commonProvider.cloneArray(this.itemList);
       this.sortList();
       this.calculateTotal();
+    }
+    if (this.tryAgain) {
+      this.canConfirm = true;
     }
     this.loadingProvider.dismiss();
   }

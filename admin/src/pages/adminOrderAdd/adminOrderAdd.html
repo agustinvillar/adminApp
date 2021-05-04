@@ -62,7 +62,7 @@
   
     <ion-row class="cart-row">
       <ion-col>
-        <cart [itemList]="items" (cartData)="cartConfirmed($event)" (wasModified)="cartModified($event)"></cart>
+        <cart [itemList]="items" [tryAgain]="tryAgain" (cartData)="cartConfirmed($event)" (wasModified)="cartModified($event)"></cart>
       </ion-col>
     </ion-row>
   </ion-grid>

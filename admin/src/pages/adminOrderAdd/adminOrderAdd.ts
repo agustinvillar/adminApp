@@ -35,11 +35,12 @@ export class AdminOrderAddPage {
   total: number;
   type: AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
   items: CartItem[] = [];
+  tryAgain:boolean = false;
 
   constructor (
     private navParams: NavParams, public nav: NavController, private modalCtrl: ModalController,
     private storeProvider: StoreProvider, private adminOrdersProvider: AdminOrdersProvider,
-    private logProvider: LogProvider, private loadingProvider: LoadingProvider    
+    private logProvider: LogProvider, private loadingProvider: LoadingProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.initDates();
@@ -86,7 +87,6 @@ export class AdminOrderAddPage {
   }
   setOrderData() {
     if (!this.order) this.order = {} as AdminOrder;
-    
     const date = moment(this.date).format('YYYY-MM-DD');
     this.order.orderDate = `${date} ${this.hour}`;
     this.order.adminCustomer = this.adminCustomer;
@@ -142,8 +142,9 @@ export class AdminOrderAddPage {
       Swal({ type: 'success', title: '¡Orden guardada!' });
       this.orderChanges = false;
       this.nav.pop();
-
+      this.tryAgain = false;
     } catch (e) {
+      this.tryAgain = true;
       if (e.dontLog) return this.errorSwal(e.msg);
       this.errorSwal(e);
       this.logProvider.logAdminError("AdminOrderAddPage", "submit S762", e);
