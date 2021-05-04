@@ -664,7 +664,7 @@ export class RestoActivityPage {
   }
 
   administrateTable(table, callBack?) {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: table.openedManually }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: this.selectedTable.openedManually }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (callBack) callBack();
     });
@@ -851,8 +851,8 @@ export class RestoActivityPage {
 
   hasMissingData() {
     if (this.selectedMovement) {
-      return (!this.selectedTable.openedManually && this.store.mandatoryCutlery && this.store.cutlery && this.selectedMovement.cutlery == undefined) ||
-        (!this.selectedTable.openedManually && this.store.mandatoryArtisticCutlery && this.store.artisticCutleryFlag && this.selectedMovement.artisticCutleryNumber == undefined) ||
+      return (this.store.mandatoryCutlery && this.store.cutlery && this.selectedMovement.cutlery == undefined) ||
+        (this.store.mandatoryArtisticCutlery && this.store.artisticCutleryFlag && this.selectedMovement.artisticCutleryNumber == undefined) ||
         (this.store.mandatoryGuestQty && !this.selectedMovement.guestQuantity) ||
         (this.store.mandatoryWaiter && (this.selectedMovement.waiter == undefined || this.selectedMovement.waiter == null));
     }
