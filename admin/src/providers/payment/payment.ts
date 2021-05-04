@@ -165,6 +165,22 @@ export class PaymentProvider {
     })
   }
 
+  getPaymentByTakeAwayId(taId){
+    let payment;
+    const db = firebase.firestore();
+    const collection = db.collection('payments');
+    const query = collection.where('taOpening.id', '==', taId);
+    return new Promise<Payment>((resolve, reject)=>{
+      return query.get().then(snapshot=>{
+        snapshot.forEach(doc=>{
+          payment = doc.data();
+          payment.id = doc.id;
+          resolve(payment);
+        })
+      })
+    })
+  }
+
 
   add(
     data: {

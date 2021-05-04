@@ -26,6 +26,7 @@ import { HttpModule } from '@angular/http';
 import { HttpClientModule } from '@angular/common/http';
 import { AngularCropperjsModule } from 'angular-cropperjs';
 import { BluetoothSerial } from '@ionic-native/bluetooth-serial';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -365,6 +366,7 @@ export const firebaseConfig = {
     CategoryProvider,
     NewCategoryProvider,
     CustomCategoryProvider,
+    ScreenOrientation,
     TableProvider,
     TableMovementsProvider,
     NotificationProvider,

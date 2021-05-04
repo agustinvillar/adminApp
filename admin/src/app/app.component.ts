@@ -47,6 +47,7 @@ import { SectorsPage } from '../pages/sectors/sectors';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 
 // import models
 import { User } from "../models/user";
@@ -215,9 +216,11 @@ export class MyApp {
     public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider: SoundsProvider
+    public soundsProvider: SoundsProvider, private screenOrientation: ScreenOrientation
   ) {
     platform.ready().then(() => {
+      if(platform.is('android'))
+        this.screenOrientation.lock('portrait');
       this.intervalsProvider.init();
       this.settingsProvider.getConstants().then(res => {
         this.daysLog = res.daysRestoLog;
