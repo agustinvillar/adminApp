@@ -697,12 +697,12 @@ export class CommonCodeProvider {
     }
     if (adminOrder.type == Enums.AdminOrderType.TABLE) {
       let adminTableOrder: AdminTableOrder = adminOrder;
-      if (adminTableOrder.payments && adminTableOrder.payments.length) {
-        for (let payment of adminTableOrder.payments) {
-          cutleryTotal += payment.totalCutlery;
-          artisticTotal += payment.totalArtisticCutlery;
-          subTotal += payment.subTotal;
-          discount += payment.totalDiscounts ? payment.totalDiscounts : 0;
+      if (adminTableOrder.invoiceList && adminTableOrder.invoiceList.length) {
+        for (let invoice of adminTableOrder.invoiceList) {
+          cutleryTotal += invoice.totalCutlery;
+          artisticTotal += invoice.totalArtisticCutlery;
+          subTotal += invoice.subTotal;
+          discount += invoice.totalDiscounts ? invoice.totalDiscounts : 0;
         }
       }
     }

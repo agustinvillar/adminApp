@@ -1,6 +1,6 @@
 import { AdminOrderStatus, AdminOrderType, DiscountType } from '../app/enums';
 import { AdminCustomer } from './adminCustomer';
-import { AdminPayment } from "./adminPayment";
+import { AdminInvoice } from "./adminInvoice";
 import { User } from "./user";
 import { CartItem } from "./cart-item";
 export class AdminOrder {
@@ -16,8 +16,8 @@ export class AdminOrder {
   openedAt: string;
   adminCustomer?: AdminCustomer;
   timeOfLastStatusChanged?: string;
-  payment?: AdminPayment;
-  payments?: Array<AdminPayment>;
+  invoice?: AdminInvoice;
+  invoiceList?: Array<AdminInvoice>;
   items: CartItem[];
   discounts?: Array<{
     name: string,

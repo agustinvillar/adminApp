@@ -6,7 +6,7 @@ import { DiscountType } from "../app/enums";
 import { CartItem } from "./cart-item";
 
 
-export class AdminPayment {
+export class AdminInvoice {
   id?: string;
   adminOrder: AdminOrder;
   subTotal: number;
