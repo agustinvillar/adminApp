@@ -184,7 +184,6 @@ export class AdminCustomerFormComponent {
         this.adminCustomer = adminCustomer;
         this.errorSwal('El cliente ya existe.');
       }
-
       this.setFormData();
       this.emit();
 
