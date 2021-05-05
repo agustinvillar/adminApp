@@ -633,8 +633,9 @@ export class RestoActivityPage {
     let selectedWaiter = null;
     if (this.store.automaticTableAssignment) selectedWaiter = await this.checkWaiterToAssign(order, this.store);
     let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: true });
-    modal.onDidDismiss(res => {
-      this.checkIfMovement();
+    modal.onDidDismiss(async res => {
+      await this.checkIfMovement();
+      if(this.selectedMovement) this.openOrdersModal();
     });
     modal.present();
     return modal;

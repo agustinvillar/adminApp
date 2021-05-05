@@ -58,7 +58,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   giftUsed: GiftedProduct;
   hasGifts: boolean;
   grantedGift: GrantedGift;
-  emptWaiterListText ='No hay mozos '
+  emptWaiterListText = 'No hay mozos '
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -103,7 +103,7 @@ export class ModalAdministrateTablePage extends ModalPage {
     this.loseFocus = true;
   }
 
-  async ionViewWillLoad(){
+  async ionViewWillLoad() {
     this.store = this.storeProvider.getCurrent();
     this.tableToEvaluate = this.navParams.get('tableFamily');
     this.manualTable = this.navParams.get('manual');
@@ -133,11 +133,11 @@ export class ModalAdministrateTablePage extends ModalPage {
     }
   }
 
-  ngAfterViewInit(){
+  ngAfterViewInit() {
     if (this.waiters) {
       for (let waiter of this.waiters) {
         if (waiter.id == this.selectedWaiter.id) {
-            this.selectedWaiter = waiter;
+          this.selectedWaiter = waiter;
           return;
         }
       }
@@ -164,24 +164,24 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   dismiss() {
-    if (this.createNewManual) {
-      this.leaveWithoutSaving = false;
-      this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, () => {
-        this.leaveWithoutSaving = true;
-        this.viewCtrl.dismiss();
-      })
-    } else {
-      this.leaveWithoutSaving = this.manualTable
-      this.viewCtrl.dismiss();
-    }
-  }
-
-  confirm() {
     this.viewCtrl.dismiss();
   }
 
-  async ionViewCanLeave() {
+  ionViewCanLeave() {
     if (this.leaveWithoutSaving) return true;
+    if (this.createNewManual) {
+      this.leaveWithoutSaving = false;
+      this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, async () => {
+        this.leaveWithoutSaving = true;
+        this.dismiss();
+      })
+      return false;
+    } else {
+      return true;
+    }
+  }
+
+  async confirm() {
     try {
       this.loadingProvider.present('guardando...');
       this.validateFields();
@@ -220,11 +220,11 @@ export class ModalAdministrateTablePage extends ModalPage {
           this.loadingProvider.dismiss();
         }
       }
-      return true;
+      this.leaveWithoutSaving = true;
+      this.dismiss();
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();
-      return false;
     }
   }
 

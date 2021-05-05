@@ -53,13 +53,11 @@ export class ModalManualTablePage extends ModalPage {
     public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider,
     public commonProvider: CommonCodeProvider, private modalCtrl: ModalController) {
     super(viewCtrl, events)
-    this.loadingProvider.present('Cargando datos...');
     this.adminTableOrder = this.navParams.get('tableOrder');
     this.table = this.navParams.get('table');
     this.store = this.storeProvider.getCurrent();
     if (this.adminTableOrder) this.itemList = this.adminTableOrder.items;
     this.updateTotals();
-    this.loadingProvider.dismiss();
     if (this.adminTableOrder) {
       this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
         let aux: any = res;
