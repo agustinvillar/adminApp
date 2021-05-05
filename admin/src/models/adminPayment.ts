@@ -20,11 +20,7 @@ export class AdminPayment {
   payMethod: PayMethod;
   cutlery?: number;
   artisticCutlery?: number;
-  discounts?: Array<{
-    name: string,
-    type: DiscountType,
-    number: number;
-  }>;
+  discounts?: Array<AdminDiscounts>;
   items?: Array<CartItem>;
   adminCustomer?: AdminCustomer;
   status?: AdminPaymentStatus;
@@ -34,6 +30,13 @@ export class AdminPayment {
 
   constructor() {
   }
+}
+
+export class AdminDiscounts {
+  name: string;
+  type: DiscountType;
+  number: number;
+  total?: number;
 }
 
 export class Invoice {

@@ -8,7 +8,7 @@ import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments
 import { User } from '../../models/user';
 import { UserProvider } from '../../providers/user/user';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { AdminPayment } from '../../models/adminPayment';
+import { AdminDiscounts, AdminPayment, Invoice } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events, ModalController } from 'ionic-angular';
 import { CartItem } from '../../models/cart-item';
@@ -18,6 +18,8 @@ import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import * as error from '../../providers/errors';
 import { AdminCustomer } from '../../models/adminCustomer';
+import { DocType, InvoiceDto } from '../../providers/API/model/InvoiceDto';
+import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 
 
 @Component({
@@ -27,14 +29,10 @@ import { AdminCustomer } from '../../models/adminCustomer';
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
   @Input() adminCustomer: AdminCustomer;
-  @Input() discounts: Array<
-    {
-      name: string,
-      type: Enums.DiscountType,
-      number: number,
-    }> = [];
+  @Input() discounts: Array<AdminDiscounts> = [];
   @Output() payment = new EventEmitter<any>();
   itemsToPay: Array<CartItem> = [];
+  itemsLeftToPay: Array<CartItem> = [];
   adminForm: FormGroup;
   formDisabled: boolean = false;
   store: Store;
@@ -61,7 +59,7 @@ export class AdminPaymentFormComponent {
     private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
     private generalProvider: GeneralProvider, private commonProvider: CommonCodeProvider,
     public events: Events, private modalCtrl: ModalController,
-    private adminOrdersProvider: AdminOrdersProvider,
+    private adminOrdersProvider: AdminOrdersProvider, private invoiceProvider: InvoiceProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName: null }];
@@ -74,7 +72,7 @@ export class AdminPaymentFormComponent {
   }
 
   selectItemsToPay() {
-    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.adminOrder.items, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.itemsLeftToPay, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res) {
         if (res.itemsToPay) this.itemsToPay = res.itemsToPay;
@@ -91,6 +89,7 @@ export class AdminPaymentFormComponent {
         if (this.adminOrder.type == Enums.AdminOrderType.TABLE) {
           this.adminOrderTable = this.adminOrder;
         }
+        this.itemsLeftToPay = this.commonProvider.cloneArray(this.adminOrder.items);
         this.changePartialPayment();
         this.calculateTotals();
       }
@@ -122,6 +121,7 @@ export class AdminPaymentFormComponent {
   changePartialPayment() {
     if (this.adminForm.controls.parcialPayment.value) this.itemsToPay = [];
     else this.itemsToPay = this.adminOrder.items;
+    this.itemsLeftToPay = this.commonProvider.cloneArray(this.adminOrder.items);
     this.calculateTotals();
   }
 
@@ -150,13 +150,15 @@ export class AdminPaymentFormComponent {
     let partial = controls.parcialPayment.value;
     if (partial) {
       if (!this.itemsToPay || this.itemsToPay.length == 0) throw 'Seleccione items a pagar'
-    }else{
+    } else {
       this.itemsToPay = this.commonProvider.cloneArray(this.adminOrder.items);
       this.adminOrder.items = [];
     }
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
+    this.createInvoice(payment);
+    payment.adminOrder.items = this.itemsLeftToPay;
     this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, partial).then(res => {
       this.payment.emit(res);
     }).catch(err => {
@@ -202,6 +204,53 @@ export class AdminPaymentFormComponent {
       payment.totalDiscounts = this.discountTotal;
     }
     return payment;
+  }
+
+  createInvoice(payment: AdminPayment) {
+    let invoice: InvoiceDto = this.invoiceProvider.createInvoice()
+    if (payment.adminCustomer && payment.adminCustomer.rut) {
+      invoice.Reciever.BusinessName = payment.adminCustomer.name;
+      invoice.Reciever.Address = payment.adminCustomer.address;
+      invoice.Reciever.City = "Montevideo";
+      invoice.Reciever.Department = "Montevideo";
+      invoice.Reciever.DocumentType = DocType.Ruc;
+      invoice.Reciever.DocumentNumber = payment.adminCustomer.rut;
+    } else {
+      invoice.Reciever = null;
+    }
+    invoice.Emisor.storeId = this.store.id;
+    invoice.Totals.TotalAmount = payment.total;
+    for (let item of payment.items) {
+      invoice.Detail.push({
+        Quantity: item.quantity,
+        ItemName: item.name,
+        UnitPrice: item.subTotal,
+      })
+    }
+    if (this.discounts) {
+      for (let discount of this.discounts) {
+        invoice.Detail.push({
+          Quantity: 1,
+          ItemName: discount.name,
+          UnitPrice: (discount.total) * -1,
+        })
+      }
+    }
+    if (this.cutleryNum) {
+      invoice.Detail.push({
+        Quantity: this.cutleryNum,
+        ItemName: "Costo de cubiertos",
+        UnitPrice: this.store.culteryPrice,
+      })
+    }
+    if (this.artisticCutleryNum) {
+      invoice.Detail.push({
+        Quantity: this.artisticCutleryNum,
+        ItemName: "Cubierto artístico",
+        UnitPrice: this.store.artisticCutlery,
+      })
+    }
+    console.log(JSON.stringify(invoice));
   }
 
   cutleryIonChange() {

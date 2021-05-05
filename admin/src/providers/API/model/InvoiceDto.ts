@@ -7,13 +7,13 @@ export class InvoiceDto {
 }
 
 export class VoucherDto {
-    IssuedDate: string;
-    PaymentForm: string;
-    DueDate: string;
+    IssuedDate?: string;
+    PaymentForm: PaymentForm;
+    DueDate?: string;
 }
 
 export class RecieverDto {
-    DocumentType: string;
+    DocumentType: DocType;
     BusinessName: string;
     DocumentNumber: string;
     Address: string;
@@ -39,7 +39,7 @@ export enum PaymentForm {
     Cash = 0,
     Credit = 1
 }
-export enum DocumentType {
+export enum DocType {
     Ruc = 0,
     CI = 1,
     Other = 2,

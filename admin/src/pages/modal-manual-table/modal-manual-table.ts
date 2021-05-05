@@ -18,6 +18,8 @@ import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ModalEmittedInvoicePage } from '../modal-emitted-invoice/modal-emitted-invoice';
+import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+
 
 /**
  * Generated class for the ModalManualTablePage page.
@@ -113,6 +115,8 @@ export class ModalManualTablePage extends ModalPage {
       })
     }
   }
+
+
 
   seeInvoices() {
     let modal = this.modalCtrl.create(ModalEmittedInvoicePage, { adminOrder: this.adminTableOrder },

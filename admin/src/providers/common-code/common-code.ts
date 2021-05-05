@@ -717,13 +717,16 @@ export class CommonCodeProvider {
 
   getDiscountTotal(discounts, total) {
     let totalToDiscount = 0;
+    let totalWithDiscounts = total;
     for (let discount of discounts) {
       if (discount.type == Enums.DiscountType.AMOUNT) discount.total = discount.number;
-      if (discount.type == Enums.DiscountType.PERCENT) discount.total = ((total * discount.number) > 0 ? ((total * discount.number) / 100) : 0);
+      if (discount.type == Enums.DiscountType.PERCENT) discount.total = ((totalWithDiscounts * discount.number) > 0 ? ((total * discount.number) / 100) : 0);
+      totalWithDiscounts -= discount.total;
       totalToDiscount += discount.total
     }
     return totalToDiscount;
   }
+
 
   isSameItemAndVariations(it1: CartItem, it2: CartItem) {
     if (it1.id != it2.id) return false;
