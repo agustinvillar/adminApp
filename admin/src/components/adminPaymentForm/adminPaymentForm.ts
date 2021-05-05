@@ -88,9 +88,9 @@ export class AdminPaymentFormComponent {
       if (this.adminOrder) {
         if (this.adminOrder.type == Enums.AdminOrderType.TABLE) {
           this.adminOrderTable = this.adminOrder;
+          this.itemsLeftToPay = this.commonProvider.cloneArray(this.adminOrder.items);
+          this.changePartialPayment();
         }
-        this.itemsLeftToPay = this.commonProvider.cloneArray(this.adminOrder.items);
-        this.changePartialPayment();
         this.calculateTotals();
       }
     }, 500);
@@ -114,7 +114,7 @@ export class AdminPaymentFormComponent {
       this.commonProvider.calculateAdminOrderTotal(this.adminOrder);
       this.total = this.adminOrder.total;
       this.subTotal = this.adminOrder.subTotal;
-      if (this.adminOrder.discounts) this.discountTotal = this.commonProvider.getDiscountTotal(this.adminOrder.discounts, this.adminOrder.subTotal);
+      if (this.discounts) this.discountTotal = this.adminOrder.totalDiscounts;
     }
   }
 
@@ -129,7 +129,6 @@ export class AdminPaymentFormComponent {
     try {
       let controls = this.adminForm.controls;
       if (this.adminForm.valid) {
-        let payment;
         this.loadingProvider.present("creando pago...");
         if (this.adminOrderTable) {
           this.tablePayment(controls);
@@ -200,8 +199,10 @@ export class AdminPaymentFormComponent {
       payment.status = Enums.AdminPaymentStatus.INVOICE_ISSUED;
       if (this.adminCustomer) payment.adminCustomer = this.adminCustomer;
     } else {
-      payment.discounts = this.adminOrder.discounts;
-      payment.totalDiscounts = this.discountTotal;
+      if (this.adminOrder.discounts) {
+        payment.discounts = this.adminOrder.discounts;
+        payment.totalDiscounts = this.discountTotal;
+      }
     }
     return payment;
   }

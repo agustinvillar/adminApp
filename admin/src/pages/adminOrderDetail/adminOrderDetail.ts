@@ -64,7 +64,7 @@ export class AdminOrderDetailPage {
     const modal = this.modalCtrl.create(AdminOrderPayPage, { order: this.order });
     modal.present();
     modal.onDidDismiss(data => {
-      if (data.closeModal) this.dismiss();
+      if (data && data.closeModal) this.dismiss();
     });
   }
 

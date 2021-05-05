@@ -10,29 +10,30 @@ import { StoreProvider } from '../../providers/store/store';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 @Component({
   selector: 'page-adminOrderPay',
   templateUrl: 'adminOrderPay.html',
 })
-export class AdminOrderPayPage {  
+export class AdminOrderPayPage {
   order: AdminOrder;
   store: Store;
   discounts: {
-      name: string,
-      type: DiscountType,
-      number: number,
+    name: string,
+    type: DiscountType,
+    number: number,
   }[];
 
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController, 
-    public events: Events, private adminOrdersProvider: AdminOrdersProvider, 
+    public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
+    public events: Events, private adminOrdersProvider: AdminOrdersProvider,
     private storeProvider: StoreProvider, private logProvider: LogProvider,
-    public loadingProvider: LoadingProvider,
+    public loadingProvider: LoadingProvider, private commonProvider:CommonCodeProvider,
   ) {
     this.order = this.navParams.get('order');
-    this.discounts = this.order.discounts || [];
+    this.discounts = [];
   }
 
   ionViewDidLoad() {
@@ -43,8 +44,9 @@ export class AdminOrderPayPage {
     await this.loadingProvider.present('Guardando descuento...');
     try {
       this.order.discounts = discounts;
+      this.discounts = this.commonProvider.cloneArray(discounts);
       await this.adminOrdersProvider.updateDiscounts(this.order);
-    } catch(e) {
+    } catch (e) {
       this.errorSwal(e);
       this.logProvider.logAdminError("AdminOrderPayPage", "setDiscounts D532", e);
     }

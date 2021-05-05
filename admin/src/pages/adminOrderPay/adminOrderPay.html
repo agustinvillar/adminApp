@@ -14,5 +14,5 @@
 <ion-content padding>  
   <addDiscounts [discounts]="discounts" (setDiscounts)="setDiscounts($event)"></addDiscounts>
   
-  <adminPaymentForm [adminOrder]="order" (payment)="paymentConfirmation($event)"></adminPaymentForm>
+  <adminPaymentForm [adminOrder]="order" [discounts]="discounts" (payment)="paymentConfirmation($event)"></adminPaymentForm>
 </ion-content>

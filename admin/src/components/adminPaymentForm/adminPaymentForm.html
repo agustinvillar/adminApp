@@ -52,7 +52,7 @@
             placeholder="cubiertos..."></ion-input>
           </ion-col>
         </ion-row>
-        <ion-row>
+        <ion-row *ngIf="adminOrderTable">
           <ion-col class="col-left">
             <ion-label>Propina: </ion-label>
           </ion-col>
@@ -98,7 +98,7 @@
               '+subTotal:'calculando...'}} </ion-label>
           </ion-col>
         </ion-row>
-        <ion-row *ngIf="adminOrder && adminOrder.discounts">
+        <ion-row *ngIf="adminOrder && adminOrder.discounts && adminOrder.discounts.length">
           <ion-col class="col-left">
             <ion-label>Descuentos: </ion-label>
           </ion-col>
