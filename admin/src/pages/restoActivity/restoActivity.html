@@ -238,7 +238,7 @@
           </div>
           <button
             *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"
-            class="right-menu-buttons" ion-button block outline color="primary" (click)="administrateTable()">
+            class="right-menu-buttons" ion-button block outline color="primary" (click)="administrateTable(selectedMovement)">
             Administrar mesa
           </button>
           <div *ngIf="waiters && waiters.length > 0">
