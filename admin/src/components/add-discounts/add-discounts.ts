@@ -36,10 +36,6 @@ export class AddDiscountsComponent {
     public commonProvider: CommonCodeProvider) {
   }
 
-  ionViewDidLoad() {
-    console.log('ionViewDidLoad AddDiscountsPage');
-  }
-
   addDiscount() {
     try {
       this.commonProvider.validateExists(this.discountName, 'nombre del descuento');

@@ -77,19 +77,15 @@ export class ModalSeeCategoriesPage extends ModalPage {
   }
 
   addItem(item) {
-    if(item.options && item.options.length){
-      let params: any = { item: item };
-      let modal = this.modalCtrl.create(ModalAddItemPage, params);
-      modal.onDidDismiss((data) => {
-        if (data && data.cartItem) {
-          this.viewCtrl.dismiss({ cartItem: data.cartItem })
-        }
-      });
-      modal.present();
-    }else{
-
-    }
-   
+    let params: any = { item: item };
+    let cssClass = item.options && item.options.length?'modal-normal':'modal-smaller';
+    let modal = this.modalCtrl.create(ModalAddItemPage, params, { cssClass:cssClass });
+    modal.onDidDismiss((data) => {
+      if (data && data.cartItem) {
+        this.viewCtrl.dismiss({ cartItem: data.cartItem })
+      }
+    });
+    modal.present();
   }
 
 }

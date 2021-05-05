@@ -1,11 +1,11 @@
 page-modal-add-item {
   .selections-container {
     max-height: 90%;
+    min-height: 90%;
     overflow: scroll;
   }
 
   .footer {
-    max-height: 10%;
     width: 100%;
     position: fixed;
     bottom: 0px;
