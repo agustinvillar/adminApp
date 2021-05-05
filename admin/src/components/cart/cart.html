@@ -31,13 +31,13 @@
               </span>
             </ion-col>
             <ion-col class="item-add-col" >
-              <img (click)="item.isPaid ? $event.stopPropagation() : substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
             </ion-col>
             <ion-col class="item-qty-col">
               {{ item.quantity }}
             </ion-col>
             <ion-col class="item-add-col">
-              <img (click)="item.isPaid ? $event.stopPropagation() : addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
             </ion-col>
             <ion-col class="item-price-col">
               <span class="pull-right">${{ item.total }}</span>

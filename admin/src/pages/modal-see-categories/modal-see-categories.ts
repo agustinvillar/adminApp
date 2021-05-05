@@ -5,6 +5,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { ItemProvider } from '../../providers/item/item';
 import { ModalAddItemPage } from '../modal-add-item/modal-add-item';
 import { ModalPage } from '../abstracts/modal';
+import { CATEGORY_IMAGES_PATH, DEFAULT_CUSTOM_CATEGORY_IMG } from '../../providers/constants';
 
 /**
  * Generated class for the ModalAddOrderPage page.
@@ -19,6 +20,7 @@ import { ModalPage } from '../abstracts/modal';
 export class ModalSeeCategoriesPage extends ModalPage {
   categoryStore: Array<CategoryStore>;
   itemsInCategories: Array<any>;
+  path = CATEGORY_IMAGES_PATH;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
@@ -27,10 +29,18 @@ export class ModalSeeCategoriesPage extends ModalPage {
   }
 
 
-  ionViewDidLoad() {
+  ionViewWillLoad() {
     this.itemsInCategories = [];
+    let category;
+    let fileName;
     this.categoryStore = this.storeProvider.getCategories();
-    this.categoryStore = this.categoryStore.sort(function(a, b) {
+    for (let i = 0; i < this.categoryStore.length; i++) {
+      category = this.categoryStore[i];
+      fileName = category.fileName ? this.path + category.fileName : this.path + DEFAULT_CUSTOM_CATEGORY_IMG
+      this.itemsInCategories.push({ catId: category.id, name: category.name, fileName: fileName, items: null, show: false })
+    }
+
+    this.itemsInCategories = this.itemsInCategories.sort(function (a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -43,11 +53,6 @@ export class ModalSeeCategoriesPage extends ModalPage {
     }).filter(cat => {
       return cat.isActive != false;
     });
-    let category;
-    for (let i = 0; i < this.categoryStore.length; i++) {
-      category = this.categoryStore[i];
-      this.itemsInCategories.push({ catId: category.id, catName: category.name, photo: category.photo, items: null, show: false })
-    }
     this.fillItemsArrayAsync();
   }
 
@@ -72,14 +77,19 @@ export class ModalSeeCategoriesPage extends ModalPage {
   }
 
   addItem(item) {
-    let params: any = { item: item };
-    let modal = this.modalCtrl.create(ModalAddItemPage, params);
-    modal.onDidDismiss((data) => {
-      if (data && data.cartItem) {
-        this.viewCtrl.dismiss({ cartItem: data.cartItem })
-      }
-    });
-    modal.present();
+    if(item.options && item.options.length){
+      let params: any = { item: item };
+      let modal = this.modalCtrl.create(ModalAddItemPage, params);
+      modal.onDidDismiss((data) => {
+        if (data && data.cartItem) {
+          this.viewCtrl.dismiss({ cartItem: data.cartItem })
+        }
+      });
+      modal.present();
+    }else{
+
+    }
+   
   }
 
 }
