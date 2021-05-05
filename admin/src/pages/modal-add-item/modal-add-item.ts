@@ -243,6 +243,7 @@ export class ModalAddItemPage extends ModalPage {
       this.loadingProvider.dismiss();
     } catch (err) {
       this.commonCodeProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
     }
   }
 
