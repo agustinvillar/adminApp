@@ -708,11 +708,12 @@ export class CommonCodeProvider {
         }
       }
     }
+    discount = Number(Number(discount).toFixed(2));
     adminOrder.totalCutlery = cutleryTotal;
     adminOrder.totalArtisticCutlery = artisticTotal;
-    adminOrder.totalDiscounts = discount;
+    adminOrder.totalDiscounts = discount
     adminOrder.subTotal = subTotal;
-    adminOrder.total = subTotal - discount;
+    adminOrder.total = subTotal -  discount;
   }
 
   getDiscountTotal(discounts, total) {
@@ -720,11 +721,11 @@ export class CommonCodeProvider {
     let totalWithDiscounts = total;
     for (let discount of discounts) {
       if (discount.type == Enums.DiscountType.AMOUNT) discount.total = discount.number;
-      if (discount.type == Enums.DiscountType.PERCENT) discount.total = ((totalWithDiscounts * discount.number) > 0 ? ((total * discount.number) / 100) : 0);
+      if (discount.type == Enums.DiscountType.PERCENT) discount.total =  Number(((totalWithDiscounts * discount.number) > 0 ? ((total * discount.number) / 100) : 0).toFixed(2));
       totalWithDiscounts -= discount.total;
       totalToDiscount += discount.total
     }
-    return totalToDiscount;
+    return Number(totalToDiscount.toFixed(2));
   }
 
 
