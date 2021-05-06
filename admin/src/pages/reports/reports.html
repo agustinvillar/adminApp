@@ -117,7 +117,7 @@
 
       <ng-container matColumnDef="Number">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Nro de mesa</mat-header-cell>
-        <mat-cell *matCellDef="let element" class="bold"> {{element.number}} </mat-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.numberToShow}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Occurrences">
@@ -138,7 +138,7 @@
       <ng-container matColumnDef="Movements">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <button ion-button icon-only color="primary" (click)="showTableMovements(element.number)">
+          <button ion-button icon-only color="primary" (click)="showTableMovements(element.number, element.numberToShow)">
             <ion-icon name="information-circle"></ion-icon>
           </button>
         </mat-cell>

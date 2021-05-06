@@ -189,7 +189,7 @@ export class ReportsPage {
     tables.forEach(table => {
       let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
       if (!instance) {
-        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
+        this.waitersTables.push({ 'numberToShow': table.tableNumberToShow, 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
       } else {
         this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
         instance.occurrences++;
@@ -203,7 +203,7 @@ export class ReportsPage {
   async getWaiters() {
     this.waitersTables = [];
     if (this.reportType == "personal" && this.waiterReportType == 0) {
-      let waiters = await this.userProvider.getWaitersOnce(this.store.id);
+      let waiters: any = await this.userProvider.getWaitersOnce(this.store.id);
       if (!waiters || waiters.length <= 0) {
         swal({
           title: 'Error',
@@ -619,12 +619,12 @@ export class ReportsPage {
     });
   }
 
-  async showTableMovements(tableNumber) {
+  async showTableMovements(tableNumber, tableNumberToShow) {
     this.loadingProvider.present("Cargando movimientos");
     let tables = null;
     tables = await this.filterByDates(this.reportType);
-    tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
-    this.showTableDetail(tables, tableNumber);
+    tables = tables.filter(t => t.tableNumberId == tableNumber);
+    this.showTableDetail(tables, tableNumberToShow);
     this.loadingProvider.dismiss();
   }
 
