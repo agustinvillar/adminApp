@@ -28,6 +28,9 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { BluetoothSerial } from '@ionic-native/bluetooth-serial';
 import * as msg from '../../providers/errors';
+import { NativeAudio } from '@ionic-native/native-audio';
+import { File } from '@ionic-native/file';
+import { Media, MediaObject } from '@ionic-native/media';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -41,6 +44,7 @@ export class OrderPage {
   takeAwayOrders: Array<Order>;
   orderTAListPend: Array<Order>;
   emptyTOPrep: boolean = true;
+  intervalSound = null;
   order: Order;
   orderType: string;
   win: any;
@@ -64,7 +68,8 @@ export class OrderPage {
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
     public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider, public loadingProvider: LoadingProvider,
-    private bluetoothSerial: BluetoothSerial
+    private bluetoothSerial: BluetoothSerial, private nativeAudio: NativeAudio, private file: File,
+    private media: Media
   ) {
 
     this.store = this.storeProvider.getCurrent();
@@ -107,6 +112,7 @@ export class OrderPage {
   }
 
   async autoAcceptOrdersFunc() {
+    console.log('ansindaid');
     if (this.takeAwayOrders && !this.user.isSuperUser && this.store.autoTakeAway) {
       let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
       for (let i = 0; i < pendingOrders.length; i++) {
@@ -117,45 +123,51 @@ export class OrderPage {
             this.autoAcceptOrders.push(taOrder.id);
             await this.paymentProvider.confirmPayment(taOrder.id);
             await this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true).then(()=>{
+              let repeat = 0;
               this.paymentProvider.getPaymentByTakeAwayId(taOrder.tableOpeningId).then((payment)=>{
-                this.listBluetoothDevices().then((devices)=>{
-                  this.connect(devices[0].address).then(async ()=>{
-                      let items = ``;
-                      let guestComment = ``;
-                      let separador = "{center}***************************"
-                        for (let i = 0; i < taOrder.items.length; i++) {
-                          const item = taOrder.items[i];
-                          items += `{b}${item.name}{/b} x ${item.quantity}{br}`;
-                          if(item.options){
-                            for (let n = 0; n < item.options.length; n++) {
-                              const option = item.options[n];
-                              items += `${option.name}{br}`
+              do{
+                repeat = repeat + 1;
+                console.log(repeat)
+                  this.listBluetoothDevices().then((devices)=>{
+                    this.connect(devices[0].address).then(async ()=>{
+                        let items = ``;
+                        let guestComment = ``;
+                        let separador = "{center}***************************"
+                        let emptyLine = ``;
+                          for (let i = 0; i < taOrder.items.length; i++) {
+                            const item = taOrder.items[i];
+                            items += `{w}${item.name}{/w} x ${item.quantity}{br}`;
+                            if(item.options){
+                              for (let n = 0; n < item.options.length; n++) {
+                                const option = item.options[n];
+                                items += `{w}${option.name}{/w}{br}`
+                              }
                             }
                           }
-                        }
-                        if(taOrder.guestComment){
-                          guestComment = `{left}Comentario: ${taOrder.guestComment}`;
-                        }
-                        let title = `{center}{b}MENOO{/b}`;
-                        let subTitle = `{center}Nuevo TakeAway`;
-                        let cliente = `{left}Cliente:{br} ${taOrder.userName}`;
-                        let horaRetiro = `{left}Hora de retiro: {br} ${moment(taOrder.orderDate).format('HH:mm')}`;
-                        let numeroOrden = `{left}Numero de Orden: {br} ${taOrder.orderNumber}`;
-                        let metodoPago = ``
-                        if(payment)
-                          metodoPago = `{left}Metodo de Pago: ${payment.payMethod}`
-                        let pedidoPago = `{center}Pedido {b}YA PAGO{/b}`;
-                        let datos = title + `{br}{br}` + subTitle + `{br}{br}` + separador + `{br}{br}` + 
-                        cliente + `{br}{br}` + horaRetiro + `{br}{br}` + numeroOrden + `{br}{br}` + items + `{br}{br}` + 
-                        metodoPago + `{br}{br}` + separador + `{br}{br}` + pedidoPago;
-                      this.printText(datos).then(()=>{
-                        this.feedPaper(13).then(()=>{
-                          this.disconnect();
+                          if(taOrder.guestComment){
+                            guestComment = `{left}{w}Comentario: ${taOrder.guestComment}{/w}`;
+                          }
+                          let title = `{center}{w}MENOO{/w}`;
+                          let subTitle = `{center}{w}Nuevo TakeAway{/w}`;
+                          let cliente = `{left}{w}Cliente:{br} ${taOrder.userName}{/w}`;
+                          let horaRetiro = `{left}{w}Hora de retiro:{/w} {br} {w}${moment(taOrder.orderDate).format('HH:mm')}{/w}`;
+                          let numeroOrden = `{left}{w}Numero de Orden: {br} ${taOrder.orderNumber}{/w}`;
+                          let metodoPago = ``
+                          if(payment)
+                            metodoPago = `{left}{w}Metodo de Pago: ${payment.payMethod}{/w}`
+                          let pedidoPago = `{center}{w}Pedido YA PAGO{/w}`;
+                          let datos = title + `{br}{br}` + emptyLine + `{br}{br}` + subTitle + `{br}{br}` + emptyLine + `{br}{br}` + separador + `{br}{br}` + emptyLine + `{br}{br}` + 
+                          cliente + `{br}{br}` + emptyLine + `{br}{br}` + horaRetiro + `{br}{br}` + emptyLine + `{br}{br}` + numeroOrden + `{br}{br}` + emptyLine + `{br}{br}` + items + `{br}{br}` + emptyLine + `{br}{br}` + 
+                          metodoPago + `{br}{br}` + emptyLine + `{br}{br}` + separador + `{br}{br}` + emptyLine + `{br}{br}` + pedidoPago + `{br}{br}` + emptyLine;
+                        this.printText(datos).then(()=>{
+                          this.feedPaper(13).then(()=>{
+                            this.disconnect();
+                          });
                         });
-                      });
+                    });
                   });
+                }while(repeat < 3)
                 });
-              });
             });
             this.events.publish('statusFinished');
           }
@@ -178,17 +190,37 @@ export class OrderPage {
   startSubjectSubscriptions() {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
+      if(this.takeAwayOrders.find(t=>{ return t.status == Enums.orderStatus.Pendiente})){
+        console.log('foundPending')
+        if(this.intervalSound == null){
+          this.intervalSound = setInterval(()=>{
+            this.playTASound();
+          }, 1000 * 30)
+        }
+      }
+      else{
+        console.log('nonePending')
+        console.log('interval', this.intervalSound);
+        if(this.intervalSound != null)
+          clearInterval(this.intervalSound);
+      }
       this.takeAwayOrders = this.takeAwayOrders.sort((a,b)=>{
         if(a.orderDate > b.orderDate)
           return -1;
         if(a.orderDate < b.orderDate)
           return 1;
         return 0;
-      })
+      });
         if (!this.statusUpdateInProgress) {
           this.addTimerToTa();
         }
     });
+  }
+
+  playTASound(){
+    let filePath = '/android_asset/www/assets/music/notificacionTaSendEveryMinute.mp3';
+    const file: MediaObject = this.media.create(filePath);
+    file.play();
   }
 
   addTimerToTa() {
@@ -242,6 +274,7 @@ export class OrderPage {
   }
 
   deviceChangeOrderStatus(takeAway: Order) {
+    let repeat = 0;
     this.loadingProvider.present('cargando...');
     this.generalProvider.getServerIncremental().then(inc => {
       switch (takeAway.status) {
@@ -249,43 +282,49 @@ export class OrderPage {
           this.paymentProvider.confirmPayment(takeAway.id).then(token => {
             this.orderProvider.updateStatus(takeAway, Enums.orderStatus.Aceptado, inc, takeAway.userId, true).then(res => {
               this.paymentProvider.getPaymentByTakeAwayId(takeAway.tableOpeningId).then((payment)=>{
-                this.listBluetoothDevices().then((devices)=>{
-                  this.connect(devices[0].address).then(async ()=>{
-                      let items = ``;
-                      let guestComment = ``;
-                      let separador = "{center}***************************"
-                        for (let i = 0; i < takeAway.items.length; i++) {
-                          const item = takeAway.items[i];
-                          items += `{b}${item.name}{/b} x ${item.quantity}{br}`;
-                          if(item.options){
-                            for (let n = 0; n < item.options.length; n++) {
-                              const option = item.options[n];
-                              items += `${option.name}{br}`
+                    this.listBluetoothDevices().then((devices)=>{
+                      this.connect(devices[0].address).then(async ()=>{
+                          let items = ``;
+                          let guestComment = ``;
+                          let separador = "{center}***************************"
+                          let emptyLine = ``;
+                            for (let i = 0; i < takeAway.items.length; i++) {
+                              const item = takeAway.items[i];
+                              items += `{w}${item.name}{/w} x ${item.quantity}{br}`;
+                              if(item.options){
+                                for (let n = 0; n < item.options.length; n++) {
+                                  const option = item.options[n];
+                                  items += `{w}${option.name}{/w}{br}`
+                                }
+                              }
                             }
-                          }
-                        }
-                        if(takeAway.guestComment){
-                          guestComment = `{left}Comentario: ${takeAway.guestComment}`;
-                        }
-                        let title = `{center}{b}MENOO{/b}`;
-                        let subTitle = `{center}Nuevo TakeAway`;
-                        let cliente = `{left}Cliente:{br} ${takeAway.userName}`;
-                        let horaRetiro = `{left}Hora de retiro: {br} ${moment(takeAway.orderDate).format('HH:mm')}`;
-                        let numeroOrden = `{left}Numero de Orden: {br} ${takeAway.orderNumber}`;
-                        let metodoPago = ``
-                        if(payment)
-                          metodoPago = `{left}Metodo de Pago: ${payment.payMethod}`
-                        let pedidoPago = `{center}Pedido {b}YA PAGO{/b}`;
-                        let datos = title + `{br}{br}` + subTitle + `{br}{br}` + separador + `{br}{br}` + 
-                        cliente + `{br}{br}` + horaRetiro + `{br}{br}` + numeroOrden + `{br}{br}` + items + `{br}{br}` + 
-                        metodoPago + `{br}{br}` + separador + `{br}{br}` + pedidoPago;
-                      this.printText(datos).then(()=>{
-                        this.feedPaper(13).then(()=>{
-                          this.disconnect();
-                        });
+                            if(takeAway.guestComment){
+                              guestComment = `{left}{w}Comentario: ${takeAway.guestComment}{/w}`;
+                            }
+                            let title = `{center}{w}MENOO{/w}`;
+                            let subTitle = `{center}{w}Nuevo TakeAway{/w}`;
+                            let cliente = `{left}{w}Cliente:{br} ${takeAway.userName}{/w}`;
+                            let horaRetiro = `{left}{w}Hora de retiro:{/w} {br} {w}${moment(takeAway.orderDate).format('HH:mm')}{/w}`;
+                            let numeroOrden = `{left}{w}Numero de Orden: {br} ${takeAway.orderNumber}{/w}`;
+                            let metodoPago = ``
+                            if(payment)
+                              metodoPago = `{left}{w}Metodo de Pago: ${payment.payMethod}{/w}`
+                            let pedidoPago = `{center}{w}YA PAGO{/w}`;
+                            let datos = title + `{br}{br}` + emptyLine + `{br}{br}` + subTitle + `{br}{br}` + emptyLine + `{br}{br}` + 
+                            cliente + `{br}{br}` + emptyLine + `{br}{br}` + horaRetiro + `{br}{br}` + emptyLine + `{br}{br}` + numeroOrden + `{br}{br}` + emptyLine + `{br}{br}` + items + `{br}{br}` + emptyLine + `{br}{br}` + 
+                            metodoPago + `{br}{br}` + emptyLine + `{br}{br}` + pedidoPago + `{br}{br}` + emptyLine + `{br}{br}` + separador + `{br}{br}`;
+                            let r = 0;
+                            for (let i = 0; i < 2; i++) {
+                              r = r + i;
+                              this.printText(datos).then(()=>{
+                                repeat = repeat + 1;
+                                this.feedPaper(20)
+                              });
+                            }
+                            if(r == 2)
+                              this.disconnect();
                       });
-                  });
-                });
+                    });
               });
               this.loadingProvider.dismiss();
               this.events.publish('statusFinished');

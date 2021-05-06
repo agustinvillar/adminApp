@@ -27,6 +27,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { AngularCropperjsModule } from 'angular-cropperjs';
 import { BluetoothSerial } from '@ionic-native/bluetooth-serial';
 import { ScreenOrientation } from '@ionic-native/screen-orientation';
+import { File } from '@ionic-native/file';
+import { Media } from '@ionic-native/media';
 
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
@@ -147,6 +149,7 @@ import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { NativeAudio } from '@ionic-native/native-audio';
 
 
 // export const firebaseConfig = {
@@ -362,6 +365,9 @@ export const firebaseConfig = {
     SplashScreen,
     UserProvider,
     Calendar,
+    NativeAudio,
+    File,
+    Media,
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,

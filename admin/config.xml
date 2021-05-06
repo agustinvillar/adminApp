@@ -3,7 +3,7 @@
     <name>Menoo</name>
     <description>Reserva, ordena y paga al instante</description>
     <author email="hi@ionicframework" href="http://ionicframework.com/">Menoo</author>
-    <content original-src="index.html" src="http://localhost:8100" />
+    <content src="index.html" />
     <access origin="*" />
     <allow-navigation href="http://ionic.local/*" />
     <allow-intent href="http://*/*" />
@@ -19,6 +19,7 @@
     <preference name="BackupWebStorage" value="none" />
     <preference name="orientation" value="landscape" />
     <preference name="loadUrlTimeoutValue" value="700000" />
+    <preference name="AndroidPersistentFileLocation" value="Compatibility" />
     <feature name="StatusBar">
         <param name="ios-package" onload="true" value="CDVStatusBar" />
     </feature>
