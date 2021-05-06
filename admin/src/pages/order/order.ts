@@ -112,7 +112,6 @@ export class OrderPage {
   }
 
   async autoAcceptOrdersFunc() {
-    console.log('ansindaid');
     if (this.takeAwayOrders && !this.user.isSuperUser && this.store.autoTakeAway) {
       let pendingOrders = this.takeAwayOrders.filter(to => { return to.status == Enums.orderStatus.Pendiente });
       for (let i = 0; i < pendingOrders.length; i++) {
@@ -127,7 +126,6 @@ export class OrderPage {
               this.paymentProvider.getPaymentByTakeAwayId(taOrder.tableOpeningId).then((payment)=>{
               do{
                 repeat = repeat + 1;
-                console.log(repeat)
                   this.listBluetoothDevices().then((devices)=>{
                     this.connect(devices[0].address).then(async ()=>{
                         let items = ``;
@@ -191,7 +189,6 @@ export class OrderPage {
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       if(this.takeAwayOrders.find(t=>{ return t.status == Enums.orderStatus.Pendiente})){
-        console.log('foundPending')
         if(this.intervalSound == null){
           this.intervalSound = setInterval(()=>{
             this.playTASound();
@@ -199,8 +196,6 @@ export class OrderPage {
         }
       }
       else{
-        console.log('nonePending')
-        console.log('interval', this.intervalSound);
         if(this.intervalSound != null)
           clearInterval(this.intervalSound);
       }
