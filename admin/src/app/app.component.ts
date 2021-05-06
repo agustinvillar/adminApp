@@ -223,7 +223,7 @@ export class MyApp {
     platform.ready().then(() => {
       if(platform.is('android')){
         this.screenOrientation.lock('portrait');
-        this.insomnia.keepAwake().then((success)=>console.log('success', success), (error)=>console.log('error', error));
+        this.insomnia.keepAwake();
       }
       this.intervalsProvider.init();
       this.settingsProvider.getConstants().then(res => {
