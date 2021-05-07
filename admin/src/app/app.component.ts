@@ -321,7 +321,7 @@ export class MyApp {
               Swal.close();
             });
             // logout
-            this.logout();
+            this.logout(true);
           } else if (user) {
             this.user = user;
             this.userProvider.setCurrent(user);
@@ -733,14 +733,14 @@ export class MyApp {
   }
 
   // logout
-  logout() {
+  logout(authError) {
     let loader = this.loadingCtrl.create({
       content: 'Cerrando sesión ...',
     });
     loader.present();
     this.userProvider.logout().then(after => {
       this.unsubscribeAll();
-      window.location.reload();
+      authError ? loader.dismiss() : window.location.reload();
     });
   }
 
