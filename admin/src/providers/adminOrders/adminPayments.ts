@@ -102,7 +102,11 @@ export class AdminPaymentsProvider {
       let adminOrder = doc.data() as AdminTableOrder;
       if (adminOrder.type == AdminOrderType.TABLE) {
         adminOrder.payments.forEach(p => {
-          if (p.id == paymentData.id) p.status = AdminPaymentStatus.PAY_COMPLETED;
+          if (p.id == paymentData.id) {
+            p.status = AdminPaymentStatus.PAY_COMPLETED;
+            p.payMethod = paymentData.payMethod;
+            if (paymentData.tip) p.tip = paymentData.tip;
+          }
         })
         await t.update(orderRef.ref, {
           payments: adminOrder.payments,
@@ -116,7 +120,9 @@ export class AdminPaymentsProvider {
         });
       }
       return t.update(paymentRef.ref, {
-        status: AdminPaymentStatus.PAY_COMPLETED
+        status: AdminPaymentStatus.PAY_COMPLETED,
+        payMethod: paymentData.payMethod,
+        tip: paymentData.tip ? paymentData.tip : null,
       })
     });
   }
