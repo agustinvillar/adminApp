@@ -147,15 +147,13 @@ import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
 import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
 import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
-import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { AdminInvoiceFormComponent } from '../components/adminInvoiceForm/adminInvoiceForm';
 import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
 import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
 import { CartComponent } from '../components/cart/cart';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
-import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
 import { ModalAddAdminCustomerPage } from '../pages/modal-add-admin-customer/modal-add-admin-customer';
-import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { ModalSelectItemsToPayPage } from '../pages/modal-select-items-to-pay/modal-select-items-to-pay';
 import { ModalDiscountsPage } from '../pages/modal-discounts/modal-discounts';
@@ -177,6 +175,10 @@ import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-w
 import { InvoiceProvider } from '../providers/API/invoice/invoice';
 import { ModalEmittedInvoicePage } from '../pages/modal-emitted-invoice/modal-emitted-invoice';
 import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
+import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
+import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payment/modal-admin-confirm-payment';
 
 
 // export const firebaseConfig = {
@@ -280,6 +282,7 @@ export const firebaseConfig = {
     ModalAdministrateTablePage,
     ModalManualTablePage,
     PayMethodsPage,
+    AdminInvoiceFormComponent,
     AdminPaymentFormComponent,
     ModalPayAdminOrderPage,
     CartComponent,
@@ -299,6 +302,7 @@ export const firebaseConfig = {
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     ModalEmittedInvoicePage,
+    ModalAdminConfirmPaymentPage,
     /* import pages */
   ],
   imports: [
@@ -421,6 +425,7 @@ export const firebaseConfig = {
     ModalAdministrateTablePage,
     ModalManualTablePage,
     PayMethodsPage,
+    AdminInvoiceFormComponent,
     AdminPaymentFormComponent,
     ModalPayAdminOrderPage,
     CartComponent,
@@ -440,6 +445,7 @@ export const firebaseConfig = {
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     ModalEmittedInvoicePage,
+    ModalAdminConfirmPaymentPage,
     /* import pages */
   ],
   providers: [

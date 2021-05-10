@@ -16,8 +16,8 @@ export class AdminPayment {
   totalDiscounts?: number;
   paymentDate: string;
   adminUser: User;
-  tip: number;
-  payMethod: PayMethod;
+  tip?: number;
+  payMethod?: PayMethod;
   cutlery?: number;
   artisticCutlery?: number;
   discounts?: Array<AdminDiscounts>;

@@ -29,17 +29,16 @@
               nulled: payment.status == enumPaymentStatus.INVOICE_NULLED,
               payed: payment.status == enumPaymentStatus.PAY_COMPLETED}">{{payment.status}}</span>
               <span class="payment-date">- {{payment.paymentDate | datePipe: 'DD/MM HH:mm'}}</span>
-              <span *ngIf="payment.payMethod.cash" class="payment-date">- EFECTIVO </span>
-              <span *ngIf="!payment.payMethod.cash" class="payment-date"> - {{payment.payMethod.method}}
+              <span *ngIf="payment.payMethod && payment.payMethod.cash" class="payment-date">- EFECTIVO </span>
+              <span *ngIf="payment.payMethod && !payment.payMethod.cash" class="payment-date"> -
+                {{payment.payMethod.method}}
                 {{payment.payMethod.acquirer}} <span *ngIf="payment.payMethod.cardName"></span>
                 {{payment.payMethod.cardName}} </span>
             </span>
           </ion-col>
           <ion-col *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED">
-            <button ion-button color="primary" (click)="nullInvoice(payment)"
-              class="actionButton"> ANULAR </button>
-              <button ion-button color="secondary"
-              class="actionButton"> PAGAR </button>
+            <button ion-button color="primary" (click)="nullInvoice(payment)" class="actionButton"> ANULAR </button>
+            <button ion-button color="secondary" (click)="payInvoice(payment)" class="actionButton"> PAGAR </button>
           </ion-col>
         </ion-row>
         <ion-row *ngIf="payment.adminCustomer" class="client-info">

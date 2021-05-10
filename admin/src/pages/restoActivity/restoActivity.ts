@@ -40,6 +40,7 @@ import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 
 
 @Component({
@@ -110,7 +111,7 @@ export class RestoActivityPage {
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
     public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
-    public adminOrdersProvider: AdminOrdersProvider
+    public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider:AdminPaymentsProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -459,8 +460,7 @@ export class RestoActivityPage {
 
   async payTable() {
     await this.loading.present('Efectuando pago...');
-    this.commonCodeProvider.setToPaid(this.selectedMovement);
-    await this.adminOrdersProvider.updateStatus(this.selectedMovement, Enums.AdminOrderStatus.PAYED);
+    await this.adminPaymentProvider.transactionPaymentSetAllPaid(this.selectedMovement);
     this.loading.dismiss();
   }
   printTable() {
@@ -635,7 +635,7 @@ export class RestoActivityPage {
     let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: false });
     modal.onDidDismiss(async res => {
       await this.checkIfMovement();
-      if(this.selectedMovement) this.openOrdersModal();
+      if (this.selectedMovement) this.openOrdersModal();
     });
     modal.present();
     return modal;

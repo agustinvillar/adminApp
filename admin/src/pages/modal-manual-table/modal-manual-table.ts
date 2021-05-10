@@ -19,6 +19,7 @@ import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { Subscription } from 'rxjs';
 import { ModalEmittedInvoicePage } from '../modal-emitted-invoice/modal-emitted-invoice';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 
 
 /**
@@ -53,7 +54,8 @@ export class ModalManualTablePage extends ModalPage {
     public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
     public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider,
-    public commonProvider: CommonCodeProvider, private modalCtrl: ModalController) {
+    public commonProvider: CommonCodeProvider, private modalCtrl: ModalController,
+    private adminPaymentProvider: AdminPaymentsProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get('tableOrder');
     this.table = this.navParams.get('table');
@@ -96,8 +98,7 @@ export class ModalManualTablePage extends ModalPage {
 
   async payTable() {
     await this.loadingProvider.present('Efectuando pago...');
-    this.commonProvider.setToPaid(this.adminTableOrder);
-    await this.adminOrdersProvider.updateStatus(this.adminTableOrder, AdminOrderStatus.PAYED);
+    await this.adminPaymentProvider.transactionPaymentSetAllPaid(this.adminTableOrder);
     this.loadingProvider.dismiss();
   }
 

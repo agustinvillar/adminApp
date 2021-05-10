@@ -1,0 +1,128 @@
+<ion-item *ngIf="adminOrder" class="information-header">
+  <ion-row>
+    <ion-col>
+      #{{adminOrder.orderNumber}}
+    </ion-col>
+    <ion-col>
+      <div *ngIf="adminOrder.type == 'Mesa'">
+        Fecha: {{adminOrder.openedAt}}
+      </div>
+      <div *ngIf="adminOrder.type != 'Mesa'">
+        Fecha: {{adminOrder.orderDate}}
+      </div>
+    </ion-col>
+  </ion-row>
+  <ion-row *ngIf="adminOrder.type == 'Mesa'">
+    <ion-col>
+      <div>
+        Mesa: {{adminOrder.tableNumberToShow}}
+      </div>
+    </ion-col>
+    <ion-col>
+      <div *ngIf="adminOrder.waiter">
+        Mozo: {{adminOrder.waiter.name}}
+      </div>
+    </ion-col>
+  </ion-row>
+</ion-item>
+
+<form [formGroup]="adminForm">
+  <ion-grid class="form-body">
+    <ion-row *ngIf="adminOrderTable">
+      <ion-col>
+        <ion-label color="primary">Pago parcial</ion-label>
+      </ion-col>
+      <ion-toggle [disabled]="preEstablishedAsPartial" formControlName="parcialPayment" (ionChange)="changePartialPayment()"></ion-toggle>
+      <ion-col>
+        <button *ngIf="adminForm.controls.parcialPayment.value" (click)="selectItemsToPay()" class="action-buttons"
+          block>
+          Seleccionar items a pagar
+        </button>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+
+      <ion-col>
+        <ion-row *ngIf="adminOrderTable && store && store.cutlery">
+          <ion-col class="col-left">
+            <ion-label> cubiertos: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-input type="text" [(ngModel)]="cutleryNum" (keyup)="cutleryIonChange()" [ngModelOptions]="{standalone: true}"
+            placeholder="cubiertos..."></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="(discounts && discounts.length && subTotal) || adminOrder.cutlery || adminOrder.artisticCutleryNumber">
+          <ion-col class="col-left">
+            <ion-label>Subtotal: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-label> {{subTotal!=null && subTotal!=undefined ?'$
+              '+subTotal:'calculando...'}} </ion-label>
+          </ion-col>
+        </ion-row>
+        <!-- <ion-row *ngIf="adminOrderTable">
+          <ion-col class="col-left">
+            <ion-label>Propina: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-input type="number" formControlName="tip" placeholder="ingrese propina..."></ion-input>
+          </ion-col>
+        </ion-row> -->
+        <!-- <ion-row>
+          <ion-col class="col-left">
+            <ion-label>Cuenta: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-select *ngIf="store" okText="Ok" cancelText="Salir" formControlName="payMethod"
+              [placeholder]="payMethod ? payMethod : 'Elija un método ...'">
+              <ion-option *ngFor="let card of store.payMethods" [value]="{cash:card.cash, acquirer:card.acquirer,
+                method:card.method, cardName:card.cardName?card.cardName:null}">
+                <span *ngIf="card.cash"> Efectivo </span>
+                <div *ngIf="!card.cash">
+                  {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}
+                </div>
+              </ion-option>
+            </ion-select>
+          </ion-col>
+        </ion-row> -->
+      </ion-col>
+
+      <ion-col>
+        <ion-row *ngIf="adminOrderTable && store && store.artisticCutleryFlag">
+          <ion-col class="col-left">
+            <ion-label>cubiertos artisticos: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-input type="text" [(ngModel)]="artisticCutleryNum" (keyup)="artisticIonChange()" [ngModelOptions]="{standalone: true}"
+            placeholder="cubierto artístico..."></ion-input>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="adminOrder && discounts && discounts.length">
+          <ion-col class="col-left">
+            <ion-label>Descuentos: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-label color="primary"> {{discountTotal?'-$'+discountTotal:'calculando...'}} </ion-label>
+          </ion-col>
+        </ion-row>
+        <ion-row>
+          <ion-col class="col-left">
+            <ion-label>Total: </ion-label>
+          </ion-col>
+          <ion-col class="col-right">
+            <ion-label class="total-text"> {{total!=null && total!=undefined ?'$
+              '+total:'calculando...'}} </ion-label>
+          </ion-col>
+        </ion-row>
+      </ion-col>
+
+    </ion-row>
+    <ion-row class="payment-button">
+      <button [disabled]="!adminOrder.total" (click)="pay()" ion-button>
+        Crear facturar
+      </button>
+    </ion-row>
+  </ion-grid>
+
+</form>

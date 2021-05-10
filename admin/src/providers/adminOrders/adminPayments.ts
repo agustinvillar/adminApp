@@ -6,7 +6,7 @@ import { LogProvider } from '../log/log';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { AdminOrderStatus, AdminPaymentStatus } from '../../app/enums';
+import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 
@@ -76,6 +76,8 @@ export class AdminPaymentsProvider {
         adminOrder.payments.push(paymentToSave);
         adminOrder.items = itemsLeftToPay;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
+        let status = this.tableStatus(adminOrder);
+        console.log(status);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
           items: adminOrder.items,
@@ -84,7 +86,7 @@ export class AdminPaymentsProvider {
           totalDiscounts: adminOrder.totalDiscounts,
           totalCutlery: adminOrder.totalCutlery,
           totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-          status: this.tableStatus(adminOrder)
+          status: status,
         });
       }).then(() => {
         return t.set(paymentRef, payment);
@@ -92,24 +94,72 @@ export class AdminPaymentsProvider {
     });
   }
 
+  transactionSetPaidStatus(paymentData: AdminPayment, adminOrderData: AdminOrder) {
+    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + paymentData.id);
+    return firebase.firestore().runTransaction(async t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderData.id);
+      let doc = await t.get(orderRef.ref);
+      let adminOrder = doc.data() as AdminTableOrder;
+      if (adminOrder.type == AdminOrderType.TABLE) {
+        adminOrder.payments.forEach(p => {
+          if (p.id == paymentData.id) p.status = AdminPaymentStatus.PAY_COMPLETED;
+        })
+        await t.update(orderRef.ref, {
+          payments: adminOrder.payments,
+          status: this.tableStatus(adminOrder)
+        });
+      } else {
+        adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
+        await t.update(orderRef.ref, {
+          payment: adminOrder.payment,
+          status: this.tableStatus(adminOrder)
+        });
+      }
+      return t.update(paymentRef.ref, {
+        status: AdminPaymentStatus.PAY_COMPLETED
+      })
+    });
+  }
+
+  transactionPaymentSetAllPaid(adminTableOrder: AdminTableOrder) {
+    return firebase.firestore().runTransaction(async t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminTableOrder.id);
+      let doc = await t.get(orderRef.ref);
+      let adminOrder = doc.data() as AdminTableOrder;
+      if (adminOrder.payments) {
+        adminOrder.payments.forEach(p => {
+          p.status = AdminPaymentStatus.PAY_COMPLETED;
+        })
+      }
+      let paymentRef;
+      for (let payment of adminTableOrder.payments) {
+        paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + payment.id);
+        await t.update(paymentRef.ref, {
+          status: AdminPaymentStatus.PAY_COMPLETED,
+        });
+      }
+      return t.update(orderRef.ref, {
+        payments: adminOrder.payments,
+        status: AdminOrderStatus.PAYED,
+      });
+    });
+  }
+
 
   tableStatus(adminOrder) {
-    let allPrinted;
     let allPaid;
     let allNulled;
     if (!adminOrder.items || !adminOrder.items.length) {
       if (adminOrder.payments && adminOrder.payments.length) {
-        allPrinted = true;
         allPaid = true;
         allNulled = true;
         for (let payment of adminOrder.payments) {
-          if (payment.status != AdminPaymentStatus.INVOICE_ISSUED) allPrinted = false;
           if (payment.status != AdminPaymentStatus.PAY_COMPLETED && payment.status != AdminPaymentStatus.INVOICE_NULLED) allPaid = false;
           if (payment.status != AdminPaymentStatus.INVOICE_NULLED) allNulled = false;
         }
-        if (allPrinted) return AdminOrderStatus.PRINTED
-        if (allPaid) return AdminOrderStatus.PAYED
-        if (allNulled) return AdminOrderStatus.OPEN
+        if (allPaid) return AdminOrderStatus.PAYED;
+        else if (allNulled) return AdminOrderStatus.OPEN;
+        else return AdminOrderStatus.PRINTED;
       } else {
         return AdminOrderStatus.EMPTY;
       }
