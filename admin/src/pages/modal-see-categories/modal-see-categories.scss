@@ -1,4 +1,10 @@
 page-modal-see-categories {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   .catName {
     font-style: bold;
     padding: 3%;

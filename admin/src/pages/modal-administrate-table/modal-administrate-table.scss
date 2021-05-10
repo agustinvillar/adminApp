@@ -1,32 +1,41 @@
 page-modal-administrate-table {
-    .admin-add-col{
-        min-width: 8%;
-        max-width: 8%;
-    }
-    .admin-subs-col{
-        min-width: 8%;
-        max-width: 8%;
-    }
 
-    .admin-label-col{
-        min-width: 60%;
-        max-width: 60%;
-    }
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
 
-    .admin-input-col{
-        min-width: 24%;
-        max-width: 24%;
-        text-align: center;
-        input{
-            text-align: center;
-        }
-    }
+  .admin-add-col {
+    min-width: 8%;
+    max-width: 8%;
+  }
 
-    .admin-select-col{
-        border-bottom: 1px orangered solid;
-        ionic-selectable{
-            min-width: 100%;
-        }
+  .admin-subs-col {
+    min-width: 8%;
+    max-width: 8%;
+  }
+
+  .admin-label-col {
+    min-width: 60%;
+    max-width: 60%;
+  }
+
+  .admin-input-col {
+    min-width: 24%;
+    max-width: 24%;
+    text-align: center;
+
+    input {
+      text-align: center;
     }
+  }
+
+  .admin-select-col {
+    border-bottom: 1px orangered solid;
+
+    ionic-selectable {
+      min-width: 100%;
+    }
+  }
 
 }

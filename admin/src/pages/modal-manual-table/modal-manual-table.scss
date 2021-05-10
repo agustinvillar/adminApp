@@ -1,4 +1,10 @@
 page-modal-manual-table {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   .cart-content {
     overflow: scroll;
     min-height: 70%;
@@ -32,23 +38,24 @@ page-modal-manual-table {
       justify-content: center;
 
     }
-    .total-text{
+
+    .total-text {
       font-weight: 600;
     }
   }
 
-  .action-buttons{
+  .action-buttons {
     min-width: 100%;
     background-color: white;
-    color:orangered;
+    color: orangered;
     box-shadow: none;
     font-size: 1.4rem;
     font-weight: 430;
-    padding:5%;
+    padding: 5%;
     border: 1px orangered solid;
-    margin-left:1%;
+    margin-left: 1%;
     margin-right: 2%;
-    display:inline-block;
+    display: inline-block;
   }
 
 }

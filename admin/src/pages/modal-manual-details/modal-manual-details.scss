@@ -1,4 +1,10 @@
 page-modal-manual-details {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   .manual-table-content {
     overflow-x: hidden;
     overflow-y: hidden;
@@ -41,19 +47,20 @@ page-modal-manual-details {
   .payment-info {
     padding: 2%;
 
-    .payment-header{
+    .payment-header {
       font-size: 2rem;
       font-weight: 600;
       color: orangered;
     }
-    .payment-date{
+
+    .payment-date {
       font-size: 1.3rem;
     }
 
-    .client-info{
+    .client-info {
       font-size: 1.3rem;
       margin-top: 2%;
-    
+
     }
   }
 
@@ -80,16 +87,18 @@ page-modal-manual-details {
     font-weight: 600;
   }
 
-  .discounts{
-    h2 {min-width: 100%;}
+  .discounts {
+    h2 {
+      min-width: 100%;
+    }
   }
 
-  .discount{
-    color:orangered;
+  .discount {
+    color: orangered;
   }
 
   .total {
- 
+
     min-width: 10%;
     max-width: 10%;
     float: right;
@@ -141,8 +150,8 @@ page-modal-manual-details {
     }
   }
 
-  .content-card{
-    h2{
+  .content-card {
+    h2 {
       font-weight: 600;
     }
   }

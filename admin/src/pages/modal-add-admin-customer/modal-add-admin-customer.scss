@@ -1,5 +1,9 @@
 page-modal-add-admin-customer {
 
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
 
   .add-customer-footer {
     padding: 2%;

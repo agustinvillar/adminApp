@@ -1,4 +1,10 @@
 page-modal-add-item {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   .selections-container {
     max-height: 90%;
     min-height: 90%;
