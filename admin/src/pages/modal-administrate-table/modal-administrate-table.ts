@@ -164,22 +164,16 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   dismiss() {
-    this.viewCtrl.dismiss();
+    if (this.createNewManual) {
+      this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, async () => {
+        this.viewCtrl.dismiss();
+      })
+    } else {
+      this.viewCtrl.dismiss();
+    }
+
   }
 
-  ionViewCanLeave() {
-    if (this.leaveWithoutSaving) return true;
-    if (this.createNewManual) {
-      this.leaveWithoutSaving = false;
-      this.commonProvider.showConfirmationSwal(error.WARNING_LEAVE_TABLE_CREATION, async () => {
-        this.leaveWithoutSaving = true;
-        this.dismiss();
-      })
-      return false;
-    } else {
-      return true;
-    }
-  }
 
   async confirm() {
     try {
@@ -221,7 +215,7 @@ export class ModalAdministrateTablePage extends ModalPage {
         }
       }
       this.leaveWithoutSaving = true;
-      this.dismiss();
+      this.viewCtrl.dismiss();
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();

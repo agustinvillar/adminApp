@@ -632,7 +632,7 @@ export class RestoActivityPage {
       this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
     let selectedWaiter = null;
     if (this.store.automaticTableAssignment) selectedWaiter = await this.checkWaiterToAssign(order, this.store);
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: false });
     modal.onDidDismiss(async res => {
       await this.checkIfMovement();
       if(this.selectedMovement) this.openOrdersModal();
@@ -673,7 +673,7 @@ export class RestoActivityPage {
   }
 
   administrateTable(table, callBack?) {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: this.selectedTable.openedManually }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: this.selectedTable.openedManually }, { enableBackdropDismiss: false });
     modal.onDidDismiss(res => {
       if (callBack) callBack();
     });

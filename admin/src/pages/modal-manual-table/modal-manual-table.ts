@@ -83,7 +83,7 @@ export class ModalManualTablePage extends ModalPage {
 
 
   administrateTable() {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: false });
     modal.onDidDismiss(data => {
 
     });
