@@ -20,6 +20,8 @@ import { Subscription } from 'rxjs';
 import { ModalEmittedInvoicePage } from '../modal-emitted-invoice/modal-emitted-invoice';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
+import { jsonpCallbackContext } from '@angular/common/http/src/module';
 
 
 /**
@@ -74,7 +76,7 @@ export class ModalManualTablePage extends ModalPage {
 
   ionViewCanLeave() {
     if (this.wasModified && !this.canLeave && !this.addingItems) {
-      this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
+      this.cartQuestion(() => {
         this.canLeave = true;
         this.dismiss();
       });
@@ -83,12 +85,26 @@ export class ModalManualTablePage extends ModalPage {
     return true;
   }
 
+  cartQuestion(callBack) {
+    this.commonProvider.showConfirmationSwal('Desea descartar el carrito?', () => {
+      callBack();
+    });
+  }
+
 
   administrateTable() {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: false });
-    modal.onDidDismiss(data => {
+    if (this.wasModified && !this.canLeave && !this.addingItems) {
+      this.cartQuestion(() => {
+        this.canLeave = true;
+        this.openAdminTableModal();
+      });
+    } else {
+      this.openAdminTableModal();
+    }
+  }
 
-    });
+  openAdminTableModal() {
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: false });
     modal.present();
   }
 
@@ -97,9 +113,8 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   async payTable() {
-    await this.loadingProvider.present('Efectuando pago...');
-    await this.adminPaymentProvider.transactionPaymentSetAllPaid(this.adminTableOrder);
-    this.loadingProvider.dismiss();
+    let modal = this.modalCtrl.create(ModalAdminConfirmPaymentPage, { payment: this.adminTableOrder.payments[0], adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    modal.present();
   }
 
   printTable() {
@@ -111,10 +126,21 @@ export class ModalManualTablePage extends ModalPage {
       });
       modal.present();
     } else {
-      this.commonProvider.showConfirmationSwal(MSG_NO_CONSUMPTION_WARNING, () => {
-        this.closeTable();
-      })
+      if (this.wasModified && !this.canLeave && !this.addingItems) {
+        this.cartQuestion(() => {
+          this.canLeave = true;
+          this.closeWithNoConsumption();
+        });
+      } else {
+        this.closeWithNoConsumption();
+      }
     }
+  }
+
+  closeWithNoConsumption() {
+    this.commonProvider.showConfirmationSwal(MSG_NO_CONSUMPTION_WARNING, () => {
+      this.closeTable();
+    })
   }
 
 

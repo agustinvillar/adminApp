@@ -885,5 +885,27 @@ export class CommonCodeProvider {
       }
     }
   }
+
+  tableStatus(adminOrder) {
+    let allPaid;
+    let allNulled;
+    if (!adminOrder.items || !adminOrder.items.length) {
+      if (adminOrder.payments && adminOrder.payments.length) {
+        allPaid = true;
+        allNulled = true;
+        for (let payment of adminOrder.payments) {
+          if (payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED && payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) allPaid = false;
+          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) allNulled = false;
+        }
+        if (allPaid) return Enums.AdminOrderStatus.PAYED;
+        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
+        else return Enums.AdminOrderStatus.PRINTED;
+      } else {
+        return Enums.AdminOrderStatus.EMPTY;
+      }
+    } else {
+      return Enums.AdminOrderStatus.OPEN;
+    }
+  }
 }
 

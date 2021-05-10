@@ -128,7 +128,8 @@ export class AdminOrdersProvider {
   addNewItemsToTable(adminTableOrder, list) {
     adminTableOrder.items = list;
     this.commonProvider.calculateAdminOrderTotal(adminTableOrder);
-    adminTableOrder.status = AdminOrderStatus.OPEN;
+    if(list.length) adminTableOrder.status = AdminOrderStatus.OPEN;
+    else adminTableOrder.status = this.commonProvider.tableStatus(adminTableOrder);
     return this.updateOrder(adminTableOrder)
   }
 

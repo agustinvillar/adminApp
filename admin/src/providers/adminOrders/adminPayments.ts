@@ -76,7 +76,7 @@ export class AdminPaymentsProvider {
         adminOrder.payments.push(paymentToSave);
         adminOrder.items = itemsLeftToPay;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
-        let status = this.tableStatus(adminOrder);
+        let status = this.commonProvider.tableStatus(adminOrder);
         console.log(status);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
@@ -110,13 +110,13 @@ export class AdminPaymentsProvider {
         })
         await t.update(orderRef.ref, {
           payments: adminOrder.payments,
-          status: this.tableStatus(adminOrder)
+          status: this.commonProvider.tableStatus(adminOrder)
         });
       } else {
         adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
         await t.update(orderRef.ref, {
           payment: adminOrder.payment,
-          status: this.tableStatus(adminOrder)
+          status: this.commonProvider.tableStatus(adminOrder)
         });
       }
       return t.update(paymentRef.ref, {
@@ -152,28 +152,7 @@ export class AdminPaymentsProvider {
   }
 
 
-  tableStatus(adminOrder) {
-    let allPaid;
-    let allNulled;
-    if (!adminOrder.items || !adminOrder.items.length) {
-      if (adminOrder.payments && adminOrder.payments.length) {
-        allPaid = true;
-        allNulled = true;
-        for (let payment of adminOrder.payments) {
-          if (payment.status != AdminPaymentStatus.PAY_COMPLETED && payment.status != AdminPaymentStatus.INVOICE_NULLED) allPaid = false;
-          if (payment.status != AdminPaymentStatus.INVOICE_NULLED) allNulled = false;
-        }
-        if (allPaid) return AdminOrderStatus.PAYED;
-        else if (allNulled) return AdminOrderStatus.OPEN;
-        else return AdminOrderStatus.PRINTED;
-      } else {
-        return AdminOrderStatus.EMPTY;
-      }
-    } else {
-      return AdminOrderStatus.OPEN;
-    }
 
-  }
 
   nullInvoice(payment: AdminPayment, adminOrderId) {
     let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
@@ -194,7 +173,7 @@ export class AdminPaymentsProvider {
           totalDiscounts: adminOrder.totalDiscounts,
           totalCutlery: adminOrder.totalCutlery,
           totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-          status: this.tableStatus(adminOrder)
+          status: this.commonProvider.tableStatus(adminOrder)
         });
       }).then(() => {
         return t.update(paymentRef, {
