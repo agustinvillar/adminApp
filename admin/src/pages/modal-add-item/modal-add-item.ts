@@ -168,17 +168,17 @@ export class ModalAddItemPage extends ModalPage {
   async updatePriceTotal() {
     let categories = null;
     let itemCategory = null;
-    if(await this.storeProvider.getRestoMenusOnce()){
+    if (await this.storeProvider.getRestoMenusOnce()) {
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux && aux.menu[0]){
+      if (aux && aux.menu[0]) {
         categories = aux.menu[0].categories;
       }
-      if(categories){
+      if (categories) {
         for (let i = 0; i < categories.length; i++) {
           const cat = categories[i];
           for (let n = 0; n < cat.items.length; n++) {
             const item = cat.items[n];
-            if(item.id == this.item.id){
+            if (item.id == this.item.id) {
               itemCategory = cat;
             }
           }
@@ -187,14 +187,14 @@ export class ModalAddItemPage extends ModalPage {
     }
     this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
-    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+    let categoryStore = this.store.categoryStore.find(cs => cs.id == this.item.categoryId);
+    if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+    else if (itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+    else if (categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+    else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
       this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
@@ -252,17 +252,17 @@ export class ModalAddItemPage extends ModalPage {
     let itemCategory = null;
     let menu: any = await this.storeProvider.getRestoMenusOnce();
     let restoMenu = menu;
-    if(restoMenu){
+    if (restoMenu) {
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux && aux.menu[0]){
+      if (aux && aux.menu[0]) {
         categories = aux.menu[0].categories;
       }
-      if(categories){
+      if (categories) {
         for (let i = 0; i < categories.length; i++) {
           const cat = categories[i];
           for (let n = 0; n < cat.items.length; n++) {
             const item = cat.items[n];
-            if(item.id == this.item.id){
+            if (item.id == this.item.id) {
               itemCategory = cat;
             }
           }
@@ -270,17 +270,24 @@ export class ModalAddItemPage extends ModalPage {
       }
     }
     this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
+    if (this.optionsToSave) {
+      this.optionsToSave = this.optionsToSave.sort((op1, op2) => {
+        if (op1.name < op2.name) { return -1 }
+        if (op1.name > op2.name) { return 1 }
+        return 0;
+      })
+    }
     let subtotal;
     let itemPriceWithDiscount = this.item.price;
     subtotal = this.item.price;
-    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+    let categoryStore = this.store.categoryStore.find(cs => cs.id == this.item.categoryId);
+    if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+    else if (itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
       subtotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+    else if (categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
       subtotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+    else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
       subtotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {

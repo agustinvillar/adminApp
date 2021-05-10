@@ -176,7 +176,7 @@ export class AdminPaymentsProvider {
       const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
       return t.get(orderRef.ref).then(doc => {
         let adminOrder = doc.data() as AdminTableOrder;
-        adminOrder.items = this.commonProvider.concatArray(adminOrder.items, payment.items);
+        adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
         let foundPayment = adminOrder.payments.find(p => { return p.id == payment.id });
         if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);

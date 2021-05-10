@@ -54,6 +54,14 @@ page-modal-add-item {
     }
   }
 
+
+}
+
+
+.option-item {
+  min-width: 100%;
+  font-size: 1.6rem;
+
   .checkbox-option {
     margin-left: 3%;
     border-bottom: 1px solid lightgray;
@@ -68,17 +76,20 @@ page-modal-add-item {
 
     }
   }
+
   .option-container {
     display: flex;
     margin-top: 1.6rem;
-    
+
     .option-col-left {
       display: flex;
       width: 75%;
+
       ion-label {
         white-space: normal;
-        margin: 0; 
+        margin: 0;
         margin-right: 1rem;
+
         p {
           color: color($colors, grey);
         }
@@ -89,12 +100,18 @@ page-modal-add-item {
       display: flex;
       font-size: 1.6rem;
       width: 25%;
+
       img {
         height: 3.4vh;
       }
+
       span {
         margin: 0 auto;
       }
     }
+
   }
+
+
+
 }
