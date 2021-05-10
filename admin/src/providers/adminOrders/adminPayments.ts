@@ -63,7 +63,7 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionCreatePaymentMultiple(payment: AdminPayment, itemsToPay, partial) {
+  transactionCreatePaymentMultiple(payment: AdminPayment, itemsToPay, itemsLeftToPay, partial) {
     let paymentRef = this.afs.collection(`adminPayments/${this.storeId}/payments/`).ref.doc();
     payment.id = paymentRef.id;
     return firebase.firestore().runTransaction(t => {
@@ -74,7 +74,7 @@ export class AdminPaymentsProvider {
         paymentToSave.adminOrder = null;
         if (!adminOrder.payments) adminOrder.payments = [];
         adminOrder.payments.push(paymentToSave);
-        adminOrder.items = payment.adminOrder.items;
+        adminOrder.items = itemsLeftToPay;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,

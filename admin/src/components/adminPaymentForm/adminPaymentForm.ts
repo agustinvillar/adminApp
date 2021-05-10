@@ -76,7 +76,7 @@ export class AdminPaymentFormComponent {
     modal.onDidDismiss(res => {
       if (res) {
         if (res.itemsToPay) this.itemsToPay = res.itemsToPay;
-
+        if (res.oldItemList) this.itemsLeftToPay = res.oldItemList;
         this.calculateTotals();
       }
     });
@@ -151,14 +151,13 @@ export class AdminPaymentFormComponent {
       if (!this.itemsToPay || this.itemsToPay.length == 0) throw 'Seleccione items a pagar'
     } else {
       this.itemsToPay = this.commonProvider.cloneArray(this.adminOrder.items);
-      this.adminOrder.items = [];
+      this.itemsLeftToPay = [];
     }
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
     this.createInvoice(payment);
-    payment.adminOrder.items = this.itemsLeftToPay;
-    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, partial).then(res => {
+    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
       this.payment.emit(res);
     }).catch(err => {
       this.commonProvider.showErrorMsg(err);
