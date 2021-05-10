@@ -24,6 +24,9 @@ export class ModalAdminConfirmPaymentPage extends ModalPage {
     this.payment = this.navParams.get('payment');
   }
 
+  paymentConfirmed(event) {
+    this.dismiss();
+  }
 
   dismiss() {
     this.viewCtrl.dismiss();

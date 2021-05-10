@@ -29,6 +29,7 @@ import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
   @Input() payment: AdminPayment;
+  @Output() paymentConfirmed = new EventEmitter<any>();
   isAdminTable:boolean;
   adminForm: FormGroup;
   formDisabled: boolean = false;
@@ -73,6 +74,7 @@ export class AdminPaymentFormComponent {
           throw 'No se pudo crear el pago';
         });
         this.loadingProvider.dismiss();
+        this.paymentConfirmed.emit();
       } else {
         if (!controls.tip.valid) throw 'Ingrese propina';
         if (!controls.payMethod.valid) throw 'Seleccione un método de pago';

@@ -174,10 +174,14 @@ export class RestoActivityPage {
         this.askForGifts(this.tablesCollectionFamily);
       }
     });
-    this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
+    this.subscriptions.push(sub4);
+    let sub5 =  this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
       this.adminOrders = res;
+      if (this.selectedTable) {
+        this.checkIfMovement();
+      }
     })
-
+    this.subscriptions.push(sub5);
     this.initializeFeedback();
 
     // TODO report by most sale item

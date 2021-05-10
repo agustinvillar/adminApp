@@ -32,9 +32,9 @@ export class AdminOrdersProvider {
     this.storeId = storeId;
     this.user = user;
     if (!this.subscribeToTable) {
-      this.subscribeToTable = this.allTableOrders(storeId).subscribe(orders =>
-        this.adminTableOrdersSubject.next(orders)
-      );
+      this.subscribeToTable = this.allTableOrders(storeId).subscribe(orders =>{
+        this.adminTableOrdersSubject.next(orders);
+      });
     }
   }
 

@@ -1,8 +1,10 @@
 import { Component } from '@angular/core';
 import { Events, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import { AdminPaymentStatus } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminTableOrder } from '../../models/adminTableOrder';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalPage } from '../abstracts/modal';
@@ -15,15 +17,22 @@ import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/mod
 export class ModalEmittedInvoicePage extends ModalPage {
   adminTableOrder: AdminTableOrder;
   enumPaymentStatus = AdminPaymentStatus;
+  subscription: Subscription;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
-    private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController) {
+    private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
+    private adminOrderProvider: AdminOrdersProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get("adminOrder");
+    this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
+      let aux: any = res;
+      this.adminTableOrder = aux;
+    });
   }
 
   dismiss() {
+    if(this.subscription) this.subscription.unsubscribe();
     this.viewCtrl.dismiss();
   }
 
