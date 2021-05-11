@@ -48,6 +48,8 @@ export class AdminInvoiceFormComponent {
   total: number;
   cutleryTotal: number;
   artistiCutleryTotal: number;
+  cutleryNumText = error.cutleryNumText;
+  artisticCutleryNumText = error.artisticCutleryNumText;
 
 
 
@@ -121,13 +123,13 @@ export class AdminInvoiceFormComponent {
     this.calculateTotals();
   }
 
-  pay() {
+  async pay() {
     try {
       let controls = this.adminForm.controls;
       if (this.adminForm.valid) {
         this.loadingProvider.present("creando factura...");
         if (this.adminOrderTable) {
-          this.tablePayment(controls);
+          await this.tablePayment(controls);
         } else {
           this.orderPayment(controls);
         }
@@ -245,24 +247,46 @@ export class AdminInvoiceFormComponent {
       })
     }
     console.log(JSON.stringify(invoice));
-    let result = await this.invoiceProvider.issueInvoice(invoice).catch(err=>{
-      console.log('error',err);
+    let result = await this.invoiceProvider.issueInvoice(invoice).catch(err => {
+      console.log('error', err);
     })
     console.log(result);
+  }
+
+
+  substractArtisticQuantity() {
+    if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = 0;
+    this.artisticCutleryNum = Number(this.artisticCutleryNum);
+    if (this.artisticCutleryNum > 0) this.artisticCutleryNum--;
+  }
+
+  addArtisticQuantity() {
+    if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = 0;
+    this.artisticCutleryNum = Number(this.artisticCutleryNum);
+    this.artisticCutleryNum++;
+  }
+
+  substractCutleryQuantity() {
+    if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = 0;
+    this.cutleryNum = Number(this.cutleryNum);
+    if (this.cutleryNum > 0) this.cutleryNum--;
+  }
+
+  addCutleryQuantity() {
+    if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = 0;
+    this.cutleryNum = Number(this.cutleryNum);
+    this.cutleryNum++;
   }
 
   cutleryIonChange() {
     if (isNaN(this.cutleryNum) || this.cutleryNum < 0) this.cutleryNum = this.prevCutleryNum;
     else if (this.cutleryNum && this.cutleryNum != "") this.prevCutleryNum = this.cutleryNum;
-    this.calculateTotals();
   }
 
   artisticIonChange() {
     if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = this.prevArtisticCutleryNum;
     else if (this.artisticCutleryNum && this.artisticCutleryNum != "") this.prevArtisticCutleryNum = this.artisticCutleryNum;
-    this.calculateTotals();
   }
-
 
 
 }

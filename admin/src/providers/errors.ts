@@ -68,8 +68,8 @@ export const ERROR_SELECT_METHOD = 'Seleccione un método';
 export const MSG_NO_CONSUMPTION_WARNING = 'No tiene ningun consumo para pagar, si prosigue se cerrará la mesa';
 
 export const pplQtyText = 'Cantidad de personas';
-export const cutleryNumText = 'Cantidad de cubiertos a cobrar';
-export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos a cobrar';
+export const cutleryNumText = 'Cantidad de cubiertos';
+export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos';
 export const chooseTableText = 'Elija la mesa';
 export const giftNumText = "Cantidad de regalos otorgados";
 

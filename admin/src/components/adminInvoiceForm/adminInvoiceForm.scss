@@ -1,4 +1,4 @@
-adminInvoiceForm{
+adminInvoiceForm {
   display: flex;
   flex-direction: column;
 
@@ -10,44 +10,70 @@ adminInvoiceForm{
     font-size: 1.3rem !important;
   }
 
-  form {
 
-    .form-body {
 
-      ion-row {  
-        ion-col{
-          margin-bottom: 2px;
-        }
-  
-        .col-left{
-          margin-left: 1%;
-          max-width: 40% !important;
-        }
-  
-        .col-right{
-          margin-left: 5%;
-          max-width: 50% !important;
-          border-bottom: 1px orangered solid;
-  
-          ion-select{
-            min-width: 70%;
-          }
-        }
+  .form-body {
+
+    ion-row {
+      ion-col {
+        margin-bottom: 2px;
       }
-      .payment-button{
-        flex: 1;
-        height: 6rem;
-        padding-top: 2%;
-        padding-left: 3%;
-        padding-right: 3%;
-        text-align: center;
-        min-width: 100%;      
-  
-        button{
-          min-width: 100%;
+
+      .col-left {
+        margin-left: 1%;
+        max-width: 40% !important;
+      }
+
+      .col-right {
+        margin-left: 5%;
+        max-width: 50% !important;
+        border-bottom: 1px orangered solid;
+
+        ion-select {
+          min-width: 70%;
         }
       }
     }
+
+    .payment-button {
+      flex: 1;
+      height: 6rem;
+      padding-top: 2%;
+      padding-left: 3%;
+      padding-right: 3%;
+      text-align: center;
+      min-width: 100%;
+
+      button {
+        min-width: 100%;
+      }
+    }
   }
+}
+
+.admin-add-col {
+  min-width: 8%;
+  max-width: 8%;
+
+  img {
+    min-width: 100%;
+    margin-top: 50%
+  }
+}
+
+.admin-label-col {
+  min-width: 60%;
+  max-width: 60%;
+}
+
+.admin-input-col {
+  min-width: 24%;
+  max-width: 24%;
+  text-align: center;
+
+  input {
+    text-align: center;
+  }
+
 
 }
