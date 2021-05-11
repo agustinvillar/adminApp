@@ -58,7 +58,7 @@
       <span>${{ order.total }}</span>
     </ion-col>
   </ion-row>
-  <ion-row *ngIf="order.payment">    
+  <ion-row *ngIf="order.payment && order.payment.payMethod">    
     <ion-col>
       <b>Método: </b>
       <span *ngIf="order.payment.payMethod.cash">Efectivo</span>

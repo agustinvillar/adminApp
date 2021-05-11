@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { AdminPaymentStatus } from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalPage } from '../abstracts/modal';
 
@@ -15,6 +16,7 @@ import { ModalPage } from '../abstracts/modal';
 })
 export class ModalManualDetailsPage extends ModalPage{
   adminTableOrder:AdminTableOrder;
+  enumPaymentStatus = AdminPaymentStatus;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events) {

@@ -141,7 +141,7 @@ export class AdminInvoiceFormComponent {
     }
   }
 
-  tablePayment(controls) {
+  async tablePayment(controls) {
     let partial = controls.parcialPayment.value;
     if (partial) {
       if (!this.itemsToPay || this.itemsToPay.length == 0) throw 'Seleccione items a pagar'
@@ -152,7 +152,7 @@ export class AdminInvoiceFormComponent {
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
-    this.createInvoice(payment);
+    await this.createInvoice(payment);
     this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
       this.payment.emit(res);
     }).catch(err => {
@@ -200,7 +200,7 @@ export class AdminInvoiceFormComponent {
     return payment;
   }
 
-  createInvoice(payment: AdminPayment) {
+  async createInvoice(payment: AdminPayment) {
     let invoice: InvoiceDto = this.invoiceProvider.createInvoice()
     if (payment.adminCustomer && payment.adminCustomer.rut) {
       invoice.Reciever.BusinessName = payment.adminCustomer.name;
@@ -215,7 +215,7 @@ export class AdminInvoiceFormComponent {
     invoice.Emisor.storeId = this.store.id;
     invoice.Totals.TotalAmount = payment.total;
     for (let item of payment.items) {
-      invoice.Detail.push({
+      invoice.Items.push({
         Quantity: item.quantity,
         ItemName: item.name,
         UnitPrice: item.subTotal,
@@ -223,7 +223,7 @@ export class AdminInvoiceFormComponent {
     }
     if (this.discounts) {
       for (let discount of this.discounts) {
-        invoice.Detail.push({
+        invoice.Items.push({
           Quantity: 1,
           ItemName: discount.name,
           UnitPrice: (discount.total) * -1,
@@ -231,20 +231,24 @@ export class AdminInvoiceFormComponent {
       }
     }
     if (this.cutleryNum) {
-      invoice.Detail.push({
+      invoice.Items.push({
         Quantity: this.cutleryNum,
         ItemName: "Costo de cubiertos",
         UnitPrice: this.store.culteryPrice,
       })
     }
     if (this.artisticCutleryNum) {
-      invoice.Detail.push({
+      invoice.Items.push({
         Quantity: this.artisticCutleryNum,
         ItemName: "Cubierto artístico",
         UnitPrice: this.store.artisticCutlery,
       })
     }
     console.log(JSON.stringify(invoice));
+    let result = await this.invoiceProvider.issueInvoice(invoice).catch(err=>{
+      console.log('error',err);
+    })
+    console.log(result);
   }
 
   cutleryIonChange() {

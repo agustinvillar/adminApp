@@ -3,7 +3,7 @@ export class InvoiceDto {
     Reciever:RecieverDto;
     Totals:TotalsDto;
     Emisor:EmisorDto;
-    Detail:Array<DetailsDto>;
+    Items:Array<DetailsDto>;
 }
 
 export class VoucherDto {

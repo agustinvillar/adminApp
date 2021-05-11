@@ -13,21 +13,21 @@ export class InvoiceProvider {
 
     }
 
-    createInvoice(){
-        let newInvoice = new invoice.InvoiceDto(); 
+    createInvoice() {
+        let newInvoice = new invoice.InvoiceDto();
         newInvoice.Voucher = new invoice.VoucherDto();
         newInvoice.Voucher.PaymentForm = invoice.PaymentForm.Cash;
         newInvoice.Reciever = new invoice.RecieverDto();
         newInvoice.Totals = new invoice.TotalsDto();
         newInvoice.Totals.Curreny = invoice.Currency.UYU;
         newInvoice.Emisor = new invoice.EmisorDto();
-        newInvoice.Detail = [];
+        newInvoice.Items = [];
         return newInvoice;
     }
 
     issueInvoice(data: invoice.InvoiceDto): Promise<any> {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + '/api/Payments/RefundByOrder';
+            const url = API_URL + 'api/Store/InvoiceEmiter';
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = data;
             return this.http.post<any>(url, body, options).toPromise();
