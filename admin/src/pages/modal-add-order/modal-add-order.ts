@@ -45,6 +45,7 @@ export class ModalAddOrderPage extends ModalPage {
   wasModified: boolean = false;
   canLeave: boolean = false;
   addingItems: boolean = false;
+  manual: boolean;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
@@ -58,7 +59,7 @@ export class ModalAddOrderPage extends ModalPage {
     this.tableOpening = this.navParams.get('tableOpening');
     this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
     this.adminTableOrder = this.navParams.get('adminTableOrder');
-
+    this.manual = this.adminTableOrder != null || this.adminTableOrder != undefined;
   }
 
 

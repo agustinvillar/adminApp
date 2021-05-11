@@ -21,6 +21,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
   categoryStore: Array<CategoryStore>;
   itemsInCategories: Array<any>;
   path = CATEGORY_IMAGES_PATH;
+  manual:boolean;
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
@@ -30,6 +31,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
 
 
   ionViewWillLoad() {
+    this.manual = this.navParams.get("manual");
     this.itemsInCategories = [];
     let category;
     let fileName;
@@ -77,7 +79,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
   }
 
   addItem(item) {
-    let params: any = { item: item };
+    let params: any = { item: item, manual:this.manual };
     let cssClass = item.options && item.options.length?'modal-normal':'modal-smaller';
     let modal = this.modalCtrl.create(ModalAddItemPage, params, { cssClass:cssClass });
     modal.onDidDismiss((data) => {

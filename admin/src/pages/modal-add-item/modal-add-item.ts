@@ -23,6 +23,7 @@ export class ModalAddItemPage extends ModalPage {
   quantity: number = 1;
   optionsToSave: Array<any>;
   priceTotal: number;
+  manual: boolean;
 
 
   constructor(
@@ -34,6 +35,7 @@ export class ModalAddItemPage extends ModalPage {
   }
 
   async ionViewDidLoad() {
+    this.manual = this.navParams.get("manual");
     this.item = this.navParams.get('item');
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.store = this.storeProvider.getCurrent();
@@ -166,6 +168,31 @@ export class ModalAddItemPage extends ModalPage {
     }
   }
   async updatePriceTotal() {
+    if (!this.manual) await this.applyDiscounts();
+    this.priceTotal = this.item.price;
+    this.priceTotal = Number(this.priceTotal);
+
+    this.itemOptions.forEach(options => {
+      if (options.selectMultiple) {
+        options.options.forEach(option => {
+          if (options.allowsRepetition) {
+            if (option.qty > 0 && Number(option.price) > 0) {
+              this.priceTotal += Number(option.price) * option.qty;
+            }
+          } else {
+            if (option.checked) {
+              this.priceTotal += Number(option.price);
+            }
+          }
+        });
+      } else if (options.selectedUnique) {
+        this.priceTotal += Number(options.selectedUnique.price);
+      }
+    });
+    this.priceTotal *= Number(this.quantity);
+  }
+
+  async applyDiscounts() {
     let categories = null;
     let itemCategory = null;
     if (await this.storeProvider.getRestoMenusOnce()) {
@@ -185,8 +212,6 @@ export class ModalAddItemPage extends ModalPage {
         }
       }
     }
-    this.priceTotal = this.item.price;
-    this.priceTotal = Number(this.priceTotal);
     let categoryStore = this.store.categoryStore.find(cs => cs.id == this.item.categoryId);
     if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
@@ -196,24 +221,6 @@ export class ModalAddItemPage extends ModalPage {
       this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
       this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    this.itemOptions.forEach(options => {
-      if (options.selectMultiple) {
-        options.options.forEach(option => {
-          if (options.allowsRepetition) {
-            if (option.qty > 0 && Number(option.price) > 0) {
-              this.priceTotal += Number(option.price) * option.qty;
-            }
-          } else {
-            if (option.checked) {
-              this.priceTotal += Number(option.price);
-            }
-          }
-        });
-      } else if (options.selectedUnique) {
-        this.priceTotal += Number(options.selectedUnique.price);
-      }
-    });
-    this.priceTotal *= Number(this.quantity);
   }
 
 

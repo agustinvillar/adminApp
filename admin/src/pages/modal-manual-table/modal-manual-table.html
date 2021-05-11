@@ -71,7 +71,7 @@
     </ion-row>
   </div>
   <div class="cart-content" *ngIf="itemList">
-    <cart [itemList]="itemList" (cartData)="setNewList($event)" (wasModified)="itemListWasModified($event)"
+    <cart [itemList]="itemList" (cartData)="setNewList($event)" [manual]="true" (wasModified)="itemListWasModified($event)"
       (isAddingItems)="isAddingItems($event)"></cart>
   </div>
 </ion-content>

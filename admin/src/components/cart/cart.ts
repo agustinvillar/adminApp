@@ -15,6 +15,7 @@ import { StoreProvider } from '../../providers/store/store';
 export class CartComponent {
   @Input() itemList: Array<CartItem> = [];
   @Input() tryAgain: boolean = false;
+  @Input() manual: boolean = false;
   newItemList: Array<any> = new Array<CartItem>();
   total: number = 0;
   canConfirm: boolean;
@@ -46,7 +47,7 @@ export class CartComponent {
 
   seeCategoriesModal() {
     this.isAddingItems.emit(true);
-    let modal = this.modalCtrl.create(ModalSeeCategoriesPage);
+    let modal = this.modalCtrl.create(ModalSeeCategoriesPage, {manual:this.manual});
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         data.cartItem.total = data.cartItem.subTotal * data.cartItem.quantity
