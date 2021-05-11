@@ -9,6 +9,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 
 import Swal from 'sweetalert2';
+import { ModalController } from 'ionic-angular';
+import { ModalSearchAdminClientPage } from '../../pages/modal-search-admin-client/modal-search-admin-client';
 
 @Component({
   selector: 'adminCustomerForm',
@@ -21,28 +23,28 @@ export class AdminCustomerFormComponent {
   name: string = '';
   rut: string = '';
   address: string = '';
-  phone: string = '';  
+  phone: string = '';
 
   alphaNumericRegEx: string;
   readonly RUT_LENGTH = 9;
   readonly PHONE_MIN = 1000000;
   readonly PHONE_MAX = 999999999;
-  
+
   @Input() adminCustomer: AdminCustomer;
   @Output() setAdminCustomer = new EventEmitter<AdminCustomer>();
 
-  constructor (
-    public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider, 
-    private commonCodeProvider: CommonCodeProvider, private loadingProvider: LoadingProvider, 
-    private logProvider: LogProvider
+  constructor(
+    public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider,
+    private commonCodeProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
+    private logProvider: LogProvider, private modalCtrl: ModalController
   ) {
     this.adminForm = formBuilder.group({
       name: new FormControl(this.name),
       rut: new FormControl(
-        this.rut, 
+        this.rut,
         Validators.compose([
-          Validators.minLength(this.RUT_LENGTH), 
-          Validators.maxLength(this.RUT_LENGTH), 
+          Validators.minLength(this.RUT_LENGTH),
+          Validators.maxLength(this.RUT_LENGTH),
           Validators.pattern('^[0-9]*$')
         ])
       ),
@@ -82,7 +84,7 @@ export class AdminCustomerFormComponent {
   unsetRequiredValidators() {
     this.adminForm.controls.name.setValidators(Validators.compose(
       [Validators.pattern(this.alphaNumericRegEx)])
-    );    
+    );
     this.adminForm.controls.address.setValidators(Validators.compose(
       [Validators.pattern(this.alphaNumericRegEx)])
     );
@@ -113,27 +115,27 @@ export class AdminCustomerFormComponent {
     let controls = this.adminForm.controls;
     if (!this.adminForm.valid) {
       if (!controls.name.valid)
-        throw { msg: 'Nombre no válido', dontLog: true };    
+        throw { msg: 'Nombre no válido', dontLog: true };
       else if (!controls.rut.valid)
-        throw { msg: 'RUT no válido', dontLog: true };    
+        throw { msg: 'RUT no válido', dontLog: true };
       else if (!controls.address.valid)
         throw { msg: 'Dirección no válida', dontLog: true };
       else if (!controls.phone.valid)
-        throw { msg: 'Teléfono no válido', dontLog: true };    
+        throw { msg: 'Teléfono no válido', dontLog: true };
     }
     this.adminCustomer = {
       name: this.commonCodeProvider.normalizeString(controls.name.value),
       rut: controls.rut.value,
       phone: controls.phone.value,
-      address: this.commonCodeProvider.normalizeString(controls.address.value)      
+      address: this.commonCodeProvider.normalizeString(controls.address.value)
     }
   }
 
   setFormData() {
-    this.adminForm.controls.name.setValue(this.adminCustomer.name || '');
-    this.adminForm.controls.rut.setValue(this.adminCustomer.rut || '');
-    this.adminForm.controls.phone.setValue(this.adminCustomer.phone || '');
-    this.adminForm.controls.address.setValue(this.adminCustomer.address || '');
+    this.adminForm.controls.name.setValue(this.adminCustomer.name || '');
+    this.adminForm.controls.rut.setValue(this.adminCustomer.rut || '');
+    this.adminForm.controls.phone.setValue(this.adminCustomer.phone || '');
+    this.adminForm.controls.address.setValue(this.adminCustomer.address || '');
   }
 
   reset() {
@@ -149,37 +151,30 @@ export class AdminCustomerFormComponent {
   }
 
   async search() {
-    try {
-      this.unsetRequiredValidators();
-      this.validateForm();
 
-      await this.loadingProvider.present('Buscando...');
-      this.adminCustomer = await this.clientExists();      
-      if (!this.adminCustomer) throw({ msg: 'El cliente no existe.', dontLog: true });
-
-      this.setFormData();
-      this.disableForm();
-      this.emit();      
-
-    } catch (e) {
-      if (e.dontLog) return this.errorSwal(e.msg);
-      this.errorSwal(e);
-      this.logProvider.logAdminError("AdminCustomerFormComponent", "search S645", e);
-    }
-    this.loadingProvider.dismiss();
+    const modal = this.modalCtrl.create(ModalSearchAdminClientPage);
+    modal.present();
+    modal.onDidDismiss((data) => {
+      if (data && data.customer) {
+        this.adminCustomer = data.customer;
+        this.setFormData();
+        this.disableForm();
+        this.emit();
+      }
+    });
   }
 
   async addClient() {
-    try {      
+    try {
       this.setRequiredValidators();
       this.validateForm();
       this.disableForm();
-      
+
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
       if (!adminCustomer) {
         await this.adminCustomersProvider.add(this.adminCustomer);
-        Swal({ type: 'success', text: 'Cliente agregado' }); 
+        Swal({ type: 'success', text: 'Cliente agregado' });
       } else {
         this.adminCustomer = adminCustomer;
         this.errorSwal('El cliente ya existe.');
@@ -205,13 +200,13 @@ export class AdminCustomerFormComponent {
         showCancelButton: true
       });
       if (!swal.value) return;
-  
+
       await this.loadingProvider.present('Borrando...');
       await this.adminCustomersProvider.remove(this.adminCustomer);
       Swal({ type: 'success', text: 'Cliente eliminado' });
       this.reset();
-    
-    } catch(e) {
+
+    } catch (e) {
       this.errorSwal(e);
       this.logProvider.logAdminError("AdminCustomerFormComponent", "delete S647", e);
     }

@@ -179,6 +179,7 @@ import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminP
 import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
 import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
 import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payment/modal-admin-confirm-payment';
+import { ModalSearchAdminClientPage } from '../pages/modal-search-admin-client/modal-search-admin-client';
 
 
 // export const firebaseConfig = {
@@ -303,6 +304,7 @@ export const firebaseConfig = {
     ModalWaiterAddShiftPage,
     ModalEmittedInvoicePage,
     ModalAdminConfirmPaymentPage,
+    ModalSearchAdminClientPage,
     /* import pages */
   ],
   imports: [
@@ -446,6 +448,7 @@ export const firebaseConfig = {
     ModalWaiterAddShiftPage,
     ModalEmittedInvoicePage,
     ModalAdminConfirmPaymentPage,
+    ModalSearchAdminClientPage,
     /* import pages */
   ],
   providers: [

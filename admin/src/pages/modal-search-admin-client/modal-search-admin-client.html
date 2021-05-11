@@ -1,0 +1,82 @@
+<!--
+  Generated template for the ModalSearchAdminClientPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Buscar cliente</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <form [formGroup]="adminForm" margin-top>
+
+    <ion-row>
+      <ion-col>
+        <mat-form-field>
+          <mat-label>Nombre</mat-label>
+          <input matInput formControlName="name">
+        </mat-form-field>
+      </ion-col>
+      <ion-col>
+        <mat-form-field>
+          <mat-label>RUT</mat-label>
+          <input matInput formControlName="rut" [maxlength]="RUT_LENGTH">
+        </mat-form-field>
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <ion-col>
+        <mat-form-field>
+          <mat-label>Dirección</mat-label>
+          <input matInput formControlName="address">
+        </mat-form-field>
+      </ion-col>
+      <ion-col>
+        <mat-form-field>
+          <mat-label>Teléfono</mat-label>
+          <input matInput type="text" formControlName="phone">
+        </mat-form-field>
+      </ion-col>
+    </ion-row>
+
+    <ion-row>
+      <button ion-button (click)="search()" color="white" block>
+        <ion-icon name="md-search" margin-right></ion-icon>
+        Buscar cliente
+      </button>
+    </ion-row>
+  </form>
+  <ion-list *ngIf="searchResults && searchResults.length">
+    <ion-row *ngFor="let customer of searchResults" (click)="setCustomer(customer)">
+      <ion-col>
+        {{customer.name}}
+      </ion-col>
+      <ion-col *ngIf="customer.rut">
+        {{customer.rut}}
+      </ion-col>
+      <ion-col>
+        {{customer.address}}
+      </ion-col>
+      <ion-col>
+        {{customer.phone}}
+      </ion-col>
+    </ion-row>
+  </ion-list>
+  <div *ngIf="!searchResults || !searchResults.length">
+    <ion-label>
+      No hay resultados
+    </ion-label>
+  </div>
+</ion-content>

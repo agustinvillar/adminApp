@@ -17,15 +17,7 @@ export class AdminCustomersProvider {
   }
 
   async get(data: AdminCustomer): Promise<AdminCustomer> {
-    let ordersRef = this.collection.ref;
-
-    let query;
-    if (data.name) query = ordersRef.where('isDeleted', '==', false).where('name', '==', data.name).limit(1);    
-    else if (data.rut) query = ordersRef.where('isDeleted', '==', false).where('rut', '==', data.rut).limit(1);    
-    else if (data.address) query = ordersRef.where('isDeleted', '==', false).where('address', '==', data.address).limit(1);    
-    else if (data.phone) query = ordersRef.where('isDeleted', '==', false).where('phone', '==', data.phone).limit(1);
-    else throw({ msg: 'Ingrese datos para buscar.', dontLog: true })
-
+    let query = this.getQuery(data);
     const querySnapshot = await query.get();
 
     let customer: AdminCustomer;
@@ -35,6 +27,32 @@ export class AdminCustomersProvider {
     });
     return customer;
   }
+
+  getQuery(data: AdminCustomer) {
+    let ordersRef = this.collection.ref;
+    let query;
+    if (data.name) query = ordersRef.where('isDeleted', '==', false).where('name', '==', data.name)
+    else if (data.rut) query = ordersRef.where('isDeleted', '==', false).where('rut', '==', data.rut);
+    else if (data.address) query = ordersRef.where('isDeleted', '==', false).where('address', '==', data.address);
+    else if (data.phone) query = ordersRef.where('isDeleted', '==', false).where('phone', '==', data.phone);
+    else throw ({ msg: 'Ingrese datos para buscar.', dontLog: true })
+    return query;
+  }
+
+  async search(data: AdminCustomer) {
+    let query = this.getQuery(data);
+    let querySnapshot = await query.get();
+    let customers: Array<AdminCustomer> = [];
+    let customer;
+    querySnapshot.forEach(doc => {
+      customer = doc.data() as AdminCustomer;
+      customer.id = doc.id;
+      customers.push(customer);
+    });
+    return customers;
+  }
+
+
 
   async add(adminCustomer: AdminCustomer) {
     adminCustomer.isDeleted = false;
