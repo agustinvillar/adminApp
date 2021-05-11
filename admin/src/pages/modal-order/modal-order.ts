@@ -21,7 +21,7 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { SettingProvider } from '../../providers/setting/setting';
-import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
+import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME,CANCEL_ERROR_TYPE } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { PrintProvider } from '../../providers/print/print';
 
@@ -144,7 +144,7 @@ export class ModalOrderPage extends ModalPage {
           });
       }
     }catch(error){
-      if(error != "cancel"){
+      if(error != CANCEL_ERROR_TYPE){
         this.loadingProvider.dismiss();
         return swal({
           type: 'error',
@@ -306,6 +306,6 @@ export class ModalOrderPage extends ModalPage {
     if(!res.dismiss){
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
+    }else throw CANCEL_ERROR_TYPE
   }
 }

@@ -26,7 +26,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB,CANCEL_ERROR_TYPE } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET, ERROR_PERMISSION_CANCEL_PREORDER } from '../../providers/errors';
@@ -876,7 +876,7 @@ export class SettingPage {
                 console.log(err);
               })
             } catch (error) {
-              if (error != "cancel") {
+              if (error != CANCEL_ERROR_TYPE) {
                 this.loadingProvider.dismiss();
                 this.restaurant.availability = !this.restaurant.availability;
                 this.commonCodeProvider.showErrorMsg(error);
