@@ -552,7 +552,12 @@ ion-modal ion-backdrop {
   height: 0;
 }
 
-
+.modal-wrapper{
+  @media (max-width: 600px) {      
+   min-width: 100%!important;
+   min-height: 100%!important;
+  }
+}
 .modal-normal{
 }
 .modal-smaller{
@@ -573,6 +578,7 @@ ion-modal ion-backdrop {
     height: 90%;
     width: 60%;
     left: 5%;
+
   }
 }
 

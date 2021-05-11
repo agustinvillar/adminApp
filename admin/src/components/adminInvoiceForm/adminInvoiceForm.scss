@@ -49,31 +49,40 @@ adminInvoiceForm {
       }
     }
   }
-}
 
-.admin-add-col {
-  min-width: 8%;
-  max-width: 8%;
+  .cutlery-row {
 
-  img {
-    min-width: 100%;
-    margin-top: 50%
+    ion-row {
+
+      .admin-add-col {
+        min-width: 35px;
+        max-width: 10%;
+        img {
+          min-width: 35px;
+        }
+        @media (max-width: 600px) {
+          min-width: 10px;
+          img {
+            min-width: 25px;
+          }
+        }
+      }
+
+      .admin-label-col {
+        min-width: 60%;
+        max-width: 60%;
+      }
+
+      .admin-input-col {
+        min-width: 15%;
+        max-width: 15%;
+        text-align: center;
+
+        input {
+          text-align: center;
+        }
+      }
+    }
   }
-}
-
-.admin-label-col {
-  min-width: 60%;
-  max-width: 60%;
-}
-
-.admin-input-col {
-  min-width: 24%;
-  max-width: 24%;
-  text-align: center;
-
-  input {
-    text-align: center;
-  }
-
 
 }
