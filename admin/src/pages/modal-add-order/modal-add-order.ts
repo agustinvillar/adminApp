@@ -120,9 +120,7 @@ export class ModalAddOrderPage extends ModalPage {
         store: this.store,
         increDate
       });
-
-      this.viewCtrl.dismiss({ addedItem: true });
-
+      this.wasModified = false;
       if (this.srIntegrationProvider.isSRStore(this.store)) {
         this.srIntegrationProvider.sendOrdersToSoftRestaurant({
           store: this.store,
@@ -131,7 +129,7 @@ export class ModalAddOrderPage extends ModalPage {
           tableOpening: this.tableOpening
         });
       }
-      this.dismiss();
+      this.viewCtrl.dismiss({ addedItem: true });
       this.loadingProvider.dismiss();
     } catch (error) {
       const errorText = error;
