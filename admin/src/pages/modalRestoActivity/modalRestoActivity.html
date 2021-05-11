@@ -1,6 +1,7 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }} <span *ngIf="tableOpeningFamily.waiter"> - atendida por:
+    <ion-title *ngIf="tableOpeningFamily">Mesa {{ tableOpeningFamily | tableNumberPipe }} <span
+        *ngIf="tableOpeningFamily.waiter"> - atendida por:
         {{tableOpeningFamily.waiter.name}}</span></ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
@@ -13,7 +14,7 @@
 
 <ion-content padding>
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
-  <ion-list>
+  <ion-list *ngIf="tableOpeningFamily">
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
       <div
         *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
