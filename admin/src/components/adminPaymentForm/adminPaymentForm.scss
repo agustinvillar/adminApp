@@ -10,6 +10,10 @@ adminInvoiceForm {
     font-size: 1.3rem !important;
   }
 
+  ion-select {
+    min-width: 50px!important;
+    max-width: 100%!important;
+  }
   form {
 
     .form-body {
@@ -27,9 +31,6 @@ adminInvoiceForm {
             border-bottom: 1px orangered solid;
           }
           margin-bottom: 2px;
-          ion-select {
-            min-width: 100%;
-          }
         }
       }
 

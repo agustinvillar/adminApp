@@ -631,6 +631,7 @@ export class CommonCodeProvider {
     if (number) {
       number = Number(number);
     }
+    if (isNaN(number)) throw 'ingrese un número'
     if (number && number <= 0) {
       throw 'El valor debe ser un número mayor a cero'
     }
@@ -640,6 +641,7 @@ export class CommonCodeProvider {
     if (number) {
       number = Number(number);
     }
+    if (isNaN(number)) throw 'ingrese un número'
     if (number && number < 0) {
       throw 'El valor debe ser un número mayor o igual a cero'
     }
