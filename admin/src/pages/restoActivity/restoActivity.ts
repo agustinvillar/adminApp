@@ -111,7 +111,7 @@ export class RestoActivityPage {
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
     public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
-    public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider:AdminPaymentsProvider,
+    public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider: AdminPaymentsProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -175,7 +175,7 @@ export class RestoActivityPage {
       }
     });
     this.subscriptions.push(sub4);
-    let sub5 =  this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
+    let sub5 = this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
       this.adminOrders = res;
       if (this.selectedTable) {
         this.checkIfMovement();
@@ -672,8 +672,10 @@ export class RestoActivityPage {
   }
 
   addOrder() {
-    let modal = this.modalCtrl.create(ModalAddOrderPage, { adminTableOrder: this.selectedMovement, });
+    let modal = this.modalCtrl.create(ModalManualTablePage,
+      { tableOrder: this.selectedMovement }, { cssClass: 'modal-align-left-larger' });
     modal.present();
+    return modal;
   }
 
   administrateTable(table, callBack?) {
