@@ -143,7 +143,8 @@
       <tbody>
         <ng-container *ngFor="let table of tables">
           <tr>
-            <td>{{table.numberToShow}}</td>
+            <td *ngIf="table.numberToShow">{{table.numberToShow}}</td>
+            <td *ngIf="!table.numberToShow">{{table.numberId}}</td>
             <td><img src="{{table.qrCode}}" alt=""></td>
           </tr>
         </ng-container>
