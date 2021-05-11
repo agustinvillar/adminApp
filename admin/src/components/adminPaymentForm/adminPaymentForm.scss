@@ -1,4 +1,4 @@
-adminInvoiceForm{
+adminInvoiceForm {
   display: flex;
   flex-direction: column;
 
@@ -14,40 +14,51 @@ adminInvoiceForm{
 
     .form-body {
 
-      ion-row {  
-        ion-col{
+      ion-row {
+        width: 100%;
+        ion-col {
+          .col-left {
+            margin-left: 1%;
+            max-width: 20% !important;
+          }
+  
+          .col-right {
+            margin-left: 5%;
+            min-width: 75% !important;
+            border-bottom: 1px orangered solid;
+          }
           margin-bottom: 2px;
-        }
-  
-        .col-left{
-          margin-left: 1%;
-          max-width: 40% !important;
-        }
-  
-        .col-right{
-          margin-left: 5%;
-          max-width: 50% !important;
-          border-bottom: 1px orangered solid;
-  
-          ion-select{
-            min-width: 70%;
+          ion-select {
+            min-width: 100%;
           }
         }
+
+
       }
-      .payment-button{
+
+      .payment-button {
         flex: 1;
         height: 6rem;
         padding-top: 2%;
         padding-left: 3%;
         padding-right: 3%;
         text-align: center;
-        min-width: 100%;      
-  
-        button{
+        min-width: 100%;
+
+        button {
           min-width: 100%;
         }
       }
     }
+  }
+
+  .footer {
+    width: 100%;
+    position: fixed;
+    bottom: 0px;
+    left: 0px;
+    display: block;
+    overflow: hidden;
   }
 
 }

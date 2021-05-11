@@ -704,7 +704,10 @@ export class CommonCodeProvider {
             cutleryTotal += payment.totalCutlery;
             artisticTotal += payment.totalArtisticCutlery;
             subTotal += payment.subTotal;
-            discount += payment.totalDiscounts ? payment.totalDiscounts : 0;
+            if (payment.totalDiscounts) {
+              if (payment.totalDiscounts > payment.subTotal) discount += payment.subTotal;
+              else discount += payment.totalDiscounts;
+            }
           }
         }
       }

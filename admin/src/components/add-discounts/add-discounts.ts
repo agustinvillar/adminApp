@@ -29,7 +29,7 @@ export class AddDiscountsComponent {
     }>>();
   discountName: string;
   discountValue: number;
-  discountType: string = 'porcentaje';
+  discountType: string = 'percent';
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -39,8 +39,9 @@ export class AddDiscountsComponent {
   addDiscount() {
     try {
       this.commonProvider.validateExists(this.discountName, 'nombre del descuento');
-      this.commonProvider.validatePositiveNumber(this.discountValue, 'valor de descuento');
       this.commonProvider.validateExists(this.discountType, 'tipo de descuento');
+      this.commonProvider.validatePositiveNumber(this.discountValue, 'valor de descuento');
+      if(this.discountType == 'percent' && this.discountValue && this.discountValue>100) throw 'El porcentaje no debe ser mayor a 100';
       this.discounts.push({
         name: this.discountName,
         type: this.discountType,
