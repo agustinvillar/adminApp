@@ -15,8 +15,8 @@
           BusyHasMovement: table.isBusy && table.hasMovement && !table.openedManually,
           selected:selectedTable && table.numberId == selectedTable.numberId,
           notSelected:!selectedTable || table.numberId != selectedTable.numberId,
-          blink: table.notification,
-          noBlink:!table.notification}">{{table.numberToShow?table.numberToShow:table.numberId}}
+          blink: table.hasMovement && table.notification,
+          noBlink:! table.hasMovement || !table.notification}">{{table.numberToShow?table.numberToShow:table.numberId}}
           <div *ngIf="table.isBusy && table.hasMovement && table.movement && ((store.cutlery && table.movement.cutlery== undefined) || 
           (store.artisticCutleryFlag && table.movement.artisticCutleryNumber== undefined) ||
           (store.mandatoryGuestQty && !table.movement.guestQuantity) || 
@@ -238,7 +238,8 @@
           </div>
           <button
             *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"
-            class="right-menu-buttons" ion-button block outline color="primary" (click)="administrateTable(selectedMovement)">
+            class="right-menu-buttons" ion-button block outline color="primary"
+            (click)="administrateTable(selectedMovement)">
             Administrar mesa
           </button>
           <div *ngIf="waiters && waiters.length > 0">
@@ -273,7 +274,8 @@
             class="right-menu-buttons" ion-button block color="primary" (click)="printTable()">
             Facturar mesa
           </button>
-          <button *ngIf="selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED && selectedTable.payments && selectedTable.payments.length==1"
+          <button
+            *ngIf="selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED && selectedTable.payments && selectedTable.payments.length==1"
             class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
             Pagar mesa
           </button>

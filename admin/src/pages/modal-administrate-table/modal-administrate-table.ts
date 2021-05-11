@@ -145,7 +145,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   }
 
   validateFields() {
-    if (this.store.mandatoryGuestQty) {
+    if (this.store.mandatoryGuestQty || this.guestQty) {
       this.commonProvider.validatePositiveNumber(this.guestQty, error.pplQtyText);
       this.tableToEvaluate.guestQuantity = Number(this.guestQty);
     }
