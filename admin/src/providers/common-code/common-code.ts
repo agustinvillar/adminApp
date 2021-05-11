@@ -672,6 +672,7 @@ export class CommonCodeProvider {
       discount += this.getDiscountTotal(discounts, subTotal);
     }
     total = subTotal - discount;
+    if (total < 0) total = 0;
     return {
       total: total,
       subTotal: subTotal,
@@ -714,6 +715,7 @@ export class CommonCodeProvider {
     adminOrder.totalDiscounts = discount
     adminOrder.subTotal = subTotal;
     adminOrder.total = subTotal - discount;
+    if (adminOrder.total < 0) adminOrder.total = 0
   }
 
   getDiscountTotal(discounts, total) {
@@ -725,6 +727,7 @@ export class CommonCodeProvider {
       totalWithDiscounts -= discount.total;
       totalToDiscount += discount.total
     }
+    if (totalWithDiscounts < 0) totalWithDiscounts = 0;
     return Number(totalToDiscount.toFixed(2));
   }
 
