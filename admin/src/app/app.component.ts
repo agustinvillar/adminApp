@@ -128,7 +128,7 @@ export class MyApp {
     component: BookingPage
   };
   public pageOrder = {
-    title: 'Órdenes',
+    title: 'Órdenes online',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: OrderPage
