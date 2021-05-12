@@ -676,11 +676,11 @@ export class CommonCodeProvider {
     total = subTotal - discount;
     if (total < 0) total = 0;
     return {
-      total: total,
-      subTotal: subTotal,
-      discount: discount,
-      cutleryTotal: cutleryTotal,
-      artisticTotal: artisticTotal
+      total: this.roundNumberTwoDecimals(total),
+      subTotal: this.roundNumberTwoDecimals(subTotal),
+      discount: this.roundNumberTwoDecimals(discount),
+      cutleryTotal: this.roundNumberTwoDecimals(cutleryTotal),
+      artisticTotal: this.roundNumberTwoDecimals(artisticTotal),
     };
   }
 
@@ -714,12 +714,12 @@ export class CommonCodeProvider {
         }
       }
     }
-    discount = Number(Number(discount).toFixed(2));
-    adminOrder.totalCutlery = cutleryTotal;
-    adminOrder.totalArtisticCutlery = artisticTotal;
-    adminOrder.totalDiscounts = discount
-    adminOrder.subTotal = subTotal;
-    adminOrder.total = subTotal - discount;
+    discount = this.roundNumberTwoDecimals(discount);
+    adminOrder.totalCutlery = this.roundNumberTwoDecimals(cutleryTotal);
+    adminOrder.totalArtisticCutlery = this.roundNumberTwoDecimals(artisticTotal);
+    adminOrder.totalDiscounts = this.roundNumberTwoDecimals(discount);
+    adminOrder.subTotal = this.roundNumberTwoDecimals(subTotal);
+    adminOrder.total = this.roundNumberTwoDecimals(subTotal - discount);
     if (adminOrder.total < 0) adminOrder.total = 0
   }
 
@@ -732,7 +732,7 @@ export class CommonCodeProvider {
       totalWithDiscounts -= discount.total;
       totalToDiscount += discount.total
     }
-    return Number(totalToDiscount.toFixed(2));
+    return this.roundNumberTwoDecimals(totalToDiscount);
   }
 
 
@@ -913,6 +913,10 @@ export class CommonCodeProvider {
     } else {
       return Enums.AdminOrderStatus.OPEN;
     }
+  }
+
+  roundNumberTwoDecimals(num: any): number {
+    return Number(num.toFixed(2)) || 0;
   }
 }
 
