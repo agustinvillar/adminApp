@@ -728,11 +728,10 @@ export class CommonCodeProvider {
     let totalWithDiscounts = total;
     for (let discount of discounts) {
       if (discount.type == Enums.DiscountType.AMOUNT) discount.total = discount.number;
-      if (discount.type == Enums.DiscountType.PERCENT) discount.total = Number(((totalWithDiscounts * discount.number) > 0 ? ((total * discount.number) / 100) : 0).toFixed(2));
+      if (discount.type == Enums.DiscountType.PERCENT) discount.total = Number(((totalWithDiscounts * discount.number) > 0 ? ((totalWithDiscounts * discount.number) / 100) : 0).toFixed(2));
       totalWithDiscounts -= discount.total;
       totalToDiscount += discount.total
     }
-    if (totalWithDiscounts < 0) totalWithDiscounts = 0;
     return Number(totalToDiscount.toFixed(2));
   }
 

@@ -42,6 +42,7 @@ export class AddDiscountsComponent {
       this.commonProvider.validateExists(this.discountType, 'tipo de descuento');
       this.commonProvider.validatePositiveNumber(this.discountValue, 'valor de descuento');
       if(this.discountType == 'percent' && this.discountValue && this.discountValue>100) throw 'El porcentaje no debe ser mayor a 100';
+      if(this.discountValue <=0) throw 'El descuento debe ser mayor a 0';
       this.discounts.push({
         name: this.discountName,
         type: this.discountType,
