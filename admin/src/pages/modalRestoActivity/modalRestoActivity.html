@@ -162,7 +162,7 @@
               <h5 class="pull-left"><strong>SUBTOTAL A FACTURAR</strong></h5>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge!=null && tableOpening.totalToPayWithSurcharge!=undefined"
-                class="pull-right"><strong>${{ (tableOpening.totalToPayWithSurcharge - tableOpening.propina).toFixed(2)
+                class="pull-right"><strong>${{ (tableOpening.totalToPayWithSurcharge - (tableOpening.propina?tableOpening.propina:0)).toFixed(2)
                   }}</strong></span>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge==null || tableOpening.totalToPayWithSurcharge==undefined"
