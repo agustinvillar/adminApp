@@ -145,7 +145,7 @@ export class ModalOrderPage extends ModalPage {
   }
 
   acceptOrder(order, inc) {
-    this.paymentProvider.confirmPayment(order.id).then(token => {
+    this.paymentProvider.confirmPayment(order.id, order.userId).then(token => {
       this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
         this.finishSucces();
       })
@@ -160,7 +160,7 @@ export class ModalOrderPage extends ModalPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let taTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm')
       if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-        this.paymentProvider.confirmPayment(order.id).then(paymentId => {
+        this.paymentProvider.confirmPayment(order.id, order.userId).then(paymentId => {
           this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
             this.finishSucces();
             this.events.publish('statusFinished')

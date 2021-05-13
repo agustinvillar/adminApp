@@ -177,13 +177,14 @@ export class ModalFamilyConfirmationPage extends ModalPage {
           this.executeCloseTableTransaction(closed, paymentId, this.tableOpening.payWithPOS);
         }
       }, err => {
+        console.log(err);
         this.listenToSubscription = true;
         if (err && err.error && err.error.Code && err.error.Code == 100) {
           this.showErrorSwal('Error', PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS, "error");
           this.dismiss();
           this.loading.dismiss();
         } else {
-          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT, "error");
+          this.showErrorSwal('Error', PAY_WITH_CASH_CONTACT_SUPPORT + err, "error");
           this.loading.dismiss();
         }
       });

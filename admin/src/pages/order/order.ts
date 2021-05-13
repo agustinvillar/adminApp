@@ -130,7 +130,7 @@ export class OrderPage {
         let inc = await this.generalProvider.getServerIncremental();
         if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
           this.autoAcceptOrders.push(taOrder.id);
-          await this.paymentProvider.confirmPayment(taOrder.id).then(async res => {
+          await this.paymentProvider.confirmPayment(taOrder.id, taOrder.userId).then(async res => {
             await this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
             this.events.publish('statusFinished');
           }).catch(async err => {
@@ -397,7 +397,7 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                this.paymentProvider.confirmPayment(value.item.id, userId).then(paymentId => {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
@@ -429,7 +429,7 @@ export class OrderPage {
           }
           if (value.target.id == "Acept") {
             this.statusInProgress();
-            this.paymentProvider.confirmPayment(value.item.id).then(token => {
+            this.paymentProvider.confirmPayment(value.item.id, userId).then(token => {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
