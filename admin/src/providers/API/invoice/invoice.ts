@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Injectable } from "@angular/core";
+import moment, { Moment } from "moment";
 import { API_URL } from "../../constants";
 import { GeneralProvider } from "../general/general";
 import * as invoice from '../model/InvoiceDto';
@@ -13,11 +14,12 @@ export class InvoiceProvider {
 
     }
 
-    createInvoice() {
+    createInvoice(date: Moment) {
         let newInvoice = new invoice.InvoiceDto();
         newInvoice.Voucher = new invoice.VoucherDto();
         newInvoice.Voucher.PaymentForm = invoice.PaymentForm.Cash;
-        newInvoice.Reciever = new invoice.RecieverDto();
+        newInvoice.Voucher.IssuedDate = moment(date).format('YYYY-MM-DD HH:mm');
+        newInvoice.Voucher.DueDate = moment(date).add(1, 'month').format('YYYY-MM-DD HH:mm');
         newInvoice.Totals = new invoice.TotalsDto();
         newInvoice.Totals.Curreny = invoice.Currency.UYU;
         newInvoice.Emisor = new invoice.EmisorDto();
@@ -28,6 +30,14 @@ export class InvoiceProvider {
     issueInvoice(data: invoice.InvoiceDto): Promise<any> {
         return this.generalProvider.getJsonWebToken().then(token => {
             const url = API_URL + 'api/Store/InvoiceEmiter';
+            const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
+            const body = data;
+            return this.http.post<any>(url, body, options).toPromise();
+        });
+    }
+    issueETicket(data: invoice.InvoiceDto): Promise<any> {
+        return this.generalProvider.getJsonWebToken().then(token => {
+            const url = API_URL + 'api/Store/TicketCreate';
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = data;
             return this.http.post<any>(url, body, options).toPromise();

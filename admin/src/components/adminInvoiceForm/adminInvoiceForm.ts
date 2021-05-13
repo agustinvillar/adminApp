@@ -18,7 +18,7 @@ import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import * as error from '../../providers/errors';
 import { AdminCustomer } from '../../models/adminCustomer';
-import { DocType, InvoiceDto } from '../../providers/API/model/InvoiceDto';
+import { DocType, InvoiceDto, RecieverDto } from '../../providers/API/model/InvoiceDto';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 
 
@@ -203,17 +203,9 @@ export class AdminInvoiceFormComponent {
   }
 
   async createInvoice(payment: AdminPayment) {
-    let invoice: InvoiceDto = this.invoiceProvider.createInvoice()
-    if (payment.adminCustomer && payment.adminCustomer.rut) {
-      invoice.Reciever.BusinessName = payment.adminCustomer.name;
-      invoice.Reciever.Address = payment.adminCustomer.address;
-      invoice.Reciever.City = "Montevideo";
-      invoice.Reciever.Department = "Montevideo";
-      invoice.Reciever.DocumentType = DocType.Ruc;
-      invoice.Reciever.DocumentNumber = payment.adminCustomer.rut;
-    } else {
-      invoice.Reciever = null;
-    }
+    let date = this.generalProvider.getCalculatedTime();
+    let invoice: InvoiceDto = this.invoiceProvider.createInvoice(date);
+    let result;
     invoice.Emisor.storeId = this.store.id;
     invoice.Totals.TotalAmount = payment.total;
     for (let item of payment.items) {
@@ -236,20 +228,33 @@ export class AdminInvoiceFormComponent {
       invoice.Items.push({
         Quantity: this.cutleryNum,
         ItemName: "Costo de cubiertos",
-        UnitPrice: this.store.culteryPrice,
+        UnitPrice: Number(this.store.culteryPrice),
       })
     }
     if (this.artisticCutleryNum) {
       invoice.Items.push({
         Quantity: this.artisticCutleryNum,
         ItemName: "Cubierto artístico",
-        UnitPrice: this.store.artisticCutlery,
+        UnitPrice: Number(this.store.artisticCutlery),
+      })
+    }
+    if (payment.adminCustomer && payment.adminCustomer.rut) {
+      invoice.Reciever = new RecieverDto();
+      invoice.Reciever.BusinessName = payment.adminCustomer.name;
+      invoice.Reciever.Address = payment.adminCustomer.address;
+      invoice.Reciever.City = "Montevideo";
+      invoice.Reciever.Department = "Montevideo";
+      invoice.Reciever.DocumentType = DocType.Ruc;
+      invoice.Reciever.DocumentNumber = payment.adminCustomer.rut;
+      result = await this.invoiceProvider.issueInvoice(invoice).catch(err => {
+        console.log('error', err);
+      })
+    } else {
+      result = await this.invoiceProvider.issueETicket(invoice).catch(err => {
+        console.log('error', err);
       })
     }
     console.log(JSON.stringify(invoice));
-    let result = await this.invoiceProvider.issueInvoice(invoice).catch(err => {
-      console.log('error', err);
-    })
     console.log(result);
   }
 
