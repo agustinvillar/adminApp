@@ -136,7 +136,7 @@ export class OrderPage {
           }).catch(async err => {
             swal({
               title: msg.ERROR_CANT_PROCESS_PAYMENT,
-              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
               type: 'error'
             });
             await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado, inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
@@ -402,10 +402,10 @@ export class OrderPage {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
-                }).catch(() => {
+                }).catch((err) => {
                   swal({
                     title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
                     type: 'error'
                   });
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
@@ -434,10 +434,10 @@ export class OrderPage {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
               });
-            }).catch(() => {
+            }).catch((err) => {
               swal({
                 title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
                 type: 'error'
               });
               this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
