@@ -24,8 +24,8 @@ export class AdminPayment {
   items?: Array<CartItem>;
   adminCustomer?: AdminCustomer;
   status?: AdminPaymentStatus;
-  currenntInvoice?: Invoice;
-  previousCfe?: Array<Invoice>;
+  invoice?: Invoice;
+
 
 
   constructor() {

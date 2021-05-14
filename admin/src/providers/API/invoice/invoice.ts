@@ -29,7 +29,7 @@ export class InvoiceProvider {
 
     issueInvoice(data: invoice.InvoiceDto): Promise<any> {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/InvoiceEmiter';
+            const url = API_URL + 'api/Store/InvoiceCreate';
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = data;
             return this.http.post<any>(url, body, options).toPromise();

@@ -154,18 +154,22 @@ export class AdminInvoiceFormComponent {
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
-    await this.createInvoice(payment);
-    this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
-      this.payment.emit(res);
-    }).catch(err => {
-      this.commonProvider.showErrorMsg(err);
-      this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
-        this.itemsToPay = [];
-        this.adminOrder = res;
-        if (this.adminOrderTable) this.adminOrderTable = res;
-        this.loadingProvider.dismiss();
+    try{
+      payment.invoice = await this.createInvoice(payment);
+      this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
+        this.payment.emit(res);
+      }).catch(err => {
+        this.commonProvider.showErrorMsg(err);
+        this.adminOrdersProvider.getAdminOrder(this.adminOrder).take(1).subscribe(res => {
+          this.itemsToPay = [];
+          this.adminOrder = res;
+          if (this.adminOrderTable) this.adminOrderTable = res;
+          this.loadingProvider.dismiss();
+        })
       })
-    })
+    }catch(err){
+      this.commonProvider.showErrorMsg("Error al procesar la factura: "+err.msg?err.msg:"");
+    }
   }
 
   orderPayment(controls) {
@@ -215,15 +219,15 @@ export class AdminInvoiceFormComponent {
         UnitPrice: item.subTotal,
       })
     }
-    if (this.discounts) {
-      for (let discount of this.discounts) {
-        invoice.Items.push({
-          Quantity: 1,
-          ItemName: discount.name,
-          UnitPrice: (discount.total) * -1,
-        })
-      }
-    }
+    // if (this.discounts) {
+    //   for (let discount of this.discounts) {
+    //     invoice.Items.push({
+    //       Quantity: 1,
+    //       ItemName: discount.name,
+    //       UnitPrice: (discount.total) * -1,
+    //     })
+    //   }
+    // }
     if (this.cutleryNum) {
       invoice.Items.push({
         Quantity: this.cutleryNum,
@@ -247,15 +251,14 @@ export class AdminInvoiceFormComponent {
       invoice.Reciever.DocumentType = DocType.Ruc;
       invoice.Reciever.DocumentNumber = payment.adminCustomer.rut;
       result = await this.invoiceProvider.issueInvoice(invoice).catch(err => {
-        console.log('error', err);
+        throw err;
       })
     } else {
       result = await this.invoiceProvider.issueETicket(invoice).catch(err => {
-        console.log('error', err);
+        throw err;
       })
     }
-    console.log(JSON.stringify(invoice));
-    console.log(result);
+    return result;
   }
 
 

@@ -24,7 +24,7 @@
       <ion-card-header class="payment-info">
         <ion-row>
           <ion-col>
-            <span><span class="payment-header">CFE {{i+1}} </span>
+            <span><span class="payment-header" *ngIf="payment.invoice"> {{payment.invoice.Serie}} {{payment.invoice.Numero}} - </span>
               <span *ngIf="payment.status" class="status-chip" [ngClass]="{issued: payment.status == enumPaymentStatus.INVOICE_ISSUED, 
               nulled: payment.status == enumPaymentStatus.INVOICE_NULLED,
               payed: payment.status == enumPaymentStatus.PAY_COMPLETED}">{{payment.status}}</span>
