@@ -7,7 +7,7 @@ export class ToastProvider {
 
   constructor(public toastCtrl: ToastController) { }
 
-  show(message, position = 'bottom', showCloseButton = false, duration = 3000) {
+  show(message, position = 'middle', showCloseButton = false, duration = 3000) {
     let options = {
       message: message,      
       position: position,
