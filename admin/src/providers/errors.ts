@@ -64,7 +64,7 @@ export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las res
 export const INVALID_CVV = "Token no válido o expirado.";
 
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
-export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada.'
+export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada. Motivo: '
 export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
 export const ERROR_CANT_SERVE_BOOKING_UNTIL = 'No puede servir la orden de una reserva hasta ';
 export const ERROR_CANT_SERVE_BOOKING_UNTIL2 = ' minutos antes de la misma'
