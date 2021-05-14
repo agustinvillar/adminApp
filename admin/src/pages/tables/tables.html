@@ -38,12 +38,6 @@
         </ion-col>
       </ion-row>
     </ion-grid>
-
-    <ion-fab right bottom>
-      <button ion-fab color="primary" (click)="addTable()">
-        <ion-icon name="add"></ion-icon>
-      </button>
-    </ion-fab>
   </div>
 
   <div *ngIf="tableFilter == filters.waiters" class="waiterTables">
@@ -132,7 +126,7 @@
       </ion-row>
     </div>
   </div>
-  <div style="visibility: hidden;">
+  <div *ngIf="isSuperAdmin" class="pdfTablesHidden">
     <table id="pdfTable" style="width: 100%;">
       <thead>
         <tr>
@@ -151,4 +145,9 @@
       </tbody>
     </table>
   </div>
+  <ion-fab *ngIf="tableFilter == filters.tables" right bottom>
+    <button ion-fab color="primary" (click)="addTable()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
 </ion-content>
