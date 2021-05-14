@@ -64,7 +64,7 @@
       <div *ngIf="payment.status != enumPaymentStatus.INVOICE_NULLED">
         <ion-card-header class="payment-info">
           <ion-row>
-            <span><span class="payment-header">PAGO {{i+1}} </span>
+            <span><span class="payment-header" *ngIf="payment.invoice"> {{payment.invoice.Serie}} {{payment.invoice.Numero}} - </span>
               <span class="payment-date">- {{payment.paymentDate | datePipe: 'DD/MM HH:mm'}}</span>
               <span *ngIf="payment.payMethod && payment.payMethod.cash" class="payment-date">- EFECTIVO </span>
               <span *ngIf="payment.payMethod && !payment.payMethod.cash" class="payment-date"> - {{payment.payMethod.method}}
