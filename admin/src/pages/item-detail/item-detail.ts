@@ -210,7 +210,7 @@ export class ItemDetailPage {
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
 
-  ionViewWillLoad(){
+  ionViewWillLoad() {
     (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.display = "none";
     (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.visibility = "hidden";
   }
@@ -412,7 +412,7 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
-      if(this.item.promotions.activated && !this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
+      if (this.item.promotions.activated && !this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
         throw errors.ERROR_PROMOTION_TYPE_UNDEFINED;
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
@@ -760,10 +760,16 @@ export class ItemDetailPage {
   }
   // remove variation from list
   removeOption(index) {
-    this.item.options.splice(index, 1);
+    let name = (this.item.options[index].title ? this.item.options[index].title : ' el opcional') + "?";
+    this.commonCodeProvider.showConfirmationSwal(errors.WARNING_DELETE_OPTIONAL + name, () => {
+      this.item.options.splice(index, 1);
+    })
   }
   removeSubOption(indexI, indexJ) {
-    this.item.options[indexI].options.splice(indexJ, 1);
+    let name = (this.item.options[indexI].options[indexJ].name ? this.item.options[indexI].options[indexJ].name : ' el opcional') + "?";
+    this.commonCodeProvider.showConfirmationSwal(errors.WARNING_DELETE_OPTIONAL + name, () => {
+      this.item.options[indexI].options.splice(indexJ, 1);
+    })
   }
 
   getCategoryPhotoByName(catName) {

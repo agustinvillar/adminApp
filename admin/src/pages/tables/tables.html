@@ -6,6 +6,9 @@
 
 
 <ion-content padding>
+  <div *ngIf="isSuperAdmin" style="text-align: center;">
+    <button ion-button (click)="generateQRPDF()">Generar QR de Mesas</button>
+  </div>
   <ion-segment *ngIf="waiters && waiters.length" [(ngModel)]="tableFilter" (click)="showSegment()" color="primary">
     <ion-segment-button [value]="filters.tables">
       <ion-label>Mesas</ion-label>
@@ -128,5 +131,24 @@
         </div>
       </ion-row>
     </div>
+  </div>
+  <div style="visibility: hidden;">
+    <table id="pdfTable" style="width: 100%;">
+      <thead>
+        <tr>
+          <th>Numero Mesa</th>
+          <th>QR</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let table of tables">
+          <tr>
+            <td *ngIf="table.numberToShow">{{table.numberToShow}}</td>
+            <td *ngIf="!table.numberToShow">{{table.numberId}}</td>
+            <td><img src="{{table.qrCode}}" alt=""></td>
+          </tr>
+        </ng-container>
+      </tbody>
+    </table>
   </div>
 </ion-content>

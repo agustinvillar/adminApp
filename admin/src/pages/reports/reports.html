@@ -29,7 +29,7 @@
     </ion-item>
   </ion-col>
   <ion-row>
-    <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0))">
+    <ion-col *ngIf="reportType!='pagos' && reportType!='personal'">
       <ion-item>
         <ion-label>Cantidad</ion-label>
         <ion-select [(ngModel)]="reportQty">
