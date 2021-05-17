@@ -7,7 +7,7 @@
 <ion-header>
   <ion-navbar color="primary">
     <ion-title>
-      Ver Mesa <span *ngIf="adminTableOrder"> #{{adminTableOrder.tableNumberToShow}} - {{adminTableOrder.openedAt |
+     Mesa <span *ngIf="adminTableOrder"> #{{adminTableOrder.tableNumberToShow}} - {{adminTableOrder.openedAt |
         datePipe: 'DD/MM/YYYY HH:mm'}} <span
           *ngIf="adminTableOrder.servicePerson">({{adminTableOrder.servicePerson.name}})</span>
       </span>
