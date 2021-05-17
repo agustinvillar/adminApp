@@ -1,12 +1,14 @@
 import { Component } from '@angular/core';
 import { Events, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { AdminPaymentStatus } from '../../app/enums';
+import { AdminPaymentStatus, userType } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminTableOrder } from '../../models/adminTableOrder';
+import { User } from '../../models/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
 
@@ -18,17 +20,23 @@ export class ModalEmittedInvoicePage extends ModalPage {
   adminTableOrder: AdminTableOrder;
   enumPaymentStatus = AdminPaymentStatus;
   subscription: Subscription;
+  canBillAndClose:boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
-    private adminOrderProvider: AdminOrdersProvider) {
+    private adminOrderProvider: AdminOrdersProvider, private userProvider:UserProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get("adminOrder");
     this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
       let aux: any = res;
       this.adminTableOrder = aux;
     });
+  }
+
+  ionViewWillLoad(){
+    let usr:User = this.userProvider.getCurrentUser();
+    this.canBillAndClose = usr.userType == userType.admin || usr.userType == userType.cahseer;
   }
 
   dismiss() {

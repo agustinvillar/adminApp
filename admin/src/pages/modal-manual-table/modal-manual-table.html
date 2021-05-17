@@ -31,12 +31,12 @@
           FACTURAS EFECTUADAS
         </button>
       </ion-col>
-      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.OPEN" block>
+      <ion-col *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.OPEN" block>
         <button (click)="printTable()" class="action-buttons">
           FACTURAR
         </button>
       </ion-col>
-      <ion-col *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.PRINTED && adminTableOrder.payments && adminTableOrder.payments.length==1" block>
+      <ion-col *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.PRINTED && adminTableOrder.payments && adminTableOrder.payments.length==1" block>
         <button (click)="payTable()" class="action-buttons">
           PAGAR
         </button>

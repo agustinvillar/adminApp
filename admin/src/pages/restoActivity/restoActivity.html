@@ -270,12 +270,12 @@
             class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
             Cerrar mesa
           </button>
-          <button *ngIf="selectedTable.openedManually && selectedMovement.status == orderStatus.OPEN "
+          <button *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status == orderStatus.OPEN "
             class="right-menu-buttons" ion-button block color="primary" (click)="printTable()">
             Facturar mesa
           </button>
           <button
-            *ngIf="selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED && selectedTable.payments && selectedTable.payments.length==1"
+            *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED && selectedTable.payments && selectedTable.payments.length==1"
             class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
             Pagar mesa
           </button>

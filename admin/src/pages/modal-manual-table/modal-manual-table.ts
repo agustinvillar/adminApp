@@ -3,7 +3,7 @@ import { NavController, NavParams, ViewController, Events, ModalController } fro
 import { ModalPage } from '../abstracts/modal';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
-import { AdminOrderStatus } from '../../app/enums';
+import { AdminOrderStatus, userType } from '../../app/enums';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
@@ -22,6 +22,7 @@ import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
 import { jsonpCallbackContext } from '@angular/common/http/src/module';
+import { User } from '../../models/user';
 
 
 /**
@@ -49,6 +50,7 @@ export class ModalManualTablePage extends ModalPage {
   canLeave: boolean = false;
   addingItems: boolean = false;
   orderStatus = AdminOrderStatus;
+  canBillAndClose:boolean;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -72,6 +74,11 @@ export class ModalManualTablePage extends ModalPage {
         this.updateTotals();
       });
     }
+  }
+
+  ionViewWillLoad(){
+    let usr:User = this.userProvider.getCurrentUser();
+    this.canBillAndClose = usr.userType == userType.admin || usr.userType == userType.cahseer;
   }
 
   ionViewCanLeave() {

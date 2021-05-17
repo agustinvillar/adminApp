@@ -5,21 +5,10 @@ import { StoreProvider } from '../../providers/store/store';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
-import { User } from '../../models/user';
-import { UserProvider } from '../../providers/user/user';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { AdminDiscounts, AdminPayment, Invoice } from '../../models/adminPayment';
+import { AdminPayment } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events, ModalController } from 'ionic-angular';
-import { CartItem } from '../../models/cart-item';
 import * as Enums from '../../app/enums';
-import { AdminTableOrder } from '../../models/adminTableOrder';
-import { ModalSelectItemsToPayPage } from '../../pages/modal-select-items-to-pay/modal-select-items-to-pay';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
-import * as error from '../../providers/errors';
-import { AdminCustomer } from '../../models/adminCustomer';
-import { DocType, InvoiceDto } from '../../providers/API/model/InvoiceDto';
-import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 
 
 @Component({

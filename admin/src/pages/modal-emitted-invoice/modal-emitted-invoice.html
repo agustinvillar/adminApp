@@ -39,9 +39,9 @@
           <ion-col
             *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED">
             <button
-              *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED"
+              *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED"
               ion-button color="primary" (click)="nullInvoice(payment)" class="actionButton"> ANULAR </button>
-            <button *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED" ion-button color="secondary"
+            <button *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED" ion-button color="secondary"
               (click)="payInvoice(payment)" class="actionButton"> PAGAR </button>
           </ion-col>
         </ion-row>

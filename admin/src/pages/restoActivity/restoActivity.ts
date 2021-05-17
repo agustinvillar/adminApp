@@ -86,7 +86,7 @@ export class RestoActivityPage {
   hygieneAverage: number = 0;
   showFeedback: boolean = false;
   hasTableModule: boolean = false;
-
+  canBillAndClose:boolean = true;
 
   selectOptions = {
     title: 'Mozos',
@@ -207,6 +207,11 @@ export class RestoActivityPage {
         }
       }
     }
+  }
+
+  ionViewWillLoad(){
+    let usr:User = this.userProvider.getCurrentUser();
+    this.canBillAndClose = usr.userType == Enums.userType.admin || usr.userType == Enums.userType.cahseer;
   }
 
   ionViewDidEnter() {
