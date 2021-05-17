@@ -25,9 +25,10 @@ export class FormascreatePage {
     mFormasSelect: IFormas;
     idStore: any
     Unidadvalidator: boolean = false;
-    Cantidadvalidator: boolean = false;
     CondimentoValidator: boolean = false;
     MedidaValidator: boolean = false;
+    UniMinvalidator: boolean = false;
+    mMedidasMinimas = [];
     constructor(
         private formBuilder: FormBuilder,
         private service: FormasService,
@@ -45,6 +46,7 @@ export class FormascreatePage {
         this.mForma = this.generarFormulario();
         this.getxCondimentos();
         this.getAllMedidas();
+        this.mMedidasMinimas = [];
     }
 
 
@@ -56,9 +58,10 @@ export class FormascreatePage {
             MedidaId: [""],
             CondimentoId: [""],
             Unidad: [0],
-            Cantidad: [""],
+            Cantidad: [0],
             Totalidad: [0],
             FormaVentaFkId: [""],
+            MedidaMinimaId: [""],
         });
 
     }
@@ -83,22 +86,22 @@ export class FormascreatePage {
 
 
     onSubmit() {
-        if ( this.mForma.value.Cantidad === "" && this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "") {
-
-            this.Cantidadvalidator = true;
+        console.log(this.mForma.value)
+        if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "" && this.mForma.value.MedidaMinimaId === "") {
             this.CondimentoValidator = true;
             this.MedidaValidator = true;
+            this.UniMinvalidator = true;
         } if (this.mForma.value.MedidaId === "") {
             this.MedidaValidator = true;
             return;
         } if (this.mForma.value.CondimentoId === "") {
             this.CondimentoValidator = true;
             return;
-        } if (this.mForma.value.Cantidad === "") {
-            this.Cantidadvalidator = true;
+        } if (this.mForma.value.MedidaMinimaId === "") {
+            this.UniMinvalidator = true;
             return;
         } else {
-            this.Cantidadvalidator = false;
+            this.UniMinvalidator = false;
             this.CondimentoValidator = false;
             this.MedidaValidator = false;
         }
@@ -109,6 +112,23 @@ export class FormascreatePage {
             this.mFormasSelect = this.mForma.value as IFormas;
             this.guardar();
         }
+    }
+
+    llenarUnidadMinima() {
+        console.log(this.mForma.value.MedidaId)
+        const mMedidasMinimastemp = this.mForma.value.MedidaId;
+        for (let i = 0; i < mMedidasMinimastemp.length; i++) {
+            const TCDocumentonuevo = mMedidasMinimastemp[i].split('*');
+            const noOrdenPago: string = TCDocumentonuevo[1];
+            const valordeOrden: string = TCDocumentonuevo[0];
+
+            const json = {
+                MedidaMinimaId: valordeOrden,
+                Nombre: noOrdenPago,
+            };
+            this.mMedidasMinimas.push(json)
+        }
+
     }
 
 

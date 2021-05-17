@@ -40,7 +40,7 @@ export class FormasService {
 
     FormaVentCondimentosUnidad(idStore: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetFormasVentaUnidadMinima/'+idStore
+            const url = API_URL + this.mService + 'GetFormasVentaUnidadMinima/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -50,7 +50,7 @@ export class FormasService {
 
     FormaVentCondimentos(idStore: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetFormasVentasCondimento/'+idStore
+            const url = API_URL + this.mService + 'GetFormasVentasCondimento/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -85,6 +85,7 @@ export class FormasService {
             const url = API_URL + this.mService + 'PostFormaVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
+            console.log("json multiple", body)
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }
