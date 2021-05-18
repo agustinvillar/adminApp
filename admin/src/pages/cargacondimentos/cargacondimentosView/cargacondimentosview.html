@@ -62,7 +62,8 @@
                     <ion-row>
                         <ion-col col-8>
                             <ion-item>
-                                <ion-select id="Condimento" name="Condimento" [(ngModel)]="customExtrados.FormaVentaId">
+                                <ion-select disabled="this.EstadoCarga" id="Condimento" name="Condimento"
+                                    [(ngModel)]="customExtrados.FormaVentaId">
                                     <ion-option *ngFor="let x of DatosCondimentosFormasVenta" [value]="x.FormaVentaId">
                                         {{x.Condimento}}
                                     </ion-option>
