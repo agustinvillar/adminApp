@@ -21,7 +21,6 @@ export class CondimentoscreatePage {
     mCondimentosSelect: ICondimentos;
     idStore: any
     nombrevalidator: boolean;
-    descripcionvalidator: boolean;
     constructor(
         private formBuilder: FormBuilder,
         private service: CondimentosService,
@@ -34,7 +33,6 @@ export class CondimentoscreatePage {
         this.mCondimentosSelect = Condimentos.empy();
         this.mForma = this.generarFormulario();
         this.nombrevalidator = false;
-        this.descripcionvalidator = false;
     }
 
 
@@ -50,18 +48,13 @@ export class CondimentoscreatePage {
     }
 
     onSubmit() {
-        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+        if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
-            this.descripcionvalidator = true;
         }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
-        } if (this.mForma.value.Descripcion === "") {
-            this.descripcionvalidator = true;
-            return;
         } else {
-            this.descripcionvalidator = false;
             this.nombrevalidator = false;
         }
         this.submitted = true;

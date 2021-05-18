@@ -19,7 +19,6 @@ export class CondimentosviewPage {
     submitted = false;
     mCondimentosSelect: ICondimentos;
     nombrevalidator: boolean;
-    descripcionvalidator: boolean;
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
@@ -30,7 +29,6 @@ export class CondimentosviewPage {
         this.mForma = this.generarFormulario();
         this.CondimentosById();
         this.nombrevalidator = false;
-        this.descripcionvalidator = false;
     }
 
     CondimentosById() {
@@ -57,18 +55,13 @@ export class CondimentosviewPage {
     }
 
     onSubmit() {
-        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+        if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
-            this.descripcionvalidator = true;
         }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
-        } if (this.mForma.value.Descripcion === "") {
-            this.descripcionvalidator = true;
-            return;
         } else {
-            this.descripcionvalidator = false;
             this.nombrevalidator = false;
         }
         this.submitted = true;
