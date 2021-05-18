@@ -34,6 +34,7 @@ import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
+import { PrintProvider } from '../../providers/print/print';
 
 
 @Component({
@@ -99,7 +100,8 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider, 
+    private printProvider:PrintProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -650,6 +652,7 @@ export class RestoActivityPage {
       }
     }
   }
+  
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
@@ -835,6 +838,10 @@ export class RestoActivityPage {
       this.priceAverage = Number((this.priceAverage / this.store.storeFeedbacks.length).toFixed(2));
       this.hygieneAverage = Number((this.hygieneAverage / this.store.storeFeedbacks.length).toFixed(2));
     }
+  }
+
+  printTest(){
+    this.printProvider.printTest();
   }
 
   showReviews() {
