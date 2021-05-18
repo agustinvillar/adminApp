@@ -1,8 +1,7 @@
 import { Component } from '@angular/core';
 import {
     FormGroup,
-    FormBuilder,
-    Validators
+    FormBuilder
 } from '@angular/forms';;
 import { ToastController } from 'ionic-angular';
 import { FormasPage } from '../formas';
@@ -12,7 +11,6 @@ import { Formas, IFormas } from '../../../service/formas/formas.interface';
 import { FormasService } from '../../../service/formas/formas.service';
 import { MedidasService } from '../../../service/medidas/medidas.service';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { CDK_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY } from '@angular/cdk/overlay/typings/overlay-directives';
 @Component({
     selector: 'page-formascreate',
     templateUrl: 'formascreate.html',
@@ -51,13 +49,11 @@ export class FormascreatePage {
         this.mMedidasMinimas = [];
     }
 
-
-
     get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({
-            MedidaId: [""],
+            MedidasId: [""],
             CondimentoId: [""],
             Unidad: [0],
             Cantidad: [0],
@@ -67,7 +63,6 @@ export class FormascreatePage {
         });
 
     }
-
 
     getAllMedidas() {
         this.serviceMedidas.AllPage(this.idStore).then(data => {
@@ -85,31 +80,29 @@ export class FormascreatePage {
         });
     }
 
-
-
     onSubmit() {
 
-        for (let i = 0; i < this.mForma.value.MedidaId.length; i++) {
-            const TCDocumentonuevo = this.mForma.value.MedidaId[i].split('*');
+        for (let i = 0; i < this.mForma.value.MedidasId.length; i++) {
+            const TCDocumentonuevo = this.mForma.value.MedidasId[i].split('*');
             const Nombre: string = TCDocumentonuevo[1];
             const id: string = TCDocumentonuevo[0];
             this.mMedidasSingle.push(id)
         }
-        this.mForma.value.MedidaId = this.mMedidasSingle;
+        this.mForma.value.MedidasId = this.mMedidasSingle;
 
-        if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "" && this.mForma.value.MedidaMinimaId === "") {
+        if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidasId === "" && this.mForma.value.MedidaMinimaId === "") {
             this.CondimentoValidator = true;
             this.MedidaValidator = true;
-            this.UniMinvalidator = true;
-        } if (this.mForma.value.MedidaId === "") {
+            // this.UniMinvalidator = true;
+        } if (this.mForma.value.MedidasId === "") {
             this.MedidaValidator = true;
             return;
         } if (this.mForma.value.CondimentoId === "") {
             this.CondimentoValidator = true;
             return;
-        } if (this.mForma.value.MedidaMinimaId === "") {
-            this.UniMinvalidator = true;
-            return;
+            //} if (this.mForma.value.MedidaMinimaId === "") {
+            //   this.UniMinvalidator = true;
+            //  return;
         } else {
             this.UniMinvalidator = false;
             this.CondimentoValidator = false;
@@ -125,22 +118,19 @@ export class FormascreatePage {
     }
 
     llenarUnidadMinima() {
-        const mMedidasMinimastemp = this.mForma.value.MedidaId;
+        this.mMedidasMinimas = [];
+        const mMedidasMinimastemp = this.mForma.value.MedidasId;
         for (let i = 0; i < mMedidasMinimastemp.length; i++) {
             const TCDocumentonuevo = mMedidasMinimastemp[i].split('*');
             const Nombre: string = TCDocumentonuevo[1];
             const id: string = TCDocumentonuevo[0];
-
             const json = {
                 MedidaMinimaId: id,
                 Nombre: Nombre,
             };
             this.mMedidasMinimas.push(json)
         }
-
     }
-
-
 
     guardar() {
         this.mFormasSelect.StoreIdAux = this.idStore;
@@ -165,6 +155,7 @@ export class FormascreatePage {
 
         toast.present();
     }
+
     presentToastError() {
         let toast = this.toastr.create({
             message: 'Error en Forma',
@@ -178,9 +169,5 @@ export class FormascreatePage {
 
         toast.present();
     }
-
-
-
-
 
 }

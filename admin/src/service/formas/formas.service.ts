@@ -85,7 +85,6 @@ export class FormasService {
             const url = API_URL + this.mService + 'PostFormaVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            console.log("json multiple", body)
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }
