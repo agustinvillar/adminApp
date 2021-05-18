@@ -12,6 +12,7 @@ import { Formas, IFormas } from '../../../service/formas/formas.interface';
 import { FormasService } from '../../../service/formas/formas.service';
 import { MedidasService } from '../../../service/medidas/medidas.service';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
+import { CDK_CONNECTED_OVERLAY_SCROLL_STRATEGY_PROVIDER_FACTORY } from '@angular/cdk/overlay/typings/overlay-directives';
 @Component({
     selector: 'page-formascreate',
     templateUrl: 'formascreate.html',
@@ -29,6 +30,7 @@ export class FormascreatePage {
     MedidaValidator: boolean = false;
     UniMinvalidator: boolean = false;
     mMedidasMinimas = [];
+    mMedidasSingle = [];
     constructor(
         private formBuilder: FormBuilder,
         private service: FormasService,
@@ -86,7 +88,15 @@ export class FormascreatePage {
 
 
     onSubmit() {
-        console.log(this.mForma.value)
+
+        for (let i = 0; i < this.mForma.value.MedidaId.length; i++) {
+            const TCDocumentonuevo = this.mForma.value.MedidaId[i].split('*');
+            const Nombre: string = TCDocumentonuevo[1];
+            const id: string = TCDocumentonuevo[0];
+            this.mMedidasSingle.push(id)
+        }
+        this.mForma.value.MedidaId = this.mMedidasSingle;
+
         if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidaId === "" && this.mForma.value.MedidaMinimaId === "") {
             this.CondimentoValidator = true;
             this.MedidaValidator = true;
@@ -115,16 +125,15 @@ export class FormascreatePage {
     }
 
     llenarUnidadMinima() {
-        console.log(this.mForma.value.MedidaId)
         const mMedidasMinimastemp = this.mForma.value.MedidaId;
         for (let i = 0; i < mMedidasMinimastemp.length; i++) {
             const TCDocumentonuevo = mMedidasMinimastemp[i].split('*');
-            const noOrdenPago: string = TCDocumentonuevo[1];
-            const valordeOrden: string = TCDocumentonuevo[0];
+            const Nombre: string = TCDocumentonuevo[1];
+            const id: string = TCDocumentonuevo[0];
 
             const json = {
-                MedidaMinimaId: valordeOrden,
-                Nombre: noOrdenPago,
+                MedidaMinimaId: id,
+                Nombre: Nombre,
             };
             this.mMedidasMinimas.push(json)
         }
