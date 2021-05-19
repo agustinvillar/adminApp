@@ -1,6 +1,7 @@
 <ion-header>
   <ion-navbar color="primary">
-    <ion-title>Mesa {{ tableOpeningFamily | tableNumberPipe }} <span *ngIf="tableOpeningFamily.waiter"> - atendida por:
+    <ion-title *ngIf="tableOpeningFamily">Mesa {{ tableOpeningFamily | tableNumberPipe }} <span
+        *ngIf="tableOpeningFamily.waiter"> - atendida por:
         {{tableOpeningFamily.waiter.name}}</span></ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
@@ -13,19 +14,18 @@
 
 <ion-content padding>
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
-  <ion-list>
+  <ion-list *ngIf="tableOpeningFamily">
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
       <div
         *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
         <ion-item class="tableOpening-name-header">
-          <ion-checkbox *ngIf="fromPending" [(ngModel)]="tableOpening.morose"></ion-checkbox>
-          <h1>
+          <ion-label *ngIf="fromPending" class="pending-label">  {{ tableOpening.userName }}:</ion-label>
+          <ion-checkbox *ngIf="fromPending" class="pending-check" [(ngModel)]="tableOpening.morose"></ion-checkbox>
+          <h1 *ngIf="!fromPending">
             <ion-badge class="blinkBadge" *ngIf="!tableOpeningFamily.closed && tableOpening.closed" color="servido"
               style="padding-top:1%; font-size: 1em;"><strong>PAGO</strong></ion-badge> {{ tableOpening.userName }}:
           </h1>
-          <h1 *ngIf="tableOpening.userName && (tableOpeningFamily.closed || !tableOpening.closed)">
-            <span *ngIf="" style="color: primary;">{{ tableOpening.userName }}: </span>
-          </h1>
+       
           <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
             (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right>
           <div *ngIf="tableOpeningFamily.closed && !fromPending">
@@ -161,7 +161,7 @@
               <h5 class="pull-left"><strong>SUBTOTAL A FACTURAR</strong></h5>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge!=null && tableOpening.totalToPayWithSurcharge!=undefined"
-                class="pull-right"><strong>${{ (tableOpening.totalToPayWithSurcharge - tableOpening.propina).toFixed(2)
+                class="pull-right"><strong>${{ (tableOpening.totalToPayWithSurcharge - (tableOpening.propina?tableOpening.propina:0)).toFixed(2)
                   }}</strong></span>
               <span
                 *ngIf="tableOpening.totalToPayWithSurcharge==null || tableOpening.totalToPayWithSurcharge==undefined"

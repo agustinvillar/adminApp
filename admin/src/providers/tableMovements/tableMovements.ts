@@ -408,6 +408,7 @@ export class TableMovementsProvider {
               to.paymentId = paymentId;
               to.payingForAll = false;
               to.paidByOther = false;
+              to.payWithPOS = false;
             }
           }
           await this.calculateTotalToPayFamily(tableFamily);
@@ -572,6 +573,7 @@ export class TableMovementsProvider {
             if (to.id == tableOpening.id) {
               to.confirmationCash = false;
               to.cashPaymentConfirmed = false;
+              if (to.payWithPOS) to.payWithPOS = false;
               toToModify = to;
             } else if (to.payingForAll) {
               addPaidByOther = true;

@@ -250,11 +250,14 @@ export class PaymentProvider {
     });
   }
 
-  confirmPayment(id: string) {
+  confirmPayment(id: string, customerId: string) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/ConfirmPayment';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { EntityId: id };
+      const body = { 
+        EntityId: id, 
+        CustomerId: customerId
+      };
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
