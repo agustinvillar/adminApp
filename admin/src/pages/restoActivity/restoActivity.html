@@ -265,7 +265,8 @@
             <ion-item *ngIf="selectedMovement.giftsQty">
               <span ion-text>Platos de regalo: {{ selectedMovement.giftsQty }}</span>
             </ion-item>
-            <button class="right-menu-buttons" ion-button block outline color="primary" (click)="setCutlery(selectedMovement)">
+            <button class="right-menu-buttons" ion-button block outline color="primary"
+              (click)="setCutlery(selectedMovement)">
               <span> Cargar
                 <span *ngIf="hasGifts"> regalos </span>
                 <span
@@ -395,6 +396,10 @@
             Servicios: <ion-icon name="logo-usd" color="primary"></ion-icon>
             {{ this.billingInfo.TotalTips }} </ion-item>
         </ion-card>
+      </ion-col>
+
+      <ion-col *ngIf="store && store.id == 'sZjWkbPG5SrvGNtf6F8x'">
+        <button ion-button block outline color="primary" (click)="printTest()">IMRPIMIR PDF</button>
       </ion-col>
 
     </ion-row>
