@@ -14,8 +14,7 @@
                             <ion-list class="list-no-border list-form">
                                 <ion-item>
                                     <ion-label color="primary" stacked>Nombre de Carga</ion-label>
-                                    <ion-input disabled="this.EstadoCarga" formControlName="Nombre" type="text"
-                                        name="title"></ion-input>
+                                    <ion-input formControlName="Nombre" type="text" name="title"></ion-input>
                                 </ion-item>
                                 <ion-label *ngIf="this.nombrevalidator" style="color: red;">Nombre es requerido
                                 </ion-label>
@@ -25,8 +24,7 @@
                             <ion-list class="list-no-border list-form">
                                 <ion-item>
                                     <ion-label color="primary" stacked>Descripción</ion-label>
-                                    <ion-input disabled="this.EstadoCarga" formControlName="Descripcion" type="text"
-                                        name="title">
+                                    <ion-input formControlName="Descripcion" type="text" name="title">
                                     </ion-input>
                                 </ion-item>
                                 <ion-label *ngIf="this.descripcionvalidator" style="color: red;">Descripción es
@@ -62,8 +60,7 @@
                     <ion-row>
                         <ion-col col-8>
                             <ion-item>
-                                <ion-select disabled="this.EstadoCarga" id="Condimento" name="Condimento"
-                                    [(ngModel)]="customExtrados.FormaVentaId">
+                                <ion-select id="Condimento" name="Condimento" [(ngModel)]="customExtrados.FormaVentaId">
                                     <ion-option *ngFor="let x of DatosCondimentosFormasVenta" [value]="x.FormaVentaId">
                                         {{x.Condimento}}
                                     </ion-option>
@@ -79,7 +76,7 @@
                             </ion-item>
                         </ion-col>
                         <ion-col col-2>
-                            <button *ngIf="!this.EstadoCarga" ion-button no-margin color="danger"
+                            <button ion-button no-margin color="danger"
                                 (click)="Eliminar(customExtrados.DetalleCargaCondimentoId)">
                                 <ion-icon name="close" color="white"></ion-icon>
                             </button>

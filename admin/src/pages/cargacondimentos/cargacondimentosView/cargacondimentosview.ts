@@ -58,11 +58,18 @@ export class CargaCondimentosviewPage {
     }
 
     CargaCondimentosById() {
+        this.EstadoCarga = false;
         let cargacondiParam = this.navParams.get('Datos');
+        console.log("estado", cargacondiParam.Estado)
+
         if (cargacondiParam.Estado === 'Finalizado') {
+            console.log("1")
             this.EstadoCarga = true;
+            console.log("1", this.EstadoCarga)
         } else {
+            console.log("2")
             this.EstadoCarga = false;
+            console.log("2", this.EstadoCarga)
         }
         this.serviceDetalleCarga.AllxIdCarga(cargacondiParam.CargaCondimentoId).then(data => {
             this.DatosDetalleCarga = data;
