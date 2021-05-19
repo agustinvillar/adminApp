@@ -315,7 +315,7 @@ export class PrintProvider {
             //Set Printer type (Refer to the help, there many of them!)
             cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
             //Set content to print... in this sample, a pdf file
-            var myPdfFile = new JSPM.PrintFilePDF('http://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1', JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            var myPdfFile = new JSPM.PrintFilePDF('https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1', JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
             //add file to print job
             cpj.files.push(myPdfFile);
 
