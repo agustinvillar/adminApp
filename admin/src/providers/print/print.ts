@@ -43,7 +43,7 @@ export class PrintProvider {
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
-        public itemProvider: ItemProvider,private http: HttpClient
+        public itemProvider: ItemProvider, private http: HttpClient
     ) { }
 
     init() {
@@ -159,16 +159,10 @@ export class PrintProvider {
     async printInvoice(invoicePDF) {
         try {
             const cpj = new JSPM.ClientPrintJob();
-            let headers = new HttpHeaders();
-            headers = headers.set('Accept', 'application/pdf');
-            let blob = await this.http.get(invoicePDF, { headers: headers, responseType: 'blob' }).toPromise(); 
-            console.log(blob);
-            const myImageFile = new JSPM.PrintFilePDF(blob, JSPM.FileSourceType.BLOB, 'myFileToPrint.pdf', 1);
-            cpj.files.push(myImageFile)
             cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
-            console.log(':::: getPrinter ', cpj.clientPrinter)
-            await cpj.sendToClient();  //print ticket
-            console.log(':::: sendToClient')
+            var myPdfFile = new JSPM.PrintFilePDF(invoicePDF, JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            cpj.files.push(myPdfFile)
+            await cpj.sendToClient();
             this.isPrinting = false;
         } catch (error) {
             this.printError(error);

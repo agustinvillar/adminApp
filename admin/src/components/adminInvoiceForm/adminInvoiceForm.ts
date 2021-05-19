@@ -160,6 +160,7 @@ export class AdminInvoiceFormComponent {
       payment.invoice = await this.createInvoice(payment);
       console.log(payment.invoice);
       this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
+        console.log(payment.invoice.UrlPdf);
         this.printProvider.startJspmWSAndPrintInvoice(payment.invoice.UrlPdf);
         this.payment.emit(res);
       }).catch(err => {
