@@ -40,6 +40,10 @@ export class AdminDiscounts {
 }
 
 export class Invoice {
-  cfe: string;
-  dateIssued: string;
+  Date: string;
+  Description: string;
+  Numero: string;
+  Serie: string;
+  Total: number;
+  UrlPdf: string;
 }

@@ -44,4 +44,10 @@ export class InvoiceProvider {
         });
     }
 
+    createInvoiceNote(invoiceId){
+
+    }
+    createTicketNote(ticketId){
+
+    }
 }

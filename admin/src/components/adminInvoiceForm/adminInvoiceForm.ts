@@ -20,6 +20,7 @@ import * as error from '../../providers/errors';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { DocType, InvoiceDto, RecieverDto } from '../../providers/API/model/InvoiceDto';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { PrintProvider } from '../../providers/print/print';
 
 
 @Component({
@@ -59,7 +60,8 @@ export class AdminInvoiceFormComponent {
     private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
     private generalProvider: GeneralProvider, private commonProvider: CommonCodeProvider,
     public events: Events, private modalCtrl: ModalController,
-    private adminOrdersProvider: AdminOrdersProvider, private invoiceProvider: InvoiceProvider
+    private adminOrdersProvider: AdminOrdersProvider, private invoiceProvider: InvoiceProvider,
+    private printProvider: PrintProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName: null }];
@@ -154,9 +156,11 @@ export class AdminInvoiceFormComponent {
     this.commonProvider.validateCutlery(this.store.mandatoryCutlery, this.cutleryNum, error.cutleryNumText);
     this.commonProvider.validateCutlery(this.store.mandatoryArtisticCutlery, this.artisticCutleryNum, error.artisticCutleryNumText);
     let payment = this.createPayment(controls);
-    try{
+    try {
       payment.invoice = await this.createInvoice(payment);
+      console.log(payment.invoice);
       this.adminPaymentsProvider.transactionCreatePaymentMultiple(payment, this.itemsToPay, this.itemsLeftToPay, partial).then(res => {
+        this.printProvider.startJspmWSAndPrintInvoice(payment.invoice.UrlPdf);
         this.payment.emit(res);
       }).catch(err => {
         this.commonProvider.showErrorMsg(err);
@@ -167,8 +171,9 @@ export class AdminInvoiceFormComponent {
           this.loadingProvider.dismiss();
         })
       })
-    }catch(err){
-      this.commonProvider.showErrorMsg("Error al procesar la factura: "+err.msg?err.msg:"");
+    } catch (err) {
+      this.loadingProvider.dismiss();
+      this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }
   }
 
