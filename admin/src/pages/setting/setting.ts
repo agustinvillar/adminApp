@@ -851,7 +851,7 @@ export class SettingPage {
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );
             try{
-              await this.checkPassword();
+              if(this.userProvider.getCurrentUser().isSuperUser) await this.checkPassword();
               this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
               this.storeProvider.update(this.restaurant).then(() => {
                 let user = this.userProvider.getCurrentUser();

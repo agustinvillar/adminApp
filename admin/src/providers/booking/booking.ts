@@ -726,7 +726,6 @@ export class BookingProvider {
   }
 
   refundAndCancel(book, user) {
-    if (user && user.isSuperUser) 
     return new Promise<any>((resolve, reject) => {
       this.paymentProvider.refundBooking(book.id).then(res => {
         this.cancelBooking(book, 'el restaurante estará cerrado').then(res => {
