@@ -46,31 +46,31 @@ export class InvoiceProvider {
     }
 
     nullInvoice(payment: AdminPayment) {
+        console.log( payment.invoice.Numero);
         let data = {
+            TicketId: payment.invoice.Numero,
             Curreny: invoice.Currency.UYU,
-            Value: payment.invoice.Total,
+            TotalAmount: payment.invoice.Total,
         }
-        if (payment.isTicket) return this.createTicketNote(payment.invoice.Numero, data);
-        else return this.createInvoiceNote(payment.invoice.Numero, data);
+        if (payment.isTicket) return this.createTicketNote(data);
+        else return this.createInvoiceNote(data);
     }
 
-    createInvoiceNote(invoiceId, data) {
+    createInvoiceNote(data) {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/InvoiceCreate';
+            const url = API_URL + 'api/Store/InvoiceCreateNote';
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-                params: new HttpParams().append('Id', invoiceId)
             };
             const body = data;
             return this.http.post<any>(url, body, options).toPromise();
         });
     }
-    createTicketNote(ticketId, data) {
+    createTicketNote(data) {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/TicketCreate';
+            const url = API_URL + 'api/Store/TicketCreateNote';
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
-                params: new HttpParams().append('Id', ticketId)
             };
             const body = data;
             return this.http.post<any>(url, body, options).toPromise();
