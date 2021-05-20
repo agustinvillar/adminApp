@@ -103,7 +103,7 @@ export class PrintProvider {
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 try {
-                    this.startJspmWSAndPrintTickets();
+                    this.startJspmWSAndPrintItems();
                 } catch (error) {
                     this.printError(error);
                 }
@@ -111,7 +111,7 @@ export class PrintProvider {
         });
     }
 
-    startJspmWSAndPrintTickets() {
+    startJspmWSAndPrintItems() {
         this.jspmWSStart(() => {
             this.print();
         })
