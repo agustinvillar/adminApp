@@ -173,6 +173,7 @@ export class AdminInvoiceFormComponent {
         })
       })
     } catch (err) {
+      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }
@@ -260,6 +261,7 @@ export class AdminInvoiceFormComponent {
         throw err;
       })
     } else {
+      payment.isTicket = true;
       result = await this.invoiceProvider.issueETicket(invoice).catch(err => {
         throw err;
       })

@@ -1,6 +1,7 @@
-import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import moment, { Moment } from "moment";
+import { AdminPayment } from "../../../models/adminPayment";
 import { API_URL } from "../../constants";
 import { GeneralProvider } from "../general/general";
 import * as invoice from '../model/InvoiceDto';
@@ -44,10 +45,35 @@ export class InvoiceProvider {
         });
     }
 
-    createInvoiceNote(invoiceId){
-
+    nullInvoice(payment: AdminPayment) {
+        let data = {
+            Curreny: invoice.Currency.UYU,
+            Value: payment.invoice.Total,
+        }
+        if (payment.isTicket) return this.createTicketNote(payment.invoice.Numero, data);
+        else return this.createInvoiceNote(payment.invoice.Numero, data);
     }
-    createTicketNote(ticketId){
 
+    createInvoiceNote(invoiceId, data) {
+        return this.generalProvider.getJsonWebToken().then(token => {
+            const url = API_URL + 'api/Store/InvoiceCreate';
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+                params: new HttpParams().append('Id', invoiceId)
+            };
+            const body = data;
+            return this.http.post<any>(url, body, options).toPromise();
+        });
+    }
+    createTicketNote(ticketId, data) {
+        return this.generalProvider.getJsonWebToken().then(token => {
+            const url = API_URL + 'api/Store/TicketCreate';
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+                params: new HttpParams().append('Id', ticketId)
+            };
+            const body = data;
+            return this.http.post<any>(url, body, options).toPromise();
+        });
     }
 }

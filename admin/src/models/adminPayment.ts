@@ -25,9 +25,8 @@ export class AdminPayment {
   adminCustomer?: AdminCustomer;
   status?: AdminPaymentStatus;
   invoice?: Invoice;
-
-
-
+  isTicket?:boolean;
+  
   constructor() {
   }
 }

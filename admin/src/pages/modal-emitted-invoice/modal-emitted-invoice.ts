@@ -7,6 +7,8 @@ import { AdminTableOrder } from '../../models/adminTableOrder';
 import { User } from '../../models/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
@@ -25,7 +27,8 @@ export class ModalEmittedInvoicePage extends ModalPage {
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
-    private adminOrderProvider: AdminOrdersProvider, private userProvider:UserProvider) {
+    private adminOrderProvider: AdminOrdersProvider, private userProvider:UserProvider, 
+    private invoiceProvider:InvoiceProvider, private commonProvider:CommonCodeProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get("adminOrder");
     this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
@@ -45,8 +48,15 @@ export class ModalEmittedInvoicePage extends ModalPage {
   }
 
   async nullInvoice(payment: AdminPayment) {
-    await this.loadingProvider.present("Anulando factura...");
-    await this.adminPaymentProvider.nullInvoice(payment, this.adminTableOrder.id);
+    try{
+      await this.loadingProvider.present("Anulando factura...");
+      await this.invoiceProvider.nullInvoice(payment);
+      await this.adminPaymentProvider.nullInvoice(payment, this.adminTableOrder.id);
+    }catch(err){
+      console.log(err);
+      this.commonProvider.showErrorMsg("No se pudo anular la factura, motivo:"+ err?err.msg?err.msg:err:"");
+    }
+
     this.loadingProvider.dismiss();
   }
 
