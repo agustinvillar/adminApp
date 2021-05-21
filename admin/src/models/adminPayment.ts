@@ -26,7 +26,7 @@ export class AdminPayment {
   status?: AdminPaymentStatus;
   invoice?: Invoice;
   isTicket?:boolean;
-  
+
   constructor() {
   }
 }
@@ -45,4 +45,5 @@ export class Invoice {
   Serie: string;
   Total: number;
   UrlPdf: string;
+  InvoiceId:number;
 }
