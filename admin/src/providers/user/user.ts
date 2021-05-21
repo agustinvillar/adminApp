@@ -64,8 +64,8 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider, 
-    public marketProvider:MarketProvider
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
+    public marketProvider: MarketProvider
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -415,6 +415,22 @@ export class UserProvider {
       });
     });
   }
+  getCustomerByEmail(email) {
+    let customer;
+    const db = firebase.firestore();
+    const collection = db.collection('customers').where('email', '==', email);
+    return new Promise<User>((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) resolve(null);
+        snapshot.forEach(doc => {
+          customer = doc.data();
+          customer.id = doc.id;
+          resolve(customer);
+        });
+      });
+    });
+  }
+
 
   getCustomerByPhoneOrEmail(phone, email) {
     let customer;
