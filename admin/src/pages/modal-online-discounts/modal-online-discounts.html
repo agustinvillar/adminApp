@@ -19,5 +19,6 @@
 
 
 <ion-content padding>
-
+  <addDiscounts *ngIf="discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)">
+  </addDiscounts>
 </ion-content>

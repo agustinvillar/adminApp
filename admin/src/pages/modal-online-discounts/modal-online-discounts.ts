@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { ModalPage } from '../abstracts/modal';
 
 /**
  * Generated class for the ModalOnlineDiscountsPage page.
@@ -12,13 +13,31 @@ import { NavController, NavParams } from 'ionic-angular';
   selector: 'page-modal-online-discounts',
   templateUrl: 'modal-online-discounts.html',
 })
-export class ModalOnlineDiscountsPage {
+export class ModalOnlineDiscountsPage extends ModalPage {
+  discountArray: Array<
+    {
+      name: string,
+      type: any,
+      number: number,
+    }>;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams) {
+  constructor(public navCtrl: NavController, public navParams: NavParams,
+    public viewCtrl: ViewController, public events: Events) {
+    super(viewCtrl, events)
   }
 
-  ionViewDidLoad() {
-    console.log('ionViewDidLoad ModalOnlineDiscountsPage');
+  ionViewWillLoad() {
+    let prevDiscounts = this.navParams.get('discounts');
+    prevDiscounts ? this.discountArray = prevDiscounts : this.discountArray = [];
   }
+
+  setDiscounts(discounts) {
+    this.dismiss();
+  }
+
+  dismiss() {
+    this.viewCtrl.dismiss({ discountArray: this.discountArray });
+  }
+
 
 }
