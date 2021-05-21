@@ -617,6 +617,25 @@ export class CommonCodeProvider {
     });
   }
 
+  validateExists(field, fieldTitle?) {
+    if (!field) {
+      let errorText = 'ingrese un valor';
+      if (fieldTitle) errorText += ' para ' + fieldTitle;
+      throw errorText;
+    }
+  }
+
+  validatePositiveNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (isNaN(number)) throw 'ingrese un número'
+    if (number && number <= 0) {
+      throw 'El valor debe ser un número mayor a cero'
+    }
+  }
+  
   cancelSwalConfirmation() {
     return new Promise<SweetAlertResult>(resolve => {
       Swal({
