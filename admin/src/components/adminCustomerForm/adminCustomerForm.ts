@@ -26,7 +26,7 @@ export class AdminCustomerFormComponent {
   phone: string = '';
 
   alphaNumericRegEx: string;
-  readonly RUT_LENGTH = 9;
+  readonly RUT_LENGTH = 15;
   readonly PHONE_MIN = 1000000;
   readonly PHONE_MAX = 999999999;
 
