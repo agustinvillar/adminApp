@@ -38,6 +38,7 @@ import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MessagesProvider } from '../messages/messages';
+import { MarketProvider } from '../market/market';
 
 
 @Injectable()
@@ -63,7 +64,8 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
+    public marketProvider: MarketProvider
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -96,7 +98,7 @@ export class UserProvider {
   }
 
 
-  wrongPasswordSwal(){
+  wrongPasswordSwal() {
     swal({
       type: 'error',
       html: '<p>El usuario o la contraseña ingresados no son correctos</p>',
@@ -193,19 +195,19 @@ export class UserProvider {
     });
   }
 
-  updateAssignedTables(user: User, tables) {
-    return this.afs.doc<User>('admins/' + user.id).update({ 'assignedTables': tables });
+  updateAssignedTables(user: User, shifts) {
+    return this.afs.doc<User>('admins/' + user.id).update({ waiterShiftsDays: shifts });
   }
 
-  removeTable(user, table){
+  removeTable(user, table) {
     const documentReference = this.afs.doc<User>('admins/' + user.id);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(doc => {
           let user = doc.data();
-          if(user.assignedTables){
-            user.assignedTables = user.assignedTables.filter(t=>{
+          if (user.assignedTables) {
+            user.assignedTables = user.assignedTables.filter(t => {
               return t.numberId != table.numberId;
             })
           }
@@ -216,15 +218,15 @@ export class UserProvider {
     });
   }
 
-  updateAdminName(restoId: string, newName: string){
-    return this.afs.collection('admins/', ref=> ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
-    .subscribe(actions =>{
-      actions.forEach(action =>{
-        this.afs.doc('admins/' + action.payload.doc.id).update({
-          storeName: newName
+  updateAdminName(restoId: string, newName: string) {
+    return this.afs.collection('admins/', ref => ref.where('storeId', '==', restoId)).snapshotChanges().take(1)
+      .subscribe(actions => {
+        actions.forEach(action => {
+          this.afs.doc('admins/' + action.payload.doc.id).update({
+            storeName: newName
+          })
         })
       })
-    })
   }
 
   resetUser() {
@@ -276,26 +278,30 @@ export class UserProvider {
   initProviders(authData: firebase.User) {
     // set current user
     this.authUser = authData;
-
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
         this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
-          this.soundsProvider.init(user, user.storeId);
-          this.itemProvider.init(user.storeId);
-          this.bookingProvider.init(user.storeId);
-          this.orderProvider.init(user.storeId);
-          this.notiProvider.init(user.storeId);
-          this.notificationBadgesProvider.init(user.storeId);
-          this.reportProvider.init(user.storeId);
-          this.storeProvider.init(user.storeId, user.isSuperUser, user);
-          this.categoryProvider.init(user.storeId);
-          this.newCategoryProvider.init(user.storeId);
-          this.customCategoryProvider.init(user.storeId);
-          this.tableProvider.init(user.storeId);
-          this.tableMovementsProvider.init(user.storeId);
-          this.authenticated.next(user);
-          this.messagesProvider.init(user.storeId);
+          if (user.userType == Enums.userType.MARKET) {
+            this.marketProvider.init(user.marketId)
+            this.authenticated.next(user);
+          } else {
+            this.soundsProvider.init(user, user.storeId);
+            this.itemProvider.init(user.storeId);
+            this.bookingProvider.init(user.storeId);
+            this.orderProvider.init(user.storeId);
+            this.notiProvider.init(user.storeId);
+            this.notificationBadgesProvider.init(user.storeId);
+            this.reportProvider.init(user.storeId);
+            this.storeProvider.init(user.storeId, user.isSuperUser, user);
+            this.categoryProvider.init(user.storeId);
+            this.newCategoryProvider.init(user.storeId);
+            this.customCategoryProvider.init(user.storeId);
+            this.tableProvider.init(user.storeId);
+            this.tableMovementsProvider.init(user.storeId);
+            this.authenticated.next(user);
+            this.messagesProvider.init(user.storeId);
+          }
         }
         else {
           this.authenticated.next(user);
@@ -344,9 +350,9 @@ export class UserProvider {
     let waiter;
     let waiters = [];
     let query = firebase.firestore().collection('admins').where('storeId', '==', storeId).where('userType', '==', 'Mozo');
-    return new Promise((resolve, reject) => {
+    return new Promise<any[]>((resolve, reject) => {
       query.get().then(snapshot => {
-        if(!snapshot.empty){
+        if (!snapshot.empty) {
           snapshot.forEach(doc => {
             waiter = doc.data();
             waiter.id = doc.id;
@@ -379,7 +385,7 @@ export class UserProvider {
       });
   }
 
-  getAllUsers(storeId){
+  getAllUsers(storeId) {
     return this.afs.collection<User>('admins', ref => ref.where('storeId', '==', storeId)).snapshotChanges().map(actions => {
       return actions.map(a => {
         const data = a.payload.doc.data() as User;
@@ -392,6 +398,40 @@ export class UserProvider {
   getCustomer(id) {
     return this.afs.doc<Customer>('customers/' + id).valueChanges();
   }
+
+  getCustomerOnce(id) {
+    let customer;
+    const db = firebase.firestore();
+    const doc = db.collection('customers').doc(id);
+    return new Promise<User>((resolve, reject) => {
+      doc.get().then(doc => {
+        if (doc.data()) {
+          customer = doc.data() as User;
+          customer.id = doc.id;
+          resolve(customer);
+        } else {
+          resolve(null);
+        }
+      });
+    });
+  }
+  getCustomerByEmail(email) {
+    let customer;
+    const db = firebase.firestore();
+    const collection = db.collection('customers').where('email', '==', email);
+    return new Promise<User>((resolve, reject) => {
+      collection.get().then(snapshot => {
+        if (snapshot.empty) resolve(null);
+        snapshot.forEach(doc => {
+          customer = doc.data();
+          customer.id = doc.id;
+          resolve(customer);
+        });
+      });
+    });
+  }
+
+
   getCustomerByPhoneOrEmail(phone, email) {
     let customer;
     let customers = [];

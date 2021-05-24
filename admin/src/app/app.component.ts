@@ -60,6 +60,10 @@ import { TableOpening } from '../models/tableOpening';
 import { Print } from '../models/print';
 
 import * as Enums from '../app/enums';
+import { MarketDetailsPage } from '../pages/market-details/market-details';
+import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { PaymentProvider } from '../providers/payment/payment';
 
 declare var html2canvas: any;
 // end import pages
@@ -154,10 +158,22 @@ export class MyApp {
     component: SettingPage
   };
   public pageRefunds = {
-    title: 'Devoluciones',
+    title: 'Pagos y reembolsos',
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: RefundsPage
+  };
+  public pageMarketDetails = {
+    title: 'Detalle de mercado',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: MarketDetailsPage,
+  };
+  public pageMarketFinances = {
+    title: 'Finanzas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: MarketFinancesPage,
   };
   public pageSubMenu = {
     title: 'Platos',
@@ -201,6 +217,12 @@ export class MyApp {
     count: 0,
     component: MenuCreationPage
   };
+  public pageSubGifts = {
+    title: 'Regalos',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: GiftsPage
+  };
 
   public pages = [];
   private orderPageNav: Enums.typeOfRestaurant;
@@ -218,7 +240,7 @@ export class MyApp {
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
     public soundsProvider: SoundsProvider, private screenOrientation: ScreenOrientation,
-    private insomnia: Insomnia
+    private insomnia: Insomnia, private paymentProvider: PaymentProvider
   ) {
     platform.ready().then(() => {
       if(platform.is('android')){
@@ -240,8 +262,6 @@ export class MyApp {
         this.settingsProvider.getConstantsOnce();
         // check auth on init
         afAuth.authState.take(1).subscribe(authData => {
-          console.log("time now");
-
           this.checkInternetConection();
           // if user logged in
           if (authData) {
@@ -310,30 +330,43 @@ export class MyApp {
             // logout
             this.logout();
           } else if (user) {
-            this.deployVersion = DEPLOY_VERSION;
             this.user = user;
             this.userProvider.setCurrent(user);
-            this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
-              this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
-            })
-            setInterval(() => {
-              if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
-                this.soundsProvider.playPendingTaSound();
-              }
-            }, TAKE_AWAY_SOUND_TIME);
-            //DO CLEAR 
-            setInterval(() => {
-              this.checkTakeAwayHours();
-              this.checkBookingHours();
-            }, 5000 * 60);
-
-            setInterval(() => {
-              if (this.confirmationCashOpenings) {
-                for (let cashConfirmation of this.confirmationCashOpenings) {
-                  this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH, null, cashConfirmation.tableNumberToShow ? cashConfirmation.tableNumberToShow : cashConfirmation.tableNumber);
+            this.deployVersion = DEPLOY_VERSION;
+            if (user.userType == Enums.userType.MARKET) {
+              this.userLoginMarket();
+            } else {
+              this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
+                this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
+              })
+              setInterval(() => {
+                if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
+                  this.soundsProvider.playPendingTaSound();
                 }
+              }, TAKE_AWAY_SOUND_TIME);
+              //DO CLEAR 
+              setInterval(() => {
+                this.checkTakeAwayHours();
+                this.checkBookingHours();
+              }, 5000 * 60);
+
+              setInterval(() => {
+                if (this.confirmationCashOpenings) {
+                  for (let cashConfirmation of this.confirmationCashOpenings) {
+                    this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH, null, cashConfirmation.tableNumberToShow ? cashConfirmation.tableNumberToShow : cashConfirmation.tableNumber);
+                  }
+                }
+              }, 1000 * 15);
+              if (user.isSuperUser) {
+                this.isSuperUser = true;
+                this.pagesBuilder(Enums.userType.admin, true, true, true);
+                this.nav.setRoot(SuperLoginPage);
+              } else {
+                this.userLoginSubscribeNotificationsAndBadges();
+                // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
               }
-            }, 1000 * 15);
+              //subscribes normal user to notifications and initializes badges
+            }
             this.settingsProvider.adminStatus();
             events.subscribe('restostatus', (restostatus) => {
               if (restostatus == false) {
@@ -356,15 +389,6 @@ export class MyApp {
                 });
               }
             });
-            if (user.isSuperUser) {
-              this.isSuperUser = true;
-              this.pagesBuilder(Enums.userType.admin, true, true, true);
-              this.nav.setRoot(SuperLoginPage);
-            } else {
-              this.userLoginSubscribeNotificationsAndBadges();
-              // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-            }
-            //subscribes normal user to notifications and initializes badges
           } else if (user === false) {
             this.unSubNoti();
             this.nav.setRoot(LoginPage);
@@ -395,10 +419,17 @@ export class MyApp {
     })
   }
 
+  userLoginMarket() {
+    this.pagesBuilder(Enums.userType.MARKET, true, true, true);
+    this.nav.setRoot(this.homePage.component);
+  }
+
   checkInternetConection() {
     setInterval(() => {
-      this.checkPendingcashConfirmation();
-      this.checkNewClosedTables();
+      if (this.user && this.user.userType != Enums.userType.MARKET) {
+        this.checkPendingcashConfirmation();
+        this.checkNewClosedTables();
+      }
       this.generalProvider.getServerTime().then(res => {
         this.generalProvider.setServerTime(res);
         if (!this.connected) {
@@ -511,10 +542,21 @@ export class MyApp {
     }
   }
 
-  showClosedTableNot(closedTable) {
+  async showClosedTableNot(closedTable) {
+    let text = 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '<br> Usuario: ' + (closedTable.userName || 'Anónimo');
+    if (closedTable.noOrders) text += '<br> Sin consumo'
+    if (closedTable.paymentId) {
+      let res = await this.paymentProvider.getPaymentItemsFirebase(closedTable.paymentId).catch(err => { })
+      if (res && res.payment) {
+        text += ' <br>' + res.payment.paymentType;
+        if (res.payment.payMethod) {
+          text += ' - ' + res.payment.payMethod;
+        }
+      }
+    }
     Swal({
       title: 'Mesa Paga',
-      text: 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '\n Usuario: ' + (closedTable.userName || 'Anónimo'),
+      html: text,
       type: 'success'
     })
     this.storeProvider.updateClosedTable(closedTable.tableId);
@@ -678,7 +720,7 @@ export class MyApp {
     }
   }
 
-  logoutBtnClick(){
+  logoutBtnClick() {
     Swal({
       title: 'Salir de Menoo',
       html: '¿Está seguro de que desea salir de Menoo?' +
@@ -737,6 +779,10 @@ export class MyApp {
     this.pages = [];
     this.submenus = [];
     switch (type) {
+      case Enums.userType.MARKET:
+        this.pages.push(this.pageMarketDetails);
+        this.pages.push(this.pageMarketFinances);
+        break;
       case Enums.userType.admin:
         this.submenus.push(this.pageSubMenu);
         this.submenus.push(this.pageSubMenuCreator);
@@ -768,6 +814,7 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;
@@ -837,21 +884,21 @@ export class MyApp {
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;
     }
-    switch (this.orderPageNav) {
-      case Enums.typeOfRestaurant.onlyTa: {
+    if (type == Enums.userType.MARKET) {
+      this.homePage = this.pageMarketDetails;
+    } else {
+      if (this.orderPageNav == Enums.typeOfRestaurant.onlyTa) {
         this.homePage = this.pageOrder;
-        break;
-      }
-      default: {
+      } else {
         this.homePage = this.pageActivity;
-        break;
       }
+      this.userProvider.setTypeOfRestaurant(this.orderPageNav);
     }
-    this.userProvider.setTypeOfRestaurant(this.orderPageNav);
   }
 
   suscribeToPrinting() {

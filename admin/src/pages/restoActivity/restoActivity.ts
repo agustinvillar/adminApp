@@ -34,6 +34,7 @@ import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
+import { PrintProvider } from '../../providers/print/print';
 
 
 @Component({
@@ -99,7 +100,8 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider, 
+    private printProvider:PrintProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -440,7 +442,7 @@ export class RestoActivityPage {
     this.loading.present(loadCont);
 
     let table = this.selectedTable;
-    this.generalProvider.getServerIncremental().then(incremental => {
+    this.generalProvider.getServerIncremental().then(async incremental => {
       if (open) {
         this.tableMovementsProvider.transactionFreeTableByNumber(this.selectedTable.numberId, true, false).then(res => {
           table.isBusy = false;
@@ -483,7 +485,7 @@ export class RestoActivityPage {
               this.tableMovementsProvider.prepareForCashPayment(to);
               let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
               if (pay > 0) {
-                this.payWithCash(to);
+                await this.payWithCash(to);
               }
             }
           }
@@ -585,24 +587,11 @@ export class RestoActivityPage {
     });
   }
 
-  payWithCash(to: TableOpening) {
+  async payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
-    this.paymentProvider.payWithCash(
+    let paymentId = await this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, this.selectedMovement
-    ).then(paymentId => {
-      this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
-      this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
-      this.userProvider.getCustomer(to.userId).take(1).subscribe(cus => {
-        let customer: any = cus;
-        to.storeLogoImage = this.store.logoImage;
-        this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.selectedMovement,
-          paymentId: Number(paymentId)
-        });
-      });
-    }).catch(e => {
+    ).catch(e => {
       const error = {
         error: JSON.stringify(e),
         userId: this.user.email,
@@ -613,6 +602,16 @@ export class RestoActivityPage {
       this.logProvider.addError(error)
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
+    });
+    this.srIntegrationProvider.checkSoftRestPayment(this.store, to, this.selectedMovement);
+    this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, this.selectedMovement.id, to.id);
+    let customer: any = await this.userProvider.getCustomerOnce(to.userId);
+    to.storeLogoImage = this.store.logoImage;
+    this.paymentProvider.add({
+      user: customer,
+      tableOpening: to,
+      tableOpeningFamily: this.selectedMovement,
+      paymentId: Number(paymentId)
     });
   }
 
@@ -653,10 +652,10 @@ export class RestoActivityPage {
       }
     }
   }
+  
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
-    this.selectedMovement.waiter.waiterSelectedTable = true;
     this.tableMovementsProvider.addWaiter(this.selectedMovement);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
@@ -783,9 +782,9 @@ export class RestoActivityPage {
         }
       });
       modal.present();
-      if (!this.hasGifts && 
-        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) || 
-        (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
+      if (!this.hasGifts &&
+        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) ||
+          (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
     }
   }
 
@@ -839,6 +838,10 @@ export class RestoActivityPage {
       this.priceAverage = Number((this.priceAverage / this.store.storeFeedbacks.length).toFixed(2));
       this.hygieneAverage = Number((this.hygieneAverage / this.store.storeFeedbacks.length).toFixed(2));
     }
+  }
+
+  printTest(){
+    this.printProvider.printTest();
   }
 
   showReviews() {

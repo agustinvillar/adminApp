@@ -1,0 +1,90 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>
+      <span *ngIf="!isEditing">
+        Crear turno </span>
+      <span *ngIf="isEditing">
+        Editando turno </span>
+      <span *ngIf="waiterDayOfWeek && waiterDayOfWeek.dayName">
+        para el {{waiterDayOfWeek.dayName}}
+      </span>
+    </ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="saveChanges()">
+        guardar
+      </button>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <ion-row *ngIf="isAdding">
+    <ion-col class="timeLabel">
+      <ion-label>Día</ion-label>
+    </ion-col>
+    <ion-col>
+      <ion-select okText="Ok" multiple=" true" cancelText="Salir" [(ngModel)]="selectedDays">
+        <ion-option *ngFor="let day of daysOfWeek" [value]="{number:day.number, name:day.name}"
+          selected-text="day.name">
+          {{day.name}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col class="timeLabel">
+      <ion-label>Hora inicio:</ion-label>
+    </ion-col>
+    <ion-col class="timeStart">
+      <ion-select placeholder="hora" [(ngModel)]="selectedStartHour" multiple=" false" okText="Ok"
+        cancelText="Cancelar">
+        <ion-option *ngFor="let hour of hours" [value]="hour" selected-text="hour">
+          {{hour}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+    <ion-col class="timeTwoDots">
+      <ion-label>:</ion-label>
+    </ion-col>
+    <ion-col class="timeEnds">
+      <ion-label style="display:none">Minutos</ion-label>
+      <ion-select placeholder="minutos" [(ngModel)]="selectedStartMinutes" multiple=" false" okText="Ok"
+        cancelText="Cancelar">
+        <ion-option *ngFor="let min of minutes" [value]="min" selected-text="min">
+          {{min}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col class="timeLabel">
+      <ion-label>Hora fin:</ion-label>
+    </ion-col>
+    <ion-col class="timeStart">
+      <ion-label style="display:none">Hora</ion-label>
+      <ion-select placeholder="hora" [(ngModel)]="selectedEndHour" multiple=" false" okText="Ok" cancelText="Cancelar">
+        <ion-option *ngFor="let hour of hours" [value]="hour" selected-text="hour">
+          {{hour}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+    <ion-col class="timeTwoDots">
+      <ion-label>:</ion-label>
+    </ion-col>
+    <ion-col class="timeEnds">
+      <ion-label style="display:none">Minutos</ion-label>
+      <ion-select placeholder="minutos" [(ngModel)]="selectedEndMinutes" multiple=" false" okText="Ok"
+        cancelText="Cancelar">
+        <ion-option *ngFor="let min of minutes" [value]="min" selected-text="min">
+          {{min}}
+        </ion-option>
+      </ion-select>
+    </ion-col>
+  </ion-row>
+</ion-content>

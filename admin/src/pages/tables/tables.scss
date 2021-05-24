@@ -1,4 +1,7 @@
 page-tables {
+  
+  height: fit-content;
+
   .mailIcon {
     margin-top: -2em;
     color: white;
@@ -25,4 +28,32 @@ page-tables {
 
     }
   }
+
+  .item-cover {
+    width: 0;
+    height: 0;
+  }
+
+  .waiter-select {
+    border: 1px lightgrey solid;
+  }
+
+  .waiter-shifts{
+    margin-top: 3%;
+
+    .day-shifts{
+      border-bottom: 1px lightgrey solid;
+    }
+
+    ion-toggle {
+      max-width: 10%;
+    }
+  }
+
+  .pdfTablesHidden{
+    visibility: hidden;
+    max-height: 10px!important;
+    overflow: hidden;
+  }
+
 }

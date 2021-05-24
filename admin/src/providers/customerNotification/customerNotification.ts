@@ -20,7 +20,7 @@ export class CustomerNotificationProvider {
     ).valueChanges();
   }
   
-  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?) {
+  notifyCustomerOrder(userId: string, status: Enums.orderStatus, cancelMotive?: string, estimatedTime?, cancelSource?) {
 
     let extraMsg = "";
     let msg: string;
@@ -37,8 +37,13 @@ export class CustomerNotificationProvider {
         break;
       }
       case Enums.orderStatus.Cancelado: {
-        msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' +  extraMsg;
-        break;
+        if(cancelSource && cancelSource == Enums.cancelSource.paymentProvider){
+          msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">Lamentablemente encontramos un error al procesar tu pago.</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;"> El banco asociado a su tarjeta lo ha rechazado. Intente nuevamente';
+          break;
+        }else{
+          msg= '<p style="font-size: 15px; font-weigth: 500; font-family: "Poppins", sans-serif;">¡Tu pedido ha sido cancelado por el restaurante!</p>' + '<br>'+ '<p style="font-size: 15px; font-weigth: 400; font-family: "Poppins", sans-serif;">Motivo: ' +  extraMsg;
+          break;
+        }
       }
       case Enums.orderStatus.Preparando: {
         msg= '¡Tu pedido está siendo preparado!';
