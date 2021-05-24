@@ -190,9 +190,27 @@ export class OrderPage {
 
 
   startSubjectSubscriptions() {
+    let printedOrders = [];
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
-      if (this.takeAwayOrders.find(t => { return t.status == Enums.orderStatus.Pendiente })) {
+      let pendingTa = this.takeAwayOrders.filter(tO=> {return tO.status == Enums.orderStatus.Pendiente});
+      if (pendingTa.length > 0) {
+        for (let i = 0; i < pendingTa.length; i++) {
+          const pendT = pendingTa[i];
+          if(!printedOrders.find((pO=>{return pO.id == pendT.id}))){
+            printedOrders.push({
+              id: pendT.id
+            });
+            let title = `MENOO`;
+            let subTitle = `Nueva orden recibida`;
+            let text = `Recuerde aceptar o cancelar la misma antes de los 15 minutos`;
+            let separador = `-------------------------`;
+            let datos = title + `{br}{br}` + subTitle + `{br}{br}` + separador + `{br}{br}` + text + `{br}{br}` + separador + `{br}{br}`
+            this.printText(datos).then(() => {
+              this.feedPaper(10);
+            });
+          }
+        }
         if (this.intervalSound == null) {
           this.intervalSound = setInterval(() => {
             this.playTASound();
