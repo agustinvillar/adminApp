@@ -52,6 +52,30 @@
       </ion-item>
     </ion-col>
   </ion-row>
+  <ion-row *ngIf="reportType=='consumos'">
+    <ion-col>
+      <ion-item>
+        <ion-label>Seleccione filtro</ion-label>
+        <ion-select [(ngModel)]="typeReportFilter">
+          <ion-option selected value=0>Diario</ion-option>
+          <ion-option value=1>Mensual</ion-option>
+          <ion-option value=2>Acumulado</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+    <ion-col>
+      <ion-item>
+        <ion-label>Estado</ion-label>
+        <ion-select [(ngModel)]="orderStatusFilter">
+          <ion-option selected value=-1>Todos</ion-option>
+          <ion-option value="0">Cancelados</ion-option>
+          <ion-option value="1">Pendientes</ion-option>
+          <ion-option value="2">Aceptados/Preparando</ion-option>
+          <ion-option value="3">Servidos/Prontos</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+  </ion-row>
   <!--Reporte de mozos-->
   <ion-col *ngIf="reportType=='personal'">
     <ion-item>
@@ -70,7 +94,7 @@
       </ion-select>
     </ion-item>
   </ion-col>
-  <ion-col *ngIf="(reportType=='personal' && waiterReportType==1) || reportType == 'consumos'">
+  <ion-col *ngIf="(reportType=='personal' && waiterReportType==1)">
     <ion-item>
       <ion-label>Seleccione filtro</ion-label>
       <ion-select [(ngModel)]="typeReportFilter">
