@@ -10,6 +10,7 @@ import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { PrintProvider } from '../../providers/print/print';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
@@ -28,7 +29,8 @@ export class ModalEmittedInvoicePage extends ModalPage {
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
     private adminOrderProvider: AdminOrdersProvider, private userProvider:UserProvider, 
-    private invoiceProvider:InvoiceProvider, private commonProvider:CommonCodeProvider) {
+    private invoiceProvider:InvoiceProvider, private commonProvider:CommonCodeProvider, 
+    private printProvider:PrintProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get("adminOrder");
     this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
@@ -50,8 +52,10 @@ export class ModalEmittedInvoicePage extends ModalPage {
   async nullInvoice(payment: AdminPayment) {
     try{
       await this.loadingProvider.present("Anulando factura...");
-      await this.invoiceProvider.nullInvoice(payment);
+      let response = await this.invoiceProvider.nullInvoice(payment);
+      payment.note = response;
       await this.adminPaymentProvider.nullInvoice(payment, this.adminTableOrder.id);
+      this.printProvider.startJspmWSAndPrintInvoice(response.UrlPdf);
     }catch(err){
       console.log(err);
       this.commonProvider.showErrorMsg("No se pudo anular la factura, motivo:"+ err?err.msg?err.msg:err:"");

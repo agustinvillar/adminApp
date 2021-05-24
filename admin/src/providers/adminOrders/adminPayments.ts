@@ -151,9 +151,6 @@ export class AdminPaymentsProvider {
     });
   }
 
-
-
-
   nullInvoice(payment: AdminPayment, adminOrderId) {
     let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
     payment.status = AdminPaymentStatus.INVOICE_NULLED;
@@ -164,6 +161,7 @@ export class AdminPaymentsProvider {
         adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
         let foundPayment = adminOrder.payments.find(p => { return p.id == payment.id });
         if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
+        if (payment.note) foundPayment.note = payment.note;
         this.commonProvider.calculateAdminOrderTotal(adminOrder);
         return t.update(orderRef.ref, {
           payments: adminOrder.payments,
@@ -178,6 +176,7 @@ export class AdminPaymentsProvider {
       }).then(() => {
         return t.update(paymentRef, {
           status: payment.status,
+          note:payment.note?payment.note:null,
         });
       });
     });
