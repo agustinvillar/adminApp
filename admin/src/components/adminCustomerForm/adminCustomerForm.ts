@@ -43,7 +43,6 @@ export class AdminCustomerFormComponent {
       rut: new FormControl(
         this.rut,
         Validators.compose([
-          Validators.minLength(this.RUT_LENGTH),
           Validators.maxLength(this.RUT_LENGTH),
           Validators.pattern('^[0-9]*$')
         ])
