@@ -714,6 +714,7 @@ export class CommonCodeProvider {
         }
       }
     }
+   
     discount = this.roundNumberTwoDecimals(discount);
     adminOrder.totalCutlery = this.roundNumberTwoDecimals(cutleryTotal);
     adminOrder.totalArtisticCutlery = this.roundNumberTwoDecimals(artisticTotal);
@@ -772,11 +773,13 @@ export class CommonCodeProvider {
               }
               if (optionsSame) {
                 it1.quantity += it2.quantity;
+                it1.total = it1.subTotal * it1.quantity;
                 items2.splice(j, 1);
               }
             }
           } else if (!it2.otions || !it2.options.length) {
             it1.quantity += it2.quantity;
+            it1.total = it1.subTotal * it1.quantity;
             items2.splice(j, 1);
           }
         }

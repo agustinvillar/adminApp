@@ -165,7 +165,7 @@ export class PrintProvider {
             await cpj.sendToClient();
             this.isPrinting = false;
         } catch (error) {
-            this.printError(error);
+            this.printErrorNoRetry(error);
         }
     }
 
@@ -262,6 +262,11 @@ export class PrintProvider {
         console.log('Print error: ', error);
         this.showErrorMsg();
         this.retryWithDelay();
+    }
+
+    printErrorNoRetry(error) {
+        console.log('Print error: ', error);
+        this.showErrorMsg();
     }
 
     retryWithDelay() {
