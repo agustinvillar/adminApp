@@ -47,7 +47,7 @@ export class ReportsPage {
   dataSourceConsumptions: MatTableDataSource<Order>
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
-  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
+  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'Movements'];
   consumptionType: string;
   orderStatusFilter: string;
   totalConsumptions: number;
@@ -161,23 +161,19 @@ export class ReportsPage {
         }
       }
     });
-    for (let i = 0; i < this.waitersTables.length; i++) {
-      const table = this.waitersTables[i];
-      table.tipPercentage = 0;
-      if (table.tip != 0 && table.forTipTotal != 0) table.tipPercentage = ((100 * table.tip) / (table.forTipTotal)).toFixed(2);
-    }
   }
 
   private async filterByPeriod() {
     let data = null;
     let startDay = moment(moment.now()).format('YYYY-MM-DD' + ' 00:00');
     let startMonth = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
+    let startQuin = moment(moment.now()).subtract(15, 'days').format('YYYY-MM-DD');
     let end = moment(startDay).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
     if (this.typeReportFilter == 0)
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startDay, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startDay, end) : null);
     else if (this.typeReportFilter == 1)
-      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startMonth, end) :
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startQuin, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startMonth, end) : null);
     else
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements() :
@@ -213,7 +209,7 @@ export class ReportsPage {
     tables.forEach(table => {
       let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
       if (!instance) {
-        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
+        this.waitersTables.push({ 'numberToShow': table.tableNumberToShow, 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
       } else {
         this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
         instance.occurrences++;
@@ -227,7 +223,7 @@ export class ReportsPage {
   async getWaiters() {
     this.waitersTables = [];
     if (this.reportType == "personal" && this.waiterReportType == 0) {
-      let waiters = await this.userProvider.getWaitersOnce(this.store.id);
+      let waiters: any = await this.userProvider.getWaitersOnce(this.store.id);
       if (!waiters || waiters.length <= 0) {
         swal({
           title: 'Error',
@@ -441,12 +437,7 @@ export class ReportsPage {
       {
         title: "Aperturas de mesa",
         dataKey: "occurrences"
-      },
-      {
-        title: "Porcentaje de propina",
-        dataKey: "tipPercentage"
-      },
-
+      }
     ];
     for (let i = 0; i < this.waitersTables.length; i++) {
       const element = this.waitersTables[i];
@@ -454,8 +445,7 @@ export class ReportsPage {
       rows.push({
         "waiter": element.waiter,
         "tip": "$" + tip,
-        "occurrences": element.occurrences,
-        "tipPercentage": element.tipPercentage
+        "occurrences": element.occurrences
       });
     }
     return columns;
@@ -599,8 +589,7 @@ export class ReportsPage {
         properties.push(
           { field: 'waiter', displayName: 'Mozo' },
           { field: 'tip', displayName: 'Propina' },
-          { field: 'occurrences', displayName: 'Aperturas de mesa' },
-          { field: 'tipPercentage', displayName: 'Porcentaje de propina' }
+          { field: 'occurrences', displayName: 'Aperturas de mesa' }
         );
       }
       else if (documentName == 'Consumos.pdf') {
@@ -650,12 +639,12 @@ export class ReportsPage {
     });
   }
 
-  async showTableMovements(tableNumber) {
+  async showTableMovements(tableNumber, tableNumberToShow) {
     this.loadingProvider.present("Cargando movimientos");
     let tables = null;
     tables = await this.filterByDates(this.reportType);
-    tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
-    this.showTableDetail(tables, tableNumber);
+    tables = tables.filter(t => t.tableNumberId == tableNumber);
+    this.showTableDetail(tables, tableNumberToShow);
     this.loadingProvider.dismiss();
   }
 
