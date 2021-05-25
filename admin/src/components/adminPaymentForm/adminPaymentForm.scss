@@ -10,54 +10,29 @@ adminInvoiceForm {
     font-size: 1.3rem !important;
   }
 
-  ion-select {
-    min-width: 50px!important;
-    max-width: 100%!important;
-  }
-  form {
+  ion-grid {
+    overflow: scroll;
 
-    .form-body {
+    ion-row {
+      width: 100%;
 
-      ion-row {
-        width: 100%;
-        ion-col {
-          .col-left {
-            margin-left: 1%;
-            max-width: 20% !important;
-          }
-          .col-right {
-            margin-left: 5%;
-            min-width: 75% !important;
-            border-bottom: 1px orangered solid;
-          }
-          margin-bottom: 2px;
+      ion-col {
+        .col-left {
+          margin-left: 1%;
+          max-width: 20% !important;
         }
-      }
 
-      .payment-button {
-        flex: 1;
-        height: 6rem;
-        padding-top: 2%;
-        padding-left: 3%;
-        padding-right: 3%;
-        text-align: center;
-        min-width: 100%;
-
-        button {
-          min-width: 100%;
+        .col-right {
+          margin-left: 5%;
+          min-width: 75% !important;
+          border-bottom: 1px orangered solid;
         }
+
+        margin-bottom: 2px;
       }
     }
   }
-  
 
-  .footer {
-    width: 100%;
-    position: fixed;
-    bottom: 0px;
-    left: 0px;
-    display: block;
-    overflow: hidden;
-  }
+
 
 }

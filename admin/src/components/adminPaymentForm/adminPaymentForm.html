@@ -26,47 +26,33 @@
   </ion-row>
 </ion-item>
 
-<form [formGroup]="adminForm">
-  <ion-grid class="form-body">
-    <ion-row>
-      <ion-col>
 
-        <ion-row *ngIf="isAdminTable">
-          <ion-col class="col-left">
-            <ion-label>Propina: </ion-label>
-          </ion-col>
-          <ion-col class="col-right">
-            <ion-input type="number" formControlName="tip" placeholder="ingrese propina..."></ion-input>
-          </ion-col>
-        </ion-row>
-      </ion-col>
+<ion-grid>
+  <ion-row *ngIf="isAdminTable">
+    <ion-col class="col-left">
+      <ion-label>Propina: </ion-label>
+    </ion-col>
+    <ion-col class="col-right">
+      <ion-input type="number" [(ngModel)]="tip" placeholder="ingrese propina..."></ion-input>
+    </ion-col>
+  </ion-row>
+  <ion-row radio-group [(ngModel)]="payMethod">
+    <ion-col *ngFor="let method of store.payMethods" class="col-left">
+      <ion-item no-lines>
+        <ion-label>
+          <span *ngIf="method.cash"> Efectivo </span>
+          <span *ngIf="!method.cash">
+            {{method.acquirer}}<span *ngIf="method.cardName"> - {{method.cardName}}</span> - {{method.method}}
+          </span>
+        </ion-label>
+        <ion-radio [value]="method" item-right></ion-radio>
+      </ion-item>
+    </ion-col>
+  </ion-row>
+</ion-grid>
 
-      <ion-col>
-        <ion-row>
-          <ion-col class="col-left">
-            <ion-label>Cuenta: </ion-label>
-          </ion-col>
-          <ion-col class="col-right">
-            <ion-select *ngIf="store" okText="Ok" cancelText="Salir" formControlName="payMethod"
-              [placeholder]="payMethod ? payMethod : 'Elija un método ...'">
-              <ion-option *ngFor="let card of store.payMethods" [value]="{cash:card.cash, acquirer:card.acquirer,
-                method:card.method, cardName:card.cardName?card.cardName:null}">
-                <span *ngIf="card.cash"> Efectivo </span>
-                <div *ngIf="!card.cash">
-                  {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}
-                </div>
-              </ion-option>
-            </ion-select>
-          </ion-col>
-        </ion-row>
-      </ion-col>
-
-    </ion-row>
-  </ion-grid>
-  <div class="footer">
-    <button ion-button block color="primary" (click)="pay()" ion-button>
-      Confirmar Pago
-    </button>
-  </div>
-
-</form>
+<ion-footer>
+  <button ion-button block color="primary" (click)="pay()" ion-button>
+    Confirmar Pago
+  </button>
+</ion-footer>

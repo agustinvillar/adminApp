@@ -19,12 +19,11 @@ export class AdminPaymentFormComponent {
   @Input() adminOrder: AdminOrder;
   @Input() payment: AdminPayment;
   @Output() paymentConfirmed = new EventEmitter<any>();
-  isAdminTable:boolean;
-  adminForm: FormGroup;
+  isAdminTable: boolean;
   formDisabled: boolean = false;
   store: Store;
   tip: number = 0;
-  payMethod: string;
+  payMethod: any;
   total: number;
 
 
@@ -37,16 +36,12 @@ export class AdminPaymentFormComponent {
   ) {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName: null }];
-    this.adminForm = formBuilder.group({
-      tip: new FormControl(this.tip, Validators.compose([Validators.required, Validators.pattern('^[0-9]+$')])),
-      payMethod: new FormControl(this.payMethod, Validators.compose([Validators.required])),
-    });
   }
 
 
   ngOnInit() {
     setTimeout(() => {
-      if(this.adminOrder){
+      if (this.adminOrder) {
         this.isAdminTable = this.adminOrder.type == Enums.AdminOrderType.TABLE;
       }
     }, 500);
@@ -54,20 +49,18 @@ export class AdminPaymentFormComponent {
 
   async pay() {
     try {
-      let controls = this.adminForm.controls;
       this.loadingProvider.present("creando pago...");
-      if (this.adminForm.valid) {
-        this.payment.tip = Number(controls.tip.value);
-        this.payment.payMethod = controls.payMethod.value;
-        await this.adminPaymentsProvider.transactionSetPaidStatus(this.payment, this.adminOrder).catch(err => {
-          throw 'No se pudo crear el pago';
-        });
-        this.loadingProvider.dismiss();
-        this.paymentConfirmed.emit();
-      } else {
-        if (!controls.tip.valid) throw 'Ingrese propina';
-        if (!controls.payMethod.valid) throw 'Seleccione un método de pago';
+      if(!this.payMethod) throw 'Seleccione un método de pago';
+      if(this.tip){
+        this.payment.tip = Number(this.tip);
+        this.commonProvider.validateNaturalNumber(this.tip);
       }
+      this.payment.payMethod = this.payMethod;
+      await this.adminPaymentsProvider.transactionSetPaidStatus(this.payment, this.adminOrder).catch(err => {
+        throw 'No se pudo crear el pago';
+      });
+      this.loadingProvider.dismiss();
+      this.paymentConfirmed.emit();
     } catch (err) {
       this.commonProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();
