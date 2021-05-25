@@ -23,10 +23,7 @@
                             <ion-label color="primary" stacked>Descripción</ion-label>
                             <ion-input placeholder="Descripción" formControlName="Descripcion" type="text">
                             </ion-input>
-                            <div *ngIf="submitted && f.Descripcion.errors" type="alert" class="invalid-feedback">
-                                <div *ngIf="f.Descripcion.errors?.required">
-                                    Descripción es requerido</div>
-                            </div>
+
                         </ion-item>
                         <button style="align-content: center;" ion-button style="margin: 5px">
                             <i class="fa fa-save"></i>

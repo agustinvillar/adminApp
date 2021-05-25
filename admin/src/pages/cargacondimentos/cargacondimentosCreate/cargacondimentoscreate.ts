@@ -64,23 +64,17 @@ export class CargaCondimentoscreatePage {
     }
 
     onSubmit() {
-        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+        if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
-            this.descripcionvalidator = true;
         }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
-        } if (this.mForma.value.Descripcion === "") {
-            this.descripcionvalidator = true;
-            return;
-
         } if (this.customExtrasTA.length === 0) {
             this.presentToastAgregarDetalle();
             return;
         }
         else {
-            this.descripcionvalidator = false;
             this.nombrevalidator = false;
             this.validaterdatallecarga = false;
             this.customExtrasTA.forEach(p => {

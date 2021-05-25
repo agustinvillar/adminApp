@@ -90,23 +90,17 @@ export class CargaCondimentosviewPage {
     }
 
     onSubmit() {
-        if (this.mForma.value.Nombre === "" && this.mForma.value.Descripcion === "") {
+        if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
-            this.descripcionvalidator = true;
         }
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
-        } if (this.mForma.value.Descripcion === "") {
-            this.descripcionvalidator = true;
-            return;
-
         } if (this.DatosDetalleCarga.length === 0) {
             this.presentToastAgregarDetalle();
             return;
         }
         else {
-            this.descripcionvalidator = false;
             this.nombrevalidator = false;
             this.validaterdatallecarga = false;
             this.DatosDetalleCarga.forEach(p => {
@@ -244,7 +238,7 @@ export class CargaCondimentosviewPage {
     Eliminar(DetalleCargaCondimentoId: string) {
         Swal({
             title: 'Eliminar',
-            html: '¿Está seguro de que desea eliminar la carga condimento?' +
+            html: '¿Está seguro de que desea eliminar la compra de condimentos?' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
                 '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
             showConfirmButton: false
@@ -268,7 +262,7 @@ export class CargaCondimentosviewPage {
 
     presentToastDelete() {
         let toast = this.toastr.create({
-            message: 'Detalle Carga Eliminado Exitosamente',
+            message: 'Detalle de compra Eliminado Exitosamente',
             duration: 3000,
             position: 'top'
         });

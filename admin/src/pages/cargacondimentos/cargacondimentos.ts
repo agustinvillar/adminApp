@@ -61,7 +61,7 @@ export class CargaCondimentosPage {
   Eliminar(CargaCondimentoId: string) {
     Swal({
       title: 'Eliminar',
-      html: '¿Está seguro de que desea eliminar la carga condimento?' +
+      html: '¿Está seguro de que desea eliminar la compra de condimentos?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showConfirmButton: false
@@ -88,7 +88,7 @@ export class CargaCondimentosPage {
   Confirmar(CargaCondimentoId: string) {
     Swal({
       title: 'Confirmar',
-      html: '¿Está seguro de que desea confirmar la carga?' +
+      html: '¿Está seguro de que desea confirmar la compra?' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
       showConfirmButton: false
