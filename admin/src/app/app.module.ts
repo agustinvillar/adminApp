@@ -154,6 +154,7 @@ import { GiftsPage } from '../pages/gifts/gifts';
 import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
+import { UserAddressComponent } from '../components/userData/userAddress';
 
 
 // export const firebaseConfig = {
@@ -248,6 +249,7 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
@@ -369,6 +371,7 @@ export const firebaseConfig = {
     FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,

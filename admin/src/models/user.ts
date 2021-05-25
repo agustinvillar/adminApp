@@ -19,6 +19,17 @@ export class User {
   marketName?: string;
   waiterShiftsDays?:Array<WaiterDayOfWeek>;
 
-  constructor() {
-  }
+  constructor() {}
+}
+export class UserAddress {
+  id: string;
+  street: string;
+  number: string;
+  apartment?: string;
+  streetCorner: string;
+  city: string;
+  neighborhood: string;
+  comments?: string;
+
+  constructor() {}
 }

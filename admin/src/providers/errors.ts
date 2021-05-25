@@ -8,7 +8,7 @@ export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contá
 export const INVALID_NAME = 'Nombre no es válido';
 export const INVALID_DESCRIPTION = 'Descripción no es válida';
 export const INVALID_PRICE = 'Precio es incorrecto';
-export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
+export const INVALID_TA_PRICE = 'Precio de pedido es incorrecto';
 export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
 export const INVALID_SOFTID = 'Ingrese un identificador de software';
@@ -45,7 +45,7 @@ export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la m
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
 export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada.';
-export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
+export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Pedidos del día si desea cancelarlos. ';
 
 export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
 export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. ¿Seguro que desea borrarlo?'

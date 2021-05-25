@@ -61,7 +61,7 @@ export class OrderProvider {
         if (!ta[0].alertShowed) {
           swal({
             type: 'info',
-            title: 'Nuevo Take Away recibido!'
+            title: 'Nuevo Pedido recibido!'
           })
           this.updateShowedAlert(ta[0]);
         }
@@ -88,7 +88,7 @@ export class OrderProvider {
   }
   subscribeToTakeAwayOrders() {
     this.takeAwayOrderSubscription = this.getTakeAwaydOrders().subscribe(orders => {
-      this.takeAwayOrders = orders;
+      this.takeAwayOrders = orders.filter(order => this.isTaOrDelivery(order));
       this.takeAwayOrdersSubject.next(this.takeAwayOrders);
     });
   }
@@ -152,7 +152,7 @@ export class OrderProvider {
   getTakeAwaydOrders() {
     let currentDateMinusFour = this.generalProvider.getCalculatedTime().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
@@ -338,7 +338,7 @@ export class OrderProvider {
         title = "orden en preparación!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
-        title = "Take Away listo para retirar!"
+        title = "Pedido listo para recibir o retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
         if (paymentFailed) {
@@ -546,5 +546,9 @@ export class OrderProvider {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
       this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
+  }
+
+  isTaOrDelivery(order: Order) {
+    return [Enums.orderType.TakeAway, Enums.orderType.Delivery].indexOf(order.orderType) !== -1;
   }
 }

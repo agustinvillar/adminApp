@@ -107,7 +107,15 @@ export class Store {
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
+  adminModules?: Array<AdminModule>;
   automaticTableAssignment?:boolean;
 
   constructor() {}
 }
+
+export class AdminModule {
+  id: string;
+  name: string;
+
+  constructor() {}
+} 
