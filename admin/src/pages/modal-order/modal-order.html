@@ -1,7 +1,12 @@
 <ion-header>
   <ion-navbar color="{{ order.status }}">
     <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
-    <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
+    <ion-title *ngIf="!closed">
+      #{{ order.orderNumber }} 
+      <span *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) !== -1">
+         - {{ order.orderType }}
+      </span>
+    </ion-title>
     <ion-buttons end>
       <button ion-button (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
@@ -57,11 +62,21 @@
       <span class="pull-left">Hora de reserva</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
-    <ion-item *ngIf="(order.orderType == 'TakeAway') && (!order.isBooking)">
+    <ion-item *ngIf="(order.orderType === orderTypes.TakeAway) && (!order.isBooking)">
       <span class="pull-left">Hora de retiro</span>
       <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
     </ion-item>
-    <ion-item *ngIf="order.orderType !='TakeAway'">
+    <ion-item *ngIf="(order.orderType === orderTypes.Delivery)">
+      <span class="pull-left">Hora de entrega</span>
+      <span ion-text class="pull-right" color="secondary">{{ order.deliveryHour }}</span>
+    </ion-item>
+    <ion-item *ngIf="(order.orderType === orderTypes.Delivery)">
+      <span class="pull-left">Dirección</span>
+      <span ion-text class="pull-right">
+        <userAddress [address]="order.address"></userAddress>
+      </span>
+    </ion-item>
+    <ion-item *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) === -1">
       <h6>Servir a {{this.userUsername}} en mesa</h6>
       <p *ngIf="!order.isBooking"> {{ order.address }} </p>
       <p *ngIf="order.isBooking"> Reserva </p>
@@ -72,19 +87,19 @@
     </ion-item>
     <ion-item text-center class="order-buttons">
       <button class="status-btn"
-        *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')"
+        *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) !== -1 && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado')"
         ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
       <br>
       <button class="status-btn"
-        *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente')"
+        *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) !== -1 && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente')"
         ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
       <br>
       <button class="status-btn"
-        *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado')" ion-button
+        *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) === -1 && (order.status != 'servido' && order.status != 'cancelado')" ion-button
         color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
       <br>
       <button class="status-btn"
-        *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado')"
+        *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType === orderTypes.Reserva) && order.status != 'cancelado')"
         ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
         <button *ngIf="!user.isSuperUser" class="status-btn reprint-button"
         ion-button color="primary" (click)="reprintOrder(order)">reimprimir orden</button>

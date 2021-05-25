@@ -37,6 +37,8 @@ const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 })
 export class OrderPage {
+  readonly orderTypes = Enums.orderType;
+
   tableOrders: Array<Order>;
   takeAwayOrders: Array<Order>;
   bookingOrders: Array<Order>;
@@ -130,13 +132,13 @@ export class OrderPage {
         let inc = await this.generalProvider.getServerIncremental();
         if (!this.autoAcceptOrders.find(oId => { return oId == taOrder.id })) {
           this.autoAcceptOrders.push(taOrder.id);
-          await this.paymentProvider.confirmPayment(taOrder.id).then(async res => {
+          await this.paymentProvider.confirmPayment(taOrder.id, taOrder.userId).then(async res => {
             await this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
             this.events.publish('statusFinished');
           }).catch(async err => {
             swal({
               title: msg.ERROR_CANT_PROCESS_PAYMENT,
-              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
               type: 'error'
             });
             await this.orderProvider.updateStatusCancel(taOrder, Enums.orderStatus.Cancelado, inc, taOrder.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
@@ -188,15 +190,25 @@ export class OrderPage {
         }
       })
     }
+
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
+      for (let i = 0; i < this.takeAwayOrders.length; i++) {
+        const taOrder = this.takeAwayOrders[i];
+        if (taOrder.status == Enums.orderStatus.Pendiente) {
+          taOrder.status = Enums.orderStatus.Aceptado;
+          this.generalProvider.getServerIncremental().then(async (inc) => {
+            this.orderProvider.updateStatus(taOrder, Enums.orderStatus.Aceptado, inc, taOrder.userId, true);
+          });
+        }
+      }        
       if (!this.statusUpdateInProgress) {
         this.generateSortedOrderListsTakeAway();
-        this.addTimerToTa().then(res => {
-          this.segmentChanged();
-        });
+        this.addTimerToTa().then(() => this.segmentChanged());
+        this.store.autoTakeAway ? this.segmentChanged() : this.addTimerToTa().then(() => this.segmentChanged());
       }
     });
+
     this.bookingSubscription = this.orderProvider.bookingOrdersSubject.subscribe(res => {
       this.bookingOrders = res;
       if (!this.statusUpdateInProgress) {
@@ -204,6 +216,7 @@ export class OrderPage {
         this.segmentChanged();
       }
     });
+
     this.tableSubscription = this.orderProvider.tableOrdersSubject.subscribe(res => {
       this.tableOrders = res;
       this.tableOrders = this.tableOrders.filter(o => {
@@ -397,15 +410,15 @@ export class OrderPage {
               let now = moment(time, 'YYYY-MM-DD HH:mm');
               let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm')
               if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                this.paymentProvider.confirmPayment(value.item.id).then(paymentId => {
+                this.paymentProvider.confirmPayment(value.item.id, userId).then(paymentId => {
                   this.orderProvider.updateStatus(value.item, Enums.orderStatus.Pronto, inc, userId, true).then(res => {
                     this.finishSucces(loader);
                     this.events.publish('statusFinished')
                   })
-                }).catch(() => {
+                }).catch((err) => {
                   swal({
                     title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                    html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
                     type: 'error'
                   });
                   this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
@@ -429,15 +442,15 @@ export class OrderPage {
           }
           if (value.target.id == "Acept") {
             this.statusInProgress();
-            this.paymentProvider.confirmPayment(value.item.id).then(token => {
+            this.paymentProvider.confirmPayment(value.item.id, userId).then(token => {
               this.orderProvider.updateStatus(value.item, Enums.orderStatus.Aceptado, inc, userId, true).then(res => {
                 this.finishSucces(loader);
                 this.events.publish('statusFinished')
               });
-            }).catch(() => {
+            }).catch((err) => {
               swal({
                 title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
                 type: 'error'
               });
               this.orderProvider.updateStatusCancel(value.item, Enums.orderStatus.Cancelado, inc, userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
@@ -671,20 +684,21 @@ export class OrderPage {
 
     }
   }
+
   generateSortedOrderListsTakeAway() {
     if (this.takeAwayOrders && this.takeAwayOrders.length > 0) {
       this.orderTAListPend = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Pendiente && order.orderType == Enums.orderType.TakeAway);
+        return (order.status == Enums.orderStatus.Pendiente && this.orderProvider.isTaOrDelivery(order));
       });
       this.orderByTakeAwayHour(this.orderTAListPend);
 
       this.orderTAListAcept = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Aceptado && order.orderType == Enums.orderType.TakeAway);
+        return (order.status == Enums.orderStatus.Aceptado && this.orderProvider.isTaOrDelivery(order));
       })
       this.orderByTakeAwayHour(this.orderTAListAcept);
       let now = this.generalProvider.getCalculatedTime();
       let auxList = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Pronto && order.orderType == Enums.orderType.TakeAway && now.diff(moment(order.orderDate), 'minutes') < 30);
+        return (order.status == Enums.orderStatus.Pronto && this.orderProvider.isTaOrDelivery(order) && now.diff(moment(order.orderDate), 'minutes') < 30);
       });
 
       auxList.sort((function (a, b) {
@@ -695,7 +709,7 @@ export class OrderPage {
       }));
       this.orderTAListPron = auxList;
       this.orderTAListCanc = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Cancelado && order.orderType == Enums.orderType.TakeAway);
+        return (order.status == Enums.orderStatus.Cancelado && this.orderProvider.isTaOrDelivery(order));
       });
       this.orderByTakeAwayHour(this.orderTAListCanc);
     } else {
@@ -705,7 +719,6 @@ export class OrderPage {
       this.orderTAListCanc = [];
     }
   }
-
 
   filterOrdersByWaiter() {
     let ordersWithWaiter = [];

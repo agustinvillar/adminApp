@@ -18,6 +18,7 @@ import moment from 'moment';
 import { Reprint } from '../../models/reprint';
 import { ErrorLog } from '../../models/errorlog';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 declare var JSPM: any;
 
@@ -43,7 +44,8 @@ export class PrintProvider {
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
-        public itemProvider: ItemProvider, private http: HttpClient
+        public itemProvider: ItemProvider, private http: HttpClient,
+        public commonProvider: CommonCodeProvider
     ) { }
 
     init() {
@@ -303,6 +305,59 @@ export class PrintProvider {
 
     updateTicket(ticket) {
         return this.afs.doc('print/' + ticket.id).update(ticket);
+    }
+
+    printTest() {
+
+        console.log(':::: jspmWSStart()')
+        this.isPrinting = true;
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
+            console.log(':::: JSPM Already Open')
+            return this.printPdf();
+        }
+
+        JSPM.JSPrintManager.license_url = this.LICENSE_URL;
+        JSPM.JSPrintManager.auto_reconnect = true;
+        console.log(':::: JSPM')
+        JSPM.JSPrintManager.start();
+        console.log(':::: JSPM start')
+
+        JSPM.JSPrintManager.WS.onStatusChanged = () => {
+            try {
+                console.log(':::: onStatusChanged')
+                if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
+                    throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
+                else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
+                    throw ('JSPM has blocked this website!');
+                else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
+                    throw ('JSPM error');
+                else {
+                    console.log(':::: JSPM.WSStatus.Open')
+                    this.printPdf();
+                }
+            } catch (error) {
+                this.printError(error);
+            }
+        }
+    }
+
+    printPdf() {
+        try {
+            var cpj = new JSPM.ClientPrintJob();
+            //Set Printer type (Refer to the help, there many of them!)
+            cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
+            //Set content to print... in this sample, a pdf file
+            var myPdfFile = new JSPM.PrintFilePDF('https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1', JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            //add file to print job
+            cpj.files.push(myPdfFile);
+
+            //Send print job to printer!
+            cpj.sendToClient();
+        } catch (err) {
+            console.log('Print error: ', err);
+            this.commonProvider.showErrorMsg(err);
+        }
+
     }
 }
 

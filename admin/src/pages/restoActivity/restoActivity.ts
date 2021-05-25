@@ -41,6 +41,7 @@ import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '..
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { PrintProvider } from '../../providers/print/print';
 
 
 @Component({
@@ -112,6 +113,7 @@ export class RestoActivityPage {
     public logProvider: LogProvider, public orderProvider: OrderProvider,
     public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
     public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider: AdminPaymentsProvider,
+    private printProvider:PrintProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -635,6 +637,7 @@ export class RestoActivityPage {
       }
     }
   }
+  
 
   async manualOpen() {
     let order = this.adminOrdersProvider.createNewTableOrder(this.selectedTable, this.user,
@@ -929,6 +932,10 @@ export class RestoActivityPage {
       this.priceAverage = Number((this.priceAverage / this.store.storeFeedbacks.length).toFixed(2));
       this.hygieneAverage = Number((this.hygieneAverage / this.store.storeFeedbacks.length).toFixed(2));
     }
+  }
+
+  printTest(){
+    this.printProvider.printTest();
   }
 
   showReviews() {

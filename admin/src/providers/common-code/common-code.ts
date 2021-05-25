@@ -832,6 +832,19 @@ export class CommonCodeProvider {
     })
   }
 
+  equalObjects(object1: Object, object2: Object): boolean {
+    return Object.keys(object1).every((key) => object1[key] === object2[key]) && 
+      Object.keys(object2).every((key) => object1[key] === object2[key]);
+  }
+
+  equalArrayObjects(array1: Object[], array2: Object[]): boolean {
+    if (array1.length !== array2.length) return false;
+    for (let index = 0; index < array1.length; index++) {      
+      if (!this.equalObjects(array1[index], array2[index])) return false;
+    }
+    return true;
+  }
+  
   generateTimeArray(start, end, book) {
     let arrayToReturn = [];
     if (book) {

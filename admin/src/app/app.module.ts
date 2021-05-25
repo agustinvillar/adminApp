@@ -180,6 +180,7 @@ import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-
 import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
 import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payment/modal-admin-confirm-payment';
 import { ModalSearchAdminClientPage } from '../pages/modal-search-admin-client/modal-search-admin-client';
+import { UserAddressComponent } from '../components/userData/userAddress';
 
 
 // export const firebaseConfig = {
@@ -295,6 +296,7 @@ export const firebaseConfig = {
     ModalDiscountsPage,
     ModalManualDetailsPage,
     ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
@@ -439,6 +441,7 @@ export const firebaseConfig = {
     ModalDiscountsPage,
     ModalManualDetailsPage,
     ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
