@@ -34,6 +34,7 @@ export const OPTIONS_MIN_QTY_OVER_ZERO = 'El mínimo debe ser mayor a cero.';
 export const OPTIONS_MAX_QTY_OVER_ZERO = 'El máximo debe ser mayor a cero.';
 export const OPTIONS_NEED_MIN = 'Ingrese un mínimo.';
 export const OPTIONS_NEED_OPTION_CONFIGURATION = 'Debe elegir una configuración para la lista de extras.';
+export const WARNING_DELETE_OPTIONAL = '¿Seguro que desea eliminar?'
 
 export const PAY_WITH_CASH_CONTACT_SUPPORT = 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico';
 export const PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS = 'El pago ya fue concretado por otro usuario.';
@@ -63,7 +64,7 @@ export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las res
 export const INVALID_CVV = "Token no válido o expirado.";
 
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
-export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada.'
+export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada. Motivo: '
 export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
 export const ERROR_CANT_SERVE_BOOKING_UNTIL = 'No puede servir la orden de una reserva hasta ';
 export const ERROR_CANT_SERVE_BOOKING_UNTIL2 = ' minutos antes de la misma'
