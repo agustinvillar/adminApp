@@ -36,7 +36,7 @@
           FACTURAR
         </button>
       </ion-col>
-      <ion-col *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.PRINTED && adminTableOrder.payments && adminTableOrder.payments.length==1" block>
+      <ion-col *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.BILLED && adminTableOrder.payments && adminTableOrder.payments.length==1" block>
         <button (click)="payTable()" class="action-buttons">
           PAGAR
         </button>

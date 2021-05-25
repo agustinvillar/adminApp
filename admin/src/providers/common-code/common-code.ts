@@ -922,7 +922,7 @@ export class CommonCodeProvider {
         }
         if (allPaid) return Enums.AdminOrderStatus.PAYED;
         else if (allNulled) return Enums.AdminOrderStatus.OPEN;
-        else return Enums.AdminOrderStatus.PRINTED;
+        else return Enums.AdminOrderStatus.BILLED;
       } else {
         return Enums.AdminOrderStatus.EMPTY;
       }

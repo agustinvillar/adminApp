@@ -144,7 +144,7 @@ export enum DiscountType{
 export enum AdminOrderStatus{
   EMPTY = 'Sin Consumo',
   OPEN = 'Abierto',
-  PRINTED = 'Impreso', 
+  BILLED = 'Impreso', 
   PAYED = 'Pago',
   CLOSED = 'Cerrado'
 }

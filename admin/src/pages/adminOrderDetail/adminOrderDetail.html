@@ -1,5 +1,5 @@
 <ion-header>
-  <ion-navbar color="white">    
+  <ion-navbar color="white">
     <ion-buttons left>
       <button *ngIf="order.status == status.OPEN" (click)="edit()" color="white" ion-button icon-only>
         <ion-icon name="md-create" color="dark"></ion-icon>
@@ -8,7 +8,7 @@
         <ion-icon name="md-trash" color="dark"></ion-icon>
       </button>
     </ion-buttons>
-    
+
     <ion-title text-center>{{ order.type }} - #{{ order.orderNumber }}</ion-title>
 
     <ion-buttons end>
@@ -58,7 +58,7 @@
       <span>${{ order.total }}</span>
     </ion-col>
   </ion-row>
-  <ion-row *ngIf="order.payment && order.payment.payMethod">    
+  <ion-row *ngIf="order.payment && order.payment.payMethod">
     <ion-col>
       <b>Método: </b>
       <span *ngIf="order.payment.payMethod.cash">Efectivo</span>
@@ -79,7 +79,7 @@
   <div *ngFor="let item of order.items">
     <ion-row>
       <ion-col padding-left>
-        <b>&bull;</b> {{ item.name }} 
+        <b>&bull;</b> {{ item.name }}
         <b *ngIf="item.quantity > 1" class="text-sm"> (x{{item.quantity}})</b>
       </ion-col>
       <ion-col>
@@ -94,7 +94,7 @@
   <div *ngIf="order.payment && order.payment.tip">
     <ion-row color="cancelado">
       <ion-col padding-left>Propina</ion-col>
-      <ion-col>${{ order.payment.tip }}</ion-col>      
+      <ion-col>${{ order.payment.tip }}</ion-col>
     </ion-row>
   </div>
 
@@ -115,8 +115,8 @@
 </ion-content>
 
 <ion-footer padding>
-  <button ion-button block color="print">Reimprimir</button>
-  <button ion-button block color="billing">Factura</button>
-  <button *ngIf="order.status !== status.OPEN" (click)="reopen()" ion-button block color="pay">Reabrir</button>
-  <button *ngIf="order.status == status.OPEN" (click)="pay()" ion-button block color="pay">Pagar</button>
+  <button *ngIf="order.status == status.BILLED" (click)="reprint()" ion-button block color="print">Reimprimir</button>
+  <button *ngIf="order.status == status.OPEN" (click)="bill()" ion-button block color="billing">Factura</button>
+  <button *ngIf="order.status == status.CLOSED" (click)="reopen()" ion-button block color="pay">Reabrir</button>
+  <button *ngIf="order.status == status.BILLED" (click)="pay()" ion-button block color="pay">Pagar</button>
 </ion-footer>

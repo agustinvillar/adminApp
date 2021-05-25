@@ -54,7 +54,7 @@ export class ModalEmittedInvoicePage extends ModalPage {
       await this.loadingProvider.present("Anulando factura...");
       let response = await this.invoiceProvider.nullInvoice(payment);
       payment.note = response;
-      await this.adminPaymentProvider.nullInvoice(payment, this.adminTableOrder.id);
+      await this.adminPaymentProvider.nullTableInvoice(payment, this.adminTableOrder.id);
       this.printProvider.startJspmWSAndPrintInvoice(response.UrlPdf);
     }catch(err){
       console.log(err);

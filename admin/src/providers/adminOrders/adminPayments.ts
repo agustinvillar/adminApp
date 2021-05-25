@@ -55,7 +55,7 @@ export class AdminPaymentsProvider {
         paymentToSave.adminOrder = null;
         return t.update(orderRef.ref, {
           payment: paymentToSave,
-          status: AdminOrderStatus.PAYED,
+          status: AdminOrderStatus.BILLED,
         });
       }).then(() => {
         return t.set(paymentRef, payment);
@@ -99,7 +99,7 @@ export class AdminPaymentsProvider {
     return firebase.firestore().runTransaction(async t => {
       const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderData.id);
       let doc = await t.get(orderRef.ref);
-      let adminOrder = doc.data() as AdminTableOrder;
+      let adminOrder = doc.data() as AdminOrder;
       if (adminOrder.type == AdminOrderType.TABLE) {
         adminOrder.payments.forEach(p => {
           if (p.id == paymentData.id) {
@@ -116,7 +116,7 @@ export class AdminPaymentsProvider {
         adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
         await t.update(orderRef.ref, {
           payment: adminOrder.payment,
-          status: this.commonProvider.tableStatus(adminOrder)
+          status: AdminOrderStatus.PAYED,
         });
       }
       return t.update(paymentRef.ref, {
@@ -126,6 +126,7 @@ export class AdminPaymentsProvider {
       })
     });
   }
+
 
   transactionPaymentSetAllPaid(adminTableOrder: AdminTableOrder) {
     return firebase.firestore().runTransaction(async t => {
@@ -151,7 +152,29 @@ export class AdminPaymentsProvider {
     });
   }
 
-  nullInvoice(payment: AdminPayment, adminOrderId) {
+
+  nullOrderInvoice(payment: AdminPayment, adminOrderId) {
+    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
+    payment.status = AdminPaymentStatus.INVOICE_NULLED;
+    return firebase.firestore().runTransaction(t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
+      return t.get(orderRef.ref).then(doc => {
+        let adminOrder = doc.data() as AdminOrder;
+        this.commonProvider.calculateAdminOrderTotal(adminOrder);
+        return t.update(orderRef.ref, {
+          payment: payment,
+          status: AdminOrderStatus.OPEN,
+        });
+      }).then(() => {
+        return t.update(paymentRef, {
+          status: payment.status,
+          note: payment.note ? payment.note : null,
+        });
+      });
+    });
+  }
+
+  nullTableInvoice(payment: AdminPayment, adminOrderId) {
     let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
     payment.status = AdminPaymentStatus.INVOICE_NULLED;
     return firebase.firestore().runTransaction(t => {
@@ -176,7 +199,7 @@ export class AdminPaymentsProvider {
       }).then(() => {
         return t.update(paymentRef, {
           status: payment.status,
-          note:payment.note?payment.note:null,
+          note: payment.note ? payment.note : null,
         });
       });
     });

@@ -91,8 +91,8 @@ export class AdminInvoiceFormComponent {
           this.itemsLeftToPay = this.commonProvider.cloneArray(this.adminOrder.items);
           this.changePartialPayment();
         }
-        this.calculateTotals();
       }
+      this.calculateTotals();
     }, 500);
   }
 
@@ -125,7 +125,7 @@ export class AdminInvoiceFormComponent {
     this.calculateTotals();
   }
 
-  async pay() {
+  async bill() {
     try {
       let controls = this.adminForm.controls;
       if (this.adminForm.valid) {
@@ -133,7 +133,7 @@ export class AdminInvoiceFormComponent {
         if (this.adminOrderTable) {
           await this.tablePayment(controls);
         } else {
-          this.orderPayment(controls);
+          await this.orderPayment(controls);
         }
       } else {
         if (!controls.tip.valid) throw 'Ingrese propina';
@@ -177,11 +177,20 @@ export class AdminInvoiceFormComponent {
     }
   }
 
-  orderPayment(controls) {
-    let payment = this.createPayment(controls);
-    this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
-      this.payment.emit(res);
-    })
+  async orderPayment(controls) {
+    try{
+      let payment = this.createPayment(controls);
+      payment.invoice = await this.createInvoice(payment);
+      this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
+        this.printProvider.startJspmWSAndPrintInvoice(payment.invoice.UrlPdf);
+        this.payment.emit(res);
+        this.loadingProvider.dismiss();
+      })
+    } catch (err) {
+      console.log(err);
+      this.loadingProvider.dismiss();
+      this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
+    }
   }
 
   createPayment(controls) {
@@ -200,14 +209,15 @@ export class AdminInvoiceFormComponent {
       payment.totalDiscounts = this.discountTotal;
       payment.discounts = this.discounts;
       payment.items = this.itemsToPay;
-      payment.status = Enums.AdminPaymentStatus.INVOICE_ISSUED;
-      if (this.adminCustomer) payment.adminCustomer = this.adminCustomer;
     } else {
       if (this.adminOrder.discounts) {
         payment.discounts = this.adminOrder.discounts;
         payment.totalDiscounts = this.discountTotal;
       }
+      payment.items = this.adminOrder.items;
     }
+    payment.status = Enums.AdminPaymentStatus.INVOICE_ISSUED;
+    if (this.adminCustomer) payment.adminCustomer = this.adminCustomer;
     return payment;
   }
 

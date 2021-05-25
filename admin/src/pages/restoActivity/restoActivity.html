@@ -275,7 +275,7 @@
             Facturar mesa
           </button>
           <button
-            *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status ==  orderStatus.PRINTED && selectedTable.payments && selectedTable.payments.length==1"
+            *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status ==  orderStatus.BILLED && selectedTable.payments && selectedTable.payments.length==1"
             class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
             Pagar mesa
           </button>

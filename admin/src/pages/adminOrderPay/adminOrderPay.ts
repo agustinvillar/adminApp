@@ -11,6 +11,7 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AdminPayment } from '../../models/adminPayment';
 
 @Component({
   selector: 'page-adminOrderPay',
@@ -19,51 +20,28 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 export class AdminOrderPayPage {
   order: AdminOrder;
   store: Store;
-  discounts: {
-    name: string,
-    type: DiscountType,
-    number: number,
-  }[];
+  payment:AdminPayment;
 
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public viewCtrl: ViewController,
-    public events: Events, private adminOrdersProvider: AdminOrdersProvider,
-    private storeProvider: StoreProvider, private logProvider: LogProvider,
-    public loadingProvider: LoadingProvider, private commonProvider:CommonCodeProvider,
+    public events: Events, private storeProvider: StoreProvider, public loadingProvider: LoadingProvider,
   ) {
-    this.order = this.navParams.get('order');
-    this.discounts = [];
+  
   }
 
   ionViewDidLoad() {
     this.store = this.storeProvider.getCurrent();
   }
 
-  async setDiscounts(discounts) {
-    await this.loadingProvider.present('Guardando descuento...');
-    try {
-      this.order.discounts = discounts;
-      this.discounts = this.commonProvider.cloneArray(discounts);
-      await this.adminOrdersProvider.updateDiscounts(this.order);
-    } catch (e) {
-      this.errorSwal(e);
-      this.logProvider.logAdminError("AdminOrderPayPage", "setDiscounts D532", e);
-    }
-    this.loadingProvider.dismiss();
+
+  ionViewWillEnter() {
+    this.order = this.navParams.get('order');
+    this.payment =  this.order.payment;
   }
 
-  paymentConfirmation() {
-    Swal({ type: 'success', title: '¡Pago realizado!' });
-    this.viewCtrl.dismiss({ 'closeModal': true });
-  }
-
-  errorSwal(error: string) {
-    return Swal({
-      type: 'error',
-      title: 'Error',
-      text: error
-    });
+  paymentConfirmed(event) {
+    this.dismiss();
   }
 
   dismiss() {
