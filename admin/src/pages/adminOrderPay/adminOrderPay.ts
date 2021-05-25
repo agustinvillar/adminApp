@@ -41,7 +41,7 @@ export class AdminOrderPayPage {
   }
 
   paymentConfirmed(event) {
-    this.dismiss();
+    this.viewCtrl.dismiss({ 'closeModal': true });
   }
 
   dismiss() {
