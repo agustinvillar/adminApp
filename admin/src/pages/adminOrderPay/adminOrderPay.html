@@ -12,7 +12,5 @@
 
 
 <ion-content padding>  
-  <addDiscounts [discounts]="discounts" (setDiscounts)="setDiscounts($event)"></addDiscounts>
-  
   <adminPaymentForm *ngIf="order && payment" [adminOrder]="order" [payment]="payment"  (paymentConfirmed)="paymentConfirmed($event)"></adminPaymentForm>
 </ion-content>
