@@ -46,7 +46,7 @@ export class InvoiceProvider {
     }
 
     nullInvoice(payment: AdminPayment) {
-        console.log( payment.invoice.InvoiceId);
+        console.log(payment.invoice.InvoiceId);
         let data = {
             TicketId: payment.invoice.InvoiceId,
             Curreny: invoice.Currency.UYU,
@@ -73,6 +73,17 @@ export class InvoiceProvider {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             };
             const body = data;
+            return this.http.post<any>(url, body, options).toPromise();
+        });
+    }
+
+    validateRUT(rut) {
+        return this.generalProvider.getJsonWebToken().then(token => {
+            const url = API_URL + 'api/Store/Invoice/';
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            };
+            const body = { rut: rut }
             return this.http.post<any>(url, body, options).toPromise();
         });
     }

@@ -11,6 +11,7 @@ import { LogProvider } from '../../providers/log/log';
 import Swal from 'sweetalert2';
 import { ModalController } from 'ionic-angular';
 import { ModalSearchAdminClientPage } from '../../pages/modal-search-admin-client/modal-search-admin-client';
+import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 
 @Component({
   selector: 'adminCustomerForm',
@@ -26,7 +27,7 @@ export class AdminCustomerFormComponent {
   phone: string = '';
 
   alphaNumericRegEx: string;
-  readonly RUT_LENGTH = 15;
+  readonly RUT_LENGTH = 12;
   readonly PHONE_MIN = 1000000;
   readonly PHONE_MAX = 999999999;
 
@@ -36,13 +37,15 @@ export class AdminCustomerFormComponent {
   constructor(
     public formBuilder: FormBuilder, private adminCustomersProvider: AdminCustomersProvider,
     private commonCodeProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private logProvider: LogProvider, private modalCtrl: ModalController
+    private logProvider: LogProvider, private modalCtrl: ModalController,
+    private invoiceProvider: InvoiceProvider,
   ) {
     this.adminForm = formBuilder.group({
       name: new FormControl(this.name),
       rut: new FormControl(
         this.rut,
         Validators.compose([
+          Validators.minLength(this.RUT_LENGTH),
           Validators.maxLength(this.RUT_LENGTH),
           Validators.pattern('^[0-9]*$')
         ])
@@ -61,8 +64,16 @@ export class AdminCustomerFormComponent {
     }
   }
 
-  emit() {
-    this.setAdminCustomer.emit(this.adminCustomer);
+  async emit() {
+    try {
+      if (this.adminCustomer && this.adminCustomer.rut && this.adminCustomer.rut != "")
+        await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
+      this.setAdminCustomer.emit(this.adminCustomer);
+    } catch (err) {
+      console.log(err);
+      this.enableForm();
+      this.commonCodeProvider.showErrorMsg('El rut no es valido: ' + err.error && err.error.Message ? err.error.Message : "");
+    }
   }
 
   enableForm() {
@@ -174,9 +185,9 @@ export class AdminCustomerFormComponent {
       this.setRequiredValidators();
       this.validateForm();
       this.disableForm();
-
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
+      if (this.adminCustomer.rut) await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
       if (!adminCustomer) {
         await this.adminCustomersProvider.add(this.adminCustomer);
         Swal({ type: 'success', text: 'Cliente agregado' });
@@ -186,10 +197,12 @@ export class AdminCustomerFormComponent {
       }
       this.setFormData();
       this.emit();
-
     } catch (e) {
-      if (e.dontLog) return this.errorSwal(e.msg);
-      this.errorSwal(e);
+      console.log(e);
+      this.enableForm();
+      let message = e.msg ? e.msg : e.error && e.error.Message ? e.error.Message : "";
+      if (e.dontLog) return this.errorSwal(message);
+      this.errorSwal(message);
       this.logProvider.logAdminError("AdminCustomerFormComponent", "addClient S646", e);
     }
     this.loadingProvider.dismiss();
