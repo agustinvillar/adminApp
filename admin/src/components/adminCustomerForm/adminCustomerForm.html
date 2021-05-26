@@ -1,7 +1,7 @@
 <form [formGroup]="adminForm" margin-top>
-  <ion-row>      
-    <ion-col>    
-      <ion-row>      
+  <ion-row>
+    <ion-col>
+      <ion-row>
         <ion-col>
           <mat-form-field>
             <mat-label>Nombre</mat-label>
@@ -13,22 +13,22 @@
             <mat-label>RUT</mat-label>
             <input matInput formControlName="rut" [maxlength]="RUT_LENGTH">
           </mat-form-field>
-        </ion-col>      
+        </ion-col>
       </ion-row>
-      
+
       <ion-row>
         <ion-col>
           <mat-form-field>
             <mat-label>Dirección</mat-label>
             <input matInput formControlName="address">
           </mat-form-field>
-        </ion-col>   
+        </ion-col>
         <ion-col>
           <mat-form-field>
             <mat-label>Teléfono</mat-label>
             <input matInput type="text" formControlName="phone">
           </mat-form-field>
-        </ion-col>  
+        </ion-col>
       </ion-row>
     </ion-col>
 
@@ -57,7 +57,7 @@
       <div>
         <button ion-button (click)="reset()" color="white" block>
           <ion-icon name="md-search" margin-right></ion-icon>
-          Buscar de nuevo
+          Quitar cliente
         </button>
       </div>
     </ion-col>

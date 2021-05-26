@@ -934,5 +934,16 @@ export class CommonCodeProvider {
   roundNumberTwoDecimals(num: any): number {
     return Number(num.toFixed(2)) || 0;
   }
+
+  compareSearchStrings(compareTo: String, searchTerm: String) {
+    if (searchTerm && compareTo &&
+      compareTo.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+        .toLowerCase()
+        .indexOf(searchTerm.toLowerCase()) > -1
+    ) { return true; }
+    return false;
+  }
 }
 

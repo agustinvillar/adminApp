@@ -39,9 +39,8 @@ export class AdminCustomersProvider {
     return query;
   }
 
-  async search(data: AdminCustomer) {
-    let query = this.getQuery(data);
-    let querySnapshot = await query.get();
+  async getAll() {
+    let querySnapshot = await this.collection.ref.get();
     let customers: Array<AdminCustomer> = [];
     let customer;
     querySnapshot.forEach(doc => {
@@ -51,8 +50,6 @@ export class AdminCustomersProvider {
     });
     return customers;
   }
-
-
 
   async add(adminCustomer: AdminCustomer) {
     adminCustomer.isDeleted = false;

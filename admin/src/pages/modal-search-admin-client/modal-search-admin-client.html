@@ -63,11 +63,13 @@
       <ion-col>
         {{customer.name}}
       </ion-col>
-      <ion-col *ngIf="customer.rut">
-        {{customer.rut}}
+      <ion-col>
+        <span *ngIf="customer.rut">{{customer.rut}}</span>
+        <span *ngIf="!customer.rut"> -- </span>
       </ion-col>
       <ion-col>
-        {{customer.address}}
+        <span *ngIf="customer.address">{{customer.address}}</span>
+        <span *ngIf="!customer.address"> -- </span>
       </ion-col>
       <ion-col>
         {{customer.phone}}

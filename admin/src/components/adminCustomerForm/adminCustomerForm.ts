@@ -97,7 +97,7 @@ export class AdminCustomerFormComponent {
       [Validators.required, Validators.pattern(this.alphaNumericRegEx)])
     );
     this.adminForm.controls.address.setValidators(Validators.compose(
-      [Validators.required, Validators.pattern(this.alphaNumericRegEx)])
+      [Validators.pattern(this.alphaNumericRegEx)])
     );
     this.adminForm.controls.phone.setValidators(Validators.compose(
       [Validators.required, Validators.min(this.PHONE_MIN), Validators.max(this.PHONE_MAX), Validators.pattern('^[0-9]+$')])
@@ -150,8 +150,14 @@ export class AdminCustomerFormComponent {
   }
 
   async search() {
-
-    const modal = this.modalCtrl.create(ModalSearchAdminClientPage);
+    let controls = this.adminForm.controls;
+    let data = {
+      name: controls.name.value ? this.commonCodeProvider.normalizeString(controls.name.value) : null,
+      rut: controls.rut.value ? controls.rut.value : null,
+      phone: controls.phone.value ? controls.phone.value : null,
+      address: controls.address.value ? this.commonCodeProvider.normalizeString(controls.address.value) : null,
+    }
+    const modal = this.modalCtrl.create(ModalSearchAdminClientPage, { data: data });
     modal.present();
     modal.onDidDismiss((data) => {
       if (data && data.customer) {
