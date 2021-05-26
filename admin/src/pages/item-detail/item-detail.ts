@@ -25,7 +25,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -763,6 +762,7 @@ export class ItemDetailPage {
       && this.item.promotions.activated == this.prevItem.promotions.activated
       && this.item.promotions.takeAway == this.prevItem.promotions.takeAway
       && this.item.promotions.table == this.prevItem.promotions.table
+      && this.item.softId == this.prevItem.softId;
     return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
   }
 
