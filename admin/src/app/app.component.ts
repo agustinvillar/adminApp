@@ -758,6 +758,7 @@ export class MyApp {
     } else {
       this.nav.setRoot(page.component);
     }
+    this.toggleGroup(undefined);
   }
 
   openPageStock(page) {
@@ -772,6 +773,7 @@ export class MyApp {
     } else {
       this.nav.setRoot(page.component);
     }
+    this.toggleGroupStock(undefined);
   }
 
 
