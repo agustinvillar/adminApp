@@ -125,7 +125,7 @@
               </label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
-              <span class="pull-right text-12xSec stay-margin" >{{
+              <span class="pull-right text-12xSec stay-margin">{{
                 restaurant.stay }}</span>
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
@@ -235,16 +235,6 @@
               <ion-label stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input type="text" formControlName="merchantId"></ion-input>
             </ion-item>
-            <ion-item *ngIf="isSuper">
-              <ion-label floating>Módulos</ion-label>
-              <ion-select (ionChange)="getModules()"
-                [selectedText]="selectedModules" [compareWith]="compareModules"
-                formControlName="adminModules" [(ngModel)]="restaurant.adminModules" class="ionSelectMultiple"
-                multiple="true" okText="Ok" cancelText="Cancelar">
-                <ion-option *ngFor="let module of allModules" [value]="module">{{ module.name }}</ion-option>
-              </ion-select>
-            </ion-item>
-
             <hr>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>No mostrar costo de menú en reservas

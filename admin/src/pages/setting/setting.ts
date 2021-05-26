@@ -47,11 +47,7 @@ export class SettingPage {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
   get storeIntegration() { return StoreIntegration };
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
-  readonly allModules: AdminModule[] = [
-    {id: 'DELIVERY_APP', name: 'Delivery'},
-    // {id: 'MESAS', name: 'Mesas'},
-    // {id: 'PEDIDOS', name: 'Pedidos'}
-  ];
+
   selectedModules: string;
 
   jsonData: any;
@@ -200,11 +196,10 @@ export class SettingPage {
       IMMAuthorizationDate: new FormControl(moment(this.restaurant.IMMAuthorization).format("YYYY/MM/DD")),
       class: new FormControl(this.restaurant.class),
       locality: new FormControl(this.restaurant.locality, Validators.compose([Validators.required])),
-      mandatoryGuestQty:new FormControl(this.restaurant.mandatoryGuestQty),
-      mandatoryWaiter:new FormControl(this.restaurant.mandatoryWaiter),
-      mandatoryArtisticCutlery:new FormControl(this.restaurant.mandatoryArtisticCutlery),
-      mandatoryCutlery:new FormControl(this.restaurant.mandatoryCutlery),
-      adminModules: new FormControl(this.restaurant.adminModules),
+      mandatoryGuestQty: new FormControl(this.restaurant.mandatoryGuestQty),
+      mandatoryWaiter: new FormControl(this.restaurant.mandatoryWaiter),
+      mandatoryArtisticCutlery: new FormControl(this.restaurant.mandatoryArtisticCutlery),
+      mandatoryCutlery: new FormControl(this.restaurant.mandatoryCutlery),
 
       //Delisoft1 Credentials
       ds1_idComercio: new FormControl(this.restaurant.credentials ? this.restaurant.credentials.idComercio : ''),
@@ -429,8 +424,6 @@ export class SettingPage {
       this.restaurant.softCutleryId = controls.softCutleryId.value;
       this.restaurant.softFeeId = controls.softFeeId.value;
       this.restaurant.autoTakeAway = controls.autoTakeAway.value;
-      this.restaurant.adminModules = controls.adminModules.value || [];
-
     } else if (!controls.name.valid)
       throw 'Nombre no es válido';
     else if (!controls.address.valid)
@@ -940,8 +933,8 @@ export class SettingPage {
       this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
       this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
       this.restaurant.collapseCategories == controls.collapseCategories.value &&
-      this.restaurant.mandatoryArtisticCutlery  == controls.mandatoryArtisticCutlery.value &&
-      this.restaurant.mandatoryCutlery  == controls.mandatoryCutlery.value &&
+      this.restaurant.mandatoryArtisticCutlery == controls.mandatoryArtisticCutlery.value &&
+      this.restaurant.mandatoryCutlery == controls.mandatoryCutlery.value &&
       this.restaurant.mandatoryGuestQty == controls.mandatoryGuestQty.value && this.restaurant.mandatoryWaiter == controls.mandatoryWaiter.value &&
       (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
       ((!this.prevResto.locality && !this.restaurant.locality) || (this.prevResto.locality && this.restaurant.locality && this.prevResto.locality.id == this.restaurant.locality.id)) &&
@@ -951,8 +944,8 @@ export class SettingPage {
       this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
       this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
       JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
-      this.restaurant.autoTakeAway == controls.autoTakeAway.value &&       
-      this.commonCodeProvider.equalArrayObjects(this.restaurant.adminModules, this.prevResto.adminModules);      
+      this.restaurant.autoTakeAway == controls.autoTakeAway.value &&
+      this.commonCodeProvider.equalArrayObjects(this.restaurant.adminModules, this.prevResto.adminModules);
   }
 
   arraysAreEqual(a, b) {
