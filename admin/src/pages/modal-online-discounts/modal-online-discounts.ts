@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { tableDiscounts } from '../../app/enums';
 import { ModalPage } from '../abstracts/modal';
 
 /**
@@ -17,7 +18,7 @@ export class ModalOnlineDiscountsPage extends ModalPage {
   discountArray: Array<
     {
       name: string,
-      type: any,
+      type: tableDiscounts,
       number: number,
     }>;
 

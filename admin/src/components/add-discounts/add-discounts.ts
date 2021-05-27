@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
+import { tableDiscounts } from '../../app/enums';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 /**
@@ -17,18 +18,19 @@ export class AddDiscountsComponent {
   @Input() discounts: Array<
     {
       name: string,
-      type: any,
+      type: tableDiscounts,
       number: number,
     }>;
   @Output() setDiscounts = new EventEmitter<Array<
     {
       name: string,
-      type: any,
+      type: tableDiscounts,
       number: number,
     }>>();
   discountName: string;
   discountValue: number;
-  discountType: string = 'percent';
+  discountType: tableDiscounts = tableDiscounts.PERCENT;
+  discountTypes = tableDiscounts;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -40,8 +42,8 @@ export class AddDiscountsComponent {
       this.commonProvider.validateExists(this.discountName, 'nombre del descuento');
       this.commonProvider.validateExists(this.discountType, 'tipo de descuento');
       this.commonProvider.validatePositiveNumber(this.discountValue, 'valor de descuento');
-      if(this.discountType == 'percent' && this.discountValue && this.discountValue>100) throw 'El porcentaje no debe ser mayor a 100';
-      if(this.discountValue <=0) throw 'El descuento debe ser mayor a 0';
+      if (this.discountType == this.discountTypes.PERCENT && this.discountValue && this.discountValue > 100) throw 'El porcentaje no debe ser mayor a 100';
+      if (this.discountValue <= 0) throw 'El descuento debe ser mayor a 0';
       this.discounts.push({
         name: this.discountName,
         type: this.discountType,

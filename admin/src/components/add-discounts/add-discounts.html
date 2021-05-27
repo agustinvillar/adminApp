@@ -14,8 +14,8 @@
       </div>
       <div class="col-select">
         <ion-select [(ngModel)]="discountType" multiple="false">
-          <ion-option value='percent' selected>Porcentaje</ion-option>
-          <ion-option value='amount'>Monto</ion-option>
+          <ion-option value="percent" selected>Porcentaje</ion-option>
+          <ion-option value="amount">Monto</ion-option>
         </ion-select>
       </div>
     </ion-row>
@@ -44,9 +44,9 @@
         <div class="discount-details">
           <span>
             {{discount.name}} -
-            <span *ngIf="discount.type=='amount'">$</span>
+            <span *ngIf="discount.type==discountTypes.AMOUNT">$</span>
             {{discount.number}}
-            <span *ngIf="discount.type=='percent'">%</span>
+            <span *ngIf="discount.type==discountTypes.PERCENT">%</span>
           </span>
           <div class="discount-close" (click)="removeDiscount(i)">
             <ion-icon name="close-circle"></ion-icon>
