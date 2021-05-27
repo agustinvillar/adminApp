@@ -198,7 +198,7 @@ export class TableMovementsProvider {
       someonePayingForAll.totalPaidByClient = totalPaidByClient;
     }
     for (let tableOpening of family.tableOpenings) {
-      tableOpening.tableDiscounts = (family.tableDiscounts ? family.tableDiscounts : []);
+      tableOpening.tableDiscounts = (family.tableDiscounts ? this.commonCodeProvider.cloneArray(family.tableDiscounts) : []);
       if (family.artisticCutlery) tableOpening.artisticCutlery = Number(family.artisticCutlery);
       if (!tableOpening.paidByOther && !tableOpening.payingForAll) {
         totalToPay += this.calculateTotalToPay(tableOpening, family.hasActiveBookOrders);
