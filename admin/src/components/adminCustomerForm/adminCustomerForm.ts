@@ -70,7 +70,6 @@ export class AdminCustomerFormComponent {
         await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
       this.setAdminCustomer.emit(this.adminCustomer);
     } catch (err) {
-      console.log(err);
       this.enableForm();
       this.commonCodeProvider.showErrorMsg('El rut no es valido: ' + err.error && err.error.Message ? err.error.Message : "");
     }
@@ -188,8 +187,7 @@ export class AdminCustomerFormComponent {
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
       if (this.adminCustomer.rut){
-        let result  = await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
-        console.log(result);
+        await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
       }
       if (!adminCustomer) {
         await this.adminCustomersProvider.add(this.adminCustomer);
@@ -201,7 +199,6 @@ export class AdminCustomerFormComponent {
       this.setFormData();
       this.emit();
     } catch (e) {
-      console.log(e);
       this.enableForm();
       let message = e.msg ? e.msg : e.error && e.error.Message ? e.error.Message : "";
       if (e.dontLog) return this.errorSwal(message);
