@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
 import { tableDiscounts } from '../../app/enums';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ModalPage } from '../abstracts/modal';
 
 /**
@@ -21,23 +22,35 @@ export class ModalOnlineDiscountsPage extends ModalPage {
       type: tableDiscounts,
       number: number,
     }>;
+    changes:boolean = false;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
-    public viewCtrl: ViewController, public events: Events) {
+    public viewCtrl: ViewController, public events: Events,
+    private commonCode:CommonCodeProvider ) {
     super(viewCtrl, events)
   }
 
   ionViewWillLoad() {
     let prevDiscounts = this.navParams.get('discounts');
-    prevDiscounts ? this.discountArray = prevDiscounts : this.discountArray = [];
+    prevDiscounts ? this.discountArray = this.commonCode.cloneArray(prevDiscounts) : this.discountArray = [];
+  }
+
+  apply() {
+    this.viewCtrl.dismiss({ discountArray: this.discountArray });
   }
 
   setDiscounts(discounts) {
-    this.dismiss();
+    this.changes = true;
   }
 
   dismiss() {
-    this.viewCtrl.dismiss({ discountArray: this.discountArray });
+    if(this.changes){
+      this.commonCode.showConfirmationSwal('Desea salir sin guardar los cambios?', ()=>{
+        this.viewCtrl.dismiss();
+      })
+    }else{
+      this.viewCtrl.dismiss();
+    }
   }
 
 
