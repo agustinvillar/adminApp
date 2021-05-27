@@ -16,27 +16,12 @@ export class AdminCustomersProvider {
     this.collection = this.afs.collection<AdminCustomer>(`adminCustomers/${this.storeId}/customers`);
   }
 
-  async get(data: AdminCustomer): Promise<AdminCustomer> {
-    let query = this.getQuery(data);
-    const querySnapshot = await query.get();
-
-    let customer: AdminCustomer;
-    querySnapshot.forEach(doc => {
-      customer = doc.data() as AdminCustomer;
-      customer.id = doc.id;
-    });
-    return customer;
-  }
-
-  getQuery(data: AdminCustomer) {
-    let ordersRef = this.collection.ref;
-    let query;
-    if (data.name) query = ordersRef.where('isDeleted', '==', false).where('name', '==', data.name)
-    else if (data.rut) query = ordersRef.where('isDeleted', '==', false).where('rut', '==', data.rut);
-    else if (data.address) query = ordersRef.where('isDeleted', '==', false).where('address', '==', data.address);
-    else if (data.phone) query = ordersRef.where('isDeleted', '==', false).where('phone', '==', data.phone);
-    else throw ({ msg: 'Ingrese datos para buscar.', dontLog: true })
-    return query;
+  async get(client) {
+    let clients = await this.getAll();
+    for (let cli of clients) {
+      if (cli.phone == client.phone) return cli;
+      if (cli.rut == client.rut) return cli;
+    }
   }
 
   async getAll() {
