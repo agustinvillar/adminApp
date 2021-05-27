@@ -83,7 +83,11 @@ export class InvoiceProvider {
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             };
-            const body = { rut: rut }
+
+            const body = {
+                Rut: rut,
+                Validate: false
+            }
             return this.http.post<any>(url, body, options).toPromise();
         });
     }
