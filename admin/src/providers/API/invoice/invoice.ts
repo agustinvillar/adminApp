@@ -79,7 +79,7 @@ export class InvoiceProvider {
 
     validateRUT(rut) {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/Rut/';
+            const url = API_URL + 'api/Store/Rut';
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             };

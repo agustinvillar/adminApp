@@ -187,7 +187,10 @@ export class AdminCustomerFormComponent {
       this.disableForm();
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
-      if (this.adminCustomer.rut) await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
+      if (this.adminCustomer.rut){
+        let result  = await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
+        console.log(result);
+      }
       if (!adminCustomer) {
         await this.adminCustomersProvider.add(this.adminCustomer);
         Swal({ type: 'success', text: 'Cliente agregado' });
