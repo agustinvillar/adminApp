@@ -120,6 +120,33 @@ export class AdminCustomerFormComponent {
     this.adminForm.controls.phone.updateValueAndValidity();
   }
 
+  validateRut(rut) {
+    if (rut.length != 12) {
+      return false;
+    }
+    if (!/^([0-9])*$/.test(rut)) {
+      return false;
+    }
+    var dc = rut.substr(11, 1);
+    var rut = rut.substr(0, 11);
+    var total = 0;
+    var factor = 2;
+    for (let i = 10; i >= 0; i--) {
+      total += (factor * rut.substr(i, 1));
+      factor = (factor == 9) ? 2 : ++factor;
+    }
+    var dv = 11 - (total % 11);
+    if (dv == 11) {
+      dv = 0;
+    } else if (dv == 10) {
+      dv = 1;
+    }
+    if (dv == dc) {
+      return true;
+    }
+    return false;
+  }
+
   validateForm() {
     let controls = this.adminForm.controls;
     if (!this.adminForm.valid) {
@@ -132,6 +159,7 @@ export class AdminCustomerFormComponent {
       else if (!controls.phone.valid)
         throw { msg: 'Teléfono no válido', dontLog: true };
     }
+    if (this.rut && !this.validateRut(this.rut)) throw { msg: 'RUT no válido', dontLog: true };
     this.adminCustomer = {
       name: this.commonCodeProvider.normalizeString(controls.name.value),
       rut: controls.rut.value,
@@ -186,7 +214,7 @@ export class AdminCustomerFormComponent {
       this.disableForm();
       await this.loadingProvider.present('Guardando...');
       const adminCustomer = await this.clientExists();
-      if (this.adminCustomer.rut){
+      if (this.adminCustomer.rut) {
         await this.invoiceProvider.validateRUT(this.adminCustomer.rut);
       }
       if (!adminCustomer) {
