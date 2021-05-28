@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 
 import { AdminCustomer } from '../../models/adminCustomer';
+import { RUT_LENGTH } from '../constants';
 import { StoreProvider } from '../store/store';
 
 @Injectable()
@@ -20,7 +21,7 @@ export class AdminCustomersProvider {
     let clients = await this.getAll();
     for (let cli of clients) {
       if (cli.phone == client.phone) return cli;
-      if (cli.rut == client.rut) return cli;
+      if (cli.rut == client.rut && cli.rut.length == RUT_LENGTH) return cli;
     }
   }
 

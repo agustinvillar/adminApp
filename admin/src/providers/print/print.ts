@@ -263,7 +263,7 @@ export class PrintProvider {
     printError(error) {
         console.log('Print error: ', error);
         this.showErrorMsg();
-        this.retryWithDelay();
+        if (this.printCollection) this.retryWithDelay();
     }
 
     printErrorNoRetry(error) {

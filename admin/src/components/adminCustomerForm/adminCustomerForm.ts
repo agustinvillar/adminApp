@@ -12,6 +12,7 @@ import Swal from 'sweetalert2';
 import { ModalController } from 'ionic-angular';
 import { ModalSearchAdminClientPage } from '../../pages/modal-search-admin-client/modal-search-admin-client';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { RUT_LENGTH } from '../../providers/constants';
 
 @Component({
   selector: 'adminCustomerForm',
@@ -27,7 +28,6 @@ export class AdminCustomerFormComponent {
   phone: string = '';
 
   alphaNumericRegEx: string;
-  readonly RUT_LENGTH = 12;
   readonly PHONE_MIN = 1000000;
   readonly PHONE_MAX = 999999999;
 
@@ -45,8 +45,8 @@ export class AdminCustomerFormComponent {
       rut: new FormControl(
         this.rut,
         Validators.compose([
-          Validators.minLength(this.RUT_LENGTH),
-          Validators.maxLength(this.RUT_LENGTH),
+          Validators.minLength(RUT_LENGTH),
+          Validators.maxLength(RUT_LENGTH),
           Validators.pattern('^[0-9]*$')
         ])
       ),

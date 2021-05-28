@@ -19,6 +19,7 @@ export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
 export let BOOKING_ORDER_SERVE_LIMIT = 15
 export let INTERVAL_MINUTES = 15;
+export let RUT_LENGTH = 12;
 export const AUTO_ACCEPT_INTERVAL = 10000;
 export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
