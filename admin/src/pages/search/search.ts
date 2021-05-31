@@ -22,6 +22,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { ModalManualDetailsPage } from '../modal-manual-details/modal-manual-details';
+import { ModalManualTablePage } from '../modal-manual-table/modal-manual-table';
 
 @Component({
   selector: 'page-search',
@@ -184,7 +185,21 @@ export class SearchPage {
 
 
   viewManualTable(order) {
-    let modal = this.modalCtrl.create(ModalManualDetailsPage, { adminTableOrder: order });
+    if (order.closed) {
+      let modal = this.modalCtrl.create(ModalManualDetailsPage, { adminTableOrder: order });
+      modal.onDidDismiss(data => {
+        if (data && data.goToManual) {
+          this.goToManualTable(order);
+        }
+      });
+      modal.present();
+    } else {
+      this.goToManualTable(order);
+    }
+  }
+
+  goToManualTable(order) {
+    let modal = this.modalCtrl.create(ModalManualTablePage, { tableOrder: order });
     modal.onDidDismiss(data => {
     });
     modal.present();

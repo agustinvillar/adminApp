@@ -110,7 +110,8 @@
                 </span>
               </div>
               <div class="pull-right" text-right>
-                <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
+                <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined"
+                  class="pull-right price" ion-text color="white">
                   SubT $ {{(movement.totalToPayWithSurcharge - movement.propina).toFixed(2)}}
                 </span>
                 <span
@@ -146,7 +147,9 @@
     <ion-col *ngIf="selectedTableType == tableType.manual">
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let order of manualTableCollection">
-          <ion-item *ngIf="order.closed && ((notShowNoConsumption && order.total) || !notShowNoConsumption)" style="background-color:#d02c39;" (click)="viewManualTable(order)">
+          <ion-item *ngIf="((notShowNoConsumption && order.total) || !notShowNoConsumption)"
+            [ngStyle]="{closedManual: order.closed,openManual: !order.closed}"
+            (click)="viewManualTable(order)">
             <div>
               <div class="pull-left">
                 <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ order.tableNumberToShow }}

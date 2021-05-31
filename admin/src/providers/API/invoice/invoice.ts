@@ -56,6 +56,22 @@ export class InvoiceProvider {
         else return this.createInvoiceNote(data);
     }
 
+    nullTable(adminTableOrder) {
+        let idTickets = [];
+        let idInvoices = [];
+        let data;
+        for (let payment of adminTableOrder.payments) {
+            data = {
+                TicketId: payment.invoice.InvoiceId,
+                Curreny: invoice.Currency.UYU,
+                TotalAmount: payment.invoice.Total,
+            }
+            if (payment.isTicket) idTickets.push(data);
+            else idInvoices.push(data);
+        }
+        return this.createNotes({ idTickets: idTickets, idInvoices: idInvoices })
+    }
+
     createInvoiceNote(data) {
         return this.generalProvider.getJsonWebToken().then(token => {
             const url = API_URL + 'api/Store/InvoiceCreateNote';
@@ -87,6 +103,17 @@ export class InvoiceProvider {
                 Rut: rut,
                 Validate: false
             }
+            return this.http.post<any>(url, body, options).toPromise();
+        });
+    }
+
+    createNotes(data) {
+        return this.generalProvider.getJsonWebToken().then(token => {
+            const url = API_URL + 'api/Store/InvalidateNotes';
+            const options = {
+                headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+            };
+            const body = data;
             return this.http.post<any>(url, body, options).toPromise();
         });
     }

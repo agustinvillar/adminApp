@@ -205,4 +205,35 @@ export class AdminPaymentsProvider {
     });
   }
 
+  nullAllTableInvoice(adminOrderId, notes) {
+    return firebase.firestore().runTransaction(async t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
+      let doc = await t.get(orderRef.ref)
+      let adminOrder = doc.data() as AdminTableOrder;
+      let paymentRef;
+      for (let payment of adminOrder.payments) {
+        adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
+        payment.status = AdminPaymentStatus.INVOICE_NULLED;
+        // if (payment.note) foundPayment.note = payment.note;
+        paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
+        await t.update(paymentRef, {
+          status: payment.status,
+          note: payment.note ? payment.note : null,
+        });
+      }
+      this.commonProvider.calculateAdminOrderTotal(adminOrder);
+      return t.update(orderRef.ref, {
+        payments: adminOrder.payments,
+        items: adminOrder.items,
+        subTotal: adminOrder.subTotal,
+        total: adminOrder.total,
+        totalDiscounts: adminOrder.totalDiscounts,
+        totalCutlery: adminOrder.totalCutlery,
+        totalArtisticCutlery: adminOrder.totalArtisticCutlery,
+        status: AdminOrderStatus.OPEN,
+        closed: false,
+      });
+    });
+  }
+
 }

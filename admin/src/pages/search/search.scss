@@ -12,12 +12,21 @@ page-search {
     background-color: #f14c13 !important;
     color: #fff;
   }
-  .mailIcon{
+
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
 
-  .price{
+  .price {
     font-size: 1.1em;
+  }
+
+  .closedManual {
+    background-color: #d02c39;
+  }
+
+  .openedManual {
+    background-color: color($colors, secondary);
   }
 }
