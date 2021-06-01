@@ -22,6 +22,7 @@
 
 
 <ion-content padding>
-  <addDiscounts *ngIf="discountArray" [discounts]="discountArray" (setDiscounts)="setDiscounts($event)">
+  <addDiscounts *ngIf="discountArray" [isOnline]="true" [discounts]="discountArray"
+    (setDiscounts)="setDiscounts($event)">
   </addDiscounts>
 </ion-content>
