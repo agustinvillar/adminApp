@@ -218,8 +218,8 @@ export class TableMovementsProvider {
 
   setTableDiscounts(discount, totalToPay) {
     if (discount.type == Enums.tableDiscounts.PERCENT)
-      discount.calculated = totalToPay * (discount.number / 100)
-    else discount.calculated = discount.number;
+      discount.calculated = this.commonCodeProvider.roundNumberTwoDecimals(totalToPay * (discount.number / 100))
+    else discount.calculated = this.commonCodeProvider.roundNumberTwoDecimals(discount.number);
   }
 
   evaluateCulteryInFamily(family: TableOpeningFamily, tableOpening) {
