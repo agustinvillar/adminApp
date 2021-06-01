@@ -37,9 +37,11 @@ export class ModalManualDetailsPage extends ModalPage {
     try {
       this.loadingProvider.present("Reabriendo mesa...");
       let response = await this.invoiceProvider.nullTable(this.adminTableOrder);
-      this.adminPaymentProvider.nullAllTableInvoice(this.adminTableOrder, response);
+      debugger;
+      this.adminPaymentProvider.nullAllTableInvoice(this.adminTableOrder.id, response);
       this.goToManual();
     } catch (err) {
+      console.log(err);
       this.commonProvider.showErrorMsg("No se pudo reabrir la mesa");
     }
     this.loadingProvider.dismiss();

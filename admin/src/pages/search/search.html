@@ -148,7 +148,7 @@
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let order of manualTableCollection">
           <ion-item *ngIf="((notShowNoConsumption && order.total) || !notShowNoConsumption)"
-            [ngStyle]="{closedManual: order.closed,openManual: !order.closed}"
+            [ngClass]="{closedManual: order.status == adminOrderStatus.CLOSED, openManual: order.status != adminOrderStatus.CLOSED}"
             (click)="viewManualTable(order)">
             <div>
               <div class="pull-left">

@@ -14,7 +14,7 @@ import moment from 'moment';
 import { ErrorLog } from '../../models/errorlog';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
-import { orderStatus } from '../../app/enums';
+import { AdminOrderStatus, orderStatus } from '../../app/enums';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -50,6 +50,7 @@ export class SearchPage {
   notShowNoConsumption: boolean = true;
   tableType: any = { manual: 'manual', online: 'online' };
   selectedTableType: string = this.tableType.manual;
+  adminOrderStatus = AdminOrderStatus;
 
   constructor(
     public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
@@ -80,6 +81,7 @@ export class SearchPage {
     if (!this.toHour)
       this.toHour = this.fromHour + 1;
   }
+
   clean() {
     this.init();
     this.dateFrom = undefined;
@@ -87,6 +89,7 @@ export class SearchPage {
     this.toHour = undefined;
     this.fromHour = undefined;
   }
+
   search() {
     this.waiting = true;
     try {
@@ -185,7 +188,7 @@ export class SearchPage {
 
 
   viewManualTable(order) {
-    if (order.closed) {
+    if (order.status == this.adminOrderStatus.CLOSED) {
       let modal = this.modalCtrl.create(ModalManualDetailsPage, { adminTableOrder: order });
       modal.onDidDismiss(data => {
         if (data && data.goToManual) {
@@ -199,7 +202,8 @@ export class SearchPage {
   }
 
   goToManualTable(order) {
-    let modal = this.modalCtrl.create(ModalManualTablePage, { tableOrder: order });
+    let modal = this.modalCtrl.create(ModalManualTablePage, { tableOrder: order },
+      { cssClass: 'modal-align-left-larger' });
     modal.onDidDismiss(data => {
     });
     modal.present();

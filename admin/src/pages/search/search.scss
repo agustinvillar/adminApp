@@ -23,10 +23,10 @@ page-search {
   }
 
   .closedManual {
-    background-color: #d02c39;
+    background-color: #d02c39!important;
   }
 
-  .openedManual {
+  .openManual {
     background-color: color($colors, secondary);
   }
 }

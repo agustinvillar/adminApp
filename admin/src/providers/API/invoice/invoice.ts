@@ -1,6 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Injectable } from "@angular/core";
 import moment, { Moment } from "moment";
+import { AdminPaymentStatus } from "../../../app/enums";
 import { AdminPayment } from "../../../models/adminPayment";
 import { API_URL } from "../../constants";
 import { GeneralProvider } from "../general/general";
@@ -61,14 +62,17 @@ export class InvoiceProvider {
         let idInvoices = [];
         let data;
         for (let payment of adminTableOrder.payments) {
-            data = {
-                TicketId: payment.invoice.InvoiceId,
-                Curreny: invoice.Currency.UYU,
-                TotalAmount: payment.invoice.Total,
+            if (payment.status != AdminPaymentStatus.INVOICE_NULLED) {
+                data = {
+                    TicketId: payment.invoice.InvoiceId,
+                    Curreny: invoice.Currency.UYU,
+                    TotalAmount: payment.invoice.Total,
+                }
+                if (payment.isTicket) idTickets.push(data);
+                else idInvoices.push(data);
             }
-            if (payment.isTicket) idTickets.push(data);
-            else idInvoices.push(data);
         }
+        debugger;
         return this.createNotes({ idTickets: idTickets, idInvoices: idInvoices })
     }
 
@@ -109,7 +113,7 @@ export class InvoiceProvider {
 
     createNotes(data) {
         return this.generalProvider.getJsonWebToken().then(token => {
-            const url = API_URL + 'api/Store/InvalidateNotes';
+            const url = API_URL + 'api/Store/NoteArray';
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             };

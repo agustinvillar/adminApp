@@ -136,20 +136,20 @@ export enum UpdateType {
   CANCEL = 'CANCEL'
 }
 
-export enum DiscountType{
+export enum DiscountType {
   PERCENT = "percent",
   AMOUNT = "amount",
 }
 
-export enum AdminOrderStatus{
+export enum AdminOrderStatus {
   EMPTY = 'Sin Consumo',
   OPEN = 'Abierto',
-  BILLED = 'Impreso', 
+  BILLED = 'Impreso',
   PAYED = 'Pago',
-  CLOSED = 'Cerrado'
+  CLOSED = 'Cerrado',
 }
 
-export enum AdminPaymentStatus{
+export enum AdminPaymentStatus {
   INVOICE_ISSUED = 'Facturado',
   INVOICE_NULLED = 'Anulada',
   INVOICE_REISSUED = 'Re Facturado',
@@ -158,7 +158,7 @@ export enum AdminPaymentStatus{
 
 export enum AdminOrderType {
   TABLE = 'Mesa',
-  TAKE_AWAY = 'TakeAway', 
+  TAKE_AWAY = 'TakeAway',
   DELIVERY = 'Delivery'
 }
 

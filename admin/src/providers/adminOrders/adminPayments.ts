@@ -9,6 +9,8 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 import { AdminTableOrder } from '../../models/adminTableOrder';
+import { GeneralProvider } from '../API/general/general';
+import moment from 'moment';
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -17,7 +19,8 @@ export class AdminPaymentsProvider {
   public adminPaymentsSubject: BehaviorSubject<AdminPayment[]> = new BehaviorSubject<AdminPayment[]>([]);
 
   constructor(
-    public afs: AngularFirestore, public logProvider: LogProvider, public commonProvider: CommonCodeProvider
+    public afs: AngularFirestore, public logProvider: LogProvider,
+    public commonProvider: CommonCodeProvider, private generalProvider: GeneralProvider
   ) { }
 
   init(storeId: string) {
@@ -221,6 +224,10 @@ export class AdminPaymentsProvider {
           note: payment.note ? payment.note : null,
         });
       }
+      let time = await this.generalProvider.getServerTime();
+      let date = moment(time, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm');
+      if (!adminOrder.reOpenedDates) adminOrder.reOpenedDates = [];
+      adminOrder.reOpenedDates.push(date)
       this.commonProvider.calculateAdminOrderTotal(adminOrder);
       return t.update(orderRef.ref, {
         payments: adminOrder.payments,
@@ -231,7 +238,8 @@ export class AdminPaymentsProvider {
         totalCutlery: adminOrder.totalCutlery,
         totalArtisticCutlery: adminOrder.totalArtisticCutlery,
         status: AdminOrderStatus.OPEN,
-        closed: false,
+        reOpened: true,
+        reOpenedDates: adminOrder.reOpenedDates,
       });
     });
   }
