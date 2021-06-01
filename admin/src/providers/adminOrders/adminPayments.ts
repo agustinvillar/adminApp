@@ -214,9 +214,11 @@ export class AdminPaymentsProvider {
       let doc = await t.get(orderRef.ref)
       let adminOrder = doc.data() as AdminTableOrder;
       let paymentRef;
+      let note; 
       for (let payment of adminOrder.payments) {
         adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
         payment.status = AdminPaymentStatus.INVOICE_NULLED;
+        // note = notes.find(n=>{ return n.InvoiceId == payment.invoice.InvoiceId})
         // if (payment.note) foundPayment.note = payment.note;
         paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
         await t.update(paymentRef, {
