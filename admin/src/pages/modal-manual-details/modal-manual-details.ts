@@ -37,8 +37,8 @@ export class ModalManualDetailsPage extends ModalPage {
     try {
       this.loadingProvider.present("Reabriendo mesa...");
       let response = await this.invoiceProvider.nullTable(this.adminTableOrder);
-      debugger;
-      this.adminPaymentProvider.nullAllTableInvoice(this.adminTableOrder.id, response);
+      let notes = response ? response.InvoiceEmiterList : null;
+      this.adminPaymentProvider.nullAllTableInvoice(this.adminTableOrder.id, notes);
       this.goToManual();
     } catch (err) {
       console.log(err);

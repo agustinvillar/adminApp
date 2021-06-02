@@ -72,8 +72,7 @@ export class InvoiceProvider {
                 else idInvoices.push(data);
             }
         }
-        debugger;
-        return this.createNotes({ idTickets: idTickets, idInvoices: idInvoices })
+        return this.createNotes({ IdTickets: idTickets, IdInvoices: idInvoices })
     }
 
     createInvoiceNote(data) {
