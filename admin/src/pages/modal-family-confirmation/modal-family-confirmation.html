@@ -94,7 +94,7 @@
       <div *ngIf="tableOpening.tableDiscounts">
         <ion-item *ngFor="let discount of tableOpening.tableDiscounts">
           <h5 class="pull-left"><strong>{{discount.name}}<span *ngIf="discount.type == discountTypes.PERCENT">
-            {{discount.number}}% OFF </span></strong></h5>
+                {{discount.number}}% OFF </span></strong></h5>
           <span class="pull-right"><strong>-${{ discount.calculated }}</strong></span>
         </ion-item>
       </div>
@@ -106,10 +106,7 @@
       </div>
       <ion-item>
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
-        <span *ngIf="tableOpening.totalPaidByClient" class="pull-right"><strong>${{
-            tableOpening.totalPaidByClient.toFixed(2) }}</strong></span>
-        <span *ngIf="!tableOpening.totalPaidByClient" class="pull-right"><strong>${{
-            tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
+        <span class="pull-right"><strong>${{ tableOpening.totalPaidByClient }}</strong></span>
       </ion-item>
     </ion-list>
     <div *ngIf="tableOpening.payWithPOS && store.cardDiscounts && store.cardDiscounts.length > 0"

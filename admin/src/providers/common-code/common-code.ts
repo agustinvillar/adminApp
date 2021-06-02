@@ -202,6 +202,10 @@ export class CommonCodeProvider {
     return this.checkIfDateIsWithinStoreTime(store, date);
   }
 
+  roundNumberTwoDecimals(num: any): number {
+    return Number(num.toFixed(2)) || 0;
+  }
+
   concatArray(array1, array2) {
     for (let item of array2) {
       array1.push(JSON.parse(JSON.stringify(item)));
