@@ -111,6 +111,14 @@ export class RefundsPage {
                       <td>${item.name}</td>
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
+      debugger;
+      if (item.options) {
+        for (let optional of item.options) {
+          html += `<tr>
+                    <td>    - ${optional.name} $ ${Number(optional.price)} ${optional.qty == 1 ? '' : 'X'} ${optional.qty == 1 ? '' : optional.qty}</td>
+                </tr>`
+        }
+      }
     }
     for (const extra of extras) {
       html += `<tr>
@@ -238,9 +246,9 @@ export class RefundsPage {
   }
   async showUser(user: UserModel) {
     this.loading.present("cargando");
-    let usr:any = await this.userProvider.getCustomerByEmail(user.Email)
+    let usr: any = await this.userProvider.getCustomerByEmail(user.Email)
     let html = `<p>Email: ${user.Email}</p><p>Teléfono: ${user.Phone}</p><p>Nombre: ${user.Name}</p>`;
-    if(usr){
+    if (usr) {
       html = `<p>Email: ${usr.email}</p><p>Teléfono: ${usr.phone}</p><p>Nombre: ${user.Name}</p>`;
     }
     this.loading.dismiss();
