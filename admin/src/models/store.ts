@@ -45,6 +45,7 @@ export class Store {
   daysSchedule?:Array<DaySchedule>;
   description?:string;
   disableBookings?: boolean;
+  distinguished?: boolean;
   distanceFromUser?: number;
   extras?:Array<Extra>;
   feedbackCount?: number;
