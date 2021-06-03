@@ -255,10 +255,17 @@ export class RefundsPage {
     });
     this.dataSource = new MatTableDataSource(result);
   }
-  showUser(user: UserModel) {
+  async showUser(user: UserModel) {
+    this.loading.present("cargando");
+    let usr:any = await this.userProvider.getCustomerByEmail(user.Email)
+    let html = `<p>Email: ${user.Email}</p><p>Teléfono: ${user.Phone}</p><p>Nombre: ${user.Name}</p>`;
+    if(usr){
+      html = `<p>Email: ${usr.email}</p><p>Teléfono: ${usr.phone}</p><p>Nombre: ${user.Name}</p>`;
+    }
+    this.loading.dismiss();
     return Swal({
       title: 'Cliente',
-      html: `<p>Email: ${user.Email}</p><p>Teléfono: ${user.Phone}</p><p>Nombre: ${user.Name}</p>`,
+      html: html,
       type: 'info',
       showConfirmButton: true,
       confirmButtonText: 'OK'

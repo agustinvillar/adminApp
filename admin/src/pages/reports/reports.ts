@@ -47,8 +47,9 @@ export class ReportsPage {
   dataSourceConsumptions: MatTableDataSource<Order>
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
-  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'TipPercentage', 'Movements'];
+  displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'Movements'];
   consumptionType: string;
+  orderStatusFilter: string;
   totalConsumptions: number;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
@@ -69,9 +70,10 @@ export class ReportsPage {
         else
           this.consumptions = await this.filterByDates(this.reportType);
         this.consumptions = this.filterByConsumptionType(this.consumptions);
+        this.consumptions = this.filterByConsumptionStatus(this.consumptions);
         for (let i = 0; i < this.consumptions.length; i++) {
           const consumption = this.consumptions[i];
-          if(consumption.status != orderStatus.Cancelado)
+          if (consumption.status != orderStatus.Cancelado)
             this.totalConsumptions += consumption.total
         }
         this.consumptions = this.consumptions.sort((a, b) => {
@@ -148,7 +150,7 @@ export class ReportsPage {
         if (!table.propina) table.propina = 0;
         let instance = this.waitersTables.find(t => t.waiter == table.waiter.name);
         if (!instance) {
-          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0),  'forTipTotal': (table.totalToPay ? table.totalToPay : 0) });
+          this.waitersTables.push({ 'waiter': table.waiter.name, 'tip': table.propina, 'occurrences': 1, 'totalPaid': (table.totalPaidByClient ? table.totalPaidByClient : 0), 'forTipTotal': (table.totalToPay ? table.totalToPay : 0) });
         } else {
           this.waitersTables = this.waitersTables.filter(t => t.waiter != instance.waiter);
           instance.tip += table.propina;
@@ -159,23 +161,19 @@ export class ReportsPage {
         }
       }
     });
-    for (let i = 0; i < this.waitersTables.length; i++) {
-      const table = this.waitersTables[i];
-      table.tipPercentage = 0;
-      if (table.tip != 0 && table.forTipTotal != 0) table.tipPercentage = ((100 * table.tip) / (table.forTipTotal)).toFixed(2);
-    }
   }
 
   private async filterByPeriod() {
     let data = null;
     let startDay = moment(moment.now()).format('YYYY-MM-DD' + ' 00:00');
     let startMonth = moment(moment.now()).subtract(1, 'month').format('YYYY-MM-DD');
+    let startQuin = moment(moment.now()).subtract(15, 'days').format('YYYY-MM-DD');
     let end = moment(startDay).add(23.99, 'hours').format('YYYY-MM-DD HH:mm');
     if (this.typeReportFilter == 0)
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startDay, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startDay, end) : null);
     else if (this.typeReportFilter == 1)
-      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startMonth, end) :
+      data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements(startQuin, end) :
         (this.reportType == 'consumos' ? await this.orderProvider.getAllOrders(startMonth, end) : null);
     else
       data = this.reportType == 'personal' ? await this.tableProvider.getAllTableMovements() :
@@ -183,9 +181,27 @@ export class ReportsPage {
     return data;
   }
 
-  private filterByConsumptionType(data: Order[]){
-    if(this.consumptionType && this.consumptionType != "-1")
-      data = data.filter(d=> {return d.orderType == this.consumptionType})
+  private filterByConsumptionType(data: Order[]) {
+    if (this.consumptionType && this.consumptionType != "-1")
+      data = data.filter(d => { return d.orderType == this.consumptionType })
+    return data;
+  }
+
+  private filterByConsumptionStatus(data: Order[]) {
+    switch (this.orderStatusFilter) {
+      case "0":
+        data = data.filter(d => { return d.status == orderStatus.Cancelado });
+        break;
+      case "1":
+        data = data.filter(d => { return d.status == orderStatus.Pendiente });
+        break;
+      case "2":
+        data = data.filter(d => { return d.status == orderStatus.Aceptado || d.status == orderStatus.Preparando });
+        break;
+      case "3":
+        data = data.filter(d => { return d.status == orderStatus.Servido || d.status == orderStatus.Pronto });
+        break;
+    }
     return data;
   }
 
@@ -193,7 +209,7 @@ export class ReportsPage {
     tables.forEach(table => {
       let instance = this.waitersTables.find(t => t.number == table.tableNumberId);
       if (!instance) {
-        this.waitersTables.push({ 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
+        this.waitersTables.push({ 'numberToShow': table.tableNumberToShow, 'number': table.tableNumberId, 'occurrences': 1, 'totalPaid': table.totalPaidByClient, 'tip': table.propina });
       } else {
         this.waitersTables = this.waitersTables.filter(t => t.number != instance.number);
         instance.occurrences++;
@@ -207,7 +223,7 @@ export class ReportsPage {
   async getWaiters() {
     this.waitersTables = [];
     if (this.reportType == "personal" && this.waiterReportType == 0) {
-      let waiters = await this.userProvider.getWaitersOnce(this.store.id);
+      let waiters: any = await this.userProvider.getWaitersOnce(this.store.id);
       if (!waiters || waiters.length <= 0) {
         swal({
           title: 'Error',
@@ -421,12 +437,7 @@ export class ReportsPage {
       {
         title: "Aperturas de mesa",
         dataKey: "occurrences"
-      },
-      {
-        title: "Porcentaje de propina",
-        dataKey: "tipPercentage"
-      },
-
+      }
     ];
     for (let i = 0; i < this.waitersTables.length; i++) {
       const element = this.waitersTables[i];
@@ -434,8 +445,7 @@ export class ReportsPage {
       rows.push({
         "waiter": element.waiter,
         "tip": "$" + tip,
-        "occurrences": element.occurrences,
-        "tipPercentage": element.tipPercentage
+        "occurrences": element.occurrences
       });
     }
     return columns;
@@ -561,9 +571,9 @@ export class ReportsPage {
     var rows = [];
     let documentName = '';
     var doc;
-    if(this.reportType == 'personal')
+    if (this.reportType == 'personal')
       ({ documentName, doc, columns } = this.createPersonalPDF(columns, rows));
-    else if(this.reportType == 'consumos')
+    else if (this.reportType == 'consumos')
       ({ documentName, doc, columns } = this.createConsumptionsPDF(columns, rows));
     if (columns && columns.length != 0 && rows && rows.length != 0 && documentName != '') {
       var jsonRows = JSON.parse(JSON.stringify(rows))
@@ -579,16 +589,15 @@ export class ReportsPage {
         properties.push(
           { field: 'waiter', displayName: 'Mozo' },
           { field: 'tip', displayName: 'Propina' },
-          { field: 'occurrences', displayName: 'Aperturas de mesa' },
-          { field: 'tipPercentage', displayName: 'Porcentaje de propina' }
+          { field: 'occurrences', displayName: 'Aperturas de mesa' }
         );
       }
-      else if (documentName == 'Consumos.pdf'){
+      else if (documentName == 'Consumos.pdf') {
         properties.push(
           { field: 'type', displayName: 'Tipo' },
-          { field: 'status', displayName: 'Estado'},
-          { field: 'totalPay', displayName: 'Pago Total'},
-          { field: 'date', displayName: 'Fecha'}
+          { field: 'status', displayName: 'Estado' },
+          { field: 'totalPay', displayName: 'Pago Total' },
+          { field: 'date', displayName: 'Fecha' }
         )
       }
       printJS({
@@ -630,12 +639,12 @@ export class ReportsPage {
     });
   }
 
-  async showTableMovements(tableNumber) {
+  async showTableMovements(tableNumber, tableNumberToShow) {
     this.loadingProvider.present("Cargando movimientos");
     let tables = null;
     tables = await this.filterByDates(this.reportType);
-    tables = tables.filter(t => t.tableNumberId && t.tableNumberId == tableNumber);
-    this.showTableDetail(tables, tableNumber);
+    tables = tables.filter(t => t.tableNumberId == tableNumber);
+    this.showTableDetail(tables, tableNumberToShow);
     this.loadingProvider.dismiss();
   }
 

@@ -30,6 +30,7 @@ export class Item {
   options?:Array<ItemVariable>;
   pendingAproval?:boolean;
   sectors?: Array<Sector>;
+  takeAwayListRecomended?:boolean;
   constructor() {
   }
 }

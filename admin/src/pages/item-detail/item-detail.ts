@@ -25,7 +25,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -88,7 +87,8 @@ export class ItemDetailPage {
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
       sectors: new FormControl('', Validators.compose([Validators.nullValidator])),
-      recommended: new FormControl('')
+      recommended: new FormControl(''),
+      takeAwayRecommended: new FormControl(''),
     });
 
     // set current editing item
@@ -129,6 +129,7 @@ export class ItemDetailPage {
       } else {
         this.priceTA = this.item.priceTA;
       }
+      if (this.item.takeAwayListRecomended === undefined) this.item.takeAwayListRecomended = false;
       if (this.item.recommended === undefined) {
         this.item.recommended = false;
       }
@@ -295,8 +296,9 @@ export class ItemDetailPage {
       if (!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
+      if (this.store.isTakeAway && this.user.isSuperUser && controls.takeAwayRecommended.value != undefined) this.item.takeAwayListRecomended = controls.takeAwayRecommended.value;
       this.item.recommended = controls.recommended.value;
-      if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
+      if ((this.item.recommended || this.item.takeAwayListRecomended) && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
         throw errors.RECOMMENDED_DISH_NEED_PHOTO;
       }
       this.selectedCat = controls.category.value;
@@ -763,6 +765,7 @@ export class ItemDetailPage {
       && this.item.promotions.activated == this.prevItem.promotions.activated
       && this.item.promotions.takeAway == this.prevItem.promotions.takeAway
       && this.item.promotions.table == this.prevItem.promotions.table
+      && this.item.softId == this.prevItem.softId;
     return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
   }
 
