@@ -55,6 +55,7 @@ export class SettingPage {
   notificationChange: boolean;
   settingsForm: FormGroup;
   comPer: any;
+  disableBookings: boolean;
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
@@ -904,7 +905,7 @@ export class SettingPage {
       this.restaurant.marketAskTableNumber == this.prevStore.marketAskTableNumber &&
       this.restaurant.isCeliac == this.prevStore.isCeliac && this.restaurant.isTakeAway == this.prevStore.isTakeAway &&
       this.restaurant.isDiabetic == this.prevStore.isDiabetic && this.restaurant.isHyperTense == this.prevStore.isHyperTense &&
-      this.restaurant.disableBookings == this.prevStore.disableBookings && this.restaurant.printHostNumber == this.prevStore.printHostNumber &&
+      !this.settingsForm.controls.allowBookings.value == this.prevStore.disableBookings && this.restaurant.printHostNumber == this.prevStore.printHostNumber &&
       this.restaurant.maxUsQty == this.prevStore.maxUsQty && this.restaurant.name == this.prevStore.name &&
       this.restaurant.cutlery == this.prevStore.cutlery && this.restaurant.culteryPrice == this.prevStore.culteryPrice &&
       this.restaurant.artisticCutleryFlag == this.prevStore.artisticCutleryFlag &&

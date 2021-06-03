@@ -353,7 +353,7 @@
             <ion-item>
               <ion-label *ngIf="!settingsForm.controls.allowBookings.value" stacked>Habilitar reservas </ion-label>
               <ion-label *ngIf="settingsForm.controls.allowBookings.value" stacked>Deshabilitar reservas</ion-label>
-              <ion-toggle [(ngModel)]="restaurant.disableBookings" formControlName="allowBookings"></ion-toggle>
+              <ion-toggle formControlName="allowBookings"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.allowBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cantidad máxima de personas por reserva
