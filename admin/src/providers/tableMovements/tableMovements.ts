@@ -70,8 +70,8 @@ export class TableMovementsProvider {
     })
   }
 
-  prepareForCashPayment(tableOpening:TableOpening){
-    tableOpening.surcharge = 0; 
+  prepareForCashPayment(tableOpening: TableOpening) {
+    tableOpening.surcharge = 0;
     tableOpening.discounts = [];
     tableOpening.discountAmmount = 0;
     tableOpening.propina = 0;
@@ -306,6 +306,50 @@ export class TableMovementsProvider {
         });
   }
 
+  getAllTableMovements(startDate?, endDate?) {
+    let movement;
+    let movements = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    if (startDate && endDate)
+      query = collection.where('storeId', '==', this.storeId).orderBy('openedAt', 'asc').startAt(startDate).endAt(endDate);
+    else
+      query = collection.where('storeId', '==', this.storeId);
+    return new Promise<any[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          movement = doc.data();
+          movement.id = doc.id;
+          movements.push(movement);
+        });
+        resolve(movements);
+      });
+    });
+  }
+
+  getTableMovementsFromWaiter(waiterId, startDate?, endDate?) {
+    let movement;
+    let movements = [];
+    let query = null;
+    const db = firebase.firestore();
+    const collection = db.collection('tableOpeningFamily');
+    if (startDate && endDate)
+      query = collection.where('storeId', '==', this.storeId).where('waiter.id', '==', waiterId).orderBy('openedAt', 'asc').startAt(startDate).endAt(endDate);
+    else
+      query = collection.where('storeId', '==', this.storeId).where('waiter.id', '==', waiterId);
+    return new Promise<any[]>((resolve, reject) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          movement = doc.data();
+          movement.id = doc.id;
+          movements.push(movement);
+        });
+        resolve(movements);
+      });
+    });
+  }
+
   getRollBackHasWaiter() {
     return this.rollBackHasWaiter;
   }
@@ -357,20 +401,20 @@ export class TableMovementsProvider {
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tfId)
       return t.get(tFReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let tableFamily: any = doc.data();
           for (let to of tableFamily.tableOpenings) {
             if (to.id == toId) {
               to.paymentId = paymentId;
               to.payingForAll = false;
               to.paidByOther = false;
+              to.payWithPOS = false;
             }
           }
-          return this.calculateTotalToPayFamily(tableFamily).then(res => {
-            return t.update(tFReference.ref, {
-              tableOpenings: tableFamily.tableOpenings
-            });
-          })
+          await this.calculateTotalToPayFamily(tableFamily);
+          return t.update(tFReference.ref, {
+            tableOpenings: tableFamily.tableOpenings
+          });
         });
     });
   }
@@ -419,10 +463,15 @@ export class TableMovementsProvider {
       return t.get(tFReference.ref)
         .then(doc => {
           let tableFamily: any = doc.data();
+          let tableOp
           let closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
           for (let to of tableOpeningFamily.tableOpenings) {
             to.closed = true;
             to.closedAt = closedAt;
+            tableOp = tableFamily.tableOpenings.find(top => {
+              return top.id == to.id;
+            })
+            if (tableOp && tableOp.paymentId) to.paymentId = tableOp.paymentId;
           }
           return this.calculateTotalToPayFamily(tableOpeningFamily).then(res => {
             return t.update(tFReference.ref, {
@@ -524,6 +573,7 @@ export class TableMovementsProvider {
             if (to.id == tableOpening.id) {
               to.confirmationCash = false;
               to.cashPaymentConfirmed = false;
+              if (to.payWithPOS) to.payWithPOS = false;
               toToModify = to;
             } else if (to.payingForAll) {
               addPaidByOther = true;

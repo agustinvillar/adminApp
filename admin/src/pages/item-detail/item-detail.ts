@@ -25,7 +25,6 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import * as errors from '../../providers/errors';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from './../../providers/loading/loading';
-import { IonicSelectableComponent } from 'ionic-selectable';
 
 @Component({
   selector: 'page-item-detail',
@@ -88,7 +87,8 @@ export class ItemDetailPage {
       category: new FormControl('', Validators.compose([Validators.required])),
       softId: new FormControl('', Validators.compose([Validators.nullValidator])),
       sectors: new FormControl('', Validators.compose([Validators.nullValidator])),
-      recommended: new FormControl('')
+      recommended: new FormControl(''),
+      takeAwayRecommended: new FormControl(''),
     });
 
     // set current editing item
@@ -129,6 +129,7 @@ export class ItemDetailPage {
       } else {
         this.priceTA = this.item.priceTA;
       }
+      if (this.item.takeAwayListRecomended === undefined) this.item.takeAwayListRecomended = false;
       if (this.item.recommended === undefined) {
         this.item.recommended = false;
       }
@@ -163,7 +164,7 @@ export class ItemDetailPage {
     this.events.subscribe('saveItemDetail', () => { this.submit(); });
   }
 
-  ionViewWillLoad(){
+  ionViewWillLoad() {
     (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.display = "none";
     (document.getElementById('kommunicate-widget-iframe') as HTMLElement).style.visibility = "hidden";
   }
@@ -295,8 +296,9 @@ export class ItemDetailPage {
       if (!this.priceTA || this.priceTA <= 0)
         this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
+      if (this.store.isTakeAway && this.user.isSuperUser && controls.takeAwayRecommended.value != undefined) this.item.takeAwayListRecomended = controls.takeAwayRecommended.value;
       this.item.recommended = controls.recommended.value;
-      if (this.item.recommended && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
+      if ((this.item.recommended || this.item.takeAwayListRecomended) && (this.item.thumbnail == DEFAULT_ITEM_THUMB || !this.item.thumbnail)) {
         throw errors.RECOMMENDED_DISH_NEED_PHOTO;
       }
       this.selectedCat = controls.category.value;
@@ -352,9 +354,9 @@ export class ItemDetailPage {
           }
         });
         let neededNumber;
-        opt.selectMultiple && !opt.allowsRepetition? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
+        opt.selectMultiple && !opt.allowsRepetition ? opt.fixedQty ? neededNumber = opt.fixedQty : opt.selectMinQty ? neededNumber = opt.selectMinQty : neededNumber = 1 : neededNumber = 1;
         let neededText = neededNumber > 1 ? 'opciones' : 'opción';
-        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria '+ (opt.allowsRepetition?'con repetición':'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
+        if (!opt.optionalSelect && neededNumber > zeroAmount) throw 'Por ser de elección obligatoria ' + (opt.allowsRepetition ? 'con repetición' : 'sin repetición') + ', al menos ' + neededNumber + ' ' + neededText + ' de ' + opt.title + ' debe tener valor cero.';
         if (opt.options.length == 0) {
           throw errors.OPTIONS_AT_LEAST_ONE;
         }
@@ -365,6 +367,8 @@ export class ItemDetailPage {
       if (this.item.promotions) {
         this.validatePromo(this.item.promotions);
       }
+      if (this.item.promotions.activated && !this.item.promotions.market && !this.item.promotions.table && !this.item.promotions.takeAway)
+        throw errors.ERROR_PROMOTION_TYPE_UNDEFINED;
       if (!this.item.sectors && !controls.sectors.value) { this.item.sectors = [] };
     }
   }
@@ -612,10 +616,12 @@ export class ItemDetailPage {
   }
 
   setCategoryValues() {
+    this.commonCodeProvider.reOrderCategoryArray(this.store.categoryStore);
     let catAux: any = this.selectedCat;
     this.categoryStore = catAux;
     this.categoryStore.categoryId = catAux.id;
     this.categoryStore.thumbnail = catAux.photo;
+    this.categoryStore.orderInList = this.store.categoryStore.length;
     if (catAux.group && catAux.group === this.myCategoriesTitle) { this.categoryStore.customCategory = true; }
   }
 
@@ -704,10 +710,16 @@ export class ItemDetailPage {
   }
   // remove variation from list
   removeOption(index) {
-    this.item.options.splice(index, 1);
+    let name = (this.item.options[index].title ? this.item.options[index].title : ' el opcional') + "?";
+    this.commonCodeProvider.showConfirmationSwal(errors.WARNING_DELETE_OPTIONAL + name, () => {
+      this.item.options.splice(index, 1);
+    })
   }
   removeSubOption(indexI, indexJ) {
-    this.item.options[indexI].options.splice(indexJ, 1);
+    let name = (this.item.options[indexI].options[indexJ].name ? this.item.options[indexI].options[indexJ].name : ' el opcional') + "?";
+    this.commonCodeProvider.showConfirmationSwal(errors.WARNING_DELETE_OPTIONAL + name, () => {
+      this.item.options[indexI].options.splice(indexJ, 1);
+    })
   }
 
   getCategoryPhotoByName(catName) {
@@ -753,11 +765,12 @@ export class ItemDetailPage {
       && this.item.promotions.activated == this.prevItem.promotions.activated
       && this.item.promotions.takeAway == this.prevItem.promotions.takeAway
       && this.item.promotions.table == this.prevItem.promotions.table
+      && this.item.softId == this.prevItem.softId;
     return baseItem ? this.isOptionsSame() && this.isSectorsSame() : false;
   }
 
   isSectorsSame() {
-    if (this.item.sectors && this.item.sectors.length>0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
+    if (this.item.sectors && this.item.sectors.length > 0 && (!this.prevItem.sectors || this.item.sectors.length !== this.prevItem.sectors.length)) return false;
 
     for (let i = 0; i < this.item.sectors.length; i++) {
       if (this.item.sectors[i].id !== this.prevItem.sectors[i].id) return false;

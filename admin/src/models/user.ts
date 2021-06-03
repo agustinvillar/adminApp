@@ -1,7 +1,8 @@
 import * as Enums from '../app/enums';
+import { WaiterDayOfWeek } from './waiterDayOfWeek';
 
 export class User {
-  id?:string;
+  id?: string;
   email: string;
   name: string;
   photoUrl: string;
@@ -14,7 +15,10 @@ export class User {
   activeSound?:boolean;
   pinMenu?:boolean;
   waiterSelectedTable?: boolean;
-  
+  marketId?: string;
+  marketName?: string;
+  waiterShiftsDays?:Array<WaiterDayOfWeek>;
+
   constructor() {
   }
 }

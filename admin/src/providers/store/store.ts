@@ -198,6 +198,12 @@ export class StoreProvider {
     });
   }
 
+  updateAutomaticTableAssignment(store) {
+    return this.afs.doc('stores/' + store.id).update({
+      automaticTableAssignment: store.automaticTableAssignment,
+    });
+  }
+
   getGrantedGift(famId) {
     let gift;
     const db = firebase.firestore();
@@ -367,21 +373,20 @@ export class StoreProvider {
     return tables;
   }
 
-  addTable(table: Table) {
+  async addTable(table: Table) {
+    this.storeId = await this.getCurrent().id;
+    let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
-        .then(async doc => {
+        .then(doc => {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
-          table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
-          await this.getImageFromService(table.qrCode);
-          if (this.qrCodeImg) {
-            table.qrCode = this.qrCodeImg;
-          }
+          if(qrCodeImg)
+            table.qrCode = qrCodeImg;
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
           t.update(documentReference.ref, {
@@ -392,40 +397,45 @@ export class StoreProvider {
     });
   }
 
-  createImageFromBlob(image: Blob) {
-    let reader = new FileReader();
-    reader.addEventListener('load', () => {
-      this.qrCodeImg = reader.result;
-      this.qrSubscription.unsubscribe();
-    }, false);
-    if (image) {
-      reader.readAsDataURL(image);
-    }
+  async createImageFromBlob(image: Blob) {
+    return new Promise((resolve, reject)=>{
+      let reader = new FileReader();
+      reader.addEventListener('load', async () => {
+        this.qrCodeImg = await reader.result;
+        resolve(reader.result);
+      }, false);
+      if (image) {
+        reader.readAsDataURL(image);
+      }
+    })
   }
 
-  getImageFromService(qrUrl) {
-    this.qrSubscription = this.generalProvider.getImage(qrUrl).subscribe((data) => {
-      this.createImageFromBlob(data);
-    });
+  async getImageFromService(qrUrl) {
+    return new Promise(async (resolve, reject)=>{
+      let data = await this.generalProvider.getImage(qrUrl);
+      let imgData = await this.createImageFromBlob(data);
+      resolve(imgData);
+    })
   }
 
   addMultipleTable(from?, to?, tableArray?) {
+    let tables = [];
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           let table;
           if (from && to) {
             for (let i = from; i <= to; i++) {
-              this.refactorTableAddMultiple(i, store);
+              await this.refactorTableAddMultiple(i, store);
             }
           } else {
             for (let t of tableArray) {
-              this.refactorTableAddMultiple(t.num, store);
+              await this.refactorTableAddMultiple(t.num, store);
             }
           }
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -437,7 +447,7 @@ export class StoreProvider {
     });
   }
 
-  refactorTableAddMultiple(numberToShow, store) {
+  async refactorTableAddMultiple(numberToShow, store) {
     let table: any = {
       storeId: store.id,
       numberId: 1,
@@ -445,12 +455,13 @@ export class StoreProvider {
       isBusy: false
     }
     table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
-    table.qrCode = MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId);
+    let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(store.id + "_" + table.numberId))
+    table.qrCode = qrCodeImg;
     store.tables.push(table);
   }
 
   updateTables(store) {
-    this.afs.doc('stores/' + store.id).update({
+    return this.afs.doc('stores/' + store.id).update({
       tables: store.tables,
     })
   }
@@ -753,6 +764,21 @@ export class StoreProvider {
     });
   }
 
+  updateCategoryStoreArray(store: Store) {
+    this.logProvider.addError({
+      newStore: store,
+      storeId: this.getCurrent().id,
+      updateCategoryStore: store.categoryStore,
+      userMail: this.user.email,
+      timeStamp: new Date(),
+      page: 'storepROVIDER updateCategory',
+      time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+    });
+    return this.afs.doc('stores/' + store.id).update({
+      categoryStore: store.categoryStore,
+    })
+  }
+
   updateCategoryStore(category: CategoryStore) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
@@ -767,9 +793,11 @@ export class StoreProvider {
           //   return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
           // });
           store.categoryStore = store.categoryStore.filter(cat => {
+            if(category.id == cat.id && cat.orderInList!=undefined && category.orderInList == undefined) category.orderInList = cat.orderInList;
             return !(category.id == cat.id || category.categoryId == cat.id);
           });
           store.categoryStore.push(category);
+          this.commonCodeProvider.attemptPreviousOrderArray(store.categoryStore); 
           if (store.services == undefined) {
             store.services = [];
           }
@@ -782,7 +810,7 @@ export class StoreProvider {
             page: 'storepROVIDER updateCategory',
             time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
-          t.update(documentReference.ref, {
+          return t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
         });
@@ -799,7 +827,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
@@ -823,7 +851,7 @@ export class StoreProvider {
           .then(doc => {
             const store = doc.data();
             store.id = doc.id;
-               //PREVENT CATEGORY REMOVAL
+            //PREVENT CATEGORY REMOVAL
             store.categoryStore = store.categoryStore.filter(cat => {
               return !((category.id && category.id == cat.id) || category.categoryId == cat.id);
             });
@@ -864,7 +892,7 @@ export class StoreProvider {
             page: 'storepROVIDER removeCategoryStore',
             time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
           });
-          t.update(documentReference.ref, {
+          return t.update(documentReference.ref, {
             categoryStore: store.categoryStore,
           });
         });
