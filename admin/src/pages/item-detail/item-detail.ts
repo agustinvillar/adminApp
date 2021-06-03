@@ -661,7 +661,7 @@ export class ItemDetailPage {
   }
 
   showSuccessMsg(msg: string) {
-    this.toastProvider.show(msg);
+    this.toastProvider.showTop(msg);
     if (this.amDeleting) {
       this.navCtrl.remove(this.navCtrl.getActive().index - 1, 2);
     } else {
