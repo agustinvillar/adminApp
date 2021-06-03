@@ -302,7 +302,7 @@
             (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
-          <button *ngIf="selectedMovement" ion-button block outline color="primary" (click)="addDiscounts()"
+          <button *ngIf="selectedMovement && canAddDiscounts" ion-button block outline color="primary" (click)="addDiscounts()"
             class="right-menu-buttons">
             Agregar descuentos
           </button>

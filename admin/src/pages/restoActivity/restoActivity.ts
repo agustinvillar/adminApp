@@ -87,6 +87,7 @@ export class RestoActivityPage {
     title: 'Mozos',
   };
   cutleryAlertInProgress: boolean;
+  canAddDiscounts: boolean;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -125,6 +126,7 @@ export class RestoActivityPage {
     let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.canAddDiscounts = !this.store.softIntegrated || this.store.softName == Enums.SoftwareIntegration.NINGUNO || this.store.softName == Enums.SoftwareIntegration.OTRO;
         this.giftUsed = this.checkActiveGiftedProducts();
         this.hasGifts = this.giftUsed != null;
         this.getActivity();
