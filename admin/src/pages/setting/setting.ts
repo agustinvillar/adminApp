@@ -1,4 +1,4 @@
-import { StoreIntegration } from './../../app/enums';
+import { SoftwareIntegration, StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -312,6 +312,14 @@ export class SettingPage {
   }
 
   validateForm() {
+    if (this.restaurant.softName == this.storeIntegration.DELISOFT_1) {
+      if (!this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
+        throw 'Debe ingresar un id de comercio para Delisoft 1';
+    }
+    else if(this.restaurant.softName == this.storeIntegration.SOFTRESTORAN){
+      if(!this.restaurant.softId || this.restaurant.softId == "")
+        throw 'Debe ingresar el id externo para SoftRestaurant';
+    }
     let controls = this.settingsForm.controls;
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
