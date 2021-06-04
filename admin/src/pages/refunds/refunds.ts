@@ -180,7 +180,7 @@ export class RefundsPage {
       if(diff<24){
         this.refundFlow(payment);
       }else{
-        this.commonProvider.showErrorMsg('No es posible realizar devoluciones pasadas las 24 horas del pago! por favor contacte al equipo de soporte de menoo si desea continuar con la operación.')
+        this.commonProvider.showErrorMsg('No es posible realizar devoluciones pasadas las 24 horas del pago! por favor contacte al equipo de soporte de menoo si desea continuar con la operación. Tel: 29044928')
       }
     }else{
       this.refundFlow(payment);
