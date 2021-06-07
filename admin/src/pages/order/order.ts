@@ -462,6 +462,7 @@ export class OrderPage {
               });
             }
             if (value.target.id == "CancTA") {
+              if(this.user.isSuperUser) await this.checkPassword();
               this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
                 this.statusInProgress();
                 if (!motive.dismiss) {
