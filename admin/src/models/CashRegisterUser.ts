@@ -8,6 +8,7 @@ export class CashRegisterUser {
     closed?: boolean;
     movements?: Array<CashMovement>;
     casheerActions?: Array<CashAction>;
+    initialAmount?:number;
     total?: number;
     year?: number;
     month?: number;

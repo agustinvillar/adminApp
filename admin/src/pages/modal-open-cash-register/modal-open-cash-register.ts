@@ -42,11 +42,12 @@ export class ModalOpenCashRegisterPage {
 
   async openCash() {
     this.loadingProvider.present("Abriendo la caja...");
-    let cashRegister = this.cashRegisterProvider.createCashRegisterUser(this.total, this.userProvider.getCurrentUser());
+    let cashRegister = await this.cashRegisterProvider.createCashRegisterUser(this.total, this.userProvider.getCurrentUser());
     this.cashRegisterProvider.transactionOpenUserCashRegister(cashRegister).then(res => {
       this.loadingProvider.dismiss();
       this.dismiss();
     }).catch(err => {
+      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("No se pudo abrir la caja");
     })

@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { CashRegisterResto } from '../../models/CashRegisterResto';
 import { CashRegisterUser } from '../../models/CashRegisterUser';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalOpenCashRegisterPage } from '../modal-open-cash-register/modal-open-cash-register';
 
 @Component({
@@ -16,7 +17,8 @@ export class CashRegisterPage {
   subscriptions: Array<Subscription> = [];
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
-    public cashRegisterProvider: CashRegisterProvider, private modalCtrl:ModalController,) {
+    public cashRegisterProvider: CashRegisterProvider, private modalCtrl: ModalController,
+    private loadingProvider: LoadingProvider) {
     let sub1 = this.cashRegisterProvider.cashRestoSubject.subscribe(res => {
       this.cashRegisterResto = res;
     })
@@ -35,13 +37,15 @@ export class CashRegisterPage {
     }
   }
 
-  closeCash(){
-    const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
-    modal.present();
+  async closeCash() {
+    await this.loadingProvider.present("cerrando caja");
+    await this.cashRegisterProvider.transactionCloseCashRegister(this.cashRegisterUser);
+    await this.loadingProvider.dismiss();
   }
 
-  openCash(){
-
+  openCash() {
+    const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+    modal.present();
   }
 
 }
