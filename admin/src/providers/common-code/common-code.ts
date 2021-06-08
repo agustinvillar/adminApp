@@ -272,6 +272,7 @@ export class CommonCodeProvider {
     }
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
+  
 
   hasAdminModule(store: Store, moduleId: string): boolean {
     if (!store || !store.adminModules) return false;

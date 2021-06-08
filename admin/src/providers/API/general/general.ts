@@ -15,12 +15,12 @@ export class GeneralProvider {
   store: any;
 
   constructor(private http: HttpClient, public events: Events, private storage: Storage) {
-    this.events.subscribe("StoreUpdated", (store) =>{
+    this.events.subscribe("StoreUpdated", (store) => {
       this.store = store;
     })
   }
 
-  setServerTime(time){
+  setServerTime(time) {
     this.serverTime = time;
   }
 
@@ -51,12 +51,20 @@ export class GeneralProvider {
     });
   }
 
-  
-  getImage(qrUrl): Promise<Blob>{
+
+  getImage(qrUrl): Promise<Blob> {
     const url = "https://api.qrserver.com/v1/create-qr-code/?data=" + qrUrl + "&size=300x300";
-    return this.http.get(url, {responseType: 'blob'}).toPromise();
+    return this.http.get(url, { responseType: 'blob' }).toPromise();
   }
-  
+
+  getCurrency() {
+    const url = "https://cotizaciones.bcu.gub.uy/wscotizaciones/servlet/awsbcucotizaciones?wsdl";
+    return this.http.get(url).subscribe(data => {
+      console.log('data of subs',data);
+    });
+  }
+
+
   getServerMoment(dateFormat = "DD-MM-YYYY HH:mm") {
     return this.getServerTime().then(time => {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
@@ -65,23 +73,23 @@ export class GeneralProvider {
   }
 
   getFinanceDataGraphics() {
-    return this.getJsonWebToken().then( token =>{
-    const url = API_URL + 'api/Payments/GetPaymentsToGraphicate'
-    const options = {
-      headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
-      params: new HttpParams().append('storeid', this.store.id)
-    };
-    return this.http.get(url, options).toPromise();
-  })
-}
-  getPaymentsList(counter){ 
-    return this.getJsonWebToken().then( token =>{
-      const url = API_URL  +  'api/Payments/ListOfPayments'
+    return this.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/GetPaymentsToGraphicate'
       const options = {
-        headers: new HttpHeaders().append('Content-Type','application/json' ).append('Authorization' , token),
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
+        params: new HttpParams().append('storeid', this.store.id)
+      };
+      return this.http.get(url, options).toPromise();
+    })
+  }
+  getPaymentsList(counter) {
+    return this.getJsonWebToken().then(token => {
+      const url = API_URL + 'api/Payments/ListOfPayments'
+      const options = {
+        headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
         params: new HttpParams()
-        .append('count', counter)
-        .append('storeId', this.store.id)
+          .append('count', counter)
+          .append('storeId', this.store.id)
       }
       return this.http.get(url, options).toPromise();
     })
@@ -99,7 +107,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff( this.getCalculatedTime(), 'seconds') <= 10
+            isExpired = moment(jwt.DateExpires).diff(this.getCalculatedTime(), 'seconds') <= 10
 
           if (isExpired) {
             const url = API_URL + 'api/Login/RefreshToken';
@@ -118,7 +126,7 @@ export class GeneralProvider {
       });
     });
   }
-  
+
   resetPassword(email, password) {
     const url = API_URL + "api/Login/ResetPasswordFirebaseUser";
     const options = {
@@ -128,8 +136,8 @@ export class GeneralProvider {
     return this.http.post(url, body, options).toPromise();
   }
 
-  resetNewPassword(currentpassword, newpassword){
-    return this.getJsonWebToken().then(token =>{
+  resetNewPassword(currentpassword, newpassword) {
+    return this.getJsonWebToken().then(token => {
       const url = API_URL + "api/Login/ChangePassword";
       const options = {
         headers: new HttpHeaders().append("Content-Type", "application/json").append('Authorization', token)

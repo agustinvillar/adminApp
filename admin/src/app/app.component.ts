@@ -64,6 +64,8 @@ import { MarketDetailsPage } from '../pages/market-details/market-details';
 import { MarketFinancesPage } from '../pages/market-finances/market-finances';
 import { GiftsPage } from '../pages/gifts/gifts';
 import { PaymentProvider } from '../providers/payment/payment';
+import { CashRegisterPage } from '../pages/cash-register/cash-register';
+import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
 
 declare var html2canvas: any;
 // end import pages
@@ -180,6 +182,12 @@ export class MyApp {
     icon: ADMIN_PAGES.PAGE_ICON,
     count: 0,
     component: MarketFinancesPage,
+  };
+  public pageCashRegister = {
+    title: 'Caja',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: CashRegisterPage,
   };
   public pageSubMenu = {
     title: 'Platos',
@@ -383,6 +391,7 @@ export class MyApp {
                 this.resto = null;
                 this.nav.push(LoginPage);
                 Swal({
+
                   type: 'info',
                   title: 'Problema de conexión',
                   html: 'Error al conectarse con la base de datos. Intente más tarde.' +
@@ -402,6 +411,7 @@ export class MyApp {
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
+              this.checkCashRegister();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
             }
             //subscribes normal user to notifications and initializes badges
@@ -414,6 +424,16 @@ export class MyApp {
         this.errorSwal('Error de conexión', 'Compruebe su conexión a internet y vuelva a cargar la página');
       })
     });
+  }
+
+
+  checkCashRegister() {
+    this.events.subscribe('NoCashRegister', async () => {
+      this.events.unsubscribe('NoCashRegister');
+      // this.generalProvider.getCurrency();
+      const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+      modal.present();
+    })
   }
 
   userLoginSubscribeNotificationsAndBadges() {
@@ -797,7 +817,7 @@ export class MyApp {
     isSuperUser?: boolean
   }) {
     const isResto = data.isSuperUser ? true : data.store && data.store.isResto;
-    const hasBookings = data.isSuperUser ? true :  data.store && !data.store.disableBookings;
+    const hasBookings = data.isSuperUser ? true : data.store && !data.store.disableBookings;
     const hastA = data.isSuperUser ? true : data.store && (data.store.isTakeAway || (data.store.isMarket && data.store.market));
 
     this.pages = [];
@@ -812,6 +832,9 @@ export class MyApp {
         this.submenus.push(this.pageSubMenuCreator);
         if (isResto) {
           this.pages.push(this.pageActivity);
+          if (!data.isSuperUser && this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.GESTION)) {
+            this.pages.push(this.pageCashRegister);
+          }
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {
             this.pages.push(this.pageBook);
@@ -847,6 +870,9 @@ export class MyApp {
       case Enums.userType.cahseer:
         if (isResto) {
           this.pages.push(this.pageActivity);
+          if (!data.isSuperUser && this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.GESTION)) {
+            this.pages.push(this.pageCashRegister);
+          }
           this.submenus.push(this.pageSubMenu);
           this.submenus.push(this.pageSubTables);
           if (hasBookings) {

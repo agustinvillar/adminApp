@@ -136,7 +136,7 @@ export class RestoActivityPage {
     let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
-        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.MESAS);
+        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.GESTION);
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;

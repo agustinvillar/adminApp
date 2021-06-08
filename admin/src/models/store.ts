@@ -23,15 +23,15 @@ export enum PAYMENT_PROVIDER {
 export class Store {
   id?: string;
   address: string;
-  postalCode?: string; 
-  allowNotifications?:boolean;
+  postalCode?: string;
+  allowNotifications?: boolean;
   allowPrinting?: boolean;
   autoTakeAway?: boolean;
-  availability?:boolean;
-  blacklist?:Array<BlacklistedCustomer>;
-  bookingGuestQty?:number;
+  availability?: boolean;
+  blacklist?: Array<BlacklistedCustomer>;
+  bookingGuestQty?: number;
   maxUsQty?: number;
-  cardDiscounts?:any;
+  cardDiscounts?: any;
   categoryStore?: Array<CategoryStore>;
   city?: Cities;
   closes?: string;
@@ -39,37 +39,37 @@ export class Store {
   commentNumber?: number;
   costPerPerson?: number;
   costPerPersonSign?: string;
-  culteryPrice?:number;
-  artisticCutlery?:number;
+  culteryPrice?: number;
+  artisticCutlery?: number;
   cutlery?: boolean;
-  artisticCutleryFlag?:boolean;
-  daysSchedule?:Array<DaySchedule>;
-  description?:string;
+  artisticCutleryFlag?: boolean;
+  daysSchedule?: Array<DaySchedule>;
+  description?: string;
   disableBookings?: boolean;
   distanceFromUser?: number;
-  extras?:Array<Extra>;
+  extras?: Array<Extra>;
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability: boolean;
   generalPromotion?: Promotion
-  inProduction?:boolean;
-  isCeliac?:boolean;
-  isDiabetic?:boolean;
-  isEditing?:boolean;
-  isFav?:boolean;
-  isHyperTense?:boolean;
-  isResto?:boolean;
-  isTakeAway?:boolean;
+  inProduction?: boolean;
+  isCeliac?: boolean;
+  isDiabetic?: boolean;
+  isEditing?: boolean;
+  isFav?: boolean;
+  isHyperTense?: boolean;
+  isResto?: boolean;
+  isTakeAway?: boolean;
   itemCount?: number;
   lat: number;
-  logoImage?:string;
+  logoImage?: string;
   long: number;
   moodInPlace?: string;
   name: string;
   neighborhood?: any;
   openTableMargin?: number;
   penaltyFee?: number;
-  pendingFamilies?:Array<TableOpeningFamily>;
+  pendingFamilies?: Array<TableOpeningFamily>;
   phone?: string;
   photo?: string;
   photos?: string[];
@@ -91,38 +91,39 @@ export class Store {
   takeAwayBeforeClose?: number;
   takeAwayMargin?: number;
   updatedAt?: number;
-  merchantId? : string;
-  paymentProvider? : PAYMENT_PROVIDER;
-  isMarket?:boolean;
-  market?:Market;
-  takeAwayQR?:string;
-  takeAwayCode?:string;
+  merchantId?: string;
+  paymentProvider?: PAYMENT_PROVIDER;
+  isMarket?: boolean;
+  market?: Market;
+  takeAwayQR?: string;
+  takeAwayCode?: string;
   IMMAuthorization?: string;
   class?: string;
   offerCupons?: Array<OfferCupon>;
-  giftedProducts?:Array<GiftedProduct>;
+  giftedProducts?: Array<GiftedProduct>;
   closedDaysCalendar?: Array<any>;
   sectors?: Array<Sector>;
   notShowPriceBooking?: boolean;
-  credentials? : any;
-  marketAskTableNumber?:boolean;
-  collapseCategories?:boolean;
+  credentials?: any;
+  marketAskTableNumber?: boolean;
+  collapseCategories?: boolean;
   locality?: Locality;
-  mandatoryGuestQty?:boolean;
-  mandatoryWaiter?:boolean;
-  mandatoryArtisticCutlery?:boolean;
-  mandatoryCutlery?:boolean;
-  payMethods?:Array<PayMethod>;
+  mandatoryGuestQty?: boolean;
+  mandatoryWaiter?: boolean;
+  mandatoryArtisticCutlery?: boolean;
+  mandatoryCutlery?: boolean;
+  payMethods?: Array<PayMethod>;
   adminModules?: Array<AdminModule>;
-  automaticTableAssignment?:boolean;
+  automaticTableAssignment?: boolean;
+  currentCashRegister?: string;
 
-  constructor() {}
+  constructor() { }
 }
 
 export class AdminModule {
   id: string;
   name: string;
 
-  constructor() {}
+  constructor() { }
 }
 

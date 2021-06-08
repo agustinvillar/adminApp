@@ -177,7 +177,7 @@ export enum AdminOrderActions {
 
 export enum AdminModulesIds {
   PEDIDOS = 'PEDIDOS',
-  MESAS = 'MESAS'
+  GESTION = 'GESTION'
 }
 export enum AuditType {
   STORE = 'store',
@@ -191,5 +191,17 @@ export enum AuditActions {
   ADD = 'Add',
   DELETE = 'delete',
   MOVE_CATEGORY = "moveCategory",
+}
+
+export enum CashMovementType {
+  DEPOSIT = 'deposito',
+  EXPENDITURE = 'egreso',
+}
+
+export enum CashActionType {
+  OPENING = 'apertura',
+  RELIEF = 'alivio',
+  TURN_CHANGE = 'cambio de turno',
+  CLOSING = 'cierre',
 }
 

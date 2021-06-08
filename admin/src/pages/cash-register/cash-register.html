@@ -1,0 +1,40 @@
+<!--
+  Generated template for the CashRegisterPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Caja'"></header>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+
+  <ion-card>
+    <ion-card-header>
+      <h1 *ngIf="!cashRegisterUser">No tiene caja abierta</h1>
+      <div *ngIf="cashRegisterUser">
+        <ion-row>
+          <h1>Caja abierta a las {{cashRegisterUser.openedAt}}</h1>
+        </ion-row>
+        <ion-row>
+          <h1>TOTAL {{cashRegisterUser.total}}</h1>
+        </ion-row>
+      </div>
+    </ion-card-header>
+    <ion-card-body>
+      <button *ngIf="!cashRegisterUser" ion-button block color="primary" (click)="openCash()" ion-button>
+        Abrir Caja
+      </button>
+      <button *ngIf="cashRegisterUser" ion-button block color="primary" (click)="closeCash()" ion-button>
+        Cerrar Caja
+      </button>
+    </ion-card-body>
+  </ion-card>
+
+</ion-content>

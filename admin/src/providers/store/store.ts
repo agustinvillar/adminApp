@@ -246,9 +246,9 @@ export class StoreProvider {
     let store;
     const db = firebase.firestore();
     const doc = db.collection('stores').doc(id);
-    return new Promise((resolve, reject) => {
+    return new Promise<Store>((resolve, reject) => {
       doc.get().then(doc => {
-        store = doc.data();
+        store = doc.data() as Store;
         store.id = doc.id;
         resolve(store);
       });

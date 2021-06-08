@@ -41,6 +41,8 @@ import { MessagesProvider } from '../messages/messages';
 import { AdminOrdersProvider } from '../adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../adminOrders/adminPayments';
 import { MarketProvider } from '../market/market';
+import { CashRegisterProvider } from '../cashRegister/cashRegister';
+import { CommonCodeProvider } from '../common-code/common-code';
 
 
 @Injectable()
@@ -66,9 +68,10 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider, 
-    public adminOrderProvider:AdminOrdersProvider, public adminPaymentsProvider:AdminPaymentsProvider,
-    public marketProvider:MarketProvider,
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
+    public adminOrderProvider: AdminOrdersProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    public marketProvider: MarketProvider, private cashRegisterProvider: CashRegisterProvider,
+    private commonCodeProvider: CommonCodeProvider,
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -303,6 +306,10 @@ export class UserProvider {
             this.messagesProvider.init(user.storeId);
             this.adminOrderProvider.init(user, user.storeId);
             this.adminPaymentsProvider.init(user.storeId);
+            this.storeProvider.getStore(user.storeId).then(res => {
+              if (this.commonCodeProvider.hasAdminModule(res, Enums.AdminModulesIds.GESTION))
+                this.cashRegisterProvider.init(user.storeId);
+            })
           }
         }
         else {
