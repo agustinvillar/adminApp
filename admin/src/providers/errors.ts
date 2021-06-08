@@ -99,6 +99,8 @@ export const ERROR_PROMO_NAME_NOT_VALID = "Nombre de promoción incorrecto: ";
 export const ERROR_PROMO_DISCOUNT_NOT_VALID = "Promoción tiene un descuento no valido."
 export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devolución?'
 
+//COMMON_PROVIDER ERRORS
+export const ERROR_REFOUND_NOT_AVAILABLE = 'No es posible realizar devoluciones pasadas las 24 horas del pago. Por favor, contacte al equipo de soporte de Menoo si desea continuar con la operación. (Tel: 29044928)';
 
 //TABLE WAITER ERRORS
 export const ERROR_UNSPECIFIED_DAY = 'Debe especificar al menos un día';
