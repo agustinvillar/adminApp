@@ -17,7 +17,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { MatTableDataSource } from '@angular/material';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
-import { WARNING_REFUND_QUESTION } from '../../providers/errors';
+import { WARNING_REFUND_QUESTION, ERROR_REFOUND_NOT_AVAILABLE } from '../../providers/errors';
 import moment from 'moment';
 
 @Component({
@@ -180,7 +180,7 @@ export class RefundsPage {
       if(diff<24){
         this.refundFlow(payment);
       }else{
-        this.commonProvider.showErrorMsg('No es posible realizar devoluciones pasadas las 24 horas del pago! por favor contacte al equipo de soporte de menoo si desea continuar con la operación. Tel: 29044928')
+        this.commonProvider.showErrorMsg(ERROR_REFOUND_NOT_AVAILABLE)
       }
     }else{
       this.refundFlow(payment);
@@ -192,7 +192,7 @@ export class RefundsPage {
       let sub = this.userProvider.getCurrent().subscribe(async user => {
         try {
           if (user.isSuperUser) await this.checkPassword();
-          this.loading.present('Devolucion en proceso ...');
+          this.loading.present('Devolución en proceso ...');
           this.paymentProvider.refund(payment.PaymentId).then(response => {
             this.loading.dismiss();
             this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
