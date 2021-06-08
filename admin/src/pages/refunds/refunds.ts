@@ -17,7 +17,8 @@ import { OrderProvider } from '../../providers/order/order';
 import { MatTableDataSource } from '@angular/material';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
-import { WARNING_REFUND_QUESTION } from '../../providers/errors';
+import { WARNING_REFUND_QUESTION, ERROR_REFOUND_NOT_AVAILABLE } from '../../providers/errors';
+import moment from 'moment';
 
 @Component({
   selector: 'page-refunds',
@@ -37,7 +38,6 @@ export class RefundsPage {
   dataSource: MatTableDataSource<PaymentDto>;
   displayedColumns = ['Method', 'Card', 'Type', 'Status', 'DateCreated', 'Refund', 'ShowItems', 'Total', 'Billed'];
   waiting = false;
-
   constructor(
     private paymentProvider: PaymentProvider, private loading: LoadingProvider, public events: Events, public userProvider: UserProvider,
     public logProvider: LogProvider, public generalProvider: GeneralProvider, public storeProvider: StoreProvider, public commonProvider: CommonCodeProvider,
@@ -179,12 +179,28 @@ export class RefundsPage {
     });
   }
 
-  refund(payment: PaymentDto) {
+  async refund(payment: PaymentDto) {
+    if (!this.userProvider.getCurrentUser().isSuperUser) {
+      let serverTime = await this.generalProvider.getServerTime();
+      let now = moment(serverTime);
+      let paymentDate = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm')
+      let diff = now.diff(paymentDate, 'hours');
+      if(diff<24){
+        this.refundFlow(payment);
+      }else{
+        this.commonProvider.showErrorMsg(ERROR_REFOUND_NOT_AVAILABLE)
+      }
+    }else{
+      this.refundFlow(payment);
+    }
+  }
+
+  refundFlow(payment){
     this.commonProvider.showConfirmationSwal(WARNING_REFUND_QUESTION, () => {
       let sub = this.userProvider.getCurrent().subscribe(async user => {
         try {
           if (user.isSuperUser) await this.checkPassword();
-          this.loading.present('Devolucion en proceso ...');
+          this.loading.present('Devolución en proceso ...');
           this.paymentProvider.refund(payment.PaymentId).then(response => {
             this.loading.dismiss();
             this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
@@ -244,6 +260,7 @@ export class RefundsPage {
     });
     this.dataSource = new MatTableDataSource(result);
   }
+
   async showUser(user: UserModel) {
     this.loading.present("cargando");
     let usr: any = await this.userProvider.getCustomerByEmail(user.Email)
@@ -282,4 +299,9 @@ export class RefundsPage {
       heightAuto: false
     });
   }
+
+
+
+
+
 }
