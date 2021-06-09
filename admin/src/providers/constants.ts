@@ -19,6 +19,7 @@ export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
 export let BOOKING_ORDER_SERVE_LIMIT = 15
 export let INTERVAL_MINUTES = 15;
+export let RUT_LENGTH = 12;
 export const AUTO_ACCEPT_INTERVAL = 10000;
 export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
@@ -45,6 +46,8 @@ export const DAY_OF_WEEK_ARRAY = [{ number: 0, name: 'Domingo' },
 ]
 export const HOURS = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]
 export const MINUTES = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"]
+export const CURRENCY_UNITS = [{ name: '01', qty: 0 }, { name: '02', qty: 0 }, { name: '05', qty: 0 }, { name: '10', qty: 0 }, { name: '20', qty: 0 },
+{ name: '50', qty: 0 }, { name: '100', qty: 0 }, { name: '200', qty: 0 }, { name: '500', qty: 0 }, { name: '1000', qty: 0 }, { name: '2000', qty: 0 },];
 
 export const ALPHA_NUMERIC_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 

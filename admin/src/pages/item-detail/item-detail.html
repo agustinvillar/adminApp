@@ -65,7 +65,7 @@
             </ion-item>
             <ion-item>
               <ion-input type="number" formControlName="priceTA" [(ngModel)]="priceTA"
-                oninput="this.value = Math.abs(this.value)" placeholder="Precio take away (opcional)"></ion-input>
+                oninput="this.value = Math.abs(this.value)" placeholder="Precio pedidos (opcional)"></ion-input>
             </ion-item>
             <ion-item *ngIf="store.softIntegrated && store.softName && store.softName != none && store.softId">
               <ion-input type="text" formControlName="softId" [(ngModel)]="item.softId"

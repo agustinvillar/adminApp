@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-navbar color="white">
+    <ion-buttons left>
+      <button *ngIf="order.status == status.OPEN" (click)="edit()" color="white" ion-button icon-only>
+        <ion-icon name="md-create" color="dark"></ion-icon>
+      </button>
+      <button (click)="delete()" color="white" ion-button icon-only>
+        <ion-icon name="md-trash" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
+
+    <ion-title text-center>{{ order.type }} - #{{ order.orderNumber }}</ion-title>
+
+    <ion-buttons end>
+      <button (click)="dismiss()" color="white" ion-button icon-only>
+        <ion-icon name="md-close" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-row>
+    <ion-col>
+      <b>Nombre: </b>
+      <span>{{ order.adminCustomer.name }}</span>
+    </ion-col>
+    <ion-col>
+      <b>Fecha: </b>
+      <span>{{ order.orderDate | datePipe: 'DD/MM/YYYY HH:mm' }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <b>Dirección: </b>
+      <span>{{ order.adminCustomer.address }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <b>Teléfono: </b>
+      <span>{{ order.adminCustomer.phone }}</span>
+    </ion-col>
+    <ion-col *ngIf="order.adminCustomer.rut">
+      <b>RUT: </b>
+      <span>{{ order.adminCustomer.rut }}</span>
+    </ion-col>
+  </ion-row>
+  <hr>
+
+  <ion-row>
+    <ion-col>
+      <b>Estado: </b>
+      <ion-badge color="{{ order.status }}">{{ order.status }}</ion-badge>
+    </ion-col>
+    <ion-col>
+      <b>Subtotal: </b>
+      <span>${{ order.total }}</span>
+    </ion-col>
+  </ion-row>
+  <ion-row *ngIf="order.payment && order.payment.payMethod">
+    <ion-col>
+      <b>Método: </b>
+      <span *ngIf="order.payment.payMethod.cash">Efectivo</span>
+      <span *ngIf="!order.payment.payMethod.cash">${{ order.payment.payMethod.cardName }}</span>
+    </ion-col>
+    <ion-col>
+      <b>Total: </b>
+      <span>${{ order.payment.total }}</span>
+    </ion-col>
+  </ion-row>
+  <hr>
+
+  <ion-row>
+    <ion-col>
+      <b>Items: </b>
+    </ion-col>
+  </ion-row>
+  <div *ngFor="let item of order.items">
+    <ion-row>
+      <ion-col padding-left>
+        <b>&bull;</b> {{ item.name }}
+        <b *ngIf="item.quantity > 1" class="text-sm"> (x{{item.quantity}})</b>
+      </ion-col>
+      <ion-col>
+        ${{ item.total }}
+      </ion-col>
+    </ion-row>
+    <ion-row *ngFor="let option of item.options" padding-left>
+      <ion-col padding-left>- {{ option.name }}</ion-col>
+    </ion-row>
+  </div>
+
+  <div *ngIf="order.payment && order.payment.tip">
+    <ion-row color="cancelado">
+      <ion-col padding-left>Propina</ion-col>
+      <ion-col>${{ order.payment.tip }}</ion-col>
+    </ion-row>
+  </div>
+
+  <div *ngIf="order.discounts && order.discounts.length" class="discounts-div">
+    <ion-row>
+      <ion-col>
+        <b>Descuentos: </b>
+      </ion-col>
+    </ion-row>
+    <div *ngFor="let discount of order.discounts">
+      <ion-row>
+        <ion-col padding-left>- {{ discount.name }}</ion-col>
+        <ion-col *ngIf="discount.type == discountTypes.AMOUNT">-${{ discount.number }}</ion-col>
+        <ion-col *ngIf="discount.type == discountTypes.PERCENT">-{{ discount.number }}%</ion-col>
+      </ion-row>
+    </div>
+  </div>
+</ion-content>
+
+<ion-footer padding>
+  <button *ngIf="order.status == status.BILLED" (click)="reprint()" ion-button block color="print">Reimprimir</button>
+  <button *ngIf="order.status == status.OPEN" (click)="bill()" ion-button block color="billing">Factura</button>
+  <button *ngIf="order.status == status.PAYED" (click)="reopen()" ion-button block color="pay">Reabrir</button>
+  <button *ngIf="order.status == status.BILLED" (click)="pay()" ion-button block color="pay">Pagar</button>
+</ion-footer>

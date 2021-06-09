@@ -45,12 +45,20 @@ $font-path: "../assets";
 $colors: (
   //primary: #3095C8,
   primary: #f14c13,
+  primary-light: (
+    base: #FFCDB6,
+    contrast: #FF580A
+  ),
   secondary: #4abdac,
   danger: #f53d3d,
   light: #f4f4f4,
   dark: #222,
+  medium-dark: #312d2d,
   common-bg: #FFF,
-  white: #FFF,
+  white: (
+    base: #FFFFFF,
+    contrast: #FF580A
+  ),
   border-color: #DDDCDF,
   gray: #DDDCDF,
   pendiente: #EF9701,
@@ -63,6 +71,14 @@ $colors: (
   cancelada: #A1002A,
   caducada: #5c1f36,
   asistida:#25D366,
+  print: #847CC5,
+  billing: #44C3B8,
+  pay: #75B749,
+
+  Abierto: #EF9701,
+  Impreso: #847CC5, 
+  Pago: #75B749,
+  Cerrado: #44C3B8
 );
 
 // colors for report grid

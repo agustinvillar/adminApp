@@ -1,0 +1,158 @@
+page-modal-manual-details {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  .manual-table-content {
+    overflow-x: hidden;
+    overflow-y: hidden;
+    height: 100%;
+  }
+
+  .action-header {
+    max-height: 40%;
+    padding: 1%;
+    position: sticky;
+    border-bottom: 1px lightgrey solid;
+
+    ion-row {
+      margin-top: 0.6%;
+      margin-bottom: 0.6%;
+      text-align: center;
+      justify-content: center;
+    }
+
+
+    .total-text {
+      font-weight: 600;
+    }
+  }
+
+  .action-buttons {
+    min-width: 100%;
+    background-color: white;
+    color: orangered;
+    box-shadow: none;
+    font-size: 1.4rem;
+    font-weight: 430;
+    padding: 2%;
+    border: 1px orangered solid;
+    margin-left: 1%;
+    margin-right: 2%;
+    display: inline-block;
+  }
+
+  .payment-info {
+    padding: 2%;
+
+    .payment-header {
+      font-size: 2rem;
+      font-weight: 600;
+      color: orangered;
+    }
+
+    .payment-date {
+      font-size: 1.3rem;
+    }
+
+    .client-info {
+      font-size: 1.3rem;
+      margin-top: 2%;
+
+    }
+  }
+
+  .cutlery {
+    // color: color($colors, 'servido');
+  }
+
+  .total-card {
+    margin-left: 70%;
+    max-width: 30%;
+    float: right;
+    min-height: 5%;
+    font-size: 1.7rem;
+    font-weight: 600;
+    padding: 2%;
+  }
+
+  .subTotal-card {
+    margin-left: 70%;
+    max-width: 30%;
+    float: right;
+    min-height: 5%;
+    font-size: 1.4rem;
+    font-weight: 600;
+  }
+
+  .discounts {
+    h2 {
+      min-width: 100%;
+    }
+  }
+
+  .discount {
+    color: orangered;
+  }
+
+  .total {
+
+    min-width: 10%;
+    max-width: 10%;
+    float: right;
+    text-align: right;
+  }
+
+  .totalValue {
+    float: right;
+    min-width: 10%;
+    text-align: right;
+  }
+
+  .item {
+    border-bottom: 1px orangered dotted;
+    padding: 1%;
+    width: 100%;
+
+    .item-name-col {
+      min-width: 80%;
+      height: 96%;
+      padding-top: 2%;
+      padding-bottom: 2%;
+      font-size: 1.4rem;
+    }
+
+    .item-qty-col {
+      margin-top: 1%;
+      min-width: 3%;
+    }
+
+    .item-price-col {
+      min-width: 10%;
+      height: 96%;
+      padding-top: 2%;
+      padding-bottom: 2%;
+      font-weight: 600;
+    }
+
+    .other-name-col {
+      min-width: 90%;
+    }
+
+    .other-total-col {
+      min-width: 10%;
+      height: 96%;
+      padding-top: 2%;
+      padding-bottom: 2%;
+      font-weight: 600;
+    }
+  }
+
+  .content-card {
+    h2 {
+      font-weight: 600;
+    }
+  }
+}

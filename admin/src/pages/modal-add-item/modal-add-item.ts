@@ -1,23 +1,14 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavParams, ViewController, Events } from 'ionic-angular';
 import { ItemVariable } from '../../models/itemVariable';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalPage } from '../abstracts/modal';
-import Swal from 'sweetalert2';
-import { ERROR_CART_ADD_ITEM_STORE, ERROR_CANT_ADD_ORDER } from '../../providers/errors';
-import { OrderProvider } from '../../providers/order/order';
-import { CartItem } from '../../models/cart-item';
-import { TableOpening } from '../../models/tableOpening';
-import { SettingProvider } from '../../providers/setting/setting';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { Subscription } from 'rxjs';
-import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { Order } from '../../models/order';
+import { CartItem } from '../../models/cart-item';
 
 @Component({
   selector: 'page-modal-add-item',
@@ -32,40 +23,27 @@ export class ModalAddItemPage extends ModalPage {
   quantity: number = 1;
   optionsToSave: Array<any>;
   priceTotal: number;
-  tableOpening: TableOpening;
-  tableOpeningFamilyRef: string;
-  subscription: Subscription;
+  manual: boolean;
+
 
   constructor(
-    public viewCtrl: ViewController, public events: Events, private navCtrl: NavController, private navParams: NavParams,
-    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider, private orderProvider: OrderProvider,
-    private settingsProvider: SettingProvider, public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
-    private tableMovementsProvider: TableMovementsProvider, private srIntegrationProvider: SRIntegrationProvider
+    public viewCtrl: ViewController, public events: Events, private navParams: NavParams,
+    private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider,
+    public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
   ) {
     super(viewCtrl, events)
   }
 
   async ionViewDidLoad() {
+    this.manual = this.navParams.get("manual");
     this.item = this.navParams.get('item');
     this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
     this.store = this.storeProvider.getCurrent();
     this.loadActiveOptionsAndQty();
     this.priceTotal = this.item.price;
-    this.tableOpening = this.navParams.get('tableOpening');
-    this.tableOpeningFamilyRef = this.navParams.get('tableOpeningFamilyRef');
     this.updatePriceTotal();
-    this.subscription = this.tableMovementsProvider.getFamilyByIdSubscription(this.tableOpeningFamilyRef).subscribe(res => {
-      this.tableOpening = this.tableMovementsProvider.getTableOpeningFromFamily(res, this.tableOpening.userId);
-      if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-        this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-        this.viewCtrl.dismiss({ cantAddItem: true });
-      }
-    });
   }
 
-  ionViewDidLeave() {
-    if (this.subscription) this.subscription.unsubscribe();
-  }
 
   loadActiveOptionsAndQty() {
     for (let opt of this.itemOptions) {
@@ -190,37 +168,10 @@ export class ModalAddItemPage extends ModalPage {
     }
   }
   async updatePriceTotal() {
-    this.loadingProvider.present('cargando...');
-    let categories = null;
-    let itemCategory = null;
-    if(await this.storeProvider.getRestoMenusOnce()){
-      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux && aux.menu[0]){
-        categories = aux.menu[0].categories;
-      }
-      if(categories){
-        for (let i = 0; i < categories.length; i++) {
-          const cat = categories[i];
-          for (let n = 0; n < cat.items.length; n++) {
-            const item = cat.items[n];
-            if(item.id == this.item.id){
-              itemCategory = cat;
-            }
-          }
-        }
-      }
-    }
+    if (!this.manual) await this.applyDiscounts();
     this.priceTotal = this.item.price;
     this.priceTotal = Number(this.priceTotal);
-    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
-      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
-      this.priceTotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
-      this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
-      this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
         options.options.forEach(option => {
@@ -239,7 +190,37 @@ export class ModalAddItemPage extends ModalPage {
       }
     });
     this.priceTotal *= Number(this.quantity);
-    this.loadingProvider.dismiss();
+  }
+
+  async applyDiscounts() {
+    let categories = null;
+    let itemCategory = null;
+    if (await this.storeProvider.getRestoMenusOnce()) {
+      let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
+      if (aux && aux.menu[0]) {
+        categories = aux.menu[0].categories;
+      }
+      if (categories) {
+        for (let i = 0; i < categories.length; i++) {
+          const cat = categories[i];
+          for (let n = 0; n < cat.items.length; n++) {
+            const item = cat.items[n];
+            if (item.id == this.item.id) {
+              itemCategory = cat;
+            }
+          }
+        }
+      }
+    }
+    let categoryStore = this.store.categoryStore.find(cs => cs.id == this.item.categoryId);
+    if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if (itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if (categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+      this.priceTotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+    else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+      this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
   }
 
 
@@ -261,90 +242,16 @@ export class ModalAddItemPage extends ModalPage {
 
   async addItem() {
     try {
+      this.loadingProvider.present('cargando...');
       this.updateOptions();
-      this.updatePriceTotal();
+      await this.updatePriceTotal();
       await this.createCartItem();
-      Swal({
-        type: 'warning',
-        title: '¡Atención!',
-        html: '<div class="swalButtonContainer">'
-          + '<h6>Desea agregar este item a la mesa?</h6>'
-          + '<button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">'
-          + 'Confirmar' + '</button>'
-          + '<button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">'
-          + 'Cancelar' + '</button>'
-          + '</div>'
-        ,
-        showCancelButton: false,
-        allowOutsideClick: false,
-        showConfirmButton: false,
-      });
-      let btn = document.getElementById("btnGiveOptionsAccept");
-      btn.addEventListener("click", async (e: Event) => {
-        this.loadingProvider.present('Agregando orden manual');
-        if (this.tableMovementsProvider.orderCantBeAdded(this.tableOpening)) {
-          return this.showErrorMessage(ERROR_CANT_ADD_ORDER);
-        }
-
-        Swal.close();
-        this.cartItem.total = this.cartItem.subTotal * this.cartItem.quantity;
-        if(!this.cartItem.storeId) this.cartItem.storeId = this.store.id;
-        const orderNum = await this.settingsProvider.getOrderNumberAndIncrease();
-        const increDate = await this.generalProvider.getServerIncrementalAndDate();
-        const order: Order = await this.orderProvider.add({
-          item: this.cartItem,           
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
-          tableOpening: this.tableOpening, 
-          incremental: increDate,
-          store: this.store,
-          orderNum: orderNum
-        });
-        await this.orderProvider.addOrderFamily({
-          items: [ this.cartItem ], 
-          tableOpening: this.tableOpening,
-          tableOpeningFamilyId: this.tableOpeningFamilyRef, 
-          store: this.store,
-          increDate
-        });
-
-        this.loadingProvider.dismiss();
-        this.viewCtrl.dismiss({ addedItem: true });      
-
-        if (this.srIntegrationProvider.isSRStore(this.store)) {
-          this.srIntegrationProvider.sendOrdersToSoftRestaurant({
-            store: this.store, 
-            orders: [ order ], 
-            tableNumber: this.tableOpening.tableNumber, 
-            tableOpening: this.tableOpening
-          });
-        }
-      });
-
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
-    } catch (error) {
-      const errorText = error === 'ErrorCart' ? ERROR_CART_ADD_ITEM_STORE : error;
-      this.showErrorMessage(errorText);
+      this.viewCtrl.dismiss({ cartItem: this.cartItem })
+      this.loadingProvider.dismiss();
+    } catch (err) {
+      this.commonCodeProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();
     }
-
-  }
-
-  showErrorMessage(message: string) {
-    Swal({
-      type: 'info',
-      title: 'Error',
-      html: message +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-      showCancelButton: false,
-      showConfirmButton: false,
-    });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
-      Swal.close();
-    });
   }
 
   async createCartItem() {
@@ -352,17 +259,17 @@ export class ModalAddItemPage extends ModalPage {
     let itemCategory = null;
     let menu: any = await this.storeProvider.getRestoMenusOnce();
     let restoMenu = menu;
-    if(restoMenu){
+    if (restoMenu) {
       let aux: any = await this.storeProvider.getPreLoadedMenusOnce();
-      if(aux && aux.menu[0]){
+      if (aux && aux.menu[0]) {
         categories = aux.menu[0].categories;
       }
-      if(categories){
+      if (categories) {
         for (let i = 0; i < categories.length; i++) {
           const cat = categories[i];
           for (let n = 0; n < cat.items.length; n++) {
             const item = cat.items[n];
-            if(item.id == this.item.id){
+            if (item.id == this.item.id) {
               itemCategory = cat;
             }
           }
@@ -370,17 +277,24 @@ export class ModalAddItemPage extends ModalPage {
       }
     }
     this.optionsToSave = (this.optionsToSave && this.optionsToSave.length) ? this.optionsToSave : null;
+    if (this.optionsToSave) {
+      this.optionsToSave = this.optionsToSave.sort((op1, op2) => {
+        if (op1.name < op2.name) { return -1 }
+        if (op1.name > op2.name) { return 1 }
+        return 0;
+      })
+    }
     let subtotal;
     let itemPriceWithDiscount = this.item.price;
     subtotal = this.item.price;
-    let categoryStore = this.store.categoryStore.find(cs=> cs.id == this.item.categoryId);
-    if(this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
+    let categoryStore = this.store.categoryStore.find(cs => cs.id == this.item.categoryId);
+    if (this.item.promotions && this.item.promotions.activated && this.item.promotions.table)
       subtotal = Number((this.item.price - ((Number(this.item.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
+    else if (itemCategory && itemCategory.promotions && itemCategory.promotions.activated && itemCategory.promotions.table)
       subtotal = Number((this.item.price - ((Number(itemCategory.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
+    else if (categoryStore.promotions && categoryStore.promotions.activated && categoryStore.promotions.table)
       subtotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
-    else if(this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
+    else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
       subtotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {

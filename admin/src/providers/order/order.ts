@@ -61,7 +61,7 @@ export class OrderProvider {
         if (!ta[0].alertShowed) {
           swal({
             type: 'info',
-            title: 'Nuevo Take Away recibido!'
+            title: 'Nuevo Pedido recibido!'
           })
           this.updateShowedAlert(ta[0]);
         }
@@ -88,7 +88,7 @@ export class OrderProvider {
   }
   subscribeToTakeAwayOrders() {
     this.takeAwayOrderSubscription = this.getTakeAwaydOrders().subscribe(orders => {
-      this.takeAwayOrders = orders;
+      this.takeAwayOrders = orders.filter(order => this.isTaOrDelivery(order));
       this.takeAwayOrdersSubject.next(this.takeAwayOrders);
     });
   }
@@ -152,7 +152,7 @@ export class OrderProvider {
   getTakeAwaydOrders() {
     let currentDateMinusFour = this.generalProvider.getCalculatedTime().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
     return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
+      ref => ref.where('store.id', '==', this.storeId).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
         return actions.map(a => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
@@ -338,7 +338,7 @@ export class OrderProvider {
         title = "orden en preparación!"
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
-        title = "Take Away listo para retirar!"
+        title = "Pedido listo para recibir o retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
         if (paymentFailed) {
@@ -450,7 +450,7 @@ export class OrderProvider {
   }
 
   async add(data: {
-    item: CartItem,
+    items: Array<CartItem>,
     tableOpeningFamilyId: string,
     tableOpening: TableOpening,
     incremental: any,
@@ -458,37 +458,46 @@ export class OrderProvider {
     orderNum: any
   }) {
     try {
+      let batch = firebase.firestore().batch();
+      let orderRef;
+      let orders: Order[] = [];
       const now = moment(data.incremental.Date);
-      const order = {
-        userId: data.tableOpening.userId,
-        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
-        tableOpeningFamilyId: data.tableOpeningFamilyId,
-        tableOpeningId: data.tableOpening.id,
-        items: [data.item],
-        takeAwayHour: "Resto",
-        orderType: orderType.Mesa,
-        bookingId: "0",
-        guestComment: "",
-        madeAt: now.format("YYYY-MM-DD HH:mm"),
-        userName: data.tableOpening.userName,
-        updatedAt: data.incremental.Date,
-        orderDate: now.format("YYYY-MM-DD HH:mm"),
-        orderNumber: data.orderNum,
-        status: Enums.orderStatus.Preparando,
-        total: data.item.total,
-        store: {
-          id: data.store.id,
-          name: data.store.name,
-          logoImage: data.store.logoImage || "",
-        }
-      };
-      await this.afs.collection<Order>('orders').add(order);
-      this.updateTableOrders(order);
-      return Promise.resolve(order);
+      for (let i of data.items) {
+        orderRef = this.afs.collection<Order>('orders').ref.doc();
+        let order = {
+          id: orderRef.id,
+          userId: data.tableOpening.userId,
+          address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+          tableOpeningFamilyId: data.tableOpeningFamilyId,
+          tableOpeningId: data.tableOpening.id,
+          items: [i],
+          takeAwayHour: "Resto",
+          orderType: orderType.Mesa,
+          bookingId: "0",
+          guestComment: "",
+          madeAt: now.format("YYYY-MM-DD HH:mm"),
+          userName: data.tableOpening.userName,
+          updatedAt: data.incremental.Date,
+          orderDate: now.format("YYYY-MM-DD HH:mm"),
+          orderNumber: data.orderNum,
+          status: Enums.orderStatus.Preparando,
+          total: i.total,
+          store: {
+            id: data.store.id,
+            name: data.store.name,
+            logoImage: data.store.logoImage || "",
+          }
+        };
+        orders.push(order);
+        batch.set(orderRef, order);
+      }
+      await batch.commit();
+      return Promise.resolve(orders);
+
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: data.tableOpeningFamilyId,
+        extraData: data?data.tableOpeningFamilyId:null,
         page: "OrderProvider",
         function: "add A422",
         module: "adminApp"
@@ -546,5 +555,9 @@ export class OrderProvider {
       const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
       this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
+  }
+
+  isTaOrDelivery(order: Order) {
+    return [Enums.orderType.TakeAway, Enums.orderType.Delivery].indexOf(order.orderType) !== -1;
   }
 }

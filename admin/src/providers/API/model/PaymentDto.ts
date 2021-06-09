@@ -71,7 +71,8 @@ export enum TypeEnum {
     TAKE_AWAY = 0,
     TABLE_OPENING = 1,
     DEUDA = 2,
-    BOOKING = 3
+    BOOKING = 3,
+    DELIVERY = 4
 }
 export enum ProviderEnum {
     NONE = 0,

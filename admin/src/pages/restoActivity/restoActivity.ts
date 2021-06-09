@@ -28,12 +28,19 @@ import * as Enums from '../../app/enums';
 import { LogProvider } from '../../providers/log/log';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { ModalManualTablePage } from '../modal-manual-table/modal-manual-table';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
+import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
+import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
+import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { PrintProvider } from '../../providers/print/print';
 
 
@@ -49,7 +56,7 @@ export class RestoActivityPage {
   tablesCollection: Array<TableOpening>;
   tablesCollectionFamily: Array<TableOpeningFamily>;
   storeTables: Array<Table>;
-  selectedMovement: TableOpeningFamily;
+  selectedMovement: any;
   selectedTable: Table;
   store: Store;
   user: User;
@@ -79,13 +86,17 @@ export class RestoActivityPage {
   priceAverage: number = 0;
   hygieneAverage: number = 0;
   showFeedback: boolean = false;
-  hasGifts: boolean = false;
-  giftUsed: GiftedProduct;
-  subscriptions: Array<Subscription>;
+  hasTableModule: boolean = false;
+  canBillAndClose:boolean = true;
+
   selectOptions = {
     title: 'Mozos',
   };
+  adminOrders: Array<AdminTableOrder>;
+  giftUsed: GiftedProduct;
+  subscriptions: Array<Subscription>;
   cutleryAlertInProgress: boolean;
+  orderStatus = Enums.AdminOrderStatus;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -100,7 +111,8 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider, 
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
+    public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider: AdminPaymentsProvider,
     private printProvider:PrintProvider,
   ) {
     this.billingInfo = {
@@ -124,8 +136,7 @@ export class RestoActivityPage {
     let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
-        this.giftUsed = this.checkActiveGiftedProducts();
-        this.hasGifts = this.giftUsed != null;
+        this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.GESTION);
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;
@@ -138,6 +149,8 @@ export class RestoActivityPage {
             this.selectedTable = filter[0];
             if (!this.selectedTable.hasMovement) {
               this.searchingData = false;
+            } else {
+              this.checkIfMovement();
             }
           }
         }
@@ -164,6 +177,13 @@ export class RestoActivityPage {
       }
     });
     this.subscriptions.push(sub4);
+    let sub5 = this.adminOrdersProvider.adminTableOrdersSubject.subscribe(res => {
+      this.adminOrders = res;
+      if (this.selectedTable) {
+        this.checkIfMovement();
+      }
+    })
+    this.subscriptions.push(sub5);
     this.initializeFeedback();
 
     // TODO report by most sale item
@@ -172,17 +192,28 @@ export class RestoActivityPage {
 
   askForGifts(movements) {
     let canAsk = false;
-    if (this.hasGifts) {
+    if (this.giftUsed) {
       for (let movement of movements) {
         if (!movement.giftsQty && !movement.closed && !this.cutleryAlertInProgress) {
+          this.cutleryAlertInProgress = true;
           canAsk = true;
           for (let tableOp of movement.tableOpenings) {
             canAsk = canAsk && !tableOp.confirmationCash && !tableOp.isPayingFlow
           }
-          if (canAsk) return this.setCutlery(movement);
+          if (canAsk) return this.administrateTable(movement, () => {
+            setTimeout(() => {
+              this.cutleryAlertInProgress = false;
+              this.askForGifts(this.tablesCollectionFamily);
+            }, 1000);
+          });
         }
       }
     }
+  }
+
+  ionViewWillLoad(){
+    let usr:User = this.userProvider.getCurrentUser();
+    this.canBillAndClose = usr.userType == Enums.userType.admin || usr.userType == Enums.userType.cahseer;
   }
 
   ionViewDidEnter() {
@@ -206,8 +237,6 @@ export class RestoActivityPage {
       });
     })
   }
-
-
   checkActiveGiftedProducts() {
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD');
     if (this.store && this.store.giftedProducts && this.store.giftedProducts.length > 0) {
@@ -249,6 +278,7 @@ export class RestoActivityPage {
       });
     });
   }
+
 
   convertToStoreTables() {
     let newArray = [];
@@ -349,83 +379,6 @@ export class RestoActivityPage {
     });
   }
 
-  setCutlery(movement) {
-    if (((!this.store.cutlery || !this.store.culteryPrice) && !this.store.artisticCutleryFlag) && !this.hasGifts) return;
-    this.cutleryAlertInProgress = true;
-    let html = "";
-    if (this.store.cutlery) html = '<div style="margin-top:1%; font-size: 2rem!important;"><label>Cantidad de cubiertos: <label><input id="swal-cutlery-price" style="margin-left:2%;"></div>';
-    if (this.store.artisticCutleryFlag) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cubierto artístico: <label><input id="swal-artistic-cutlery-amount"></div>';
-    if (this.hasGifts) html += '<div style="margin-top:1%; font-size: 2rem!important;"><br><label>Cantidad de regalos: <label><input id="swal-gift-amount" style="margin-left:2%;"></div>';
-    Swal({
-      title: 'Mesa ' + this.commonCodeProvider.getTableNumberToShow(movement),
-      text: 'Ingrese estos valores',
-      html: html,
-      showCancelButton: true,
-      cancelButtonText: 'CANCELAR',
-      confirmButtonText: 'GUARDAR',
-    }).then(res => {
-      if (res.value) {
-        let inputVal: any = null;
-        let inputVal2: any = null;
-        let inputVal3: any = null;
-        if (this.store.cutlery) inputVal = (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value;
-        if (this.store.artisticCutleryFlag) inputVal2 = (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value;
-        if (this.hasGifts) inputVal3 = (<HTMLInputElement>document.getElementById("swal-gift-amount")).value;
-        try {
-          this.validateCutlery(this.store.cutlery, inputVal);
-          this.validateCutlery(this.store.artisticCutleryFlag, inputVal2);
-          this.validateCutlery(this.hasGifts, inputVal3);
-          if (inputVal && inputVal < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
-          if (!inputVal && inputVal2 && inputVal2 < inputVal3) throw 'La cantidad de regalos no debe superar la de cubiertos'
-          this.tableMovementsProvider.updateTableCutlery(movement, Number(inputVal),
-            inputVal2 ? this.store.artisticCutlery : null,
-            inputVal2 ? inputVal2 : null, inputVal3 ? inputVal3 : null).then(async res => {
-              if (inputVal3) {
-                let grantedGift: any = await this.storeProvider.getGrantedGift(movement.id);
-                if (grantedGift) {
-                  this.storeProvider.updateGrantedGift(grantedGift.id, inputVal3);
-                  this.cutleryAlertInProgress = false;
-                } else {
-                  grantedGift = {
-                    storeId: this.store.id,
-                    giftId: this.giftUsed.id,
-                    date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD'),
-                    amount: inputVal3,
-                    tableFamilyId: movement.id,
-                  }
-                  this.storeProvider.addGrantedGift(grantedGift);
-                  this.cutleryAlertInProgress = false;
-                }
-              }
-            })
-        } catch (err) {
-          let alert = this.alertCtrl.create({
-            title: 'Error',
-            message: err,
-            buttons: [{
-              text: 'OK',
-              handler: data => {
-                setTimeout(() => {
-                  this.cutleryAlertInProgress = false;
-                  this.askForGifts(this.tablesCollectionFamily);
-                }, 1000);
-              }
-            },]
-          });
-          return alert.present();
-        }
-      } else {
-        setTimeout(() => {
-          this.cutleryAlertInProgress = false;
-          this.askForGifts(this.tablesCollectionFamily);
-        }, 3000);
-      }
-    });
-    if (movement.cutlery) (<HTMLInputElement>document.getElementById("swal-cutlery-price")).value = movement.cutlery.toString();
-    if (movement.artisticCutleryNumber) (<HTMLInputElement>document.getElementById("swal-artistic-cutlery-amount")).value = movement.artisticCutleryNumber.toString();
-    if (movement.giftsQty) (<HTMLInputElement>document.getElementById("swal-gift-amount")).value = movement.giftsQty.toString();
-  }
-
   validateCutlery(condition, input) {
     if (condition && !input) {
       throw 'ingrese un valor'
@@ -516,48 +469,80 @@ export class RestoActivityPage {
     });
   }
 
+  async payTable() {
+    await this.loading.present('Efectuando pago...');
+    await this.adminPaymentProvider.transactionPaymentSetAllPaid(this.selectedMovement);
+    this.loading.dismiss();
+  }
+  printTable() {
+    this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement);
+    if (this.selectedMovement.total && this.selectedMovement.total > 0) {
+      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.selectedMovement },
+        { cssClass: 'modal-align-center-larger' });
+      modal.onDidDismiss(res => {
+        this.checkIfMovement();
+      });
+      modal.present();
+    } else {
+      this.commonCodeProvider.showConfirmationSwal(MSG_NO_CONSUMPTION_WARNING, () => {
+        this.loading.present('cerrando...');
+        this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res => {
+          this.loading.dismiss();
+        })
+      })
+    }
+  }
   closeTable() {
     let isPayingForAll = false;
-    let confirmationCashInProcess;
-    let someonPayingForAll;
-    this.selectedMovement.tableOpenings.forEach(to => {
-      if (to.confirmationCash) confirmationCashInProcess = true;
-      if (to.payingForAll) someonPayingForAll = to.payingForAll;
-    });
-    if (confirmationCashInProcess) {
-      this.commonCodeProvider.showErrorMsg(ERROR_TABLE_IS_ON_PAY_FLOW);
-      return;
-    }
-    if (someonPayingForAll && !someonPayingForAll.closed) {
-      isPayingForAll = true;
-      Swal({
-        type: 'warning',
-        title: '¿Desea cerrar la mesa?',
-        html: 'El cliente que se encuentra en esta mesa está en proceso de pago, ¿Está seguro de que desea cerrar ésta mesa?.' +
-          '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
-          '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
-        showCancelButton: false,
-        showConfirmButton: false
+    if (this.selectedTable.openedManually) {
+      this.loading.present("cerrando mesa...");
+      this.adminOrdersProvider.createOrCloseTableOrder(this.selectedTable.numberId, false, this.selectedMovement).then(res => {
+        this.loading.dismiss();
+      }).catch(err => {
+        this.loading.dismiss();
+      })
+    } else {
+      let confirmationCashInProcess;
+      let someonPayingForAll;
+      this.selectedMovement.tableOpenings.forEach(to => {
+        if (to.confirmationCash) confirmationCashInProcess = true;
+        if (to.payingForAll) someonPayingForAll = to.payingForAll;
       });
-      let btn = document.getElementById("btnGiveOptionsOk");
-      btn.addEventListener("click", (e: Event) => {
-        this.loading.present('actualizando datos...');
-        this.tableMovementsProvider.removePayForAll(this.selectedMovement).then(res => {
-          let tableFamily: any = res;
-          tableFamily.id = this.selectedMovement.id;
-          this.selectedMovement = tableFamily;
-          Swal.close();
-          this.pendingOrCloseSwal();
-          this.loading.dismiss();
+      if (confirmationCashInProcess) {
+        this.commonCodeProvider.showErrorMsg(ERROR_TABLE_IS_ON_PAY_FLOW);
+        return;
+      }
+      if (someonPayingForAll && !someonPayingForAll.closed) {
+        isPayingForAll = true;
+        Swal({
+          type: 'warning',
+          title: '¿Desea cerrar la mesa?',
+          html: 'El cliente que se encuentra en esta mesa está en proceso de pago, ¿Está seguro de que desea cerrar ésta mesa?.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsOk" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Aceptar' + '</button>' +
+            '<button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Cancelar' + '</button><br></div>',
+          showCancelButton: false,
+          showConfirmButton: false
         });
-      });
-      let btn2 = document.getElementById("btnGiveOptionsCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        Swal.close();
-      });
+        let btn = document.getElementById("btnGiveOptionsOk");
+        btn.addEventListener("click", (e: Event) => {
+          this.loading.present('actualizando datos...');
+          this.tableMovementsProvider.removePayForAll(this.selectedMovement).then(res => {
+            let tableFamily: any = res;
+            tableFamily.id = this.selectedMovement.id;
+            this.selectedMovement = tableFamily;
+            Swal.close();
+            this.pendingOrCloseSwal();
+            this.loading.dismiss();
+          });
+        });
+        let btn2 = document.getElementById("btnGiveOptionsCancel");
+        btn2.addEventListener("click", (e: Event) => {
+          Swal.close();
+        });
+      } else {
+        this.pendingOrCloseSwal();
+      }
     }
-    if (!isPayingForAll)
-      this.pendingOrCloseSwal();
   }
 
   pendingOrCloseSwal() {
@@ -654,16 +639,73 @@ export class RestoActivityPage {
   }
   
 
+  async manualOpen() {
+    let order = this.adminOrdersProvider.createNewTableOrder(this.selectedTable, this.user,
+      this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'), this.store);
+    let selectedWaiter = null;
+    if (this.store.automaticTableAssignment) selectedWaiter = await this.checkWaiterToAssign(order, this.store);
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: order, createNew: true, manual: true, selectedWaiter: selectedWaiter }, { enableBackdropDismiss: false });
+    modal.onDidDismiss(async res => {
+      await this.checkIfMovement();
+      if (this.selectedMovement) this.openOrdersModal();
+    });
+    modal.present();
+    return modal;
+  }
+
+  async checkWaiterToAssign(tableFamily, store) {
+    let currentTime = this.generalProvider.getCalculatedTime();
+    let openingDayOfWeek = currentTime.day();
+    let currentTimeFormat = currentTime.format('HH:mm');
+    let waiters: Array<User> = await this.userProvider.getWaitersOnce(store.id);
+    if (waiters && waiters.length) {
+      for (let waiter of waiters) {
+        if (waiter.waiterShiftsDays && waiter.waiterShiftsDays.length) {
+          for (let dayOfWeek of waiter.waiterShiftsDays) {
+            if (dayOfWeek.day == openingDayOfWeek) {
+              for (let shift of dayOfWeek.shifts) {
+                if (shift.tables && shift.tables.length &&
+                  shift.timeStart <= currentTimeFormat && shift.timeEnd > currentTimeFormat) {
+                  for (let table of shift.tables) {
+                    if (table.numberId == tableFamily.tableNumberId) return waiter;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  addOrder() {
+    let modal = this.modalCtrl.create(ModalManualTablePage,
+      { tableOrder: this.selectedMovement }, { cssClass: 'modal-align-left-larger' });
+    modal.present();
+    return modal;
+  }
+
+  administrateTable(table, callBack?) {
+    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: table, manual: this.selectedTable.openedManually }, { enableBackdropDismiss: false });
+    modal.onDidDismiss(res => {
+      if (callBack) callBack();
+    });
+    modal.present();
+    return modal;
+  }
+
   takeTable() {
     this.selectedMovement.waiter = this.user;
-    this.tableMovementsProvider.addWaiter(this.selectedMovement);
+    this.selectedMovement.waiter.waiterSelectedTable = true;
+    this.tableMovementsProvider.addWaiter(this.selectedMovement, this.selectedMovement.waiter);
     this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
   }
 
   changeWaiter() {
     if (this.selectedWaiter && (!this.selectedMovement.waiter || (this.selectedMovement.waiter && this.selectedMovement.waiter != this.selectedWaiter))) {
       this.selectedMovement.waiter = this.selectedWaiter.waiter;
-      this.tableMovementsProvider.addWaiter(this.selectedMovement);
+      this.tableMovementsProvider.addWaiter(this.selectedMovement, this.selectedMovement.waiter);
       this.commonCodeProvider.assignWaiter(this.store, this.selectedTable.numberId);
     }
   }
@@ -694,63 +736,85 @@ export class RestoActivityPage {
 
   async checkIfMovement() {
     if (!this.selectedTable) return;
+    this.selectedMovement = null;
     this.searchingData = this.selectedTable.hasMovement ? true : false;
-    if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
-      let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
-      mov.sort(function (a, b) {
-        if (a.openedAt < b.openedAt) { return 1; }
-        if (a.openedAt > b.openedAt) { return -1; }
-        return 0;
-      });
-      if (mov && mov[0] && !mov[0].closed) {
-        this.selectedMovement = mov[0];
-        await this.getFamilyOrders();
-        this.searchingData = false;
-        if (this.selectedTable && this.selectedTable.notification) {
-          return this.generalProvider.getServerIncremental().then(incremental => {
-            this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
-            this.logProvider.addError({
-              newStore: this.store,
-              storeId: this.store.id,
-              userMail: this.userProvider.getCurrentUser().email,
-              timeStamp: new Date(),
-              page: 'restoactivity 466',
-              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-            });
+    if (this.selectedTable.hasMovement) {
+      if (this.selectedTable.openedManually) {
+        if (this.adminOrders && this.adminOrders.length > 0) {
+          let mov = this.adminOrders.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
+          mov.sort(function (a, b) {
+            if (a.openedAt < b.openedAt) { return 1; }
+            if (a.openedAt > b.openedAt) { return -1; }
+            return 0;
           });
+          if (mov && mov[0] && !mov[0].closed) {
+            this.selectedMovement = mov[0];
+            this.searchingData = false;
+          } else {
+            this.searchingData = false;
+          }
+        } else {
+          this.searchingData = false;
         }
-        this.changeTableNum = this.selectedMovement.tableNumberId;
-        var rightNow = this.generalProvider.getCalculatedTime();
-        var endTime = rightNow;
-        if (this.selectedMovement.closed) {
-          endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
-        }
-        var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm:ss");
-        var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
-        var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
-        if (Number(differenceInMinutes) < 10) {
-          differenceInMinutes = "0" + differenceInMinutes;
-        }
-        this.timeInTable = differenceInHours + ":" + differenceInMinutes;
       } else {
-        this.selectedMovement = null;
-        if (this.selectedTable && this.selectedTable.notification) {
-          return this.generalProvider.getServerIncremental().then(incremental => {
-            this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
-            this.logProvider.addError({
-              newStore: this.store,
-              storeId: this.store.id,
-              userMail: this.userProvider.getCurrentUser().email,
-              timeStamp: new Date(),
-              page: 'restoactivity 493',
-              time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-            });
+        if (this.tablesCollectionFamily && this.tablesCollectionFamily.length > 0) {
+          let mov = this.tablesCollectionFamily.filter(m => m.tableNumberId == this.selectedTable.numberId && !m.closed);
+          mov.sort(function (a, b) {
+            if (a.openedAt < b.openedAt) { return 1; }
+            if (a.openedAt > b.openedAt) { return -1; }
+            return 0;
           });
+          if (mov && mov[0] && !mov[0].closed) {
+            this.selectedMovement = mov[0];
+            await this.getFamilyOrders();
+            this.searchingData = false;
+            if (this.selectedTable && this.selectedTable.notification) {
+              return this.generalProvider.getServerIncremental().then(incremental => {
+                this.storeProvider.updateTableNotification(this.store, this.selectedMovement.tableNumberId, incremental);
+                this.logProvider.addError({
+                  newStore: this.store,
+                  storeId: this.store.id,
+                  userMail: this.userProvider.getCurrentUser().email,
+                  timeStamp: new Date(),
+                  page: 'restoactivity 466',
+                  time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+                });
+              });
+            }
+            this.changeTableNum = this.selectedMovement.tableNumberId;
+            var rightNow = this.generalProvider.getCalculatedTime();
+            var endTime = rightNow;
+            if (this.selectedMovement.closed) {
+              endTime = moment(this.selectedMovement.closedAt, "DD-MM-YYYY HH:mm:ss");
+            }
+            var startedAt = moment(this.selectedMovement.openedAt, "YYYY-MM-DD HH:mm:ss");
+            var differenceInHours = Math.floor((endTime.diff(startedAt, 'minutes', true) / 60));
+            var differenceInMinutes = (endTime.diff(startedAt, 'minutes', true) % 60).toFixed();
+            if (Number(differenceInMinutes) < 10) {
+              differenceInMinutes = "0" + differenceInMinutes;
+            }
+            this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+          } else {
+            this.selectedMovement = null;
+            if (this.selectedTable && this.selectedTable.notification) {
+              return this.generalProvider.getServerIncremental().then(incremental => {
+                this.storeProvider.updateTableNotification(this.store, this.selectedTable.numberId, incremental);
+                this.logProvider.addError({
+                  newStore: this.store,
+                  storeId: this.store.id,
+                  userMail: this.userProvider.getCurrentUser().email,
+                  timeStamp: new Date(),
+                  page: 'restoactivity 493',
+                  time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+                });
+              });
+            }
+            this.searchingData = false;
+          }
+        } else {
+          this.searchingData = false;
         }
-        this.searchingData = false;
       }
-    } else {
-      this.searchingData = false;
     }
   }
 
@@ -765,27 +829,57 @@ export class RestoActivityPage {
 
   async viewMovement() {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
-      let modal = this.modalCtrl.create(
+      if (this.hasMissingData()) {
+        let modal = this.administrateTable(this.selectedMovement, () => {
+          this.openOrdersModal();
+        });
+      } else {
+        this.openOrdersModal();
+      }
+    }
+  }
+
+  openOrdersModal() {
+    let modal;
+    if (this.selectedTable.openedManually) {
+      modal = this.modalCtrl.create(
+        ModalManualTablePage,
+        { tableOrder: this.selectedMovement },
+        { cssClass: 'modal-align-left-larger' }
+      );
+    } else {
+      modal = this.modalCtrl.create(
         ModalRestoActivityPage,
         { tableOpeningFamily: this.selectedMovement },
         { cssClass: 'modal-align-left' }
       );
-      modal.onDidDismiss(data => {
-        if (data != null) {
-          if (data.goToOrders == true) {
-            this.nav.setRoot(OrderPage, { 'order': data.order });
-          }
-          if (data.createAddOrderModal) {
-            let modal = this.modalCtrl.create(ModalAddOrderPage, { tableOpening: data.tableOpening, tableOpeningFamilyRef: data.tableOpeningFamilyRef });
+    }
+    modal.onDidDismiss(data => {
+      if (data != null) {
+        if (data.goToOrders == true) {
+          this.nav.setRoot(OrderPage, { 'order': data.order });
+        }
+        if (data.createAddOrderModal) {
+          let params: any = {};
+          if (this.selectedTable.openedManually) {
+            params.adminTableOrder = data.adminTableOrder;
+            let modal = this.modalCtrl.create(ModalAddOrderPage, params);
             modal.present();
           }
         }
-      });
-      modal.present();
-      if (!this.hasGifts &&
-        (((this.store.cutlery || this.store.culteryPrice) && !this.selectedMovement.cutlery) ||
-          (this.store.artisticCutleryFlag && !this.selectedMovement.artisticCutleryNumber))) this.setCutlery(this.selectedMovement)
+      }
+    });
+    modal.present();
+  }
+
+  hasMissingData() {
+    if (this.selectedMovement) {
+      return (!this.selectedTable.openedManually && this.store.mandatoryCutlery && this.store.cutlery && this.selectedMovement.cutlery == undefined) ||
+        (!this.selectedTable.openedManually && this.store.mandatoryArtisticCutlery && this.store.artisticCutleryFlag && this.selectedMovement.artisticCutleryNumber == undefined) ||
+        (this.store.mandatoryGuestQty && !this.selectedMovement.guestQuantity) ||
+        (this.store.mandatoryWaiter && (this.selectedMovement.waiter == undefined || this.selectedMovement.waiter == null));
     }
+    return false;
   }
 
   viewLog() {

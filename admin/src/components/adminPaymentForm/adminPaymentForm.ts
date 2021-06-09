@@ -1,0 +1,73 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { StoreProvider } from '../../providers/store/store';
+import { AdminOrder } from '../../models/adminOrder';
+import { Store } from '../../models/store';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { AdminPayment } from '../../models/adminPayment';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { Events, ModalController } from 'ionic-angular';
+import * as Enums from '../../app/enums';
+
+
+@Component({
+  selector: 'adminPaymentForm',
+  templateUrl: 'adminPaymentForm.html',
+})
+export class AdminPaymentFormComponent {
+  @Input() adminOrder: AdminOrder;
+  @Input() payment: AdminPayment;
+  @Output() paymentConfirmed = new EventEmitter<any>();
+  isAdminTable: boolean;
+  formDisabled: boolean = false;
+  store: Store;
+  tip: number = 0;
+  payMethod: any;
+  total: number;
+
+
+
+  constructor(
+    public formBuilder: FormBuilder, private storeProvider: StoreProvider,
+    private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    private commonProvider: CommonCodeProvider,
+    public events: Events, private modalCtrl: ModalController,
+  ) {
+    this.store = this.storeProvider.getCurrent();
+    if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName: null }];
+  }
+
+
+  ngOnInit() {
+    setTimeout(() => {
+      if (this.adminOrder) {
+        this.isAdminTable = this.adminOrder.type == Enums.AdminOrderType.TABLE;
+      }
+    }, 500);
+  }
+
+  async pay() {
+    try {
+      this.loadingProvider.present("creando pago...");
+      if(!this.payMethod) throw 'Seleccione un método de pago';
+      if(this.tip){
+        this.payment.tip = Number(this.tip);
+        this.commonProvider.validateNaturalNumber(this.tip);
+      }
+      this.payment.payMethod = this.payMethod;
+      await this.adminPaymentsProvider.transactionSetPaidStatus(this.payment, this.adminOrder).catch(err => {
+        throw 'No se pudo crear el pago';
+      });
+      this.loadingProvider.dismiss();
+      this.paymentConfirmed.emit();
+    } catch (err) {
+      this.commonProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
+    }
+  }
+
+
+
+
+}

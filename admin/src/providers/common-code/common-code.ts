@@ -11,6 +11,8 @@ import * as Enums from '../../app/enums';
 import { firebaseConfig } from '../../app/app.module';
 import Swal, { SweetAlertResult } from 'sweetalert2';
 import { LoadingProvider } from '../loading/loading';
+import { AdminTableOrder } from '../../models/adminTableOrder';
+import { CartItem } from '../../models/cart-item';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -270,6 +272,16 @@ export class CommonCodeProvider {
     }
     throw new Error("Tipo no soportado; no se puede realizar la copia.");
   }
+  
+
+  hasAdminModule(store: Store, moduleId: string): boolean {
+    if (!store || !store.adminModules) return false;
+
+    for (let i = 0; i < store.adminModules.length; i++) {
+      if (store.adminModules[i].id === moduleId) return true;
+    }
+    return false;
+  }
 
   getTomorrow(num) {
     if (num == this.saturdayArrayPosition) {
@@ -483,8 +495,20 @@ export class CommonCodeProvider {
     return result;
   }
 
+  //remueve tildes, elimina caracteres no alfanuméricos y pasa a mayúsculas
+  normalizeString(string: string) {
+    return string.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9 ]/g, "")
+      .toUpperCase();
+  }
+
   cleanFileName(name) {
     return name.replace(' ', '_').replace(/[^A-Za-z_.-]/g, "");
+  }
+
+  alphaNumericRegEx() {
+    return '^[0-9a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$';
   }
 
   checkIfCodeExists(code, codes) {
@@ -497,7 +521,7 @@ export class CommonCodeProvider {
   sleep(duration) {
     return new Promise(resolve => {
       setTimeout(() => {
-        resolve()
+        resolve(null)
       }, duration * 1000)
     })
   }
@@ -595,6 +619,176 @@ export class CommonCodeProvider {
     });
   }
 
+  validateExists(field, fieldTitle?) {
+    if (!field) {
+      let errorText = 'ingrese un valor';
+      if (fieldTitle) errorText += ' para ' + fieldTitle;
+      throw errorText;
+    }
+  }
+
+  validatePositiveNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (isNaN(number)) throw 'ingrese un número'
+    if (number && number <= 0) {
+      throw 'El valor debe ser un número mayor a cero'
+    }
+  }
+  validateNaturalNumber(number, fieldTitle?) {
+    this.validateExists(number, fieldTitle);
+    if (number) {
+      number = Number(number);
+    }
+    if (isNaN(number)) throw 'ingrese un número'
+    if (number && number < 0) {
+      throw 'El valor debe ser un número mayor o igual a cero'
+    }
+  }
+
+  validateCutlery(condition, input, fieldTitle?) {
+    if (condition) {
+      this.validateNaturalNumber(input, fieldTitle);
+    }
+  }
+
+
+  calculatePartialPaymentTotal(items, store?: Store, cutlery?, artisticCtulery?, discounts?) {
+    let subTotal = 0;
+    let total = 0;
+    let discount = 0;
+    let cutleryTotal = 0;
+    let artisticTotal = 0;
+    if (items && items.length > 0) {
+      for (let item of items) {
+        subTotal += item.total;
+      }
+    }
+    if (store.culteryPrice && cutlery) cutleryTotal = store.culteryPrice * cutlery;
+    if (store.artisticCutlery && artisticCtulery) artisticTotal = store.artisticCutlery * artisticCtulery;
+
+    subTotal += cutleryTotal + artisticTotal;
+
+    if (discounts) {
+      discount += this.getDiscountTotal(discounts, subTotal);
+    }
+    total = subTotal - discount;
+    if (total < 0) total = 0;
+    return {
+      total: this.roundNumberTwoDecimals(total),
+      subTotal: this.roundNumberTwoDecimals(subTotal),
+      discount: this.roundNumberTwoDecimals(discount),
+      cutleryTotal: this.roundNumberTwoDecimals(cutleryTotal),
+      artisticTotal: this.roundNumberTwoDecimals(artisticTotal),
+    };
+  }
+
+  calculateAdminOrderTotal(adminOrder) {
+    let subTotal = 0;
+    let discount = 0;
+    let cutleryTotal = 0;
+    let artisticTotal = 0;
+    if (adminOrder.items && adminOrder.items.length > 0) {
+      for (let item of adminOrder.items) {
+        subTotal += item.total;
+      }
+    }
+    if (subTotal < 0) subTotal = 0;
+    if (adminOrder.discounts) {
+      discount += this.getDiscountTotal(adminOrder.discounts, subTotal);
+    }
+    if (adminOrder.type == Enums.AdminOrderType.TABLE) {
+      let adminTableOrder: AdminTableOrder = adminOrder;
+      if (adminTableOrder.payments && adminTableOrder.payments.length) {
+        for (let payment of adminTableOrder.payments) {
+          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) {
+            cutleryTotal += payment.totalCutlery;
+            artisticTotal += payment.totalArtisticCutlery;
+            subTotal += payment.subTotal;
+            if (payment.totalDiscounts) {
+              if (payment.totalDiscounts > payment.subTotal) discount += payment.subTotal;
+              else discount += payment.totalDiscounts;
+            }
+          }
+        }
+      }
+    }
+   
+    discount = this.roundNumberTwoDecimals(discount);
+    adminOrder.totalCutlery = this.roundNumberTwoDecimals(cutleryTotal);
+    adminOrder.totalArtisticCutlery = this.roundNumberTwoDecimals(artisticTotal);
+    adminOrder.totalDiscounts = this.roundNumberTwoDecimals(discount);
+    adminOrder.subTotal = this.roundNumberTwoDecimals(subTotal);
+    adminOrder.total = this.roundNumberTwoDecimals(subTotal - discount);
+    if (adminOrder.total < 0) adminOrder.total = 0
+  }
+
+  getDiscountTotal(discounts, total) {
+    let totalToDiscount = 0;
+    let totalWithDiscounts = total;
+    for (let discount of discounts) {
+      if (discount.type == Enums.DiscountType.AMOUNT) discount.total = discount.number;
+      if (discount.type == Enums.DiscountType.PERCENT) discount.total = Number(((totalWithDiscounts * discount.number) > 0 ? ((totalWithDiscounts * discount.number) / 100) : 0).toFixed(2));
+      totalWithDiscounts -= discount.total;
+      totalToDiscount += discount.total
+    }
+    return this.roundNumberTwoDecimals(totalToDiscount);
+  }
+
+
+  isSameItemAndVariations(it1: CartItem, it2: CartItem) {
+    if (it1.id != it2.id) return false;
+    if (it1.options && it2.options) {
+      if (it1.options.length != it2.options.length) return false;
+      for (let i = 0; i < it1.options.length; i++) {
+        if (it1.options[i].name != it2.options[i].name || it1.options[i].qty != it2.options[i].qty) return false;
+      }
+      return true;
+    }
+    return (!it1.options && !it2.options);
+  }
+
+  groupSameItems(items1: Array<CartItem>, itemsToClone: Array<CartItem>) {
+    let optionsSame;
+    let op1;
+    let op2;
+    let it1;
+    let it2;
+    let items2 = this.cloneArray(itemsToClone);
+    for (let i = 0; i < items1.length; i++) {
+      it1 = items1[i];
+      for (let j = 0; j < items2.length; j++) {
+        it2 = items2[j];
+        if (it1.id == it2.id) {
+          if (it1.options && it1.options.length) {
+            if (it2.otions && it2.options.length && it2.options.length == it1.options.length) {
+              optionsSame = true;
+              for (let h = 0; h < it1.options.length; h++) {
+                op1 = it1.options[h];
+                for (let k = 0; k < it2.options.length; k++) {
+                  op2 = it2.options[k];
+                  if (op1.name != op2.name || op1.quantity != op2.quantity) optionsSame = false;
+                }
+              }
+              if (optionsSame) {
+                it1.quantity += it2.quantity;
+                it1.total = it1.subTotal * it1.quantity;
+                items2.splice(j, 1);
+              }
+            }
+          } else if (!it2.otions || !it2.options.length) {
+            it1.quantity += it2.quantity;
+            it1.total = it1.subTotal * it1.quantity;
+            items2.splice(j, 1);
+          }
+        }
+      }
+    }
+    if (items2.length) this.concatArray(items1, items2);
+    return items1;
+  }
 
   cancelOrderSwal(acceptCallback, rejectCallback) {
     Swal({
@@ -639,6 +833,19 @@ export class CommonCodeProvider {
     })
   }
 
+  equalObjects(object1: Object, object2: Object): boolean {
+    return Object.keys(object1).every((key) => object1[key] === object2[key]) && 
+      Object.keys(object2).every((key) => object1[key] === object2[key]);
+  }
+
+  equalArrayObjects(array1: Object[], array2: Object[]): boolean {
+    if (array1.length !== array2.length) return false;
+    for (let index = 0; index < array1.length; index++) {      
+      if (!this.equalObjects(array1[index], array2[index])) return false;
+    }
+    return true;
+  }
+  
   generateTimeArray(start, end, book) {
     let arrayToReturn = [];
     if (book) {
@@ -693,6 +900,51 @@ export class CommonCodeProvider {
       (shift1.timeEnd == shift2.timeEnd) ||
       (shift1.timeStart < shift2.timeEnd && shift1.timeEnd > shift2.timeEnd) ||
       (shift2.timeStart < shift1.timeEnd && shift2.timeEnd > shift1.timeEnd))
+  }
+
+  setToPaid(adminOrder: AdminTableOrder) {
+    if (adminOrder.payments) {
+      for (let payment of adminOrder.payments) {
+        if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) payment.status = Enums.AdminPaymentStatus.PAY_COMPLETED;
+      }
+    }
+  }
+
+  tableStatus(adminOrder) {
+    let allPaid;
+    let allNulled;
+    if (!adminOrder.items || !adminOrder.items.length) {
+      if (adminOrder.payments && adminOrder.payments.length) {
+        allPaid = true;
+        allNulled = true;
+        for (let payment of adminOrder.payments) {
+          if (payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED && payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) allPaid = false;
+          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED) allNulled = false;
+        }
+        if (allPaid) return Enums.AdminOrderStatus.PAYED;
+        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
+        else return Enums.AdminOrderStatus.BILLED;
+      } else {
+        return Enums.AdminOrderStatus.EMPTY;
+      }
+    } else {
+      return Enums.AdminOrderStatus.OPEN;
+    }
+  }
+
+  roundNumberTwoDecimals(num: any): number {
+    return Number(num.toFixed(2)) || 0;
+  }
+
+  compareSearchStrings(compareTo: String, searchTerm: String) {
+    if (searchTerm && compareTo &&
+      compareTo.toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, "") //Para buscar tildes
+        .toLowerCase()
+        .indexOf(searchTerm.toLowerCase()) > -1
+    ) { return true; }
+    return false;
   }
 }
 

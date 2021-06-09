@@ -17,6 +17,7 @@ import { UserProvider } from '../user/user';
 import moment from 'moment';
 import { Reprint } from '../../models/reprint';
 import { ErrorLog } from '../../models/errorlog';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { CommonCodeProvider } from '../common-code/common-code';
 
 declare var JSPM: any;
@@ -43,7 +44,8 @@ export class PrintProvider {
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
-        public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
+        public itemProvider: ItemProvider, private http: HttpClient,
+        public commonProvider: CommonCodeProvider
     ) { }
 
     init() {
@@ -103,7 +105,7 @@ export class PrintProvider {
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 try {
-                    this.jspmWSStart();
+                    this.startJspmWSAndPrintItems();
                 } catch (error) {
                     this.printError(error);
                 }
@@ -111,12 +113,23 @@ export class PrintProvider {
         });
     }
 
-    jspmWSStart() {
+    startJspmWSAndPrintItems() {
+        this.jspmWSStart(() => {
+            this.print();
+        })
+    }
+    startJspmWSAndPrintInvoice(invoicePDF) {
+        this.jspmWSStart(() => {
+            this.printInvoice(invoicePDF);
+        })
+    }
+
+    jspmWSStart(callback) {
         console.log(':::: jspmWSStart()')
         this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             console.log(':::: JSPM Already Open')
-            return this.print();
+            return callback();
         }
 
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
@@ -136,11 +149,25 @@ export class PrintProvider {
                     throw ('JSPM error');
                 else {
                     console.log(':::: JSPM.WSStatus.Open')
-                    this.print();
+                    callback();
                 }
             } catch (error) {
                 this.printError(error);
             }
+        }
+    }
+
+
+    async printInvoice(invoicePDF) {
+        try {
+            const cpj = new JSPM.ClientPrintJob();
+            cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
+            var myPdfFile = new JSPM.PrintFilePDF(invoicePDF, JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            cpj.files.push(myPdfFile)
+            await cpj.sendToClient();
+            this.isPrinting = false;
+        } catch (error) {
+            this.printErrorNoRetry(error);
         }
     }
 
@@ -236,7 +263,12 @@ export class PrintProvider {
     printError(error) {
         console.log('Print error: ', error);
         this.showErrorMsg();
-        this.retryWithDelay();
+        if (this.printCollection) this.retryWithDelay();
+    }
+
+    printErrorNoRetry(error) {
+        console.log('Print error: ', error);
+        this.showErrorMsg();
     }
 
     retryWithDelay() {
