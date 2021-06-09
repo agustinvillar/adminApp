@@ -12,6 +12,9 @@ import { MatTableDataSource } from '@angular/material';
 import { OrderProvider } from '../../providers/order/order';
 import { Order } from '../../models/order';
 import { orderType, orderStatus } from '../../app/enums';
+import { Payment } from '../../models/payment';
+import { PaymentProvider } from '../../providers/payment/payment';
+import { MethodEnum, TypeEnum } from '../../providers/API/model/PaymentDto';
 
 declare const require: any;
 const jsPDF = require('jspdf');
@@ -27,6 +30,7 @@ export class ReportsPage {
 
   reportType = "pagos";
   reportQty = -1;
+  factStatus: number;
 
   selectedDate: string;
   selectedDate2: string;
@@ -44,18 +48,23 @@ export class ReportsPage {
   isReportLoaded = false;
 
   dataSource: MatTableDataSource<any>;
-  dataSourceConsumptions: MatTableDataSource<Order>
+  dataSourceConsumptions: MatTableDataSource<Order>;
+  dataSourcePayments: MatTableDataSource<Payment>;
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
+  displayedPaymentsColumns = ['PaymentId', 'Date', 'Email', 'TransactionAmount', 'CardBrand']
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'Movements'];
   consumptionType: string;
   orderStatusFilter: string;
   totalConsumptions: number;
+  totalFacturado: number;
+  payments: any;
+  factPayType:any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public generalProvider: GeneralProvider,
     public userProvider: UserProvider, public modalCtrl: ModalController, public viewCtrl: ViewController,
     public events: Events, public loadingProvider: LoadingProvider, public tableProvider: TableMovementsProvider,
-    public orderProvider: OrderProvider) {
+    public orderProvider: OrderProvider, public paymentProvider: PaymentProvider) {
     this.store = navParams.get('store');
   }
 
@@ -123,6 +132,49 @@ export class ReportsPage {
         this.loadingProvider.dismiss();
         break;
       }
+      case "facturados":
+        if(!this.desde || !this.hasta){
+          this.loadingProvider.dismiss();
+          return swal({ title: 'Error', text: 'Fechas no ingresadas o invalidas', type: 'error' });
+        }
+        this.totalFacturado = 0;
+        let from = moment(this.desde).toDate();
+        let to = moment(this.hasta).toDate();
+        let data = {storeId: this.store.id, from: from, to: to, status: 1};
+        this.payments = await this.paymentProvider.getPaymentsByStore(data);
+        switch(this.factPayType){
+          case '0':
+            this.payments = this.payments.filter((p=>{return p.Method == MethodEnum.CASH}))
+            break;
+          case '1':
+            this.payments = this.payments.filter((p=>{return p.Method == MethodEnum.COUPON}))
+            break;
+          case '2':
+            this.payments = this.payments.filter((p=>{return p.Method == MethodEnum.CREDIT_CARD || p.Method == MethodEnum.DEBIT_CARD}))
+            break;
+        }
+        switch(this.consumptionType){
+          case '0':
+            this.payments = this.payments.filter((p=>{return p.Type == TypeEnum.TAKE_AWAY}));
+            break;
+          case '1':
+            this.payments = this.payments.filter((p=>{return p.Type == TypeEnum.TABLE_OPENING}));
+            break;
+          case '2':
+            this.payments = this.payments.filter((p=>{return p.Type == TypeEnum.BOOKING}));
+            break;
+          case '3':
+            this.payments = this.payments.filter((p=>{return p.Type == TypeEnum.DEUDA}));
+            break;
+        }
+        for (let i = 0; i < this.payments.length; i++) {
+          const payment = this.payments[i];
+          if(payment.TransactionAmount)
+            this.totalFacturado += payment.TransactionAmount;
+        }
+        this.dataSourcePayments = new MatTableDataSource(this.payments);
+        this.loadingProvider.dismiss();
+        break;
     }
     this.isReportLoaded = true;
   }
@@ -325,6 +377,22 @@ export class ReportsPage {
           });
         }
       }
+      case "facturados": {
+        if(this.payments && this.payments.length > 0){
+          ({ documentName, doc, columns } = this.createFactPDF(columns, rows));
+          if(columns && columns.length != 0 && rows && rows.length != 0 && documentName != ''){
+            doc.autoTable(columns, rows);
+            doc.save(documentName);
+          }
+        }
+        else{
+          swal({
+            title: 'Error',
+            titleText: 'No hay datos',
+            type: 'error'
+          });
+        }
+      }
     }
   }
 
@@ -372,6 +440,15 @@ export class ReportsPage {
         titleText: 'No hay datos',
         type: 'error'
       });
+    }
+    return { documentName, doc, columns };
+  }
+
+  private createFactPDF(columns: any[], rows: any[]) {
+    let documentName = 'Facturados.pdf';
+    if(this.payments && this.payments.length > 0){
+      var doc = new jsPDF('p', 'pt');
+      columns = this.createTableForFact(columns, rows);
     }
     return { documentName, doc, columns };
   }
@@ -448,6 +525,42 @@ export class ReportsPage {
         "occurrences": element.occurrences
       });
     }
+    return columns;
+  }
+
+  private createTableForFact(columns: any[], rows: any[]){
+    columns = [
+      {
+        title: "Id",
+        dataKey: "paymentId",
+      },
+      {
+        title: "Fecha",
+        dataKey: "date"
+      },
+      {
+        title: "Email",
+        dataKey: "email"
+      },
+      {
+        title: "Monto de Transaccion",
+        dataKey: "tranAmount"
+      },
+      {
+        title: "Metodo de Pago",
+        dataKey: "payMethod"
+      }
+    ];
+
+    this.payments.forEach((payment)=>{
+      rows.push({
+        "paymentId": payment.PaymentId,
+        "date": payment.DateCreated,
+        "email": payment.User.Email,
+        "tranAmount": payment.TransactionAmount,
+        "payMethod": payment.MethodName + " " + payment.CardBrand
+      });
+    });
     return columns;
   }
 

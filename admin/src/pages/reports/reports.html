@@ -13,11 +13,12 @@
         <ion-option value="consumos">Consumos</ion-option>
         <!-- <ion-option value="stock">Stock</ion-option> -->
         <ion-option value="personal">Personal</ion-option>
+        <ion-option value="facturados">Pagos Facturados</ion-option>
       </ion-select>
     </ion-item>
     <br>
   </ion-col>
-  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0)) && reportType !='consumos'">
+  <ion-col *ngIf="reportType!='pagos' && (reportType!='personal' || (reportType=='personal' && waiterReportType==0)) && reportType !='consumos' && reportType !='facturados'">
     <ion-item>
       <ion-label>Cantidad</ion-label>
       <ion-select [(ngModel)]="reportQty">
@@ -29,7 +30,7 @@
     </ion-item>
   </ion-col>
   <ion-row>
-    <ion-col *ngIf="reportType!='pagos' && reportType!='personal'">
+    <ion-col *ngIf="reportType!='pagos' && reportType!='personal' && reportType !='facturados'">
       <ion-item>
         <ion-label>Cantidad</ion-label>
         <ion-select [(ngModel)]="reportQty">
@@ -40,7 +41,7 @@
         </ion-select>
       </ion-item>
     </ion-col>
-    <ion-col *ngIf="reportType == 'consumos'">
+    <ion-col *ngIf="reportType == 'consumos' || reportType != 'facturados'">
       <ion-item>
         <ion-label>Tipo de consumo</ion-label>
         <ion-select [(ngModel)]="consumptionType">
@@ -72,6 +73,31 @@
           <ion-option value="1">Pendientes</ion-option>
           <ion-option value="2">Aceptados/Preparando</ion-option>
           <ion-option value="3">Servidos/Prontos</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+  </ion-row>
+  <ion-row *ngIf="reportType == 'facturados'">
+    <ion-col>
+      <ion-item>
+        <ion-label>Tipo de Pago</ion-label>
+        <ion-select [(ngModel)]="factPayType">
+          <ion-option selected value=-1>Todos</ion-option>
+          <ion-option value=0>Efectivo</ion-option>
+          <ion-option value=1>Cupon</ion-option>
+          <ion-option value=2>Tarjeta</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+    <ion-col>
+      <ion-item>
+        <ion-label>Tipo de consumo</ion-label>
+        <ion-select [(ngModel)]="consumptionType">
+          <ion-option selected value=-1>Todos</ion-option>
+          <ion-option value=0>Take Away</ion-option>
+          <ion-option value=1>Mesa</ion-option>
+          <ion-option value=2>Reserva</ion-option>
+          <ion-option value=3>Deuda</ion-option>
         </ion-select>
       </ion-item>
     </ion-col>
@@ -221,7 +247,7 @@
   <div class="table-container" *ngIf="reportType=='consumos' && consumptions && consumptions.length > 0">
     <br>
     <ion-item text-center>
-      <h1 *ngIf="totalConsumptions && totalConsumptions != 0">Total Consumo: ${{ totalConsumptions | roundNumberPipe:2 }}</h1>
+      <h1 *ngIf="totalConsumptions && totalConsumptions > 0">Total Consumo: ${{ totalConsumptions | roundNumberPipe:2 }}</h1>
     </ion-item>
     <br>
     <mat-table
@@ -249,6 +275,44 @@
 
       <mat-header-row *matHeaderRowDef="displayedConsumptionsColumns"></mat-header-row>
       <mat-row *matRowDef="let row; columns: displayedConsumptionsColumns;"></mat-row>
+
+    </mat-table>
+  </div>
+  <div class="table-container" *ngIf="reportType=='facturados' && payments && payments.length > 0">
+    <ion-item text-center>
+      <h1 *ngIf="totalFacturado && totalFacturado > 0">Total Facturado: ${{totalFacturado | roundNumberPipe:2 }}</h1>
+    </ion-item>
+    <br>
+    <mat-table
+      *ngIf="this.dataSourcePayments && this.dataSourcePayments.data && this.dataSourcePayments.data.length > 0"
+      #table [dataSource]="dataSourcePayments">
+      <ng-container matColumnDef="PaymentId">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Numero de Pago</mat-header-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.PaymentId}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Date">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Email">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Usuario</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.User.Email}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TransactionAmount">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
+        <mat-cell *matCellDef="let element">  ${{element.TransactionAmount}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="CardBrand">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Metodo de Pago</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.MethodName}} - {{element.CardBrand}} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedPaymentsColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedPaymentsColumns;"></mat-row>
 
     </mat-table>
   </div>

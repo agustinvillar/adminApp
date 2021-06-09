@@ -64,7 +64,8 @@ export enum MethodEnum {
     PREPAID_CARD = 6,
     CASH = 7,
     NONE = 8,
-    POS = 9
+    POS = 9,
+    COUPON = 10
 }
 
 export enum TypeEnum {
