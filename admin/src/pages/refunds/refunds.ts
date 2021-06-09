@@ -142,6 +142,19 @@ export class RefundsPage {
       <td>$ ${tOpening.cutleryPriceTotal}</td>
      </tr>`
     }
+    if (tOpening.tableDiscounts && tOpening.tableDiscounts.length) {
+      for (let discount of tOpening.tableDiscounts) {
+        html += `<tr>` +
+          ` <td>${discount.name} `;
+        if (discount.type == Enums.tableDiscounts.PERCENT) {
+          html += `${discount.number} % OFF`;
+        }
+        html += `:</td>  <td>-$ ${discount.calculated}</td>
+       </tr>`
+      }
+    }
+
+
     const discount = this.getDiscount(tOpening, payment);
     if (discount) {
       html += `<tr>
