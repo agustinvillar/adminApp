@@ -51,7 +51,6 @@ export class CashRegisterProvider {
                 return { id, ...data };
             });
         }).subscribe(res => {
-            this.initiated = true;
             this.currentCashRegisterResto = res[0];
             this.cashRestoSubject.next(res[0]);
         })
