@@ -6,11 +6,13 @@ import { LogProvider } from '../log/log';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus } from '../../app/enums';
+import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus, CashMovementType } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { GeneralProvider } from '../API/general/general';
 import moment from 'moment';
+import { CashRegisterResto } from '../../models/CashRegisterResto';
+import { CashRegisterUser } from '../../models/CashRegisterUser';
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -97,7 +99,7 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionSetPaidStatus(paymentData: AdminPayment, adminOrderData: AdminOrder) {
+  transactionSetPaidStatus(paymentData: AdminPayment, adminOrderData: AdminOrder, cashRegister?: CashRegisterUser) {
     let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + paymentData.id);
     return firebase.firestore().runTransaction(async t => {
       const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderData.id);
@@ -115,6 +117,26 @@ export class AdminPaymentsProvider {
           payments: adminOrder.payments,
           status: this.commonProvider.tableStatus(adminOrder)
         });
+        if (cashRegister) {
+          const cashRef = this.afs.doc<CashRegisterUser>('cashRegisterUser/' + this.storeId + '/cashRegister/' + cashRegister.id).ref;
+          let doc = await t.get(cashRef);
+          let cashUser = doc.data() as CashRegisterUser;
+          if (!cashUser.movements) cashUser.movements = [];
+          cashUser.movements.push({
+            paymentRef: paymentData.id,
+            amount: paymentData.total,
+            payMethod: paymentData.payMethod,
+            type: CashMovementType.DEPOSIT,
+            time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          })
+          if (paymentData.payMethod.cash) {
+            cashUser.total += paymentData.total;
+          }
+          await t.update(cashRef, {
+            movements: cashUser.movements,
+            total: cashUser.total,
+          })
+        }
       } else {
         adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
         await t.update(orderRef.ref, {
@@ -122,6 +144,7 @@ export class AdminPaymentsProvider {
           status: AdminOrderStatus.PAYED,
         });
       }
+
       return t.update(paymentRef.ref, {
         status: AdminPaymentStatus.PAY_COMPLETED,
         payMethod: paymentData.payMethod,
