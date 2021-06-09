@@ -445,7 +445,7 @@ export class ReportsPage {
   }
 
   private createFactPDF(columns: any[], rows: any[]) {
-    let documentName = 'Facturados.pdf';
+    let documentName = 'Pagos a facturar.pdf';
     if(this.payments && this.payments.length > 0){
       var doc = new jsPDF('p', 'pt');
       columns = this.createTableForFact(columns, rows);
