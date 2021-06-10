@@ -81,8 +81,6 @@ export class AdicionalextraPage {
       } else {
         this.validatorCondimento = true;
       }
-    }).catch(error => {
-      //this.presentToastError();
     });
 
   }
@@ -106,8 +104,6 @@ export class AdicionalextraPage {
           this.validatorCondimento = true;
         }
         this.presentToastCondimentoAdd();
-      }).catch(error => {
-        //this.presentToastError();
       });
     } else {
 
@@ -133,8 +129,6 @@ export class AdicionalextraPage {
 
     this.serviceCoFormas.FormaVentCondimentosUnidad(this.idStore).then(data => {
       this.DatosCondimentosFormasVenta = data;
-    }).catch(error => {
-      // this.presentToastError();
     });
   }
 
@@ -173,9 +167,6 @@ export class AdicionalextraPage {
           } else {
             this.validatorCondimento = true;
           }
-          // this.presentToastDelete();
-        }).catch(error => {
-          // this.presentToastError();
         });
       } else {
 

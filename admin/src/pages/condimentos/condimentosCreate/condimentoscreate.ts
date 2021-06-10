@@ -37,7 +37,6 @@ export class CondimentoscreatePage {
 
 
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

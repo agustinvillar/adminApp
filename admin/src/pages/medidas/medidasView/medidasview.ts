@@ -48,7 +48,6 @@ export class MedidasviewPage {
         });
     }
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

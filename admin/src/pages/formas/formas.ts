@@ -87,19 +87,6 @@ export class FormasPage {
   }
 
 
-  // Eliminar(CondimentoId: string) {
-  //   this.commonProvider.showErrorMsg('Seguro desea eliminar');
-  //   this.service.Delete(CondimentoId).then(data => {
-  //     this.presentToastDelete();
-  //     //  this.Datos = this.Datos.filter((object: IPersonas) => object.id !== pKey);
-  //   }).catch(error => {
-  //     this.presentToastError();
-  //   });
-  // }
-
-
-
-
   presentToastDelete() {
     let toast = this.toastr.create({
       message: 'Configuración de Compras Eliminado Exitosamente',

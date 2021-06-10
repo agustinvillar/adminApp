@@ -164,7 +164,7 @@ export class ModalOrderPage extends ModalPage {
         this.finishSucces();
       })
     }).catch(async (err) => {
-      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
       this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
     });
   }
@@ -180,7 +180,7 @@ export class ModalOrderPage extends ModalPage {
             this.events.publish('statusFinished')
           })
         }).catch(async (err) => {
-          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
           this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
         });
       }
@@ -216,39 +216,39 @@ export class ModalOrderPage extends ModalPage {
     }
   }
 
-  reprintOrder(order){
+  reprintOrder(order) {
     let canPrint: boolean = false;
-    if(!this.store.sectors){
+    if (!this.store.sectors) {
       return swal({
         title: "No hay sectores de impresión, imposible imprimir",
         type: 'error',
         timer: 2000
       });
     }
-    else{
+    else {
       for (let i = 0; i < this.store.sectors.length; i++) {
         const sector = this.store.sectors[i];
-        if(sector.allowPrinting){
+        if (sector.allowPrinting) {
           canPrint = true;
           break;
         }
       }
     }
-    if(canPrint){
+    if (canPrint) {
       this.loadingProvider.present('reimprimiendo...');
-      this.printProvider.reprint(order.id).then(()=>{
+      this.printProvider.reprint(order.id).then(() => {
         this.loadingProvider.dismiss();
         swal({
           title: "Reimpresión exitosa!",
           type: 'success',
           timer: 2000
         });
-      }).catch((e)=>{
+      }).catch((e) => {
         this.loadingProvider.dismiss();
-        throw(e);
+        throw (e);
       });
     }
-    else{
+    else {
       swal({
         title: "No se han encontrado sectores de impresión activos",
         type: 'error',
@@ -301,8 +301,6 @@ export class ModalOrderPage extends ModalPage {
 
   GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
     this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
-    }).catch(error => {
-      //this.presentToastError();
     });
 
   }

@@ -901,8 +901,6 @@ export class ItemDetailPage {
         } else {
           this.validatorCondimento = true;
         }
-      }).catch(error => {
-        //this.presentToastError();
       });
     }
   }
@@ -916,8 +914,6 @@ export class ItemDetailPage {
       this.validatorAdicional = true;
       this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
         this.DatosDetalleItemAdicional = data;
-      }).catch(error => {
-        //this.presentToastError();
       });
     }
   }
@@ -933,19 +929,9 @@ export class ItemDetailPage {
   getAllCondimentosFormas() {
     this.serviceCoFormas.FormaVentCondimentosUnidad(this.idStore).then(data => {
       this.DatosCondimentosFormasVenta = data;
-    }).catch(error => {
-      // this.presentToastError();
     });
   }
 
-
-  // getAllCondimentos() {
-  //   this.serviceCondimentos.AllPage(this.idStore).then(data => {
-  //     this.DatosCondimentos = data;
-  //   }).catch(error => {
-  //     // this.presentToastError();
-  //   });
-  // }
 
   addOptionCondimeto(opcion) {
     let ItemId = this.navParams.get('item');
@@ -965,15 +951,11 @@ export class ItemDetailPage {
           this.validatorCondimento = true;
         }
         this.presentToastCondimentoAdd();
-      }).catch(error => {
-        //this.presentToastError();
       });
     } else {
       this.serviceItemsCondimentos.NewSingle(option).then(data => {
         this.DatosDetalleItemAdicional.push(data);
         this.presentToastCondimentoAdd();
-      }).catch(error => {
-        //this.presentToastError();
       });
     }
 
@@ -1000,16 +982,10 @@ export class ItemDetailPage {
           } else {
             this.validatorCondimento = true;
           }
-          // this.presentToastDelete();
-        }).catch(error => {
-          // this.presentToastError();
         });
       } else {
         this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
           this.DatosDetalleItemAdicional = this.DatosDetalleItemAdicional.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
-          // this.presentToastDelete();
-        }).catch(error => {
-          // this.presentToastError();
         });
       }
     })
@@ -1030,8 +1006,6 @@ export class ItemDetailPage {
     }
     this.serviceItemsCondimentos.UpdateArray(Datos).then(data => {
       this.presentToast();
-    }).catch(error => {
-      //this.presentToastError();
     });
   }
 

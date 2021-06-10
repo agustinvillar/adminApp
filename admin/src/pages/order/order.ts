@@ -800,8 +800,6 @@ export class OrderPage {
 
   GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
     this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
-    }).catch(error => {
-      //this.presentToastError();
     });
 
   }

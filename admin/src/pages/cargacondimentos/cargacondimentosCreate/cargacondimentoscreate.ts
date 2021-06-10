@@ -53,7 +53,6 @@ export class CargaCondimentoscreatePage {
 
 
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

@@ -79,7 +79,6 @@ export class CargaCondimentosviewPage {
 
     }
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

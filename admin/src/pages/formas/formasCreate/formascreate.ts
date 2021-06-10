@@ -49,7 +49,6 @@ export class FormascreatePage {
         this.mMedidasMinimas = [];
     }
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({
@@ -67,16 +66,12 @@ export class FormascreatePage {
     getAllMedidas() {
         this.serviceMedidas.AllPage(this.idStore).then(data => {
             this.mMedidas = data;
-        }).catch(error => {
-
         });
     }
 
     getxCondimentos() {
         this.serviceCondimentos.AllPage(this.idStore).then(data => {
             this.mCondimentos = data;
-        }).catch(error => {
-
         });
     }
 

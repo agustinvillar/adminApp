@@ -42,7 +42,6 @@ export class CondimentosviewPage {
         });
     }
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

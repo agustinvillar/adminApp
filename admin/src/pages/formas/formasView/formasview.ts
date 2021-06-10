@@ -72,8 +72,6 @@ export class FormasviewPage {
     getxCondimentos() {
         this.serviceCondimentos.AllPage(this.idStore).then(data => {
             this.mCondimentos = data;
-        }).catch(error => {
-
         });
     }
 
@@ -93,7 +91,6 @@ export class FormasviewPage {
         });
     }
 
-    get f() { return this.mForma.controls; }
 
     generarFormulario() {
         return this.formBuilder.group({

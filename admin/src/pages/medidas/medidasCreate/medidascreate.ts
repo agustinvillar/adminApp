@@ -37,10 +37,6 @@ export class MedidascreatePage {
         this.descripcionvalidator = false;
     }
 
-
-
-    get f() { return this.mForma.controls; }
-
     generarFormulario() {
         return this.formBuilder.group({
             Nombre: [""],
