@@ -46,6 +46,10 @@
               <ion-label>Marcar como Plato Destacado</ion-label>
               <ion-checkbox formControlName="recommended" [(ngModel)]="item.recommended" checked="false"></ion-checkbox>
             </ion-item>
+            <ion-item *ngIf="store && user && store.isTakeAway && user.isSuperUser" padding item-right>
+              <ion-label>Recomendar para TA</ion-label>
+              <ion-checkbox formControlName="takeAwayRecommended" [(ngModel)]="item.takeAwayListRecomended" checked="false"></ion-checkbox>
+            </ion-item>
             <ion-item>
               <ion-input type="text" maxlength="100" spellcheck=“true” formControlName="name" [(ngModel)]="item.name"
                 placeholder="Nombre para mostrar">

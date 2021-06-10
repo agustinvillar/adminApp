@@ -52,6 +52,30 @@
       </ion-item>
     </ion-col>
   </ion-row>
+  <ion-row *ngIf="reportType=='consumos'">
+    <ion-col>
+      <ion-item>
+        <ion-label>Seleccione filtro</ion-label>
+        <ion-select [(ngModel)]="typeReportFilter">
+          <ion-option selected value=0>Diario</ion-option>
+          <ion-option value=1>Mensual</ion-option>
+          <ion-option value=2>Acumulado</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+    <ion-col>
+      <ion-item>
+        <ion-label>Estado</ion-label>
+        <ion-select [(ngModel)]="orderStatusFilter">
+          <ion-option selected value=-1>Todos</ion-option>
+          <ion-option value="0">Cancelados</ion-option>
+          <ion-option value="1">Pendientes</ion-option>
+          <ion-option value="2">Aceptados/Preparando</ion-option>
+          <ion-option value="3">Servidos/Prontos</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-col>
+  </ion-row>
   <!--Reporte de mozos-->
   <ion-col *ngIf="reportType=='personal'">
     <ion-item>
@@ -70,12 +94,13 @@
       </ion-select>
     </ion-item>
   </ion-col>
-  <ion-col *ngIf="(reportType=='personal' && waiterReportType==1) || reportType == 'consumos'">
+  <ion-col *ngIf="(reportType=='personal' && waiterReportType==1)">
     <ion-item>
       <ion-label>Seleccione filtro</ion-label>
       <ion-select [(ngModel)]="typeReportFilter">
         <ion-option selected value=0>Diario</ion-option>
-        <ion-option value=1>Mensual</ion-option>
+        <ion-option *ngIf="reportType=='personal'" value=1>Quincenal</ion-option>
+        <ion-option *ngIf="reportType=='consumos'" value=1>Mensual</ion-option>
         <ion-option value=2>Acumulado</ion-option>
       </ion-select>
     </ion-item>
@@ -116,7 +141,7 @@
 
       <ng-container matColumnDef="Number">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Nro de mesa</mat-header-cell>
-        <mat-cell *matCellDef="let element" class="bold"> {{element.number}} </mat-cell>
+        <mat-cell *matCellDef="let element" class="bold"> {{element.numberToShow}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Occurrences">
@@ -137,8 +162,8 @@
       <ng-container matColumnDef="Movements">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <button ion-fab color="primary" (click)="showTableMovements(element.number)">
-            <ion-icon name="add"></ion-icon>
+          <button ion-button icon-only color="primary" (click)="showTableMovements(element.number, element.numberToShow)">
+            <ion-icon name="information-circle"></ion-icon>
           </button>
         </mat-cell>
       </ng-container>
@@ -170,16 +195,11 @@
         <mat-cell *matCellDef="let element"> {{element.occurrences}} </mat-cell>
       </ng-container>
 
-      <ng-container matColumnDef="TipPercentage">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Porcentaje de propina</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.tipPercentage}} % </mat-cell>
-      </ng-container>
-
       <ng-container matColumnDef="Movements">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Movimientos</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <button ion-fab color="primary" (click)="showWaiterMovements(element.waiter)">
-            <ion-icon name="add"></ion-icon>
+          <button ion-button icon-only color="primary" (click)="showWaiterMovements(element.waiter)">
+            <ion-icon name="information-circle"></ion-icon>
           </button>
         </mat-cell>
       </ng-container>
