@@ -26,7 +26,7 @@ export class FinancialComponent {
     stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
-    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'FeeInternalAmount', 'TotalCupon', 'RestoAmount', 'Total'];
+    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'FeeInternalAmount', 'TotalCupon', 'TotalResto', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
@@ -109,7 +109,7 @@ export class FinancialComponent {
             p.TotalPayedByClient = this.paymentProvider.toCurrency(p.TotalPayedByClient)
             p.FeeInternalAmount = this.paymentProvider.toCurrency(p.FeeInternalAmount)
             p.TotalCupon = this.paymentProvider.toCurrency(p.TotalCupon)
-            p.RestoAmount = this.paymentProvider.toCurrency(p.RestoAmount)
+            p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
         });
         this.dataSourcePayments = new MatTableDataSource(payments);

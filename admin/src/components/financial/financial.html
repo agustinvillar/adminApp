@@ -112,18 +112,22 @@
             <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ element.FeeInternalAmount }} </mat-cell>
         </ng-container>
+
         <ng-container matColumnDef="TotalCupon">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ element.TotalCupon }} </mat-cell>
         </ng-container>
-        <ng-container matColumnDef="RestoAmount">
+
+        <ng-container matColumnDef="TotalResto">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Restaurante</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.RestoAmount }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ element.TotalResto }} </mat-cell>
         </ng-container>
+
         <ng-container matColumnDef="Total">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ element.TotalPayedByClient }} </mat-cell>
         </ng-container>
+
         <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
         <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
 
