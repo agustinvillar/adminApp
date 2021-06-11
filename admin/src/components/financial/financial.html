@@ -110,22 +110,22 @@
 
         <ng-container matColumnDef="FeeInternalAmount">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.FeeInternalAmount }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ element.TotalCommission }} </mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="TotalCupon">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.TotalCupon }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ element.CuponTotal }} </mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="TotalResto">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Restaurante</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.TotalResto }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ element.RestoTotal }} </mat-cell>
         </ng-container>
 
         <ng-container matColumnDef="Total">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.TotalPayedByClient }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ element.TotalCurrency }} </mat-cell>
         </ng-container>
 
         <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>

@@ -106,10 +106,10 @@ export class FinancialComponent {
 
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
-            p.TotalPayedByClient = this.paymentProvider.toCurrency(p.TotalPayedByClient)
-            p.FeeInternalAmount = this.paymentProvider.toCurrency(p.FeeInternalAmount)
-            p.TotalCupon = this.paymentProvider.toCurrency(p.TotalCupon)
-            p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto)
+            p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalPayedByClient)
+            p.TotalCommission = this.paymentProvider.toCurrency(p.FeeInternalAmount)
+            p.CuponTotal = this.paymentProvider.toCurrency(p.TotalCupon)
+            p.RestoTotal = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
         });
         this.dataSourcePayments = new MatTableDataSource(payments);
