@@ -84,7 +84,7 @@
         <ion-select [(ngModel)]="factPayType">
           <ion-option selected value=-1>Todos</ion-option>
           <ion-option value=0>Efectivo</ion-option>
-          <ion-option value=1>Cupon</ion-option>
+          <ion-option value=1>Cupón</ion-option>
           <ion-option value=2>Tarjeta</ion-option>
         </ion-select>
       </ion-item>
@@ -309,6 +309,11 @@
       <ng-container matColumnDef="CardBrand">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Metodo de Pago</mat-header-cell>
         <mat-cell *matCellDef="let element">{{element.MethodName}} - {{element.CardBrand}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="PaymentType">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de Pago</mat-header-cell>
+        <mat-cell *matCellDef="let element">{{element.TypeName}}</mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedPaymentsColumns"></mat-header-row>

@@ -52,7 +52,7 @@ export class ReportsPage {
   dataSourcePayments: MatTableDataSource<Payment>;
   displayedTableColumns = ['Number', 'Occurrences', 'TotalPaid', 'Tip', 'Movements'];
   displayedConsumptionsColumns = ['Type', 'Status', 'TotalPaid', 'Date'];
-  displayedPaymentsColumns = ['PaymentId', 'Date', 'Email', 'TransactionAmount', 'CardBrand']
+  displayedPaymentsColumns = ['PaymentId', 'Date', 'Email', 'TransactionAmount', 'CardBrand', 'PaymentType']
   displayedWaiterColumns = ['Waiter', 'Tip', 'Occurrences', 'Movements'];
   consumptionType: string;
   orderStatusFilter: string;
@@ -549,6 +549,10 @@ export class ReportsPage {
       {
         title: "Metodo de Pago",
         dataKey: "payMethod"
+      },
+      {
+        title: "Tipo de Pago",
+        dataKey: "paymentType"
       }
     ];
 
@@ -558,7 +562,8 @@ export class ReportsPage {
         "date": payment.DateCreated,
         "email": payment.User.Email,
         "tranAmount": payment.TransactionAmount,
-        "payMethod": payment.MethodName + " " + payment.CardBrand
+        "payMethod": payment.MethodName + " " + payment.CardBrand,
+        "paymentType": payment.TypeName
       });
     });
     return columns;
