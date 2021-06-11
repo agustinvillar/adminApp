@@ -61,6 +61,19 @@
             </mat-cell>
         </ng-container>
 
+        <ng-container matColumnDef="TotalCommission">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{element.TotalCommission}} </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="TotalDiscount">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
+            <mat-cell *matCellDef="let element"> -{{element.TotalDiscount}} </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="TotalResto">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Restaurante</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{element.TotalResto}} </mat-cell>
+        </ng-container>
+
         <ng-container matColumnDef="Total">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{element.Total}} </mat-cell>

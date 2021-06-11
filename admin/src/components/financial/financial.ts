@@ -13,12 +13,12 @@ import { Store } from '../../models/store';
 })
 export class FinancialComponent {
     @Input() isMarket: boolean;
-    paymentsGroup: { Payments: PaymentDto, Key: string, Total: any }[];
+    paymentsGroup: { Payments: PaymentDto, Key: string, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any }[];
     from = new Date();
     to = new Date();
     waiting: boolean;
     dataSource: MatTableDataSource<{ Payments: PaymentDto, Key: string, Total: any }>;
-    displayedColumns = ['Key', 'Count', 'Total'];
+    displayedColumns = ['Key', 'Count', 'TotalCommission', 'TotalDiscount', 'TotalResto', 'Total'];
     error: any;
     cardName: string;
     subscription: Subscription;
@@ -76,6 +76,7 @@ export class FinancialComponent {
             status: StatusEnum.APPROVED,
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsForMarketStores(params);
+
         this.paymentsGroup.forEach(p => {
             p.Key = this.stores.find(store => {
                 return store.id == p.Key;
@@ -96,6 +97,9 @@ export class FinancialComponent {
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.paymentsGroup.forEach(p => {
             p.Total = this.paymentProvider.toCurrency(p.Total);
+            p.TotalCommission = this.paymentProvider.toCurrency(p.TotalCommission);
+            p.TotalDiscount = this.paymentProvider.toCurrency(p.TotalDiscount);
+            p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
     }
