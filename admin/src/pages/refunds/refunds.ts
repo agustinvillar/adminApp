@@ -120,7 +120,6 @@ export class RefundsPage {
                       <td>${item.name}</td>
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
-      debugger;
       if (item.options) {
         for (let optional of item.options) {
           html += `<tr>
