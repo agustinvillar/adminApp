@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.7'
+export const DEPLOY_VERSION = '1.0.44'
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -29,6 +29,7 @@ export const TWELVE_NUMBER = 12;
 export const MIN_COST_PER_PERSON = 100;
 export const CAN_SWITCH_TABLE = false;
 export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
+export const CANCEL_ERROR_TYPE = "cancel";
 
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
@@ -54,7 +55,7 @@ export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 
 
 export let ADMIN_PAGES = { PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline' }
-// export const API_URL = 'https://menooservices.com/';
+//export const API_URL = 'https://menooservices.com/';
 export const API_URL = 'https://testing.menooservices.com/';
 
 export const category_images = [
