@@ -1,4 +1,4 @@
-import { StoreIntegration } from './../../app/enums';
+import { SoftwareIntegration, StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -51,11 +51,11 @@ export class SettingPage {
 
   jsonData: any;
   restaurant: Store;
-  prevResto: Store;
   isSuper: boolean;
   notificationChange: boolean;
   settingsForm: FormGroup;
   comPer: any;
+  disableBookings: boolean;
   textMood: string = '';
   textServices: string = '';
   uploadForm: FormGroup;
@@ -78,7 +78,7 @@ export class SettingPage {
   customYearValues: Array<number>;
   credentials: any;
   localitiesArray: Locality[];
-  changesSaved: boolean;
+  prevStore: Store;
 
   constructor(
     public nav: NavController, public storeProvider: StoreProvider, public userProvider: UserProvider,
@@ -89,7 +89,6 @@ export class SettingPage {
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
     public auditProider: AuditProvider
   ) {
-    this.changesSaved = false;
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
     });
@@ -126,7 +125,6 @@ export class SettingPage {
     if (this.restaurant.services) {
       this.textServices = this.restaurant.services.toString();
     }
-    this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
     events.subscribe('StoreUpdated', (store) => {
       this.restaurant = store;
       if (this.localLogo == undefined) {
@@ -204,6 +202,7 @@ export class SettingPage {
     this.storeProvider.marketSubject.subscribe(res => {
       this.markets = res;
     });
+    this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
     this.toggleCutlery();
     this.toggleArtisticCutlery();
     this.initializeYears();
@@ -313,6 +312,14 @@ export class SettingPage {
   }
 
   validateForm() {
+    if (this.restaurant.softName == this.storeIntegration.DELISOFT_1) {
+      if (!this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
+        throw 'Debe ingresar un id de comercio para Delisoft 1';
+    }
+    else if(this.restaurant.softName == this.storeIntegration.SOFTRESTORAN){
+      if(!this.restaurant.softId || this.restaurant.softId == "")
+        throw 'Debe ingresar el id externo para SoftRestaurant';
+    }
     let controls = this.settingsForm.controls;
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
@@ -510,7 +517,7 @@ export class SettingPage {
       this.errorSwal("La dirección no es válida");
       return;
     }
-    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevStore, this.restaurant);
     if (impactTimeTable) {
       Swal({
         type: 'info',
@@ -538,9 +545,7 @@ export class SettingPage {
       this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
       this.storeProvider.update(this.restaurant).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
         this.loadingProvider.dismiss();
-        this.changesSaved = true;
         Swal({
           title: '¡Cambios Guardados!',
           type: 'success',
@@ -589,13 +594,12 @@ export class SettingPage {
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
       let user = this.userProvider.getCurrentUser();
-      this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
+      this.auditProider.saveStoreRecord(this.prevStore, this.restaurant, user);
       this.bookingProvider.updateIntervals(this.restaurant.id, this.intervalsArray).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
-        this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+        this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
         this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, { reason: 'el restuarante cambió sus horarios' }, this.userProvider.getCurrentUser()).then(() => {
           this.loadingProvider.dismiss();
-          this.changesSaved = true;
           Swal({
             title: '¡Cambios Guardados!',
             type: 'success',
@@ -837,8 +841,8 @@ export class SettingPage {
 
   openCloseResto() {
     this.restaurant.availability = !this.restaurant.availability;
-    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevResto, this.restaurant);
-    let closeResto = this.bookingProvider.isRestoClosed(this.prevResto, this.restaurant);
+    let impactTimeTable = this.bookingProvider.checkChangesInSchedules(this.prevStore, this.restaurant);
+    let closeResto = this.bookingProvider.isRestoClosed(this.prevStore, this.restaurant);
     if (!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
@@ -855,9 +859,9 @@ export class SettingPage {
               this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
               this.storeProvider.update(this.restaurant).then(() => {
                 let user = this.userProvider.getCurrentUser();
-                this.auditProider.saveStoreRecord(this.prevResto, this.restaurant, user);
+                this.auditProider.saveStoreRecord(this.prevStore, this.restaurant, user);
                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
-                this.prevResto = this.commonCodeProvider.deepCopy(this.restaurant);
+                this.prevStore = this.commonCodeProvider.deepCopy(this.restaurant);
                 this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
                   this.loadingProvider.dismiss();
                   Swal({
@@ -919,37 +923,36 @@ export class SettingPage {
   }
 
   verifyChanges() {
-    let controls = this.settingsForm.controls;
-    return this.restaurant.IMMAuthorization == controls.IMMAuthorizationDate.value &&
-      this.restaurant.address == controls.address.value && this.restaurant.allowNotifications == controls.allowNotifications.value &&
-      this.restaurant.allowPrinting == this.prevResto.allowPrinting && this.restaurant.bookingGuestQty == controls.bookingGuestQty.value &&
-      this.restaurant.city == controls.city.value && this.restaurant.class == controls.class.value &&
-      this.restaurant.speciality == controls.speciality.value && this.restaurant.description == controls.description.value &&
-      this.restaurant.neighborhood == controls.neighborhood.value && this.restaurant.phone == controls.phone.value &&
-      this.restaurant.costPerPerson == controls.costPerPerson.value &&
-      this.restaurant.openTableMargin == controls.openTableMargin.value && this.restaurant.takeAwayMargin == controls.takeAwayMargin.value &&
-      this.restaurant.takeAwayBeforeClose == controls.takeAwayBeforeClose.value && this.restaurant.cutlery == controls.cutlery.value &&
-      this.restaurant.softName == controls.softwareIntegration.value && this.restaurant.softId == controls.softId.value &&
-      this.restaurant.softCutleryId == controls.softCutleryId.value && this.restaurant.softFeeId == controls.softFeeId.value &&
-      this.restaurant.paymentProvider == controls.paymentProvider.value && this.restaurant.merchantId == controls.merchantId.value &&
-      this.restaurant.isResto == controls.isResto.value &&
-      this.restaurant.marketAskTableNumber == controls.marketTableNum.value &&
-      this.restaurant.isCeliac == controls.isCeliac.value && this.restaurant.isTakeAway == controls.isTakeAway.value &&
-      this.restaurant.isDiabetic == controls.isDiabetic.value && this.restaurant.isHyperTense == controls.isHyperTense.value &&
-      this.restaurant.disableBookings != controls.allowBookings.value && this.restaurant.printHostNumber == controls.printHostNumber.value &&
-      this.restaurant.maxUsQty == controls.maxUsQty.value && this.restaurant.name == controls.name.value &&
-      this.restaurant.cutlery == controls.cutlery.value && this.restaurant.culteryPrice == controls.cutleryPrice.value &&
-      this.restaurant.artisticCutleryFlag == controls.artisticCutleryFlag.value &&
-      this.restaurant.collapseCategories == controls.collapseCategories.value &&
-      (controls.artisticCutlery && this.restaurant.artisticCutlery == controls.artisticCutlery.value) &&
-      ((!this.prevResto.locality && !this.restaurant.locality) || (this.prevResto.locality && this.restaurant.locality && this.prevResto.locality.id == this.restaurant.locality.id)) &&
-      ((!this.prevResto.city && !this.restaurant.city) || (this.prevResto.city && this.restaurant.city && this.prevResto.city.id == this.restaurant.city.id)) &&
-      ((!this.prevResto.neighborhood && !this.restaurant.neighborhood) || (this.prevResto.neighborhood && this.restaurant.neighborhood && this.prevResto.neighborhood.id == this.restaurant.neighborhood.id)) &&
-      this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
-      this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
-      this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
-      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
-      this.restaurant.autoTakeAway == controls.autoTakeAway.value;
+    return this.restaurant.IMMAuthorization == this.prevStore.IMMAuthorization &&
+      this.restaurant.address == this.prevStore.address && this.restaurant.allowNotifications == this.prevStore.allowNotifications &&
+      this.restaurant.allowPrinting == this.prevStore.allowPrinting && this.restaurant.bookingGuestQty == this.prevStore.bookingGuestQty &&
+      this.restaurant.class == this.prevStore.class &&
+      this.arraysAreEqual(this.restaurant.speciality, this.prevStore.speciality) && this.restaurant.description == this.prevStore.description &&
+      this.arraysAreEqual(this.restaurant.neighborhood, this.prevStore.neighborhood) && this.restaurant.phone == this.prevStore.phone &&
+      this.restaurant.costPerPerson == this.prevStore.costPerPerson &&
+      this.restaurant.openTableMargin == this.prevStore.openTableMargin && this.restaurant.takeAwayMargin == this.prevStore.takeAwayMargin &&
+      this.restaurant.takeAwayBeforeClose == this.prevStore.takeAwayBeforeClose && this.restaurant.cutlery == this.prevStore.cutlery &&
+      this.restaurant.softName == this.prevStore.softName && this.restaurant.softId == this.prevStore.softId &&
+      this.restaurant.softCutleryId == this.prevStore.softCutleryId && this.restaurant.softFeeId == this.prevStore.softFeeId &&
+      this.restaurant.paymentProvider == this.prevStore.paymentProvider && this.restaurant.merchantId == this.prevStore.merchantId &&
+      this.restaurant.isResto == this.prevStore.isResto &&
+      this.restaurant.marketAskTableNumber == this.prevStore.marketAskTableNumber &&
+      this.restaurant.isCeliac == this.prevStore.isCeliac && this.restaurant.isTakeAway == this.prevStore.isTakeAway &&
+      this.restaurant.isDiabetic == this.prevStore.isDiabetic && this.restaurant.isHyperTense == this.prevStore.isHyperTense &&
+      !this.settingsForm.controls.allowBookings.value == this.prevStore.disableBookings && this.restaurant.printHostNumber == this.prevStore.printHostNumber &&
+      this.restaurant.maxUsQty == this.prevStore.maxUsQty && this.restaurant.name == this.prevStore.name &&
+      this.restaurant.cutlery == this.prevStore.cutlery && this.restaurant.culteryPrice == this.prevStore.culteryPrice &&
+      this.restaurant.artisticCutleryFlag == this.prevStore.artisticCutleryFlag &&
+      this.restaurant.collapseCategories == this.prevStore.collapseCategories &&
+      (this.prevStore.artisticCutlery && this.restaurant.artisticCutlery == this.prevStore.artisticCutlery) &&
+      ((!this.prevStore.locality && !this.restaurant.locality) || (this.prevStore.locality && this.restaurant.locality && this.prevStore.locality.id == this.restaurant.locality.id)) &&
+      ((!this.prevStore.city && !this.restaurant.city) || (this.prevStore.city && this.restaurant.city && this.prevStore.city.id == this.restaurant.city.id)) &&
+      ((!this.prevStore.neighborhood && !this.restaurant.neighborhood) || (this.prevStore.neighborhood && this.restaurant.neighborhood && this.prevStore.neighborhood.id == this.restaurant.neighborhood.id)) &&
+      this.restaurant.notShowPriceBooking == this.prevStore.notShowPriceBooking &&
+      this.prevStore.stay == this.restaurant.stay && this.prevStore.publicInPlace == this.restaurant.publicInPlace &&
+      this.arraysAreEqual(this.prevStore.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevStore.services, this.restaurant.services) &&
+      JSON.stringify(this.prevStore.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
+      this.restaurant.autoTakeAway == this.prevStore.autoTakeAway;
   }
 
   arraysAreEqual(a, b) {
@@ -966,7 +969,7 @@ export class SettingPage {
 
   async ionViewCanLeave() {
     let leave = true;
-    if (!this.verifyChanges() && !this.changesSaved) {
+    if (!this.verifyChanges()) {
       leave = await this.pageLeaveSwal();
     }
     return leave;
