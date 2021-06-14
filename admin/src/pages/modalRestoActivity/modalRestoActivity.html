@@ -178,7 +178,7 @@
                   (tableOpening.propina?tableOpening.propina:0)).toFixed(2)
                   }}</strong></span>
               <span
-                *ngIf="tableOpening.totalToPayWithSurcharge==null || tableOpening.totalToPayWithSurcharge==undefined"
+                *ngIf="(tableOpening.totalToPayWithSurcharge==null || tableOpening.totalToPayWithSurcharge==undefined) && tableOpening.totalToPayWithPropina!=null && tableOpening.totalToPayWithPropina!=undefined"
                 class="pull-right"><strong>${{tableOpening.totalToPayWithPropina.toFixed(2) }}</strong></span>
             </ion-item>
             <ion-item>
@@ -204,7 +204,7 @@
             class="pull-right" style="color:red"><strong>${{ (tableOpeningFamily.totalToPayWithSurcharge -
               tableOpeningFamily.propina).toFixed(2) }}</strong></span>
           <span
-            *ngIf="tableOpeningFamily.totalToPayWithSurcharge==null || tableOpeningFamily.totalToPayWithSurcharge==undefined"
+            *ngIf="(tableOpeningFamily.totalToPayWithSurcharge==null || tableOpeningFamily.totalToPayWithSurcharge==undefined) && tableOpeningFamily.totalToPayWithPropina!=null && tableOpeningFamily.totalToPayWithPropina!=undefined"
             class="pull-right" style="color:red"><strong>${{ tableOpeningFamily.totalToPayWithPropina.toFixed(2)
               }}</strong></span>
         </ion-item>

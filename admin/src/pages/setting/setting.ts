@@ -26,7 +26,7 @@ import { Neighbourhoods } from '../../models/neighbourhoods';
 import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { CategoriesPage } from '../categories/categories';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { MIN_COST_PER_PERSON, DEFAULT_ITEM_THUMB,CANCEL_ERROR_TYPE } from '../../providers/constants';
 import { Market } from '../../models/market';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { CANT_CREATE_MARKET, ERROR_PERMISSION_CANCEL_PREORDER } from '../../providers/errors';
@@ -846,7 +846,7 @@ export class SettingPage {
     if (!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
       let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
-      modal.onDidDismiss(reasons => {
+      modal.onDidDismiss(async reasons => {
         if (reasons && reasons != "") {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings()
@@ -854,29 +854,41 @@ export class SettingPage {
             this.loadingProvider.present(
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );
-            this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-            this.storeProvider.update(this.restaurant).then(() => {
-              let user = this.userProvider.getCurrentUser();
-              this.auditProider.saveStoreRecord(this.prevStore, this.restaurant, user);
-              this.storeProvider.setStoreEditing(this.restaurant.id, false);
-              this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
-              this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
-                this.loadingProvider.dismiss();
-                Swal({
-                  title: '¡Cambios Guardados!',
-                  type: 'success',
-                  timer: 2000,
-                  showCloseButton: false,
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-              }).catch(err => {
-                if (err.status == 500) this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
-                this.loadingProvider.dismiss();
+            try{
+              if(this.userProvider.getCurrentUser().isSuperUser) await this.checkPassword();
+              this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
+              this.storeProvider.update(this.restaurant).then(() => {
+                let user = this.userProvider.getCurrentUser();
+                this.auditProider.saveStoreRecord(this.prevStore, this.restaurant, user);
+                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                this.prevStore = this.commonCodeProvider.deepCopy(this.restaurant);
+                this.bookingProvider.checkIfBookingsAreStillValid(this.restaurant, reasons, this.userProvider.getCurrentUser()).then(() => {
+                  this.loadingProvider.dismiss();
+                  Swal({
+                    title: '¡Cambios Guardados!',
+                    type: 'success',
+                    timer: 2000,
+                    showCloseButton: false,
+                    showCancelButton: false,
+                    showConfirmButton: false,
+                  });
+                }).catch(err => {
+                  if(err.status == 500)this.errorSwal(ERROR_PERMISSION_CANCEL_PREORDER);
+                  this.loadingProvider.dismiss();
+                })
+              }, err => {
+                console.log(err);
               })
-            }, err => {
-              console.log(err);
-            })
+            } catch (error) {
+              if (error != CANCEL_ERROR_TYPE) {
+                this.loadingProvider.dismiss();
+                this.restaurant.availability = !this.restaurant.availability;
+                this.commonCodeProvider.showErrorMsg(error);
+              }else{
+                this.restaurant.availability = !this.restaurant.availability;
+                this.loadingProvider.dismiss();
+              }
+            }
           }
           Swal.close();
         } else {
@@ -887,6 +899,20 @@ export class SettingPage {
     } else {
       this.updateIntervalsAndCheckBookings();
     }
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if (!res.dismiss) {
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    } else throw "cancel"
   }
 
   private initializeYears() {
