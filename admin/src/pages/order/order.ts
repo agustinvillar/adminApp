@@ -485,4 +485,18 @@ export class OrderPage {
       this.win.DatecsPrinter.printText(text, charset, (success) => resolve(success), (error) => reject(error));
     });
   }
+
+  async checkPassword() {
+    const res = await swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if (!res.dismiss) {
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    } else throw "cancel"
+  }
 }

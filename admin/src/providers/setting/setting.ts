@@ -4,8 +4,7 @@ import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
 import { MOROSE_PENALTY } from "../constants";
-import { TAKEAWAY_CANCEL_LIMIT } from "../constants";
-import { BOOKING_ORDER_CANCEL_LIMIT } from "../constants";
+import { BOOKING_ORDER_CANCEL_LIMIT, CANCEL_ERROR_TYPE, TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
 import { MoodInPlace } from '../../models/moodInPlace';
@@ -14,13 +13,6 @@ import firebase from 'firebase';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { PrintEvent } from '../../models/printEvent';
 import CryptoJS from 'crypto-js';
-
-/*
-  Generated class for the SettingProvider provider.
-
-  See https://angular.io/guide/dependency-injection for more info on providers
-  and Angular DI.
-*/
 
 
 @Injectable()
@@ -188,6 +180,7 @@ export class SettingProvider {
       this.afs.collection("settings").doc("passwords").snapshotChanges().subscribe(doc => {
         var data = doc.payload.data();
         const hash = CryptoJS.SHA256(input).toString(CryptoJS.enc.Hex);
+        // const datahash = CryptoJS.SHA256(data[password]).toString(CryptoJS.enc.Hex);
         hash === data[password] ? resolve() : reject('Constraseña incorrecta');
       }, error => {
         return reject(error);

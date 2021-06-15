@@ -2,7 +2,7 @@
   <button ion-item (click)="deleteCategory()">Eliminar</button>
   <button *ngIf="category.isActive != false" ion-item (click)="deactivate()">Inactivar</button>
   <button *ngIf="category.isActive === false" ion-item (click)="activate()">Activar</button>
-  <ion-item>
+  <ion-item *ngIf="category.itemCount">
     <ion-label class="opt-label">Mover platos de categoría</ion-label>
     <ionic-selectable item-content
       [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"

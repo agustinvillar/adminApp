@@ -14,6 +14,7 @@ import { OrderProvider } from '../../providers/order/order';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { UserProvider } from '../../providers/user/user';
 import { SettingProvider } from '../../providers/setting/setting';
+import { CANCEL_ERROR_TYPE } from '../../providers/constants';
 
 @Component({
   selector: 'page-modalBooking',
@@ -99,12 +100,15 @@ export class ModalBookingPage extends ModalPage{
         })
         Swal.close();
       } catch(error) {
-        if(error != "cancel")
+        if(error != CANCEL_ERROR_TYPE){
+          this.loadingProvider.dismiss();
           return Swal({
             type: 'error',
             title: error,
             heightAuto: false
           });
+        }
+          this.loadingProvider.dismiss();
       }
     });
     });
@@ -121,7 +125,7 @@ export class ModalBookingPage extends ModalPage{
     if(!res.dismiss){
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw "cancel"
+    }else throw CANCEL_ERROR_TYPE
   }
 
   eraseBooking() {
