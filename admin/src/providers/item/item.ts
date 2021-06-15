@@ -281,7 +281,8 @@ export class ItemProvider {
       },
       options: [],
       isActive: true,
-      recommended: false
+      recommended: false,
+      takeAwayListRecomended: false,
     };
     return defaultItem;
   }
