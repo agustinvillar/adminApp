@@ -106,9 +106,11 @@ export class FinancialComponent {
 
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
-            p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalPayedByClient)
+            debugger;
+            console.log(p);
+            p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalDevolution)
             p.TotalCommission = this.paymentProvider.toCurrency(p.FeeInternalAmount)
-            p.CuponTotal = this.paymentProvider.toCurrency(p.TotalCupon)
+            p.CuponTotal = this.paymentProvider.toCurrency(p.Discounts)
             p.RestoTotal = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
         });
