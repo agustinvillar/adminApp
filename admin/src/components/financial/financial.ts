@@ -13,7 +13,7 @@ import { Store } from '../../models/store';
 })
 export class FinancialComponent {
     @Input() isMarket: boolean;
-    paymentsGroup: { Payments: PaymentDto, Key: string, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any, TotalDevolution:any }[];
+    paymentsGroup: { Payments: PaymentDto, Key: string, CommissionTotal: any, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any, TotalBilled: any }[];
     from = new Date();
     to = new Date();
     waiting: boolean;
@@ -96,8 +96,8 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.paymentsGroup.forEach(p => {
-            p.Total = this.paymentProvider.toCurrency(p.TotalDevolution);
-            p.TotalCommission = this.paymentProvider.toCurrency(p.TotalCommission);
+            p.TotalBilled = this.paymentProvider.toCurrency(p.Total);
+            p.CommissionTotal = this.paymentProvider.toCurrency(p.TotalCommission);
             p.TotalDiscount = this.paymentProvider.toCurrency(p.TotalDiscount);
             p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto);
         });
@@ -107,7 +107,7 @@ export class FinancialComponent {
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
             p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled)
-            p.CommissionTotal = this.paymentProvider.toCurrency(p.TotalCommission)
+            p.CommissionTotal = this.paymentProvider.toCurrency(p.FeeInternalAmount)
             p.CuponTotal = this.paymentProvider.toCurrency(p.Discounts)
             p.RestoTotal = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
