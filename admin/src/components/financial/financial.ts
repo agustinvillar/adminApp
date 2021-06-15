@@ -13,7 +13,7 @@ import { Store } from '../../models/store';
 })
 export class FinancialComponent {
     @Input() isMarket: boolean;
-    paymentsGroup: { Payments: PaymentDto, Key: string, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any }[];
+    paymentsGroup: { Payments: PaymentDto, Key: string, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any, TotalDevolution:any }[];
     from = new Date();
     to = new Date();
     waiting: boolean;
@@ -26,7 +26,7 @@ export class FinancialComponent {
     stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
-    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'FeeInternalAmount', 'TotalCupon', 'TotalResto', 'Total'];
+    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'CommissionTotal', 'TotalCupon', 'TotalResto', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
@@ -96,7 +96,7 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.paymentsGroup.forEach(p => {
-            p.Total = this.paymentProvider.toCurrency(p.Total);
+            p.Total = this.paymentProvider.toCurrency(p.TotalDevolution);
             p.TotalCommission = this.paymentProvider.toCurrency(p.TotalCommission);
             p.TotalDiscount = this.paymentProvider.toCurrency(p.TotalDiscount);
             p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto);
@@ -106,10 +106,8 @@ export class FinancialComponent {
 
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
-            debugger;
-            console.log(p);
-            p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalDevolution)
-            p.TotalCommission = this.paymentProvider.toCurrency(p.FeeInternalAmount)
+            p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled)
+            p.CommissionTotal = this.paymentProvider.toCurrency(p.TotalCommission)
             p.CuponTotal = this.paymentProvider.toCurrency(p.Discounts)
             p.RestoTotal = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
