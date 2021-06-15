@@ -13,7 +13,7 @@ export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
 export const INVALID_SOFTID = 'Ingrese un identificador de software';
 
-export const RECOMMENDED_DISH_NEED_PHOTO = '¡Debe ingresar una foto para el plato si quiere recomendar el mismo!';
+export const RECOMMENDED_DISH_NEED_PHOTO = '¡Debe ingresar una foto para el plato si quiere recomendarlo!';
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
 export const OPTIONS_MUST_HAVE_TITLE = 'Debe ingresar un título para la opción.';
