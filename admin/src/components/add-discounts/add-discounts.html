@@ -1,0 +1,58 @@
+<ion-card>
+  <div class="discount-fields-left">
+    <ion-row>
+      <div class="col-field-name">
+        <span>Nombre:</span>
+      </div>
+      <div class="col-input">
+        <ion-input type="text" [(ngModel)]="discountName" placeholder="nombre" text-center></ion-input>
+      </div>
+    </ion-row>
+    <ion-row>
+      <div class="col-field-name">
+        <span>Tipo:</span>
+      </div>
+      <div class="col-select">
+        <ion-select [(ngModel)]="discountType" multiple="false">
+          <ion-option value="percent" selected>Porcentaje</ion-option>
+          <ion-option value="amount">Monto</ion-option>
+        </ion-select>
+      </div>
+    </ion-row>
+    <ion-row>
+      <div class="col-field-name">
+        <span>Valor:</span>
+      </div>
+      <div class="col-input">
+        <ion-input type="text" [(ngModel)]="discountValue" placeholder="valor" text-center></ion-input>
+      </div>
+    </ion-row>
+  </div>
+  <div class="discount-fields-right">
+    <button ion-button (click)="addDiscount()" color="print">
+      Agregar descuento
+    </button>
+  </div>
+</ion-card>
+<ion-card *ngIf="discounts && discounts.length > 0">
+  <ion-card-header>
+    Descuentos:
+  </ion-card-header>
+  <ion-card-content>
+    <div>
+      <div *ngFor="let discount of discounts; let i=index">
+        <div class="discount-details">
+          <span>
+            {{discount.name}} -
+            <span *ngIf="discount.type==discountTypes.AMOUNT">$</span>
+            {{discount.number}}
+            <span *ngIf="discount.type==discountTypes.PERCENT">%</span>
+          </span>
+          <div class="discount-close" (click)="removeDiscount(i)">
+            <ion-icon name="close-circle"></ion-icon>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ion-card-content>
+</ion-card>

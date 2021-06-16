@@ -35,6 +35,7 @@ import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '..
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
 import { PrintProvider } from '../../providers/print/print';
+import { ModalOnlineDiscountsPage } from '../modal-online-discounts/modal-online-discounts';
 
 
 @Component({
@@ -86,6 +87,7 @@ export class RestoActivityPage {
     title: 'Mozos',
   };
   cutleryAlertInProgress: boolean;
+  canAddDiscounts: boolean;
 
   @HostListener('document:click', ['$event'])
   andClickEvent(event) {
@@ -100,8 +102,8 @@ export class RestoActivityPage {
     public loading: LoadingProvider, private generalProvider: GeneralProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, private paymentProvider: PaymentProvider,
     public logProvider: LogProvider, public orderProvider: OrderProvider,
-    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider, 
-    private printProvider:PrintProvider,
+    public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
+    private printProvider: PrintProvider,
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -124,6 +126,7 @@ export class RestoActivityPage {
     let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
+        this.canAddDiscounts = !this.store.softIntegrated || this.store.softName == Enums.SoftwareIntegration.NINGUNO || this.store.softName == Enums.SoftwareIntegration.OTRO;
         this.giftUsed = this.checkActiveGiftedProducts();
         this.hasGifts = this.giftUsed != null;
         this.getActivity();
@@ -652,7 +655,7 @@ export class RestoActivityPage {
       }
     }
   }
-  
+
 
   takeTable() {
     this.selectedMovement.waiter = this.user;
@@ -763,6 +766,21 @@ export class RestoActivityPage {
     }
   }
 
+  addDiscounts() {
+    let modal = this.modalCtrl.create(
+      ModalOnlineDiscountsPage,
+      { discounts: this.selectedMovement.tableDiscounts },
+      { cssClass: 'modal-align-left' }
+    );
+    modal.onDidDismiss(data => {
+      if (data && data.discountArray) {
+        this.tableMovementsProvider.calculateTotalToPayFamily(this.selectedMovement);
+        this.tableMovementsProvider.updateTableDiscounts(this.selectedMovement, data.discountArray);
+      }
+    });
+    modal.present();
+  }
+
   async viewMovement() {
     if (this.selectedMovement && this.selectedTable && this.selectedTable.hasMovement) {
       let modal = this.modalCtrl.create(
@@ -840,7 +858,7 @@ export class RestoActivityPage {
     }
   }
 
-  printTest(){
+  printTest() {
     this.printProvider.printTest();
   }
 

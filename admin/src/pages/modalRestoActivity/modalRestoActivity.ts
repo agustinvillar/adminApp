@@ -50,6 +50,7 @@ export class ModalRestoActivityPage extends ModalPage {
   surcharge: number;
   booking: Bookings;
   personPayingForAll: TableOpening;
+  discountTypes = Enums.tableDiscounts;
 
   constructor(
     public viewCtrl: ViewController, public navParams: NavParams, public alertCtrl: AlertController,

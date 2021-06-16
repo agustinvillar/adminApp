@@ -154,6 +154,8 @@ import { GiftsPage } from '../pages/gifts/gifts';
 import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
+import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
+import { ModalOnlineDiscountsPage } from '../pages/modal-online-discounts/modal-online-discounts';
 
 
 // export const firebaseConfig = {
@@ -255,6 +257,8 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    AddDiscountsComponent,
+    ModalOnlineDiscountsPage,
     /* import pages */
   ],
   imports: [
@@ -376,6 +380,8 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    AddDiscountsComponent,
+    ModalOnlineDiscountsPage,
     /* import pages */
   ],
   providers: [

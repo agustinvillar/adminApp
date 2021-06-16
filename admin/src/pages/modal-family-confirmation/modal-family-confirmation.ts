@@ -15,7 +15,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { CashConfirmation } from '../../models/cashConfirmation';
 import { ModalPage } from '../abstracts/modal';
-import { PaymentOrderType, userType } from '../../app/enums';
+import { PaymentOrderType, tableDiscounts, userType } from '../../app/enums';
 import { CustomerNotificationProvider } from '../../providers/customerNotification/customerNotification';
 import { BookingProvider } from '../../providers/booking/booking';
 import { Order } from '../../models/order';
@@ -50,6 +50,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   originalPayByClient: number;
   cardDiscounts = [];
   isWaiter: boolean = true;
+  discountTypes = tableDiscounts;
 
   constructor(
     public navCtrl: NavController, public navParams: NavParams, public userProvider: UserProvider,

@@ -147,3 +147,8 @@ export enum AuditActions {
   DELETE = 'delete',
   MOVE_CATEGORY = "moveCategory",
 }
+
+export enum tableDiscounts{
+  PERCENT = 'percent', 
+  AMOUNT = 'amount',
+}

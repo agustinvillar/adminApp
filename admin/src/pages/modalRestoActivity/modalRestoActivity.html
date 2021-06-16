@@ -162,6 +162,14 @@
               <span class="pull-right">-${{ discount.Amount}}</span>
             </ion-item>
           </div>
+          <div
+            *ngIf="!tableOpening.paidByOther && tableOpening.tableDiscounts && tableOpening.tableDiscounts.length > 0">
+            <ion-item *ngFor="let discount of tableOpening.tableDiscounts">
+              <h5 class="pull-left">{{discount.name}} <span *ngIf="discount.type == discountTypes.PERCENT">
+                  {{discount.number}}% OFF </span> </h5>
+              <span class="pull-right">-${{ discount.calculated}}</span>
+            </ion-item>
+          </div>
           <div *ngIf="tableOpening.closed && !tableOpening.paidByOther && tableOpening.propina">
             <ion-item>
               <h5 class="pull-left"><strong>Propina</strong></h5>

@@ -302,6 +302,10 @@
             (click)="viewMovement()" class="right-menu-buttons">
             Ver órdenes
           </button>
+          <button *ngIf="selectedMovement && canAddDiscounts" ion-button block outline color="primary" (click)="addDiscounts()"
+            class="right-menu-buttons">
+            Agregar descuentos
+          </button>
           <button *ngIf="!selectedMovement.closed" class="right-menu-buttons" ion-button block color="primary"
             (click)="closeTable()">
             Cerrar mesa
