@@ -351,13 +351,13 @@ export class OrderPage {
               this.loadingProvider.dismiss();
               this.events.publish('statusFinished');
             })
-          }).catch(() => {
+          }).catch((err) => {
             swal({
-              title: msg.ERROR_CANT_CONFIRM_ORDER,
-              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
+              title: msg.ERROR_CANT_PROCESS_PAYMENT,
+              html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
               type: 'error'
             });
-            this.orderProvider.updateStatus(takeAway, takeAway.status, inc, takeAway.userId, false).then(res => {
+            this.orderProvider.updateStatusCancel(takeAway, Enums.orderStatus.Cancelado, inc, takeAway.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider).then(res => {
               this.events.publish('statusFinished');
               this.loadingProvider.dismiss();
             })
