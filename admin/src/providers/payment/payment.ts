@@ -51,6 +51,7 @@ export class PaymentProvider {
       }
     })
   }
+  
 
   async getPaymentsForMarketStores(data: { storeIds?: Array<string>, from?: Date, to?: Date, status?: StatusEnum }) {
     if (!data) throw new Error("object 'params' is undefinded");
@@ -71,12 +72,11 @@ export class PaymentProvider {
     return this.http.post<any>(url, body, options).toPromise();
   }
 
-  getPaymentsByStore(args: { from?: Date, to?: Date, provider?: ProviderEnum, status?: StatusEnum, groupBy?: GroupByField }) {
+  getPaymentsByStore(args: { storeId?: string,from?: Date, to?: Date, provider?: ProviderEnum, status?: StatusEnum, groupBy?: GroupByField }) {
     if (!args) throw new Error("object 'params' is undefinded");
     return this.generalProvider.getJsonWebToken().then(token => {
-      const storeId = this.storeProvider.getCurrent().id;
+      const storeId = args.storeId ? args.storeId : this.storeProvider.getCurrent().id;
       if (storeId) {
-
         let params = new HttpParams().append('storeId', storeId);
         if (args.from) params = params.append('from', args.from.toISOString())
         if (args.to) params = params.append('to', args.to.toISOString())
