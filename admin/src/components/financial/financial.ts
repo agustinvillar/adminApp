@@ -13,12 +13,12 @@ import { Store } from '../../models/store';
 })
 export class FinancialComponent {
     @Input() isMarket: boolean;
-    paymentsGroup: { Payments: PaymentDto, Key: string, Total: any }[];
+    paymentsGroup: { Payments: PaymentDto, Key: string, CommissionTotal: any, TotalCommission: any, TotalDiscount: any, TotalResto: any, Total: any, TotalBilled: any }[];
     from = new Date();
     to = new Date();
     waiting: boolean;
     dataSource: MatTableDataSource<{ Payments: PaymentDto, Key: string, Total: any }>;
-    displayedColumns = ['Key', 'Count', 'Total'];
+    displayedColumns = ['Key', 'Count', 'TotalCommission', 'TotalDiscount', 'TotalResto', 'Total'];
     error: any;
     cardName: string;
     subscription: Subscription;
@@ -26,7 +26,7 @@ export class FinancialComponent {
     stores: Array<Store>;
 
     dataSourcePayments: MatTableDataSource<any>
-    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'Total'];
+    displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'CommissionTotal', 'TotalCupon', 'TotalResto', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams,
         private paymentProvider: PaymentProvider, private marketProvider: MarketProvider) {
@@ -76,6 +76,7 @@ export class FinancialComponent {
             status: StatusEnum.APPROVED,
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsForMarketStores(params);
+
         this.paymentsGroup.forEach(p => {
             p.Key = this.stores.find(store => {
                 return store.id == p.Key;
@@ -95,7 +96,10 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.paymentsGroup.forEach(p => {
-            p.Total = this.paymentProvider.toCurrency(p.Total);
+            p.TotalBilled = this.paymentProvider.toCurrency(p.Total);
+            p.CommissionTotal = this.paymentProvider.toCurrency(p.TotalCommission);
+            p.TotalDiscount = this.paymentProvider.toCurrency(p.TotalDiscount);
+            p.TotalResto = this.paymentProvider.toCurrency(p.TotalResto);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
     }
@@ -103,6 +107,9 @@ export class FinancialComponent {
     seePayments(payments: any[], cardName: string): void {
         payments.forEach(p => {
             p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled)
+            p.CommissionTotal = this.paymentProvider.toCurrency(p.FeeInternalAmount)
+            p.CuponTotal = this.paymentProvider.toCurrency(p.Discounts)
+            p.RestoTotal = this.paymentProvider.toCurrency(p.TotalResto)
             p.PaymentInfo = p.MethodName;
         });
         this.dataSourcePayments = new MatTableDataSource(payments);
