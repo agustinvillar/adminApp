@@ -190,24 +190,29 @@ export class OrderPage {
 
 
   startSubjectSubscriptions() {
-    let printedOrders = [];
+    let printedOrders: string[] = [];
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
       this.takeAwayOrders = res;
       let pendingTa = this.takeAwayOrders.filter(tO=> {return tO.status == Enums.orderStatus.Pendiente});
       if (pendingTa.length > 0) {
         for (let i = 0; i < pendingTa.length; i++) {
           const pendT = pendingTa[i];
-          if(!printedOrders.find((pO=>{return pO.id == pendT.id}))){
-            printedOrders.push({
-              id: pendT.id
-            });
-            let title = `MENOO`;
-            let subTitle = `Nueva orden recibida`;
-            let text = `Recuerde aceptar o cancelar la misma antes de los 15 minutos`;
-            let separador = `-------------------------`;
-            let datos = title + `{br}{br}` + subTitle + `{br}{br}` + separador + `{br}{br}` + text + `{br}{br}` + separador + `{br}{br}`
-            this.printText(datos).then(() => {
-              this.feedPaper(10);
+          if(!printedOrders.find((pO=>{return pO == pendT.id}))){
+            printedOrders.push(pendT.id);
+            this.listBluetoothDevices().then((devices)=>{
+              this.connect(devices[0].address).then(async()=>{
+                let title = `{center}{w}MENOO{/w}`;
+                let subTitle = `{center}{w}Nueva orden{/w}`;
+                let subTitle2 = `{center}{w}recibida{/w}`
+                let text = `{center}Recuerde aceptar o cancelar la`;
+                let text2 = `{center}misma antes de los 15 minutos`
+                let separador = `{center}-------------------------`;
+                let datos = title + `{br}{br}` + subTitle + `{br}{br}` + subTitle2 + `{br}{br}` + separador + `{br}{br}` + text + `{br}{br}` + text2 + `{br}{br}` + separador + `{br}{br}`
+                this.printText(datos).then(() => {
+                  this.feedPaper(40);
+                  this.disconnect();
+                });
+              });
             });
           }
         }
@@ -402,7 +407,7 @@ export class OrderPage {
       this.commonCodeProvider.cancelSwalConfirmation().then(motive => {
         this.statusInProgress();
         if (!motive.dismiss) {
-          this.paymentProvider.refundByOrder(takeAway.id).then(res => {
+          this.paymentProvider.refundByOrder(takeAway.id, this.store.id).then(res => {
             this.orderProvider.updateStatusCancel(takeAway, Enums.orderStatus.Cancelado, inc, takeAway.userId, motive.value, Enums.cancelSource.restaurant).then(res => {
               this.srIntegrationProvider.checkCancelSR(this.store, takeAway);
               this.events.publish('statusFinished')
