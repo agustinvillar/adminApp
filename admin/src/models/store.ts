@@ -109,6 +109,11 @@ export class Store {
   locality?: Locality;
   automaticTableAssignment?:boolean;
   ds1_idComercio?: string;
+  printSettings?: PrintSettings;
 
   constructor() {}
+}
+
+export type PrintSettings = {
+  unifiedTicketSectorId?: string;
 }
