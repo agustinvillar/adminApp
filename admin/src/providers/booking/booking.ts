@@ -725,37 +725,16 @@ export class BookingProvider {
     });
   }
 
-  async refundAndCancel(book, user) {
-    try {
-      if (user && user.isSuperUser) await this.checkPassword();
-      return new Promise<any>((resolve, reject) => {
-        this.paymentProvider.refundBooking(book.id).then(res => {
-          this.cancelBooking(book, 'el restaurante estará cerrado').then(res => {
-            resolve(null);
-          });
-        }).catch(err => {
-          reject(err);
-        })
+  refundAndCancel(book, user) {
+    return new Promise<any>((resolve, reject) => {
+      this.paymentProvider.refundBooking(book.id).then(res => {
+        this.cancelBooking(book, 'el restaurante estará cerrado').then(res => {
+          resolve(null);
+        });
+      }).catch(err => {
+        reject(err);
       })
-    } catch (error) {
-      if (error != "cancel") {
-        this.commonCodeProvider.showErrorMsg(error);
-      }
-    }
-  }
-
-  async checkPassword() {
-    const res = await Swal({
-      title: 'Ingrese contraseña',
-      input: 'password',
-      showCancelButton: true,
-      cancelButtonText: 'Cancelar',
-      heightAuto: false
-    });
-    if (!res.dismiss) {
-      if (!res.value) throw 'Ingrese contraseña';
-      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    } else throw "cancel"
+    })
   }
 
   createBookingTransaction(date, guestQuantity, store) {

@@ -115,6 +115,7 @@ export class Store {
   payMethods?:Array<PayMethod>;
   adminModules?: Array<AdminModule>;
   automaticTableAssignment?:boolean;
+  ds1_idComercio?: string;
 
   constructor() {}
 }

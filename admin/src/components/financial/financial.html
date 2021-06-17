@@ -61,9 +61,21 @@
             </mat-cell>
         </ng-container>
 
+        <ng-container matColumnDef="TotalCommission">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión Menoo</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{element.CommissionTotal}} </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="TotalDiscount">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
+            <mat-cell *matCellDef="let element"> -{{element.TotalDiscount}} </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="TotalResto">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Restaurante</mat-header-cell>
+            <mat-cell *matCellDef="let element"> <span class="restoColumn"> {{element.TotalResto}} </span>  </mat-cell>
+        </ng-container>
         <ng-container matColumnDef="Total">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{element.Total}} </mat-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por cliente</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{element.TotalBilled}} </mat-cell>
         </ng-container>
 
         <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
@@ -95,10 +107,26 @@
             <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
         </ng-container>
 
+        <ng-container matColumnDef="CommissionTotal">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión Menoo</mat-header-cell>
+            <mat-cell *matCellDef="let element"> {{ element.CommissionTotal }} </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="TotalCupon">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
+            <mat-cell *matCellDef="let element"> -{{ element.CuponTotal }} </mat-cell>
+        </ng-container>
+
+        <ng-container matColumnDef="TotalResto">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Restaurante</mat-header-cell>
+            <mat-cell *matCellDef="let element">  <span class="restoColumn"> {{element.RestoTotal}} </span></mat-cell>
+        </ng-container>
+
         <ng-container matColumnDef="Total">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por cliente</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ element.TotalCurrency }} </mat-cell>
         </ng-container>
+
         <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
         <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
 

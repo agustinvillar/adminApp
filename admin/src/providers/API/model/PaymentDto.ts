@@ -22,11 +22,14 @@ export class PaymentDto {
     Service: number;
     Discount: Discount;
     User: UserModel;
-    TotalBilled : number;
-    TotalPayedByClient : number;
+    TotalBilled: number;
+    TotalPayedByClient: number;
+    TotalCommission?: number;
+    TotalDiscount?: number;
+    TotalResto?: number;
 }
 
-export enum GroupByField{
+export enum GroupByField {
     Status = 'Status',
     CardBrand = 'CardBrand'
 }
