@@ -217,8 +217,10 @@ export class OrderPage {
           }
         }
         if (this.intervalSound == null) {
+          let intervalEntry = 0;
           this.intervalSound = setInterval(() => {
-            this.playTASound();
+            intervalEntry = intervalEntry + 1;
+            this.playTASound(intervalEntry);
           }, 1000 * 30)
         }
       }
@@ -239,8 +241,9 @@ export class OrderPage {
     });
   }
 
-  playTASound() {
-    this.nativeAudio.unload('taSound');
+  playTASound(intervalEntry: number) {
+    if(intervalEntry > 1)
+      this.nativeAudio.unload('taSound');
     this.nativeAudio.preloadSimple('taSound', 'assets/music/notificacionTaSendEveryMinute.mp3').then(()=>{
       this.nativeAudio.play('taSound'); 
     });
