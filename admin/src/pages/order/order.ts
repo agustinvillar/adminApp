@@ -240,9 +240,10 @@ export class OrderPage {
   }
 
   playTASound() {
-    let filePath = '/android_asset/www/assets/music/notificacionTaSendEveryMinute.mp3';
-    const file: MediaObject = this.media.create(filePath);
-    file.play();
+    this.nativeAudio.unload('taSound');
+    this.nativeAudio.preloadSimple('taSound', 'assets/music/notificacionTaSendEveryMinute.mp3').then(()=>{
+      this.nativeAudio.play('taSound'); 
+    });
   }
 
   addTimerToTa() {
