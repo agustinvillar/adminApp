@@ -123,24 +123,19 @@ export class RefundsPage {
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
       if (item.options) {
-        let basePrice;
-        if (item.itemIsTA) {
-          if (item.isMarket) {
-            basePrice = item.priceWithDiscountMarket ? item.priceWithDiscountMarket : item.priceTA;
-          } else {
-            basePrice = item.priceWithDiscountTA ? item.priceWithDiscountTA : item.priceTA;
-          }
-        } else {
-          basePrice = item.priceWithDiscount ? item.priceWithDiscount : item.price;
+        let basePrice = Number(item.subTotal);
+        let optionalsHtml = ''
+
+        for (let optional of item.options) {
+          optionalsHtml += `<tr>
+                    <td>    - ${optional.name} $ ${Number(optional.price)} ${optional.qty == 1 ? '' : 'X'} ${optional.qty == 1 ? '' : optional.qty}</td>
+                </tr>`
+          basePrice -= (Number(optional.price) * Number(optional.qty));
         }
         html += `<tr>
         <td>    - precio base $ ${Number(basePrice)} </td>
     </tr>`
-        for (let optional of item.options) {
-          html += `<tr>
-                    <td>    - ${optional.name} $ ${Number(optional.price)} ${optional.qty == 1 ? '' : 'X'} ${optional.qty == 1 ? '' : optional.qty}</td>
-                </tr>`
-        }
+        html += optionalsHtml;
       }
     }
     for (const extra of extras) {
