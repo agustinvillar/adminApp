@@ -16,6 +16,7 @@ import { Subscription } from 'rxjs';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { BackgroundMode } from '@ionic-native/background-mode';
 import moment from 'moment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { SettingProvider } from '../../providers/setting/setting';
@@ -31,6 +32,7 @@ import * as msg from '../../providers/errors';
 import { NativeAudio } from '@ionic-native/native-audio';
 import { File } from '@ionic-native/file';
 import { Media, MediaObject } from '@ionic-native/media';
+import { TAKE_AWAY_LOOP } from '../../providers/soundsConstants';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 
@@ -68,8 +70,8 @@ export class OrderPage {
     private paymentProvider: PaymentProvider, public loadingCtrl: LoadingController, public logProvider: LogProvider,
     public settingsProvider: SettingProvider, public pushNotificationProvider: PushNotificationProvider, public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider, public loadingProvider: LoadingProvider,
-    private bluetoothSerial: BluetoothSerial, private nativeAudio: NativeAudio, private file: File,
-    private media: Media
+    private bluetoothSerial: BluetoothSerial, private nativeAudio: NativeAudio,
+    public media: Media, public backgroundMode: BackgroundMode
   ) {
 
     this.store = this.storeProvider.getCurrent();
@@ -192,6 +194,8 @@ export class OrderPage {
   startSubjectSubscriptions() {
     let printedOrders: string[] = [];
     this.takeAwaySubscription = this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
+      if(!this.backgroundMode.isActive())
+        this.backgroundMode.enable();
       this.takeAwayOrders = res;
       let pendingTa = this.takeAwayOrders.filter(tO=> {return tO.status == Enums.orderStatus.Pendiente});
       if (pendingTa.length > 0) {
@@ -216,17 +220,19 @@ export class OrderPage {
             });
           }
         }
-        if (this.intervalSound == null) {
-          let intervalEntry = 0;
+        if (this.intervalSound == null || !this.intervalSound) {
           this.intervalSound = setInterval(() => {
-            intervalEntry = intervalEntry + 1;
-            this.playTASound(intervalEntry);
+            if(!this.backgroundMode.isActive())
+              this.backgroundMode.enable();
+            this.playTASound();
           }, 1000 * 30)
         }
       }
       else {
-        if (this.intervalSound != null)
+        if (this.intervalSound != null){
           clearInterval(this.intervalSound);
+          this.intervalSound = null;
+        }
       }
       this.takeAwayOrders = this.takeAwayOrders.sort((a, b) => {
         if (a.orderDate > b.orderDate)
@@ -241,11 +247,12 @@ export class OrderPage {
     });
   }
 
-  playTASound(intervalEntry: number) {
-    if(intervalEntry > 1)
-      this.nativeAudio.unload('taSound');
-    this.nativeAudio.preloadSimple('taSound', 'assets/music/notificacionTaSendEveryMinute.mp3').then(()=>{
+  playTASound() { 
+    this.nativeAudio.preloadComplex('taSound', TAKE_AWAY_LOOP, 1.0, 1, 0).then(success =>{
       this.nativeAudio.play('taSound'); 
+    },error=>{
+      this.nativeAudio.unload('taSound');
+      this.playTASound();
     });
   }
 

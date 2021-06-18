@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs';
 import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import moment from 'moment';
 import Swal from 'sweetalert2'
+import { BackgroundMode } from '@ionic-native/background-mode';
 
 // import providers
 import { AngularFireAuth } from "angularfire2/auth/auth";
@@ -240,12 +241,14 @@ export class MyApp {
     public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
     public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
     public soundsProvider: SoundsProvider, private screenOrientation: ScreenOrientation,
-    private insomnia: Insomnia, private paymentProvider: PaymentProvider
+    private insomnia: Insomnia, private paymentProvider: PaymentProvider,
+    public backgroundMode: BackgroundMode
   ) {
     platform.ready().then(() => {
       if(platform.is('android')){
         this.screenOrientation.lock('portrait');
         this.insomnia.keepAwake();
+        this.backgroundMode.enable();
       }
       this.intervalsProvider.init();
       this.settingsProvider.getConstants().then(res => {

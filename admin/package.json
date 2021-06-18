@@ -22,6 +22,7 @@
     "@angular/platform-browser": "5.0.0",
     "@angular/platform-browser-dynamic": "5.0.0",
     "@angular/tsc-wrapped": "^4.4.6",
+    "@ionic-native/background-mode": "^4.20.0",
     "@ionic-native/base64": "^5.20.0",
     "@ionic-native/bluetooth-serial": "^4.20.0",
     "@ionic-native/calendar": "^5.9.0",
@@ -49,6 +50,7 @@
     "cordova-browser": "5.0.4",
     "cordova-ios": "5.0.1",
     "cordova-plugin-add-swift-support": "^1.7.1",
+    "cordova-plugin-background-mode": "^0.7.3",
     "cordova-plugin-calendar": "5.1.4",
     "cordova-plugin-compat": "^1.2.0",
     "cordova-plugin-console": "^1.0.5",
@@ -123,7 +125,8 @@
       "cordova-plugin-nativeaudio": {},
       "cordova-plugin-file": {},
       "cordova-plugin-media": {},
-      "cordova-plugin-insomnia": {}
+      "cordova-plugin-insomnia": {},
+      "cordova-plugin-background-mode": {}
     },
     "platforms": [
       "browser",

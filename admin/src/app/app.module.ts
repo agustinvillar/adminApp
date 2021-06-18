@@ -6,6 +6,7 @@ import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { MyApp } from './app.component';
 import { Insomnia } from '@ionic-native/insomnia';
+import { BackgroundMode } from '@ionic-native/background-mode';
 import { IonicSelectableModule } from 'ionic-selectable';
 import { BrowserModule } from '@angular/platform-browser';
 import { StatusBar } from '@ionic-native/status-bar';
@@ -389,6 +390,7 @@ export const firebaseConfig = {
     SplashScreen,
     UserProvider,
     Insomnia,
+    BackgroundMode,
     Calendar,
     NativeAudio,
     File,
