@@ -312,15 +312,15 @@ export class SettingPage {
   }
 
   validateForm() {
+    let controls = this.settingsForm.controls;
     if (this.restaurant.softName == this.storeIntegration.DELISOFT_1) {
-      if (!this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
+      if (!controls.ds1_idComercio.value || !this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
         throw 'Debe ingresar un id de comercio para Delisoft 1';
     }
     else if(this.restaurant.softName == this.storeIntegration.SOFTRESTORAN){
       if(!this.restaurant.softId || this.restaurant.softId == "")
         throw 'Debe ingresar el id externo para SoftRestaurant';
     }
-    let controls = this.settingsForm.controls;
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
@@ -349,6 +349,10 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.phone = controls.phone.value;
       this.restaurant.class = controls.class.value;
+      this.restaurant.ds1_idComercio = controls.ds1_idComercio.value;
+      this.restaurant.ds1_claveComercio = controls.ds1_claveComercio.value;
+      this.restaurant.ds1_idApp = controls.ds1_idApp.value;
+      this.restaurant.ds1_claveApp = controls.ds1_claveApp.value;
       if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }

@@ -109,6 +109,9 @@ export class Store {
   locality?: Locality;
   automaticTableAssignment?:boolean;
   ds1_idComercio?: string;
+  ds1_claveComercio?: string;
+  ds1_idApp?: string;
+  ds1_claveApp?: string;
 
   constructor() {}
 }
