@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { Store } from "../../models/store";
+import { PrintSettings, Store } from "../../models/store";
 import { ItemProvider } from "../../providers/item/item";
 import { Item } from "../../models/item";
 import { Table } from "../../models/table";
@@ -682,6 +682,10 @@ export class StoreProvider {
 
     if (action === Enums.Actions.DELETE) {
       store.sectors = store.sectors.filter(storeSector => { return storeSector.id !== sector.id });
+      if (store.printSettings && store.printSettings.unifiedTicketSectorId === sector.id) {
+        store.printSettings.unifiedTicketSectorId = '';
+        await this.updateStorePrintSettings(store, store.printSettings);
+      }
     } else if (action === Enums.Actions.UPDATE) {
       if (!store.sectors) store.sectors = [];
 
@@ -702,6 +706,14 @@ export class StoreProvider {
     batch.update(storeRef.ref, { sectors: store.sectors });
 
     await batch.commit();
+    this.setCurrent(store);
+  }
+
+  async updateStorePrintSettings(store: Store, settings: PrintSettings): Promise<void> {
+    await this.afs.doc('stores/' + store.id).update({
+      printSettings: settings,
+    });
+    store.printSettings = settings;
     this.setCurrent(store);
   }
 
