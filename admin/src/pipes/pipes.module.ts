@@ -7,6 +7,6 @@ import { RoundNumberPipe } from './number/roundNumber';
 @NgModule({
 	declarations: [ DatePipe, TableNumberPipe, BooleanTextPipe, EmptyTextPipe, RoundNumberPipe ],
 	imports: [],
-	exports: [ DatePipe, TableNumberPipe, BooleanTextPipe, EmptyTextPipe, RoundNumberPipe ]
+	exports: [ DatePipe, TableNumberPipe, BooleanTextPipe, EmptyTextPipe, RoundNumberPipe, ]
 })
 export class PipesModule {}

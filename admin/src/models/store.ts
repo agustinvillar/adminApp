@@ -108,6 +108,7 @@ export class Store {
   collapseCategories?:boolean;
   locality?: Locality;
   automaticTableAssignment?:boolean;
+  ds1_idComercio?: string;
 
   constructor() {}
 }

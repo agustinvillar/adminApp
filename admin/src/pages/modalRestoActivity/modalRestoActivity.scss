@@ -23,10 +23,28 @@ page-modalRestoActivity {
   }
 
   .tableOpening-name-header {
-      border:1px orangered dotted;
+    border: 1px orangered dotted;
   }
-  .tableOpening-name-body{
-    border:1px orangered dotted;
-    margin-bottom:5%;
+
+  .tableOpening-name-body {
+    border: 1px orangered dotted;
+    margin-bottom: 5%;
+  }
+  .item-inner{
+    float:left;
+    margin-left:0px;
+  }
+  .pending-label {
+    float: left;
+    font-size: 2rem;
+    z-index: 3;
+  }
+
+  .item.item-md .checkbox-md{
+    max-width: 5%;
+  }
+
+  .optional-row{
+    font-size: 1.4rem;
   }
 }

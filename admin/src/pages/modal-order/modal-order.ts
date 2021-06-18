@@ -21,7 +21,7 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { SettingProvider } from '../../providers/setting/setting';
-import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME } from '../../providers/constants';
+import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME,CANCEL_ERROR_TYPE } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { PrintProvider } from '../../providers/print/print';
 
@@ -80,77 +80,90 @@ export class ModalOrderPage extends ModalPage {
     return total;
   }
 
-  cancelOrder(order: Order, incre) {
-    switch (order.orderType) {
-      case Enums.orderType.TakeAway:
-        this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
-          if (!cancel.dismiss) {
-            this.paymentProvider.refundByOrder(order.id).then(res => {
-              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
-                this.srIntegrationProvider.checkCancelSR(this.store, order);
-                this.finishSucces();
-              })
-            }).catch(error => {
-              this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
-            });
-          }else{
-            this.loadingProvider.dismiss();
-          }
-        });
-        break;
-      case Enums.orderType.Reserva:
-        this.bookingProvider.getBookingById(order.bookingId).take(1).subscribe(book => {
-          let booking: any = book
-          let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
-          let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
-          let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
-          let dif = moment(ahour).diff(timenow, 'minutes');
-          if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
-            this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
-              if (!cancel.dismiss) {
-                this.paymentProvider.refundByOrder(order.id).then(res => {
-                  this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
-                    this.finishSucces();
-                  })
-                }).catch(error => {
-                  this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
-                });
+  async cancelOrder(order: Order, incre) {
+    try{
+      if(this.user.isSuperUser) await this.checkPassword();
+      switch (order.orderType) {
+        case Enums.orderType.TakeAway:
+          this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
+            if (!cancel.dismiss) {
+              this.paymentProvider.refundByOrder(order.id, order.storeId).then(res => {
+                this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
+                  this.srIntegrationProvider.checkCancelSR(this.store, order);
+                  this.finishSucces();
+                })
+              }).catch(error => {
+                this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
+              });
+            }else{
+              this.loadingProvider.dismiss();
+            }
+          });
+          break;
+        case Enums.orderType.Reserva:
+          this.bookingProvider.getBookingById(order.bookingId).take(1).subscribe(book => {
+            let booking: any = book
+            let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
+            let a = moment(booking.bookingDate, 'YYYY-MM-DD').format('YYYY-MM-DD') + ' ' + moment(booking.bookingHour, 'HH:mm:ss').format('HH:mm:ss');
+            let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format('YYYY-MM-DD HH:mm:ss')
+            let dif = moment(ahour).diff(timenow, 'minutes');
+            if (dif > Number(this.settingsProvider.getConstantBookingCancelLimit())) {
+              this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
+                if (!cancel.dismiss) {
+                  this.paymentProvider.refundByOrder(order.id, order.storeId).then(res => {
+                    this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, cancel.value, Enums.cancelSource.restaurant).then(res => {
+                      this.finishSucces();
+                    })
+                  }).catch(error => {
+                    this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
+                  });
+                } else {
+                  this.loadingProvider.dismiss();
+                }
+              });
+            }
+            else {
+              this.finishFailure(msg.ERROR_CANT_CANCEL_BOOKING_UNTIL, this.settingsProvider.getConstantBookingCancelLimit() + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2);
+            }
+          });
+          break;
+        case Enums.orderType.Mesa:
+          this.commonCodeProvider.cancelOrderSwal(() => {
+            this.commonCodeProvider.cancelSwalConfirmation().then(res => {
+              if (!res.dismiss) {
+                this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
+                  this.srIntegrationProvider.checkCancelSR(this.store, order);
+                  this.finishSucces();
+                })
               } else {
                 this.loadingProvider.dismiss();
               }
             });
-          }
-          else {
-            this.finishFailure(msg.ERROR_CANT_CANCEL_BOOKING_UNTIL, this.settingsProvider.getConstantBookingCancelLimit() + msg.ERROR_CANT_SERVE_BOOKING_UNTIL2);
-          }
-        });
-        break;
-      case Enums.orderType.Mesa:
-        this.commonCodeProvider.cancelOrderSwal(() => {
-          this.commonCodeProvider.cancelSwalConfirmation().then(res => {
-            if (!res.dismiss) {
-              this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado, incre, order.userId, res.value, Enums.cancelSource.restaurant).then(res => {
-                this.srIntegrationProvider.checkCancelSR(this.store, order);
-                this.finishSucces();
-              })
-            } else {
-              this.loadingProvider.dismiss();
-            }
+          }, () => {
+            this.loadingProvider.dismiss();
           });
-        }, () => {
-          this.loadingProvider.dismiss();
+      }
+    }catch(error){
+      if(error != CANCEL_ERROR_TYPE){
+        this.loadingProvider.dismiss();
+        return swal({
+          type: 'error',
+          title: error,
+          heightAuto: false
         });
+      }
+        this.loadingProvider.dismiss();
     }
-
   }
 
   acceptOrder(order, inc) {
-    this.paymentProvider.confirmPayment(order.id).then(token => {
+    this.paymentProvider.confirmPayment(order.id, order.userId).then(token => {
       this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
         this.finishSucces();
       })
-    }).catch(() => {
-      this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+    }).catch(async (err) => {
+      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+      this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
     });
   }
 
@@ -159,13 +172,14 @@ export class ModalOrderPage extends ModalPage {
       let now = moment(time, 'YYYY-MM-DD HH:mm');
       let taTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm')
       if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-        this.paymentProvider.confirmPayment(order.id).then(paymentId => {
+        this.paymentProvider.confirmPayment(order.id, order.userId).then(paymentId => {
           this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
             this.finishSucces();
             this.events.publish('statusFinished')
           })
-        }).catch(() => {
-          this.finishFailure(msg.ERROR_CANT_CONFIRM_ORDER, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT);
+        }).catch(async (err) => {
+          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
+          this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
         });
       }
       else {
@@ -279,5 +293,19 @@ export class ModalOrderPage extends ModalPage {
         type: 'error'
       });
     }
+  }
+
+  async checkPassword() {
+    const res = await swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw CANCEL_ERROR_TYPE
   }
 }

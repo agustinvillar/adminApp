@@ -315,14 +315,14 @@ export class OrderProvider {
     if (this.bookingOrderSubscription) this.bookingOrderSubscription.unsubscribe();
   }
 
-  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string) {
+  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string, paymentFailed?: boolean) {
     let text;
     let qty;
     let moreItems;
     let title;
     if (order.items && order.items.length > 0) {
       qty = order.items[0].quantity;
-      text = "Su orden de ";
+      text = "Tu orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
         text += qty + "x "
@@ -341,8 +341,13 @@ export class OrderProvider {
         title = "Take Away listo para retirar!"
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
-        title = "Su orden fue cancelada"
-        text += " fue cancelada por el restaurante.";
+        if (paymentFailed) {
+          title = "Lo sentimos, tu pago fue rechazado."
+          text += " ha sido cancelada"
+        } else {
+          title = "Su orden fue cancelada"
+          text += " ha sido cancelada.";
+        }
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
@@ -413,9 +418,9 @@ export class OrderProvider {
       this.updateTableOrders(order);
       if (cancelMotive != null) {
         try {
-          let res = this.textByStatus(order, status);
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
           this.pushProvider.sendPush(res.title, res.text, userId);
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive, null, cancelSource);
         } catch (error) {
           this.generalProvider.getServerIncremental().then(time => {
             let errors: ErrorLog = {
@@ -478,7 +483,7 @@ export class OrderProvider {
           logoImage: data.store.logoImage || "",
         }
       };
-      await this.afs.doc<Order>('orders/' + orderRef.id).set(order);
+      await this.afs.collection<Order>('orders').add(order);
       this.updateTableOrders(order);
       await firebase.firestore().collection('printEvent').add({
         event: Enums.PrintEvents.NEW_TABLE_ORDER,

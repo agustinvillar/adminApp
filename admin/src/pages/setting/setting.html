@@ -61,19 +61,19 @@
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Nombre de restaurante</ion-label>
-              <ion-input spellcheck=“true” maxlength="60" [disabled]="!isSuper" type="text" formControlName="name">
+              <ion-input [(ngModel)]="restaurant.name" spellcheck=“true” maxlength="60" [disabled]="!isSuper" type="text" formControlName="name">
               </ion-input>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Dirección</ion-label>
-              <ion-input [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
+              <ion-input [(ngModel)]="restaurant.address" [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
-              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality" [items]="localitiesArray"
-              [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal"
-              headerColor="primary" itemTextField="name" itemValueField="id" [hasVirtualScroll]="true"
-              (onChange)="localityChange()">
+              <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality"
+                [items]="localitiesArray" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
+                modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id"
+                [hasVirtualScroll]="true" (onChange)="localityChange()">
               </ionic-selectable>
             </ion-item>
             <ion-item *ngIf="citiesArray">
@@ -94,7 +94,7 @@
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Teléfono</ion-label>
-              <ion-input [disabled]="!isSuper" maxlength="9" type="number" formControlName="phone"></ion-input>
+              <ion-input [(ngModel)]="restaurant.phone" [disabled]="!isSuper" maxlength="9" type="number" formControlName="phone"></ion-input>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -114,7 +114,7 @@
             </button>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Margen de apertura de mesa</ion-label>
-              <ion-input formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
+              <ion-input [(ngModel)]="restaurant.openTableMargin" formControlName="openTableMargin" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Cantidad de minutos" (keyup)="setMax(restaurant.openTableMargin)"></ion-input>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
@@ -125,8 +125,8 @@
               </label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
-              <span class="pull-right text-12xSec"
-                style="margin-right: 5px; margin-top: 5px; margin-left: 3px">{{ restaurant.stay }}</span>
+              <span class="pull-right text-12xSec stay-margin" >{{
+                restaurant.stay }}</span>
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
             </ion-item>
@@ -143,12 +143,12 @@
           <ion-card-content>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Descripción de restaurante</ion-label>
-              <ion-textarea spellcheck=“true” maxlength="400" [disabled]="!isSuper" type="text"
+              <ion-textarea [(ngModel)]="restaurant.description" spellcheck=“true” maxlength="400" [disabled]="!isSuper" type="text"
                 formControlName="description"></ion-textarea>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Especialidad de restaurante</ion-label>
-              <ion-input spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
+              <ion-input [(ngModel)]="restaurant.speciality" spellcheck=“true” [disabled]="!isSuper" type="text" formControlName="speciality"></ion-input>
             </ion-item>
             <ion-item>
               <ion-label floating>Público objetivo</ion-label>
@@ -215,7 +215,7 @@
           <ion-card-content>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Clase</ion-label>
-              <ion-select formControlName="class" multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-select [(ngModel)]="restaurant.class" formControlName="class" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option value="A">A</ion-option>
                 <ion-option value="B">B</ion-option>
                 <ion-option value="C">C</ion-option>
@@ -225,7 +225,7 @@
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label stacked>Procesador de pagos</ion-label>
-              <ion-select formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-select [(ngModel)]="restaurant.paymentProvider" formControlName="paymentProvider" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option value=0>Ninguno</ion-option>
                 <ion-option value=1>Mercado Pago</ion-option>
                 <ion-option value=2>GEO Pay</ion-option>
@@ -233,7 +233,7 @@
             </ion-item>
             <ion-item *ngIf="isSuper && settingsForm.controls.paymentProvider.value == 2">
               <ion-label stacked>Código de comercio de GEO Pay</ion-label>
-              <ion-input type="text" formControlName="merchantId"></ion-input>
+              <ion-input [(ngModel)]="restaurant.merchantId" type="text" formControlName="merchantId"></ion-input>
             </ion-item>
 
             <hr>
@@ -243,7 +243,7 @@
                   (click)="informationBtn('Mostrar costo de menú en reservas', 'Si se activa ésta opción, el costo de su menú en el apartado reservas no se mostrará')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-toggle formControlName="priceBooking"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.notShowPriceBooking" formControlName="priceBooking"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Es restaurante
@@ -251,40 +251,24 @@
                   (click)="informationBtn('Es restaurante', 'Si se marca como restaurante, el mismo aparecerá para los usuarios visible en la opción de abrir mesa y se habilitarán opciones de crear mesas, y de aceptar reservas.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-toggle formControlName="isResto"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.isResto" formControlName="isResto"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="isSuper && markets && markets.length>0">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Es mercado
-                <ion-icon
-                  (click)="informationBtn('Mercado ', 'Si se une a un mercado su local se verá en la lista de restaurantes del mercado, permitiendole al usuario pedir por la app escaneando el código QR del mercado.')"
-                  name="information-circle"></ion-icon>
-              </ion-label>
-              <ion-toggle formControlName="isMarket"></ion-toggle>
-            </ion-item>
-            <ion-item *ngIf="isSuper && settingsForm.controls.isMarket.value && markets && markets.length>0">
-              <ion-label floating>Mercado</ion-label>
-              <ionic-selectable item-content formControlName="market" [(ngModel)]="restaurant.market"
-                modalCssClass="searchRestoModal" headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK"
-                [items]="markets" [canSearch]="false" itemTextField="marketName" itemValueField="id"
-                groupValueField="group" groupTextField="group">
-              </ionic-selectable>
-            </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Pedir número de mesa
                 <ion-icon
                   (click)="informationBtn('Pedir número de mesa', 'Al marcar esta opción se le pedirá al usuario ingresar su número de mesa antes de cada pedido')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-toggle formControlName="marketTableNum"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.marketAskTableNumber" formControlName="marketTableNum"></ion-toggle>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket && markets && markets.length>0">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Mercado
                 <ion-icon
                   (click)="informationBtn('QR de mercado', 'Escaneando éste codigo QR los usuarios acceden al mercado.')"
                   name="information-circle"></ion-icon>
               </ion-label>
             </ion-item>
-            <ion-item *ngIf="settingsForm.controls.isMarket.value && markets && markets.length>0">
+            <ion-item *ngIf="restaurant.isMarket && markets && markets.length>0">
               <button ion-button block color="primary" (click)="showMarketQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item>
@@ -293,7 +277,7 @@
                   (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, se habilita la opción de programar y retirar pedidos en su local.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-toggle formControlName="isTakeAway"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.isTakeAway" formControlName="isTakeAway"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Aceptar Take Away Automáticamente
@@ -301,7 +285,7 @@
                   (click)="informationBtn('Aceptar Take Away Automáticamente', 'Si se marca esta opción, al recibir un nuevo Take Away en su restaurante, el mismo será aceptado automáticamente.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-toggle formControlName="autoTakeAway"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.autoTakeAway" formControlName="autoTakeAway"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>QR de Take Away
@@ -320,7 +304,7 @@
                   (click)="informationBtn('Margen de Take Away', 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido, de forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input formControlName="takeAwayMargin" type="number" style="color:rgb(0, 0, 0);"
+              <ion-input [(ngModel)]="restaurant.takeAwayMargin" formControlName="takeAwayMargin" type="number" style="color:rgb(0, 0, 0);"
                 oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de minutos"
                 (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
             </ion-item>
@@ -331,21 +315,21 @@
                   (click)="informationBtn('Take away antes del cierre', 'Esta opción se refiere al tiempo que se puede realizar un take away antes del cierre del restaurante.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input formControlName="takeAwayBeforeClose" type="number" style="color:rgb(0, 0, 0);"
+              <ion-input [(ngModel)]="restaurant.takeAwayBeforeClose" formControlName="takeAwayBeforeClose" type="number" style="color:rgb(0, 0, 0);"
                 oninput="this.value = Math.abs(this.value)" placeholder="Cantidad de minutos"
                 (keyup)="setMaxTaBef(restaurant.takeAwayBeforeClose)"></ion-input>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label stacked>Hipertensos</ion-label>
-              <ion-toggle formControlName="isHyperTense"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.isHyperTense" formControlName="isHyperTense"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label stacked>Diabéticos</ion-label>
-              <ion-toggle formControlName="isDiabetic"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.isDiabetic" formControlName="isDiabetic"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="isSuper">
               <ion-label stacked>Celíacos</ion-label>
-              <ion-toggle formControlName="isCeliac"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.isCeliac" formControlName="isCeliac"></ion-toggle>
             </ion-item>
             <ion-item>
               <button ion-button block color="primary" (click)="resetPassword()">Cambiar contraseña</button>
@@ -377,12 +361,12 @@
                   (click)="informationBtn('Cantidad máxima de personas por reserva', 'La cantidad máxima de personas por reserva se refiere al número máximo de personas que pueden ser incluidas en una reserva de mesa. ej: grupo de 5, grupo de 12, etc.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input formControlName="maxUsQty" type="number" placeholder="Número máximo de personas"
+              <ion-input [(ngModel)]="restaurant.maxUsQty" formControlName="maxUsQty" type="number" placeholder="Número máximo de personas"
                 [disabled]="!settingsForm.controls.isResto.value"></ion-input>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.allowBookings.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubiertos para reservar</ion-label>
-              <ion-input formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
+              <ion-input [(ngModel)]="restaurant.bookingGuestQty" formControlName="bookingGuestQty" type="number" oninput="this.value = Math.abs(this.value)"
                 placeholder="Número de cubiertos" [disabled]="!settingsForm.controls.isResto.value"
                 (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
@@ -407,10 +391,10 @@
                   (click)="informationBtn('Costo por cubiertos', 'Ingresar el valor en el caso que haya un costo por cubierto o servicio predefinido.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input formControlName="cutleryPrice" type="number"
+              <ion-input [(ngModel)]="restaurant.culteryPrice" formControlName="cutleryPrice" type="number"
                 [disabled]="!settingsForm.controls.isResto.value || !settingsForm.controls.cutlery.value"
                 oninput="this.value = Math.abs(this.value)" placeholder="Costo por cubiertos"></ion-input>
-              <ion-toggle formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.cutlery" formControlName="cutlery" (ionChange)="toogleCutlery()"></ion-toggle>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Cubierto Artístico
@@ -418,10 +402,10 @@
                   (click)="informationBtn('Costo por cubierto artístico', 'Ingresar el valor en el caso que haya un costo extra por espectáculos.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input formControlName="artisticCutlery" type="number"
+              <ion-input [(ngModel)]="restaurant.artisticCutlery" formControlName="artisticCutlery" type="number"
                 [disabled]="!settingsForm.controls.isResto.value || !settingsForm.controls.artisticCutleryFlag.value"
                 oninput="this.value = Math.abs(this.value)" placeholder="cubierto artístico"></ion-input>
-              <ion-toggle formControlName="artisticCutleryFlag" (ionChange)="toggleArtisticCutlery()"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.artisticCutleryFlag" formControlName="artisticCutleryFlag" (ionChange)="toggleArtisticCutlery()"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Costo por persona
@@ -429,7 +413,7 @@
                   (click)="informationBtn('Costo por persona', 'El costo por persona se refiere al costo promedio de comer en el restaurante, por persona.')"
                   name="information-circle"></ion-icon>
               </ion-label>
-              <ion-input type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
+              <ion-input [(ngModel)]="restaurant.costPerPerson" type="number" formControlName="costPerPerson" oninput="this.value = Math.abs(this.value)">
               </ion-input>
             </ion-item>
             <br>
@@ -446,11 +430,11 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Permitir notificaciones</ion-label>
-              <ion-toggle formControlName="allowNotifications"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.allowNotifications" formControlName="allowNotifications"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Colapsar categorías</ion-label>
-              <ion-toggle formControlName="collapseCategories"></ion-toggle>
+              <ion-toggle [(ngModel)]="restaurant.collapseCategories" formControlName="collapseCategories"></ion-toggle>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -483,7 +467,7 @@
           <ion-card-content>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Software de gestión</ion-label>
-              <ion-select formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-select [(ngModel)]="restaurant.softName" formControlName="softwareIntegration" multiple="false" okText="Ok" cancelText="Cancelar">
                 <ion-option *ngFor="let integration of storeIntegrationIterable()">{{integration}}</ion-option>
               </ion-select>
             </ion-item>
@@ -493,15 +477,15 @@
                      && this.settingsForm.controls.softwareIntegration.value == storeIntegration.SOFTRESTORAN">
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de restaurante</ion-label>
-                <ion-input type="text" formControlName="softId"></ion-input>
+                <ion-input [(ngModel)]="restaurant.softId" type="text" formControlName="softId"></ion-input>
               </ion-item>
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de cubiertos</ion-label>
-                <ion-input type="text" formControlName="softCutleryId"></ion-input>
+                <ion-input [(ngModel)]="restaurant.softCutleryId" type="text" formControlName="softCutleryId"></ion-input>
               </ion-item>
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Id externo de fee</ion-label>
-                <ion-input type="text" formControlName="softFeeId"></ion-input>
+                <ion-input [(ngModel)]="restaurant.softFeeId" type="text" formControlName="softFeeId"></ion-input>
               </ion-item>
             </div>
             <!-- END SOFTRESTORAN -->
@@ -511,19 +495,19 @@
                      && this.settingsForm.controls.softwareIntegration.value == storeIntegration.DELISOFT_1">
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Id Comercio:</ion-label>
-                <ion-input type="text" formControlName="ds1_idComercio"></ion-input>
+                <ion-input [(ngModel)]="restaurant.ds1_idComercio" type="text" formControlName="ds1_idComercio"></ion-input>
               </ion-item>
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Clave Comercio:</ion-label>
-                <ion-input type="text" formControlName="ds1_claveComercio"></ion-input>
+                <ion-input [(ngModel)]="restaurant.ds1_claveComercio" type="text" formControlName="ds1_claveComercio"></ion-input>
               </ion-item>
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Id App:</ion-label>
-                <ion-input type="text" formControlName="ds1_idApp"></ion-input>
+                <ion-input [(ngModel)]="restaurant.ds1_idApp" type="text" formControlName="ds1_idApp"></ion-input>
               </ion-item>
               <ion-item>
                 <ion-label style="color:rgb(0, 0, 0);" stacked>Clave App:</ion-label>
-                <ion-input type="text" formControlName="ds1_claveApp"></ion-input>
+                <ion-input [(ngModel)]="restaurant.ds1_claveApp" type="text" formControlName="ds1_claveApp"></ion-input>
               </ion-item>
             </div>
             <!-- END DELISOFT 1 -->
