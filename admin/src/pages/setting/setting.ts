@@ -38,6 +38,8 @@ import { Locality } from '../../models/locality';
 import { AuditProvider } from '../../providers/audit/audit';
 import { User } from '../../models/user';
 import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
+import { ItemProvider } from '../../providers/item/item';
+import { ParserProvider } from '../../providers/parser/parser';
 declare var google: any;
 
 @Component({
@@ -87,7 +89,8 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
-    public auditProider: AuditProvider
+    public auditProider: AuditProvider, public itemProvider: ItemProvider,
+    public parserProvider: ParserProvider
   ) {
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -1037,5 +1040,28 @@ export class SettingPage {
   }
   storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
+  }
+
+  async generateItemsCSV() {
+    try {
+      this.loadingProvider.present('generando...');
+      let items = await this.itemProvider.getItemsByStore(this.restaurant.id);
+      let fileName = "Items " + this.restaurant.name;
+      let csvContent = await this.parserProvider.exportToCSV(items);
+      setTimeout(() => {
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.loadingProvider.dismiss();
+      }, 500)
+    }
+    catch (err) {
+      Swal({ title: 'Error', type: 'error', heightAuto: false, text: err });
+      this.loadingProvider.dismiss();
+    }
   }
 }
