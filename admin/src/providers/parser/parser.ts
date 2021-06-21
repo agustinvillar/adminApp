@@ -41,7 +41,9 @@ export class ParserProvider {
           Id_Item: obj.id,
           Nombre: obj.name,
           SoftId: obj.softId ? obj.softId : "",
-          Opciones: opciones
+          Opciones: opciones,
+          Precio_TakeAway: obj.priceTA ? obj.priceTA : 0,
+          Precio_Mesa: obj.price ? obj.price : 0
         }
         filteredArrayData.push(filteredObject);
       }
