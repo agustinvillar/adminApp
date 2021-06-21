@@ -1046,7 +1046,7 @@ export class SettingPage {
     try {
       this.loadingProvider.present('generando...');
       let items = await this.itemProvider.getItemsByStore(this.restaurant.id);
-      let fileName = "Items " + this.restaurant.name;
+      let fileName = "Items " + this.restaurant.name + ".csv";
       let csvContent = await this.parserProvider.exportToCSV(items);
       setTimeout(() => {
         let encodedUri = encodeURI(csvContent);
