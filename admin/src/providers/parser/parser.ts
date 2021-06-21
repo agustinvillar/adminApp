@@ -11,7 +11,7 @@ export class ParserProvider {
       result = result;
       dataArray.push(result);
     }
-    return dataArray.join(',') + '\r\n';
+    return dataArray.join('|') + '\r\n';
   }
 
   exportToCSV(dataArray){
