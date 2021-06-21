@@ -48,7 +48,7 @@ export class ParserProvider {
         }
         filteredArrayData.push(filteredObject);
       }
-      let csvContent = "data:text/csv;charset=ANSI,";
+      let csvContent = "data:text/csv;charset=utf-8,";
       if(filteredArrayData.length > 0){
         csvContent += this.generateDataCSV(Object.keys(filteredArrayData[0]));
         for (let i = 0; i < filteredArrayData.length; i++) {
