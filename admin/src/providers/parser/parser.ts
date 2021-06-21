@@ -44,7 +44,7 @@ export class ParserProvider {
           Opcionales: opciones,
           Precio_TakeAway: obj.priceTA ? obj.priceTA : 0,
           Precio_Mesa: obj.price ? obj.price : 0,
-          Estado: obj.active ? 'ACTIVO' : 'INACTIVO'
+          Estado: obj.isActive ? 'ACTIVO' : 'INACTIVO'
         }
         filteredArrayData.push(filteredObject);
       }
