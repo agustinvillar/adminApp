@@ -30,6 +30,10 @@ export enum orderStatus {
   Pronto = 'pronto'
 }
 
+export enum userRoles {
+  close_cash = "closeCash",
+}
+
 export enum userType {
   cahseer = 'Cajero',
   waiter = 'Mozo',
@@ -92,6 +96,19 @@ export enum PaymentMethod {
   TARJETA = 'TARJETA',
   EFECTIVO = 'EFECTIVO',
   POS = 'POS'
+}
+
+export enum MovementType {
+  MENOO_CASH = 'Menoo_cash',
+  MENOO_CREDIT = 'Menoo_credit',
+  TAKE_AWAY_CASH = 'TakeAway_cash',
+  TAKE_AWAY_CREDIT = 'TakeAway_credit',
+  DELIVERY_CASH = 'Delivery_cash',
+  DELIVERY_CREDIT = 'Delivery_credit',
+  TABLE_CASH = 'Table_cash',
+  TABLE_CREDIT = 'Table_credit',
+  DEPOSIT = 'Deposit',
+  WITHDRAWAL = 'Withdrawal',
 }
 
 export enum SoftwareIntegration {

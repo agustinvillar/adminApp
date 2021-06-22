@@ -18,6 +18,7 @@ export class User {
   marketId?: string;
   marketName?: string;
   waiterShiftsDays?:Array<WaiterDayOfWeek>;
+  roles?:Array<Enums.userRoles>;
 
   constructor() {}
 }

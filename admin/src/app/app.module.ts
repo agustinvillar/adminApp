@@ -182,6 +182,8 @@ import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payme
 import { ModalSearchAdminClientPage } from '../pages/modal-search-admin-client/modal-search-admin-client';
 import { UserAddressComponent } from '../components/userData/userAddress';
 import { AdminOrderBillPage } from '../pages/admin-order-bill/admin-order-bill';
+import { CashRegisterProvider } from '../providers/cashRegister/cashRegister';
+import { CashRegisterPage } from '../pages/cash-register/cash-register';
 
 
 // export const firebaseConfig = {
@@ -309,6 +311,7 @@ export const firebaseConfig = {
     ModalAdminConfirmPaymentPage,
     ModalSearchAdminClientPage,
     AdminOrderBillPage,
+    CashRegisterPage,
     /* import pages */
   ],
   imports: [
@@ -455,6 +458,7 @@ export const firebaseConfig = {
     ModalAdminConfirmPaymentPage,
     ModalSearchAdminClientPage,
     AdminOrderBillPage,
+    CashRegisterPage,
     /* import pages */
   ],
   providers: [
@@ -504,6 +508,7 @@ export const firebaseConfig = {
     MarketProvider,
     GiftedProductsProvider,
     InvoiceProvider,
+    CashRegisterProvider,
     /* import services */
   ]
 })

@@ -64,6 +64,7 @@ import { MarketDetailsPage } from '../pages/market-details/market-details';
 import { MarketFinancesPage } from '../pages/market-finances/market-finances';
 import { GiftsPage } from '../pages/gifts/gifts';
 import { PaymentProvider } from '../providers/payment/payment';
+import { CashRegisterPage } from '../pages/cash-register/cash-register';
 
 declare var html2canvas: any;
 // end import pages
@@ -139,6 +140,12 @@ export class MyApp {
     count: 0,
     component: AdminOrderPage
   };
+  public pageCashRegister = {
+    title: 'Cajas',
+    icon: ADMIN_PAGES.PAGE_ICON,
+    count: 0,
+    component: CashRegisterPage
+  }
   public pageSearch = {
     title: 'Histórico de Mesas',
     icon: ADMIN_PAGES.PAGE_ICON,
@@ -370,6 +377,7 @@ export class MyApp {
                 this.nav.setRoot(SuperLoginPage);
               } else {
                 this.userLoginSubscribeNotificationsAndBadges();
+                this.checkCashRegister();
                 // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
               }
               //subscribes normal user to notifications and initializes badges
@@ -791,13 +799,22 @@ export class MyApp {
     });
   }
 
+  checkCashRegister() {
+    this.events.subscribe('NoCashRegister', async () => {
+      this.events.unsubscribe('NoCashRegister');
+      // this.generalProvider.getCurrency();
+      const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+      modal.present();
+    })
+  }
+
   pagesBuilder(data: {
     type: Enums.userType,
     store?: Store,
     isSuperUser?: boolean
   }) {
     const isResto = data.isSuperUser ? true : data.store && data.store.isResto;
-    const hasBookings = data.isSuperUser ? true :  data.store && !data.store.disableBookings;
+    const hasBookings = data.isSuperUser ? true : data.store && !data.store.disableBookings;
     const hastA = data.isSuperUser ? true : data.store && (data.store.isTakeAway || (data.store.isMarket && data.store.market));
 
     this.pages = [];
@@ -834,6 +851,7 @@ export class MyApp {
         if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
           this.pages.push(this.pageAdminOrder);
         }
+        this.pages.push(this.pageCashRegister);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);

@@ -15,6 +15,7 @@ import { PayMethod } from "./payMethod";
 import { GiftedProduct } from "./giftedProduct";
 import { CategoryPromotions } from "./categoryPromotions";
 import { Promotion } from "./promotion";
+import { CashRegisterGlobal } from "./cashRegisterGlobal";
 
 export enum PAYMENT_PROVIDER {
   NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
@@ -116,6 +117,7 @@ export class Store {
   adminModules?: Array<AdminModule>;
   automaticTableAssignment?:boolean;
   ds1_idComercio?: string;
+  currentCashRegister?:CashRegisterGlobal;
 
   constructor() {}
 }

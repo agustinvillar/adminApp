@@ -41,6 +41,7 @@ import { MessagesProvider } from '../messages/messages';
 import { AdminOrdersProvider } from '../adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../adminOrders/adminPayments';
 import { MarketProvider } from '../market/market';
+import { CashRegisterProvider } from '../cashRegister/cashRegister';
 
 
 @Injectable()
@@ -66,9 +67,9 @@ export class UserProvider {
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
-    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider, 
-    public adminOrderProvider:AdminOrdersProvider, public adminPaymentsProvider:AdminPaymentsProvider,
-    public marketProvider:MarketProvider,
+    public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
+    public adminOrderProvider: AdminOrdersProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    public marketProvider: MarketProvider, public cashRegisterProvider: CashRegisterProvider,
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -303,6 +304,7 @@ export class UserProvider {
             this.messagesProvider.init(user.storeId);
             this.adminOrderProvider.init(user, user.storeId);
             this.adminPaymentsProvider.init(user.storeId);
+            this.cashRegisterProvider.init(user.storeId, user);
           }
         }
         else {
