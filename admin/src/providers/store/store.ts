@@ -665,6 +665,8 @@ export class StoreProvider {
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
+        if(store.notShowPriceBooking == undefined)
+          store.notShowPriceBooking = false;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
       if (store.services == undefined) {
