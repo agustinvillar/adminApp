@@ -21,7 +21,7 @@ import { User } from '../../models/user';
 import { BookingProvider } from '../../providers/booking/booking';
 import moment from 'moment';
 import { SettingProvider } from '../../providers/setting/setting';
-import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME,CANCEL_ERROR_TYPE } from '../../providers/constants';
+import { BOOKING_ORDER_SERVE_LIMIT, TAKEAWAY_SERV_TIME, CANCEL_ERROR_TYPE } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { PrintProvider } from '../../providers/print/print';
@@ -95,8 +95,8 @@ export class ModalOrderPage extends ModalPage {
   }
 
   async cancelOrder(order: Order, incre) {
-    try{
-      if(this.user.isSuperUser) await this.checkPassword();
+    try {
+      if (this.user.isSuperUser) await this.checkPassword();
       switch (order.orderType) {
         case Enums.orderType.TakeAway:
           this.commonCodeProvider.cancelSwalConfirmation().then(cancel => {
@@ -109,7 +109,7 @@ export class ModalOrderPage extends ModalPage {
               }).catch(error => {
                 this.finishFailure('Error', msg.ERROR_CANT_CANCEL_REFUND_ISSUES);
               });
-            }else{
+            } else {
               this.loadingProvider.dismiss();
             }
           });
@@ -157,8 +157,8 @@ export class ModalOrderPage extends ModalPage {
             this.loadingProvider.dismiss();
           });
       }
-    }catch(error){
-      if(error != CANCEL_ERROR_TYPE){
+    } catch (error) {
+      if (error != CANCEL_ERROR_TYPE) {
         this.loadingProvider.dismiss();
         return swal({
           type: 'error',
@@ -166,7 +166,7 @@ export class ModalOrderPage extends ModalPage {
           heightAuto: false
         });
       }
-        this.loadingProvider.dismiss();
+      this.loadingProvider.dismiss();
     }
   }
 
@@ -311,6 +311,11 @@ export class ModalOrderPage extends ModalPage {
     }
   }
 
+  GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
+    this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
+    });
+  }
+
   async checkPassword() {
     const res = await swal({
       title: 'Ingrese contraseña',
@@ -319,9 +324,9 @@ export class ModalOrderPage extends ModalPage {
       cancelButtonText: 'Cancelar',
       heightAuto: false
     });
-    if(!res.dismiss){
+    if (!res.dismiss) {
       if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw CANCEL_ERROR_TYPE
+    } else throw CANCEL_ERROR_TYPE
   }
 }
