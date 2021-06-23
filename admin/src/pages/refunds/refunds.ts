@@ -19,6 +19,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { SettingProvider } from '../../providers/setting/setting';
 import { WARNING_REFUND_QUESTION, ERROR_REFOUND_NOT_AVAILABLE } from '../../providers/errors';
 import moment from 'moment';
+import { CartItem } from '../../models/cart-item';
 
 @Component({
   selector: 'page-refunds',
@@ -52,6 +53,15 @@ export class RefundsPage {
   find() {
     this.waiting = true;
     this.paymentProvider.getPaymentsByStore({ from: this.from, to: this.to }).then(payments => {
+      payments.sort(function (a, b) {
+        if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+          return 1;
+        }
+        if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+          return -1;
+        }
+        return 0;
+      });;
       this.dataAux = payments;
       this.dataSource = new MatTableDataSource(payments);
       this.waiting = false;
@@ -96,6 +106,7 @@ export class RefundsPage {
     this.orders.forEach(order => {
       if (order.status != Enums.orderStatus.Cancelado) {
         order.items.forEach(item => {
+          item.isMarket = order.isMarket;
           items.push(item);
         });
         if (order.extras) {
@@ -111,13 +122,20 @@ export class RefundsPage {
                       <td>${item.name}</td>
                       <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'} ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`
-      debugger;
       if (item.options) {
+        let basePrice = Number(item.subTotal);
+        let optionalsHtml = ''
+
         for (let optional of item.options) {
-          html += `<tr>
+          optionalsHtml += `<tr>
                     <td>    - ${optional.name} $ ${Number(optional.price)} ${optional.qty == 1 ? '' : 'X'} ${optional.qty == 1 ? '' : optional.qty}</td>
                 </tr>`
+          basePrice -= (Number(optional.price) * Number(optional.qty));
         }
+        html += `<tr>
+        <td>    - precio base $ ${Number(basePrice)} </td>
+    </tr>`
+        html += optionalsHtml;
       }
     }
     for (const extra of extras) {
@@ -185,17 +203,17 @@ export class RefundsPage {
       let now = moment(serverTime);
       let paymentDate = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm')
       let diff = now.diff(paymentDate, 'hours');
-      if(diff<24){
+      if (diff < 24) {
         this.refundFlow(payment);
-      }else{
+      } else {
         this.commonProvider.showErrorMsg(ERROR_REFOUND_NOT_AVAILABLE)
       }
-    }else{
+    } else {
       this.refundFlow(payment);
     }
   }
 
-  refundFlow(payment){
+  refundFlow(payment) {
     this.commonProvider.showConfirmationSwal(WARNING_REFUND_QUESTION, () => {
       let sub = this.userProvider.getCurrent().subscribe(async user => {
         try {
@@ -204,7 +222,16 @@ export class RefundsPage {
           this.paymentProvider.refund(payment.PaymentId).then(response => {
             this.loading.dismiss();
             this.storeProvider.updateTakeAwayStatus(payment.EntityFirebaseId, Enums.orderStatus.Cancelado);
-            this.paymentProvider.getPaymentsByStore({ to: this.to, from: this.from }).then(payments => {
+            this.paymentProvider.getPaymentsByStore({ from: this.from, to: this.to }).then(payments => {
+              payments.sort(function (a, b) {
+                if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') < moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+                  return 1;
+                }
+                if (moment(a.DateCreated, 'DD/MM/YYYY HH:mm') > moment(b.DateCreated, 'DD/MM/YYYY HH:mm')) {
+                  return -1;
+                }
+                return 0;
+              });;
               Swal({ title: 'La devolución se ha generado correctamente.', type: 'success', showConfirmButton: true });
               this.dataSource = new MatTableDataSource(payments);
             }).catch(error => { throw error; });
