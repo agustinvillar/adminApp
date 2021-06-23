@@ -59,6 +59,9 @@
               <ion-label *ngIf="restaurant" style="color:rgb(0, 0, 0);" stacked>Id de restaurante: {{restaurant.id}}
               </ion-label>
             </ion-item>
+            <ion-item *ngIf="isSuper">
+              <button ion-button block color="primary" (click)="generateItemsCSV()">Generar CSV Items</button>
+            </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Nombre de restaurante</ion-label>
               <ion-input [(ngModel)]="restaurant.name" spellcheck=“true” maxlength="60" [disabled]="!isSuper" type="text" formControlName="name">
@@ -69,7 +72,7 @@
               <ion-input [(ngModel)]="restaurant.address" [disabled]="!isSuper" maxlength="70" type="text" formControlName="address"></ion-input>
             </ion-item>
             <ion-item>
-              <ion-label style="color(0, 0, 0);" stacked>Localidad</ion-label>
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Localidad</ion-label>
               <ionic-selectable item-content formControlName="locality" [(ngModel)]="restaurant.locality"
                 [items]="localitiesArray" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
                 modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="id"
