@@ -976,11 +976,11 @@ export class SettingPage {
       ((!this.prevStore.city && !this.restaurant.city) || (this.prevStore.city && this.restaurant.city && this.prevStore.city.id == this.restaurant.city.id)) &&
       ((!this.prevStore.neighborhood && !this.restaurant.neighborhood) || (this.prevStore.neighborhood && this.restaurant.neighborhood && this.prevStore.neighborhood.id == this.restaurant.neighborhood.id)) &&
       this.restaurant.notShowPriceBooking == controls.priceBooking.value &&
-      this.prevResto.stay == this.restaurant.stay && this.prevResto.publicInPlace == this.restaurant.publicInPlace &&
-      this.arraysAreEqual(this.prevResto.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevResto.services, this.restaurant.services) &&
-      JSON.stringify(this.prevResto.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
+      this.prevStore.stay == this.restaurant.stay && this.prevStore.publicInPlace == this.restaurant.publicInPlace &&
+      this.arraysAreEqual(this.prevStore.moodInPlace, this.restaurant.moodInPlace) && this.arraysAreEqual(this.prevStore.services, this.restaurant.services) &&
+      JSON.stringify(this.prevStore.daysSchedule) == JSON.stringify(this.restaurant.daysSchedule) &&
       this.restaurant.autoTakeAway == controls.autoTakeAway.value &&
-      this.commonCodeProvider.equalArrayObjects(this.restaurant.adminModules, this.prevResto.adminModules);
+      this.commonCodeProvider.equalArrayObjects(this.restaurant.adminModules, this.prevStore.adminModules);
   }
 
   arraysAreEqual(a, b) {
