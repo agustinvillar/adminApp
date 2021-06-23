@@ -137,6 +137,7 @@ export class RestoActivityPage {
       if (store) {
         this.store = store;
         this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.MESAS);
+        if(!this.hasTableModule)this.hasTableModule = this.commonCodeProvider.hasAdminModule(this.store, Enums.AdminModulesIds.GESTION);
         this.getActivity();
         this.convertToStoreTables();
         this.firstInit = true;

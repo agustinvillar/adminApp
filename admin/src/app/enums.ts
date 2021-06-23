@@ -177,7 +177,8 @@ export enum AdminOrderActions {
 
 export enum AdminModulesIds {
   PEDIDOS = 'PEDIDOS',
-  MESAS = 'MESAS'
+  MESAS = 'MESAS',
+  GESTION = 'GESTION',
 }
 export enum AuditType {
   STORE = 'store',
