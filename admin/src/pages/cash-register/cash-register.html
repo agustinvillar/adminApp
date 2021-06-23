@@ -10,7 +10,6 @@
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
   <ion-card *ngIf="store && !store.currentCashRegister">
     <ion-card-header>
@@ -23,11 +22,28 @@
     </ion-card-body>
   </ion-card>
   <div *ngIf="store && store.currentCashRegister">
-    <ion-row *ngIf="!store.currentCashRegister.cashRegisters.length">
+    <ion-row *ngIf="!allCashRegisters.length">
       No hay cajas abiertas por cajeros aún
     </ion-row>
-    <ion-row *ngFor="let cashRegister of store.currentCashRegister.cashRegisters">
-      Caja
+    <ion-row *ngFor="let cashRegister of allCashRegisters">
+      
+      <ion-card *ngIf="!cashRegister.closed">
+        <ion-card-header>
+          <h1>Abierto por {{cashRegister.casheer.name}} a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}</h1>
+        </ion-card-header>
+        <ion-card-body>
+          <div *ngIf="!cashRegister.closed">
+            <button ion-button block color="primary" (click)="closeCash(cashRegister)" ion-button>
+              Cerrar caja
+            </button>
+          </div>
+          <div *ngIf="cashRegister.closed">
+            <button ion-button block color="primary" (click)="seeData(cashRegister)" ion-button>
+              Ver totales 
+            </button>
+          </div>
+        </ion-card-body>
+      </ion-card>
     </ion-row>
   </div>
 </ion-content>

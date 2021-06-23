@@ -4,9 +4,9 @@ import * as Enums from '../app/enums';
 export class CashMovement {
     id?: string;
     movement?: any;
-    movementId?:string;
     amount?:number;
     movementType?: Enums.MovementType;
+    paymentMethod?:Enums.PaymentMethod;
     cashRegisterId?: string;
     userId?: string;
     date?:string;

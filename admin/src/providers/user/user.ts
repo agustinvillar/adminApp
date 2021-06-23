@@ -281,6 +281,7 @@ export class UserProvider {
     this.authUser = authData;
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
+        user.id = this.authUser.uid;
         this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
           if (user.userType == Enums.userType.MARKET) {

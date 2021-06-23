@@ -28,7 +28,14 @@ export class CashRegisterPage {
   ionViewWillLoad() {
     let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
     this.subscriptions.push(sub1);
-    let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => this.allCashRegisters = allCash);
+    let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
+      debugger;
+      this.allCashRegisters = allCash.sort((a, b) => {
+        if (a.closed && !b.closed) return 1;
+        else if (!a.closed && b.closed) return -1;
+        else return 0;
+      })
+    });
     this.subscriptions.push(sub2);
   }
 
@@ -44,6 +51,10 @@ export class CashRegisterPage {
       this.loadingProvider.dismiss();
     })
     await this.loadingProvider.dismiss();
+  }
+
+  closeCash(cashRegister) {
+
   }
 
 }

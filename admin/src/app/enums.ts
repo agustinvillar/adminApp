@@ -99,14 +99,11 @@ export enum PaymentMethod {
 }
 
 export enum MovementType {
-  MENOO_CASH = 'Menoo_cash',
-  MENOO_CREDIT = 'Menoo_credit',
-  TAKE_AWAY_CASH = 'TakeAway_cash',
-  TAKE_AWAY_CREDIT = 'TakeAway_credit',
-  DELIVERY_CASH = 'Delivery_cash',
-  DELIVERY_CREDIT = 'Delivery_credit',
-  TABLE_CASH = 'Table_cash',
-  TABLE_CREDIT = 'Table_credit',
+  MENOO_TABLE = 'MenooTable',
+  MENOO_TAKE_AWAY = 'MenooTakeAway',
+  TAKE_AWAY = 'TakeAway',
+  DELIVERY = 'Delivery',
+  TABLE = 'Table',
   DEPOSIT = 'Deposit',
   WITHDRAWAL = 'Withdrawal',
 }

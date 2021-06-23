@@ -65,6 +65,7 @@ import { MarketFinancesPage } from '../pages/market-finances/market-finances';
 import { GiftsPage } from '../pages/gifts/gifts';
 import { PaymentProvider } from '../providers/payment/payment';
 import { CashRegisterPage } from '../pages/cash-register/cash-register';
+import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
 
 declare var html2canvas: any;
 // end import pages
@@ -377,7 +378,6 @@ export class MyApp {
                 this.nav.setRoot(SuperLoginPage);
               } else {
                 this.userLoginSubscribeNotificationsAndBadges();
-                this.checkCashRegister();
                 // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
               }
               //subscribes normal user to notifications and initializes badges
@@ -410,6 +410,7 @@ export class MyApp {
               this.nav.setRoot(SuperLoginPage);
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
+              this.checkCashRegister();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
             }
             //subscribes normal user to notifications and initializes badges

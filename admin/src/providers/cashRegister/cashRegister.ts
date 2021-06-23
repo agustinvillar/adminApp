@@ -8,6 +8,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { CashMovement } from '../../models/cashMovement';
 import { MovementType, userType } from '../../app/enums';
+import { AdminPayment } from '../../models/adminPayment';
 
 /*
   Generated class for the BatchesProvider provider.
@@ -45,7 +46,7 @@ export class CashRegisterProvider {
             let servertime = await this.generalProvider.getServerTime();
             let time = moment(servertime);
             let year = time.year();
-            let month = time.month() - 1;
+            let month = time.month();
             if (user.userType == userType.admin) this.adminListen(year, month);
             if (user.userType == userType.cahseer) this.casheerListen(year, month);
         }
@@ -76,7 +77,7 @@ export class CashRegisterProvider {
                 return { id, ...data };
             });
         }).subscribe(res => {
-            this.initiated = true;
+            debugger;
             this.allCurrentCashRegister = res;
             this.allCashSubject.next(res);
         })
@@ -91,7 +92,7 @@ export class CashRegisterProvider {
             closed: false,
             year: time.year(),
             month: time.month(),
-            day: time.date,
+            day: time.date(),
             casheer: user,
         }
         return cashRegister;
@@ -114,7 +115,7 @@ export class CashRegisterProvider {
                 openedAt: moment(servtime).format('YYYY-MM-DD HH:mm'),
                 year: time.year(),
                 month: time.month(),
-                day: time.date,
+                day: time.date(),
             };
             return t.set(storeRef, {
                 currentCashRegister: cashRegister,
@@ -166,6 +167,40 @@ export class CashRegisterProvider {
                 closedAt: moment(servtime).format('YYYY-MM-DD HH:mm'),
             })
         });
+    }
+
+
+    createAdminPaymentMovement(cashRegisterId, payment: AdminPayment, userId, type) {
+        let time = moment(payment.paymentDate);
+        let date = moment(payment.paymentDate).format('YYYY-MM-DD HH:mm');
+        let year = time.year();
+        let month = time.month();
+        let day = time.date();
+        let dayOfWeek = time.weekday();
+        let timeOfDay = time.format('HH:mm');
+        this.createMovement(cashRegisterId, userId, payment.total, type, date, year, month, day, dayOfWeek, timeOfDay, payment.payMethod, payment)
+    }
+
+    createOnlineCashPaymentMovement() {
+
+    }
+
+    createMovement(cashRegisterId, userId, total, type, date, year, month, day, dayOfWeek, timeOfDay,
+        method?, movement?) {
+        let cashMovement = {
+            movement: movement ? movement : null,
+            amount: total,
+            movementType: type,
+            paymentMethod: method ? method : null,
+            cashRegisterId: cashRegisterId,
+            userId: userId,
+            date: date,
+            year: year,
+            month: month,
+            day: day,
+            dayOfWeek: dayOfWeek,
+            timeOfDay: timeOfDay,
+        }
     }
 
 
