@@ -117,7 +117,7 @@ export class CashRegisterProvider {
                 month: time.month(),
                 day: time.date(),
             };
-            return t.set(storeRef, {
+            return t.update(storeRef, {
                 currentCashRegister: cashRegister,
             });
         });
@@ -132,7 +132,7 @@ export class CashRegisterProvider {
             store.currentCashRegister.closingUser = user;
             const cashRegisterRef = this.afs.doc<CashRegister>('cashRegisterGlobal/' + this.storeId + '/cashRegister/' + store.currentCashRegister.id).ref;
             await t.set(cashRegisterRef, store.currentCashRegister)
-            return t.set(storeRef, {
+            return t.update(storeRef, {
                 currentCashRegister: null,
             });
         });
