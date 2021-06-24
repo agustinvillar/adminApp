@@ -1,12 +1,13 @@
 import { AdminPayment } from "./adminPayment";
 import * as Enums from '../app/enums';
+import { PayMethod } from "./payMethod";
 
 export class CashMovement {
     id?: string;
     movement?: any;
     amount?:number;
     movementType?: Enums.MovementType;
-    paymentMethod?:Enums.PaymentMethod;
+    paymentMethod?:PayMethod;
     cashRegisterId?: string;
     userId?: string;
     date?:string;

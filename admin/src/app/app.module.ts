@@ -185,6 +185,7 @@ import { AdminOrderBillPage } from '../pages/admin-order-bill/admin-order-bill';
 import { CashRegisterProvider } from '../providers/cashRegister/cashRegister';
 import { CashRegisterPage } from '../pages/cash-register/cash-register';
 import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
+import { CloseCashRegisterPage } from '../pages/close-cash-register/close-cash-register';
 
 
 // export const firebaseConfig = {
@@ -314,6 +315,7 @@ export const firebaseConfig = {
     AdminOrderBillPage,
     CashRegisterPage,
     ModalOpenCashRegisterPage,
+    CloseCashRegisterPage,
     /* import pages */
   ],
   imports: [
@@ -462,6 +464,7 @@ export const firebaseConfig = {
     AdminOrderBillPage,
     CashRegisterPage,
     ModalOpenCashRegisterPage,
+    CloseCashRegisterPage,
     /* import pages */
   ],
   providers: [
@@ -512,6 +515,7 @@ export const firebaseConfig = {
     GiftedProductsProvider,
     InvoiceProvider,
     CashRegisterProvider,
+    
     /* import services */
   ]
 })

@@ -169,43 +169,8 @@ export class CashRegisterProvider {
         });
     }
 
-
-    createAdminPaymentMovement(cashRegisterId, payment: AdminPayment, userId, type) {
-        let time = moment(payment.paymentDate);
-        let date = moment(payment.paymentDate).format('YYYY-MM-DD HH:mm');
-        let year = time.year();
-        let month = time.month();
-        let day = time.date();
-        let dayOfWeek = time.weekday();
-        let timeOfDay = time.format('HH:mm');
-        this.createMovement(cashRegisterId, userId, payment.total, type, date, year, month, day, dayOfWeek, timeOfDay, payment.payMethod, payment)
-    }
-
-    createOnlineCashPaymentMovement() {
-
-    }
-
-    createMovement(cashRegisterId, userId, total, type, date, year, month, day, dayOfWeek, timeOfDay,
-        method?, movement?) {
-        let cashMovement = {
-            movement: movement ? movement : null,
-            amount: total,
-            movementType: type,
-            paymentMethod: method ? method : null,
-            cashRegisterId: cashRegisterId,
-            userId: userId,
-            date: date,
-            year: year,
-            month: month,
-            day: day,
-            dayOfWeek: dayOfWeek,
-            timeOfDay: timeOfDay,
-        }
-    }
-
-
-    getAllCashMovementsForTheDay(storeId, cashRegisterId) {
-        this.afs.collection<CashMovement>('cashMovement/' + storeId + '/cashMovement/', ref => ref.where('cashRegisterId', '==', cashRegisterId)).snapshotChanges().map(actions => {
+    getAllCashMovementsForTheDay(cashRegisterId) {
+        return this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/', ref => ref.where('cashRegisterId', '==', cashRegisterId)).snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as CashMovement;
                 const id = a.payload.doc.id;

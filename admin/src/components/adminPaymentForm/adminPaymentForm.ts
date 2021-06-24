@@ -9,6 +9,8 @@ import { AdminPayment } from '../../models/adminPayment';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { Events, ModalController } from 'ionic-angular';
 import * as Enums from '../../app/enums';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
@@ -33,6 +35,8 @@ export class AdminPaymentFormComponent {
     private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
     private commonProvider: CommonCodeProvider,
     public events: Events, private modalCtrl: ModalController,
+    private cashRegisterProvider: CashRegisterProvider,
+    private userProvider: UserProvider,
   ) {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.payMethods || this.store.payMethods.length == 0) this.store.payMethods = [{ cash: true, acquirer: null, method: null, cardName: null }];
@@ -50,13 +54,24 @@ export class AdminPaymentFormComponent {
   async pay() {
     try {
       this.loadingProvider.present("creando pago...");
-      if(!this.payMethod) throw 'Seleccione un método de pago';
-      if(this.tip){
+      if (!this.payMethod) throw 'Seleccione un método de pago';
+      if (this.tip) {
         this.payment.tip = Number(this.tip);
         this.commonProvider.validateNaturalNumber(this.tip);
       }
       this.payment.payMethod = this.payMethod;
-      await this.adminPaymentsProvider.transactionSetPaidStatus(this.payment, this.adminOrder).catch(err => {
+      let data: any = {
+        paymentData: this.payment,
+        adminOrderData: this.adminOrder,
+      }
+      debugger;
+      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+      if (cashRegister) {
+        data.cashRegisterId = cashRegister.id;
+        data.userId = this.userProvider.getCurrentUser().id;
+      }
+      await this.adminPaymentsProvider.transactionSetPaidStatus(data).catch(err => {
+        console.log(err);
         throw 'No se pudo crear el pago';
       });
       this.loadingProvider.dismiss();

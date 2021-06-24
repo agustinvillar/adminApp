@@ -43,6 +43,7 @@ export class PayMethodsPage {
       this.loadingProvider.present('Agregando método...');
       let copyArray = this.commonProvider.cloneArray(this.store.payMethods);
       copyArray.push({
+        id:Date.now(),
         cash: false,
         acquirer: this.selectedCardAcquirer,
         method: this.payMethod,

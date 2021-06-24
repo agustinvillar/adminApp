@@ -6,7 +6,7 @@ import { LogProvider } from '../log/log';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminOrder } from '../../models/adminOrder';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus } from '../../app/enums';
+import { AdminOrderStatus, AdminOrderType, AdminPaymentStatus, MovementType } from '../../app/enums';
 import { ERROR_CANT_PAY_ALL_CART } from '../errors';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { GeneralProvider } from '../API/general/general';
@@ -97,18 +97,21 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionSetPaidStatus(paymentData: AdminPayment, adminOrderData: AdminOrder) {
-    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + paymentData.id);
+  transactionSetPaidStatus(data:{paymentData: AdminPayment, adminOrderData: AdminOrder,
+    cashRegisterId?: string, userId?: string}) {
+    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + data.paymentData.id);
     return firebase.firestore().runTransaction(async t => {
-      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderData.id);
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + data.adminOrderData.id);
       let doc = await t.get(orderRef.ref);
       let adminOrder = doc.data() as AdminOrder;
+      let payment;
       if (adminOrder.type == AdminOrderType.TABLE) {
         adminOrder.payments.forEach(p => {
-          if (p.id == paymentData.id) {
+          if (p.id == data.paymentData.id) {
             p.status = AdminPaymentStatus.PAY_COMPLETED;
-            p.payMethod = paymentData.payMethod;
-            if (paymentData.tip) p.tip = paymentData.tip;
+            p.payMethod = data.paymentData.payMethod;
+            if (data.paymentData.tip) p.tip = data.paymentData.tip;
+            payment = p;
           }
         })
         await t.update(orderRef.ref, {
@@ -122,12 +125,28 @@ export class AdminPaymentsProvider {
           status: AdminOrderStatus.PAYED,
         });
       }
+      if (data.cashRegisterId) {
+        const cashMovementRef = this.afs.collection<AdminOrder>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
+        let cashRegister = this.createAdminPaymentMovement(data.cashRegisterId, payment, data.userId, this.commonProvider.getCashMovementType(adminOrder.type));
+        await t.set(cashMovementRef, cashRegister);
+      }
       return t.update(paymentRef.ref, {
         status: AdminPaymentStatus.PAY_COMPLETED,
-        payMethod: paymentData.payMethod,
-        tip: paymentData.tip ? paymentData.tip : null,
+        payMethod: data.paymentData.payMethod,
+        tip: data.paymentData.tip ? data.paymentData.tip : null,
       })
     });
+  }
+
+  createAdminPaymentMovement(cashRegisterId, payment: AdminPayment, userId, type) {
+    let time = moment(payment.paymentDate);
+    let date = moment(payment.paymentDate).format('YYYY-MM-DD HH:mm');
+    let year = time.year();
+    let month = time.month();
+    let day = time.date();
+    let dayOfWeek = time.weekday();
+    let timeOfDay = time.format('HH:mm');
+    return this.commonProvider.createMovement(cashRegisterId, userId, payment.total, type, date, year, month, day, dayOfWeek, timeOfDay, payment.payMethod, payment)
   }
 
 

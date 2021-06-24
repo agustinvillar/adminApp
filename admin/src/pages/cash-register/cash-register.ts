@@ -8,6 +8,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
+import { CloseCashRegisterPage } from '../close-cash-register/close-cash-register';
 
 @Component({
   selector: 'page-cash-register',
@@ -54,7 +55,7 @@ export class CashRegisterPage {
   }
 
   closeCash(cashRegister) {
-
+    this.navCtrl.push(CloseCashRegisterPage, {cashRegister:cashRegister});
   }
 
 }
