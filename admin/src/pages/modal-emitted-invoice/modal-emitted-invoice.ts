@@ -8,7 +8,9 @@ import { User } from '../../models/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import * as Error from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PrintProvider } from '../../providers/print/print';
 import { UserProvider } from '../../providers/user/user';
@@ -23,14 +25,14 @@ export class ModalEmittedInvoicePage extends ModalPage {
   adminTableOrder: AdminTableOrder;
   enumPaymentStatus = AdminPaymentStatus;
   subscription: Subscription;
-  canBillAndClose:boolean;
+  canBillAndClose: boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
-    private adminOrderProvider: AdminOrdersProvider, private userProvider:UserProvider, 
-    private invoiceProvider:InvoiceProvider, private commonProvider:CommonCodeProvider, 
-    private printProvider:PrintProvider) {
+    private adminOrderProvider: AdminOrdersProvider, private userProvider: UserProvider,
+    private invoiceProvider: InvoiceProvider, private commonProvider: CommonCodeProvider,
+    private printProvider: PrintProvider, private cashRegisterProvider: CashRegisterProvider) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get("adminOrder");
     this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
@@ -39,26 +41,38 @@ export class ModalEmittedInvoicePage extends ModalPage {
     });
   }
 
-  ionViewWillLoad(){
-    let usr:User = this.userProvider.getCurrentUser();
+  ionViewWillLoad() {
+    let usr: User = this.userProvider.getCurrentUser();
     this.canBillAndClose = usr.userType == userType.admin || usr.userType == userType.cahseer;
   }
 
   dismiss() {
-    if(this.subscription) this.subscription.unsubscribe();
+    if (this.subscription) this.subscription.unsubscribe();
     this.viewCtrl.dismiss();
   }
 
   async nullInvoice(payment: AdminPayment) {
-    try{
+    try {
       await this.loadingProvider.present("Anulando factura...");
+      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+      let data: any = {
+        payment: payment,
+        adminOrderId: this.adminTableOrder.id,
+      }
+      if (cashRegister) {
+        if (cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
+        data.cashRegisterId = cashRegister.id;
+        data.userId = this.userProvider.getCurrentUser().id;
+      } else {
+        throw Error.ERROR_NO_CASH_REGISTER
+      }
       let response = await this.invoiceProvider.nullInvoice(payment);
       payment.note = response;
-      await this.adminPaymentProvider.nullTableInvoice(payment, this.adminTableOrder.id);
+      await this.adminPaymentProvider.nullTableInvoice(data);
       this.printProvider.startJspmWSAndPrintInvoice(response.UrlPdf);
-    }catch(err){
+    } catch (err) {
       console.log(err);
-      this.commonProvider.showErrorMsg("No se pudo anular la factura, motivo:"+ err?err.msg?err.msg:err:"");
+      this.commonProvider.showErrorMsg("No se pudo anular la factura, motivo:" + err ? err.msg ? err.msg : err : "");
     }
 
     this.loadingProvider.dismiss();

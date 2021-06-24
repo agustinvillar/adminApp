@@ -186,6 +186,7 @@ import { CashRegisterProvider } from '../providers/cashRegister/cashRegister';
 import { CashRegisterPage } from '../pages/cash-register/cash-register';
 import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
 import { CloseCashRegisterPage } from '../pages/close-cash-register/close-cash-register';
+import { CashReportsComponent } from '../components/cashReports/cashReports';
 
 
 // export const firebaseConfig = {
@@ -316,6 +317,7 @@ export const firebaseConfig = {
     CashRegisterPage,
     ModalOpenCashRegisterPage,
     CloseCashRegisterPage,
+    CashReportsComponent,
     /* import pages */
   ],
   imports: [
@@ -465,6 +467,7 @@ export const firebaseConfig = {
     CashRegisterPage,
     ModalOpenCashRegisterPage,
     CloseCashRegisterPage,
+    CashReportsComponent,
     /* import pages */
   ],
   providers: [

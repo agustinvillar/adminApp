@@ -947,7 +947,7 @@ export class CommonCodeProvider {
   }
 
   createMovement(cashRegisterId, userId, total, type, date, year, month, day, dayOfWeek, timeOfDay,
-    method?, movement?) {
+    method?, movement?, devolution?) {
     let cashMovement = {
       movement: movement ? movement : null,
       amount: total,
@@ -961,6 +961,7 @@ export class CommonCodeProvider {
       day: day,
       dayOfWeek: dayOfWeek,
       timeOfDay: timeOfDay,
+      devolution:devolution?devolution:false,
     }
     return cashMovement;
   }

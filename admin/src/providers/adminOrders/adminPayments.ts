@@ -97,8 +97,10 @@ export class AdminPaymentsProvider {
     });
   }
 
-  transactionSetPaidStatus(data:{paymentData: AdminPayment, adminOrderData: AdminOrder,
-    cashRegisterId?: string, userId?: string}) {
+  transactionSetPaidStatus(data: {
+    paymentData: AdminPayment, adminOrderData: AdminOrder,
+    cashRegisterId?: string, userId?: string
+  }) {
     let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/` + data.paymentData.id);
     return firebase.firestore().runTransaction(async t => {
       const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + data.adminOrderData.id);
@@ -138,7 +140,7 @@ export class AdminPaymentsProvider {
     });
   }
 
-  createAdminPaymentMovement(cashRegisterId, payment: AdminPayment, userId, type) {
+  createAdminPaymentMovement(cashRegisterId, payment: AdminPayment, userId, type, isDevolution?) {
     let time = moment(payment.paymentDate);
     let date = moment(payment.paymentDate).format('YYYY-MM-DD HH:mm');
     let year = time.year();
@@ -146,7 +148,7 @@ export class AdminPaymentsProvider {
     let day = time.date();
     let dayOfWeek = time.weekday();
     let timeOfDay = time.format('HH:mm');
-    return this.commonProvider.createMovement(cashRegisterId, userId, payment.total, type, date, year, month, day, dayOfWeek, timeOfDay, payment.payMethod, payment)
+    return this.commonProvider.createMovement(cashRegisterId, userId, payment.total, type, date, year, month, day, dayOfWeek, timeOfDay, payment.payMethod, payment, isDevolution)
   }
 
 
@@ -196,50 +198,59 @@ export class AdminPaymentsProvider {
     });
   }
 
-  nullTableInvoice(payment: AdminPayment, adminOrderId) {
-    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
-    payment.status = AdminPaymentStatus.INVOICE_NULLED;
-    return firebase.firestore().runTransaction(t => {
-      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
-      return t.get(orderRef.ref).then(doc => {
-        let adminOrder = doc.data() as AdminTableOrder;
-        adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
-        let foundPayment = adminOrder.payments.find(p => { return p.id == payment.id });
-        if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
-        if (payment.note) foundPayment.note = payment.note;
-        this.commonProvider.calculateAdminOrderTotal(adminOrder);
-        return t.update(orderRef.ref, {
-          payments: adminOrder.payments,
-          items: adminOrder.items,
-          subTotal: adminOrder.subTotal,
-          total: adminOrder.total,
-          totalDiscounts: adminOrder.totalDiscounts,
-          totalCutlery: adminOrder.totalCutlery,
-          totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-          status: this.commonProvider.tableStatus(adminOrder)
-        });
-      }).then(() => {
-        return t.update(paymentRef, {
-          status: payment.status,
-          note: payment.note ? payment.note : null,
-        });
+  nullTableInvoice(data: { payment: AdminPayment, adminOrderId, cashRegisterId?: string, userId?: string }) {
+    let paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${data.payment.id}`).ref;
+    data.payment.status = AdminPaymentStatus.INVOICE_NULLED;
+    return firebase.firestore().runTransaction(async t => {
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + data.adminOrderId);
+      let doc = await t.get(orderRef.ref)
+      let adminOrder = doc.data() as AdminTableOrder;
+      adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, data.payment.items);
+      let foundPayment = adminOrder.payments.find(p => { return p.id == data.payment.id });
+      if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
+      if (data.payment.note) foundPayment.note = data.payment.note;
+      this.commonProvider.calculateAdminOrderTotal(adminOrder);
+      if (data.cashRegisterId) {
+        const cashMovementRef = this.afs.collection<AdminOrder>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
+        let cashRegister = this.createAdminPaymentMovement(data.cashRegisterId, data.payment, data.userId, this.commonProvider.getCashMovementType(adminOrder.type),true);
+        await t.set(cashMovementRef, cashRegister);
+      }
+      await t.update(orderRef.ref, {
+        payments: adminOrder.payments,
+        items: adminOrder.items,
+        subTotal: adminOrder.subTotal,
+        total: adminOrder.total,
+        totalDiscounts: adminOrder.totalDiscounts,
+        totalCutlery: adminOrder.totalCutlery,
+        totalArtisticCutlery: adminOrder.totalArtisticCutlery,
+        status: this.commonProvider.tableStatus(adminOrder)
+      });
+      return t.update(paymentRef, {
+        status: data.payment.status,
+        note: data.payment.note ? data.payment.note : null,
       });
     });
   }
 
-  nullAllTableInvoice(adminOrderId, notes) {
+  nullAllTableInvoice(data:{adminOrderId, notes, cashRegisterId?: string, userId?: string }) {
     return firebase.firestore().runTransaction(async t => {
-      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + adminOrderId);
+      const orderRef = this.afs.doc<AdminOrder>('adminOrders/' + this.storeId + '/orders/' + data.adminOrderId);
       let doc = await t.get(orderRef.ref)
       let adminOrder = doc.data() as AdminTableOrder;
       let paymentRef;
+      let cashMovementRef;
       let note;
       for (let payment of adminOrder.payments) {
         adminOrder.items = this.commonProvider.groupSameItems(adminOrder.items, payment.items);
         payment.status = AdminPaymentStatus.INVOICE_NULLED;
-        note = notes.find(n => { return n.InvoiceId == payment.invoice.InvoiceId })
+        note = data.notes.find(n => { return n.InvoiceId == payment.invoice.InvoiceId })
         if (note) payment.note = note;
         paymentRef = this.afs.doc(`adminPayments/${this.storeId}/payments/${payment.id}`).ref;
+        if (data.cashRegisterId) {
+          cashMovementRef = this.afs.collection<AdminOrder>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
+          let cashRegister = this.createAdminPaymentMovement(data.cashRegisterId, payment, data.userId, this.commonProvider.getCashMovementType(adminOrder.type),true);
+          await t.set(cashMovementRef, cashRegister);
+        }
         await t.update(paymentRef, {
           status: payment.status,
           note: payment.note ? payment.note : null,

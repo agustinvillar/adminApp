@@ -11,6 +11,7 @@ import { Events, ModalController } from 'ionic-angular';
 import * as Enums from '../../app/enums';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { UserProvider } from '../../providers/user/user';
+import * as Error from '../../providers/errors';
 
 
 @Component({
@@ -64,11 +65,13 @@ export class AdminPaymentFormComponent {
         paymentData: this.payment,
         adminOrderData: this.adminOrder,
       }
-      debugger;
       let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
       if (cashRegister) {
+        if(cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
         data.cashRegisterId = cashRegister.id;
         data.userId = this.userProvider.getCurrentUser().id;
+      }else{
+        throw Error.ERROR_NO_CASH_REGISTER
       }
       await this.adminPaymentsProvider.transactionSetPaidStatus(data).catch(err => {
         console.log(err);

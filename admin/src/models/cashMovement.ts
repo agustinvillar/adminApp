@@ -16,6 +16,7 @@ export class CashMovement {
     day?:number;
     dayOfWeek?:number;
     timeOfDay?:number;
+    isDevolution?:boolean;
 
     constructor() {
     }

@@ -13,17 +13,64 @@
 
 <ion-content padding>
   <ion-card>
-    <h1>Efectivo: ${{cashRegisterTotal}}</h1>
-    <div *ngFor="let card of allPayMethodTotals">
-      <div *ngIf="!card.cash">
-        <h1> {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}:
-          ${{card.total?card.total:0}}</h1>
-      </div>
-    </div>
+    <ion-row>
+      <span *ngIf="cashRegister && cashRegister.isClosing" class='warning'>La caja se encuentra en estado de cierre, el
+        cajero no podra realizar mas movimientos a menos que se cancele el cierre, o se finalice el mismo y se abra una
+        nueva caja.</span>
+    </ion-row>
+    <ion-row class="totals">
+      <ion-col>
+        <ion-row>
+          <h1>Efectivo: ${{cashRegisterTotal}} </h1>
+        </ion-row>
+        <ion-row>
+          <h1>
+            Total absoluto: ${{total}}
+          </h1>
+        </ion-row>
+        <ion-row *ngFor="let card of allPayMethodTotals">
+          <div *ngIf="!card.cash">
+            <span> {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}:
+              ${{card.total?card.total:0}}</span>
+          </div>
+        </ion-row>
+        <ion-row>
+          <span> Monto en devoluciones: ${{devolutionTotal}}</span>
+        </ion-row>
+      </ion-col>
+      <ion-col>
+        <ion-row>
+          <span> Mesas: ${{tableTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Take Away: ${{taTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Delivery: ${{deliveryTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Retiros: ${{withDrawalTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Depositos: ${{depositTotal}}</span>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+
+
+
   </ion-card>
   <button ion-button block color="primary" (click)="viewMovements()" ion-button>
-    Ver mas movimientos
+    Ver todos los movimientos
   </button>
+  <button ion-button block color="primary" (click)="cancelClosing()" ion-button>
+    Cancelar Cierre
+  </button>
+
+
+  <div>
+    <cashReports [adminMovements]="reportMovements"></cashReports>
+  </div>
 
 
 </ion-content>

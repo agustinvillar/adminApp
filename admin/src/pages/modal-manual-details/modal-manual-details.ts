@@ -4,8 +4,11 @@ import { AdminPaymentStatus } from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import * as Error from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 
 /**
@@ -25,7 +28,8 @@ export class ModalManualDetailsPage extends ModalPage {
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,
     private invoiceProvider: InvoiceProvider, private loadingProvider: LoadingProvider,
-    private adminPaymentProvider: AdminPaymentsProvider, private commonProvider: CommonCodeProvider) {
+    private adminPaymentProvider: AdminPaymentsProvider, private commonProvider: CommonCodeProvider,
+    private cashRegisterProvider: CashRegisterProvider, private userProvider: UserProvider) {
     super(viewCtrl, events)
   }
 
@@ -36,9 +40,20 @@ export class ModalManualDetailsPage extends ModalPage {
   async reOpenTable() {
     try {
       this.loadingProvider.present("Reabriendo mesa...");
+      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+      let data: any = {
+        adminOrderId: this.adminTableOrder.id,
+      }
+      if (cashRegister) {
+        if (cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
+        data.cashRegisterId = cashRegister.id;
+        data.userId = this.userProvider.getCurrentUser().id;
+      } else {
+        throw Error.ERROR_NO_CASH_REGISTER;
+      }
       let response = await this.invoiceProvider.nullTable(this.adminTableOrder);
-      let notes = response ? response.InvoiceEmiterList : null;
-      this.adminPaymentProvider.nullAllTableInvoice(this.adminTableOrder.id, notes);
+      data.notes = response ? response.InvoiceEmiterList : null;
+      this.adminPaymentProvider.nullAllTableInvoice(data);
       this.goToManual();
     } catch (err) {
       console.log(err);

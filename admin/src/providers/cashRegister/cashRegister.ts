@@ -169,6 +169,15 @@ export class CashRegisterProvider {
         });
     }
 
+    isClosingCashRegister(cashRegisterId, closing) {
+        return firebase.firestore().runTransaction(async t => {
+            const cashRegisterRef = this.afs.doc<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/' + cashRegisterId).ref;
+            return t.update(cashRegisterRef, {
+                isClosing: closing,
+            })
+        })
+    }
+
     getAllCashMovementsForTheDay(cashRegisterId) {
         return this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/', ref => ref.where('cashRegisterId', '==', cashRegisterId)).snapshotChanges().map(actions => {
             return actions.map(a => {

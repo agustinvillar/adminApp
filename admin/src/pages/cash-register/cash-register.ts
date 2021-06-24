@@ -30,7 +30,6 @@ export class CashRegisterPage {
     let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
     this.subscriptions.push(sub1);
     let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
-      debugger;
       this.allCashRegisters = allCash.sort((a, b) => {
         if (a.closed && !b.closed) return 1;
         else if (!a.closed && b.closed) return -1;
@@ -54,8 +53,11 @@ export class CashRegisterPage {
     await this.loadingProvider.dismiss();
   }
 
-  closeCash(cashRegister) {
-    this.navCtrl.push(CloseCashRegisterPage, {cashRegister:cashRegister});
+  async closeCash(cashRegister) {
+    await this.loadingProvider.present("iniciando cierre...");
+    await this.cashRegisterProvider.isClosingCashRegister(cashRegister.id, true);
+    this.navCtrl.push(CloseCashRegisterPage, { cashRegister: cashRegister });
+    this.loadingProvider.dismiss();
   }
 
 }

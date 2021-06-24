@@ -1,10 +1,13 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import { MovementType } from '../../app/enums';
 import { CashMovement } from '../../models/cashMovement';
 import { CashRegister } from '../../models/cashRegister';
 import { Store } from '../../models/store';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 
 /**
@@ -24,45 +27,140 @@ export class CloseCashRegisterPage {
   allCashRegisterMovements: Array<CashMovement>;
   cashRegisterTotal: number = 0;
   allPayMethodTotals: any = [];
+  subjectSubscription: Subscription;
+  devolutionTotal: number = 0;
+  withDrawalTotal: number = 0;
+  depositTotal: number = 0;
+  total: number = 0;
+
+  deliveryTotal: number = 0;
+  taTotal: number = 0;
+  tableTotal: number = 0;
+
+  tableMovements: Array<CashMovement>;
+  deliveryMovements: Array<CashMovement>;
+  takeAwayMovements: Array<CashMovement>;
+
+  reportsGroup: Array<{ movements: Array<CashMovement>, Key: string, Total: any }>;
+  reportMovements: Array<CashMovement>;
+
+
+
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private cashRegisterProvider: CashRegisterProvider, private storeProvider: StoreProvider,
-    private commonProvider: CommonCodeProvider) {
+    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider) {
+    this.loadingProvider.present("cargando...");
     this.store = this.storeProvider.getCurrent();
     this.cashRegister = this.navParams.get('cashRegister');
-    if(this.cashRegister) this.generateTotals();
+    this.subjectSubscription = this.cashRegisterProvider.allCashSubject.subscribe(res => {
+      this.cashRegister = res.find(cr => { return cr.id == this.cashRegister.id });
+      if (this.cashRegister) this.generateTotals();
+      else this.loadingProvider.dismiss();
+    })
   }
 
 
+  resetFields() {
+    this.cashRegisterTotal = 0;
+    this.devolutionTotal = 0;
+    this.withDrawalTotal = 0;
+    this.depositTotal = 0;
+    this.deliveryTotal = 0;
+    this.taTotal = 0;
+    this.tableTotal = 0;
+    this.total = 0;
+    this.allPayMethodTotals = this.commonProvider.cloneArray(this.store.payMethods);
+    this.tableMovements = [];
+    this.takeAwayMovements = [];
+    this.deliveryMovements = [];
+  }
 
   generateTotals() {
-    this.cashRegisterTotal = 0;
-    this.allPayMethodTotals = this.commonProvider.cloneArray(this.store.payMethods);
+    this.resetFields();
     this.cashRegisterProvider.getAllCashMovementsForTheDay(this.cashRegister.id).subscribe(res => {
       this.allCashRegisterMovements = res;
       for (let movement of this.allCashRegisterMovements) {
-       
-        if(movement.paymentMethod){
+        if (movement.paymentMethod) {
+          this.evaluateTypeAndInsert(movement);
           if (movement.paymentMethod.cash) {
-            this.cashRegisterTotal += movement.amount;
+            if (movement.isDevolution) {
+              this.devolutionTotal -= movement.amount;
+              this.cashRegisterTotal -= movement.amount;
+              this.total -= movement.amount;
+            } else {
+              this.cashRegisterTotal += movement.amount;
+              this.total += movement.amount;
+            }
           } else {
             this.searchAndInsert(movement)
           }
-        }else{
-          this.cashRegisterTotal += movement.amount;
+        } else {
+          if (movement.movementType == MovementType.DEPOSIT) {
+            this.depositTotal += movement.amount
+            this.cashRegisterTotal += movement.amount;
+            this.total += movement.amount;
+          }
+          else if (movement.movementType == MovementType.WITHDRAWAL) {
+            this.cashRegisterTotal -= movement.amount;
+            this.withDrawalTotal -= movement.amount;
+            this.total -= movement.amount;
+          }
         }
       }
+      this.loadingProvider.dismiss();
     })
+  }
+
+  evaluateTypeAndInsert(movement: CashMovement) {
+    switch (movement.movementType) {
+      case MovementType.DELIVERY:
+        this.deliveryMovements.push(movement);
+        if (movement.isDevolution) this.deliveryTotal -= movement.amount;
+        else this.deliveryTotal += movement.amount;
+        break;
+      case MovementType.TAKE_AWAY:
+        this.takeAwayMovements.push(movement);
+        if (movement.isDevolution) this.taTotal -= movement.amount;
+        else this.taTotal += movement.amount;
+        break;
+      case MovementType.TABLE:
+        this.tableMovements.push(movement);
+        if (movement.isDevolution) this.tableTotal -= movement.amount;
+        else this.tableTotal += movement.amount;
+        break;
+    }
   }
 
   searchAndInsert(movement) {
     for (let pMethod of this.allPayMethodTotals) {
       if (movement.paymentMethod.id == pMethod.id) {
         if (!pMethod.total) pMethod.total = 0;
-        pMethod.total += movement.amount;
+        if (movement.isDevolution) {
+          pMethod.total -= movement.amount;
+          this.total -= movement.amount;
+        } else {
+          pMethod.total += movement.amount;
+          this.total += movement.amount;
+        }
       }
     }
+  }
+
+  viewMovements() {
+    this.reportMovements = this.allCashRegisterMovements;
+  }
+
+  async cancelClosing() {
+    await this.loadingProvider.present("Cancelando cierre...");
+    await this.cashRegisterProvider.isClosingCashRegister(this.cashRegister.id, false);
+    this.navCtrl.pop();
+    await this.loadingProvider.dismiss();
+  }
+
+  ionViewWillLeave() {
+    if (this.subjectSubscription) this.subjectSubscription.unsubscribe();
   }
 
 }
