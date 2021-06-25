@@ -296,14 +296,15 @@ export class ModalAddItemPage extends ModalPage {
       subtotal = Number((this.item.price - ((Number(categoryStore.promotions.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
     else if (this.store.generalPromotion && this.store.generalPromotion.activated && this.store.generalPromotion.table)
       subtotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
+   let price = this.item.price;
+   let priceTA = this.item.priceTA;
+   itemPriceWithDiscount = subtotal;   
     if (this.optionsToSave && this.optionsToSave.length) {
       this.optionsToSave.forEach(opt => {
         subtotal += (Number(opt.price) * Number(opt.qty));
       });
     }
-    let price = this.item.price;
-    let priceTA = this.item.priceTA;
-    itemPriceWithDiscount = subtotal;
+   
     this.cartItem = {
       id: this.item.id,
       name: this.item.name,

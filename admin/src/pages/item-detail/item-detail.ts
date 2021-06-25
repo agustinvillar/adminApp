@@ -757,6 +757,7 @@ export class ItemDetailPage {
       && this.item.description == this.prevItem.description
       && this.item.price == this.prevItem.price
       && this.item.priceTA == this.prevItem.priceTA
+      && this.item.takeAwayListRecomended == this.prevItem.takeAwayListRecomended
       && this.item.options.length == this.prevItem.options.length
       && this.selectedCat.id == this.item.categoryId
       && this.item.recommended == this.prevItem.recommended

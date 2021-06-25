@@ -189,6 +189,7 @@ import { CloseCashRegisterPage } from '../pages/close-cash-register/close-cash-r
 import { CashReportsComponent } from '../components/cashReports/cashReports';
 import { OnlineSettingsComponent } from '../components/onlineSettings/onlineSettings';
 import { AdminSettingsComponent } from '../components/adminSettings/adminSettings';
+import { ParserProvider } from '../providers/parser/parser';
 
 
 // export const firebaseConfig = {
@@ -524,7 +525,7 @@ export const firebaseConfig = {
     GiftedProductsProvider,
     InvoiceProvider,
     CashRegisterProvider,
-    
+    ParserProvider,
     /* import services */
   ]
 })

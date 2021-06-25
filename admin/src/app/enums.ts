@@ -190,8 +190,6 @@ export enum AdminOrderActions {
 }
 
 export enum AdminModulesIds {
-  PEDIDOS = 'PEDIDOS',
-  MESAS = 'MESAS', 
   GESTION = 'GESTION', 
   ONLINE = 'ONLINE',
 }

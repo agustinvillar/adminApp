@@ -122,6 +122,9 @@ export class Store {
   moduleDelivery?: boolean;
   moduleManualOrders?: boolean;
   moduleManualTables?: boolean;
+  ds1_claveComercio?: string;
+  ds1_idApp?: string;
+  ds1_claveApp?: string;
 
   constructor() { }
 }
