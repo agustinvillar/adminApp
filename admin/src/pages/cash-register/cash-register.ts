@@ -1,14 +1,16 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { CashRegister } from '../../models/cashRegister';
 import { Store } from '../../models/store';
+import { User } from '../../models/user';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { CloseCashRegisterPage } from '../close-cash-register/close-cash-register';
+import { ModalOpenCashRegisterPage } from '../modal-open-cash-register/modal-open-cash-register';
 
 @Component({
   selector: 'page-cash-register',
@@ -18,29 +20,42 @@ export class CashRegisterPage {
   store: Store;
   allCashRegisters: Array<CashRegister>;
   subscriptions: Array<Subscription> = [];
+  myCashRegister: CashRegister;
+  user: User;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public loadingProvider: LoadingProvider,
     private commonProvider: CommonCodeProvider,
     private storeProvider: StoreProvider, private cashRegisterProvider: CashRegisterProvider,
-    private userProvider: UserProvider) {
+    private userProvider: UserProvider, private modalCtrl: ModalController) {
   }
 
 
-  ionViewWillLoad() {
+  ionViewWillEnter() {
+    this.user = this.userProvider.getCurrentUser();
     let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
-    this.subscriptions.push(sub1);
     let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
       this.allCashRegisters = allCash.sort((a, b) => {
-        if (a.closed && !b.closed) return 1;
-        else if (!a.closed && b.closed) return -1;
-        else return 0;
+        if (a.casheer.id == this.user.id) return -1
+        else {
+          if (a.closed && !b.closed) return 1;
+          else if (!a.closed && b.closed) return -1;
+          else return 0;
+        }
       })
     });
-    this.subscriptions.push(sub2);
+    let sub3 = this.cashRegisterProvider.cashSubject.subscribe(cash => {
+      this.myCashRegister = cash;
+    })
+    this.subscriptions.push(sub1, sub2, sub3);
   }
 
   ionViewWillLeave() {
     for (let sub of this.subscriptions) sub.unsubscribe();
+  }
+
+  openMyCash() {
+    const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+    modal.present();
   }
 
   async openCash() {

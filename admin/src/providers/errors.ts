@@ -114,3 +114,4 @@ export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene 
 
 export const ERROR_NO_CASH_REGISTER = 'No hay una caja abierta para poder realizar la devolución';
 export const ERROR_CASH_REGISTER_IS_CLOSING ='La caja se encuentra en proceso de cierre, no es posible realizar devoluciones al momento';
+export const MSG_LEAVE_WITHOUT_CLOSE_CASH ='Desea salir y dejar el cierre de la caja pendiente?';

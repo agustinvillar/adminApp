@@ -22,24 +22,50 @@
     </ion-card-body>
   </ion-card>
   <div *ngIf="store && store.currentCashRegister">
+    <ion-row>
+      <button *ngIf="!myCashRegister" ion-button block color="primary" (click)="openMyCash()" ion-button>
+        Abrir Caja
+      </button>
+    </ion-row>
     <ion-row *ngIf="!allCashRegisters.length">
       No hay cajas abiertas por cajeros aún
     </ion-row>
     <ion-row *ngFor="let cashRegister of allCashRegisters">
-      
       <ion-card *ngIf="!cashRegister.closed">
         <ion-card-header>
-          <h1>Abierto por {{cashRegister.casheer.name}} a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}</h1>
+          <h1>
+            <span *ngIf="user.id != cashRegister.casheer.id">
+              Abierto por {{cashRegister.casheer.name}}
+            </span>
+            <span *ngIf="user.id == cashRegister.casheer.id">
+              Mi caja abierta a las
+            </span>
+            a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}
+          </h1>
+          <ion-chip *ngIf="!cashRegister.closed && cashRegister.isClosing" color="print">
+            <ion-label>Cierre en proceso</ion-label>
+          </ion-chip>
+          <ion-chip *ngIf="!cashRegister.closed && !cashRegister.isClosing" color="pronto">
+            <ion-label>Abierta</ion-label>
+          </ion-chip>
+          <ion-chip *ngIf="cashRegister.closed" color="primary">
+            <ion-label>Cerrada</ion-label>
+          </ion-chip>
         </ion-card-header>
         <ion-card-body>
           <div *ngIf="!cashRegister.closed">
             <button ion-button block color="primary" (click)="closeCash(cashRegister)" ion-button>
-              Cerrar caja
+              <span *ngIf="!cashRegister.isClosing">
+                Cerrar caja
+              </span>
+              <span *ngIf="cashRegister.isClosing">
+                Continuar cierre
+              </span>
             </button>
           </div>
           <div *ngIf="cashRegister.closed">
             <button ion-button block color="primary" (click)="seeData(cashRegister)" ion-button>
-              Ver totales 
+              Ver totales
             </button>
           </div>
         </ion-card-body>

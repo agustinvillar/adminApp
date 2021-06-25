@@ -7,6 +7,7 @@ import { CashRegister } from '../../models/cashRegister';
 import { Store } from '../../models/store';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { MSG_LEAVE_WITHOUT_CLOSE_CASH } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 
@@ -161,6 +162,13 @@ export class CloseCashRegisterPage {
 
   ionViewWillLeave() {
     if (this.subjectSubscription) this.subjectSubscription.unsubscribe();
+  }
+
+  async ionViewCanLeave(): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, ()=>{resolve(true)}, ()=>{resolve(false)})
+    });
+
   }
 
 }

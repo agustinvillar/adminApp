@@ -47,12 +47,15 @@ export class CashRegisterProvider {
             let time = moment(servertime);
             let year = time.year();
             let month = time.month();
-            if (user.userType == userType.admin) this.adminListen(year, month);
-            if (user.userType == userType.cahseer) this.casheerListen(year, month);
+            if (user.userType == userType.admin) {
+                this.adminListen(year, month);
+                this.casheerListen(year, month)
+            }
+            if (user.userType == userType.cahseer) this.casheerListen(year, month, true);
         }
     }
 
-    casheerListen(year, month) {
+    casheerListen(year, month, event?) {
         this.afs.collection<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/', ref => ref.where('year', '==', year).where('month', '==', month).where('closed', '==', false).where('casheer.id', '==', this.userId)).snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as CashRegister;
@@ -60,7 +63,7 @@ export class CashRegisterProvider {
                 return { id, ...data };
             });
         }).subscribe(res => {
-            if (!this.initiated && (!res || !res[0])) {
+            if (event && !this.initiated && (!res || !res[0])) {
                 this.events.publish('NoCashRegister');
             }
             this.initiated = true;
