@@ -182,6 +182,7 @@ import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payme
 import { ModalSearchAdminClientPage } from '../pages/modal-search-admin-client/modal-search-admin-client';
 import { UserAddressComponent } from '../components/userData/userAddress';
 import { AdminOrderBillPage } from '../pages/admin-order-bill/admin-order-bill';
+import { ParserProvider } from '../providers/parser/parser';
 
 
 // export const firebaseConfig = {
@@ -504,6 +505,7 @@ export const firebaseConfig = {
     MarketProvider,
     GiftedProductsProvider,
     InvoiceProvider,
+    ParserProvider,
     /* import services */
   ]
 })
