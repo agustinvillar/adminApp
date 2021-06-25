@@ -42,7 +42,7 @@ export class AdminSettingsComponent {
       moduleCashRegister: new FormControl(this.store.moduleCashRegister),
       moduleManualOrders: new FormControl(this.store.moduleManualOrders),
       moduleDelivery: new FormControl(this.store.moduleDelivery),
-      moduleManualTables: new FormControl(this.store.moduleManualTables);
+      moduleManualTables: new FormControl(this.store.moduleManualTables),
     });
   }
 
