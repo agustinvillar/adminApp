@@ -42,13 +42,15 @@ export class AdminSettingsComponent {
       moduleCashRegister: new FormControl(this.store.moduleCashRegister),
       moduleManualOrders: new FormControl(this.store.moduleManualOrders),
       moduleDelivery: new FormControl(this.store.moduleDelivery),
+      moduleManualTables: new FormControl(this.store.moduleManualTables);
     });
   }
 
   verifyChanges() {
     return this.prevStore.moduleCashRegister == this.store.moduleCashRegister &&
       this.prevStore.moduleManualOrders == this.store.moduleManualOrders &&
-      this.prevStore.moduleDelivery == this.store.moduleDelivery;
+      this.prevStore.moduleDelivery == this.store.moduleDelivery &&
+      this.prevStore.moduleManualTables == this.store.moduleManualTables;
   }
 
 
