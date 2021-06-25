@@ -38,6 +38,8 @@ import { CategoriesPage } from '../../pages/categories/categories';
 import { ModalViewQRPage } from '../../pages/modalViewQR/modalViewQR';
 import { ModalreasonsPage } from '../../pages/modalreasons/modalreasons';
 import { ModalCalendarPage } from '../../pages/modal-calendar/modal-calendar';
+import { ItemProvider } from '../../providers/item/item';
+import { ParserProvider } from '../../providers/parser/parser';
 declare var google: any;
 
 @Component({
@@ -90,7 +92,8 @@ export class OnlineSettingsComponent {
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
-    public auditProider: AuditProvider
+    public auditProider: AuditProvider, public itemProvider: ItemProvider,
+    public parserProvider: ParserProvider
   ) {
 
   }
@@ -273,6 +276,29 @@ export class OnlineSettingsComponent {
 
   resetPassword() {
     this.nav.push(ResetpasswordPage);
+  }
+
+  async generateItemsCSV() {
+    try {
+      this.loadingProvider.present('generando...');
+      let items = await this.itemProvider.getItemsByStore(this.restaurant.id);
+      let fileName = "Items " + this.restaurant.name + ".csv";
+      let csvContent = await this.parserProvider.exportToCSV(items);
+      setTimeout(() => {
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.loadingProvider.dismiss();
+      }, 500)
+    }
+    catch (err) {
+      Swal({ title: 'Error', type: 'error', heightAuto: false, text: err });
+      this.loadingProvider.dismiss();
+    }
   }
 
   onlyLetters(): ValidatorFn {
