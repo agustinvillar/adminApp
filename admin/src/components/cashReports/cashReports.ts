@@ -28,7 +28,6 @@ export class CashReportsComponent {
 
     ngOnChanges() {
         if (this.adminMovements) {
-            debugger;
             this.dataSourceMovements = new MatTableDataSource(this.adminMovements);
         } else if (this.groupBy) {
             this.dataSourceGroup = new MatTableDataSource(this.groupBy);

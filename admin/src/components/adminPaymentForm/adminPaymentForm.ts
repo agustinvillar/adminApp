@@ -65,13 +65,15 @@ export class AdminPaymentFormComponent {
         paymentData: this.payment,
         adminOrderData: this.adminOrder,
       }
-      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
-      if (cashRegister) {
-        if(cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
-        data.cashRegisterId = cashRegister.id;
-        data.userId = this.userProvider.getCurrentUser().id;
-      }else{
-        throw Error.ERROR_NO_CASH_REGISTER
+      if(this.store.moduleCashRegister){
+        let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+        if (cashRegister) {
+          if(cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
+          data.cashRegisterId = cashRegister.id;
+          data.userId = this.userProvider.getCurrentUser().id;
+        }else{
+          throw Error.ERROR_NO_CASH_REGISTER
+        }
       }
       await this.adminPaymentsProvider.transactionSetPaidStatus(data).catch(err => {
         console.log(err);

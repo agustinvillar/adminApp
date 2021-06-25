@@ -1,0 +1,55 @@
+import { Component } from "@angular/core";
+import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
+import { Events } from "ionic-angular";
+import { Subscription } from "rxjs";
+import { Store } from "../../models/store";
+import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { StoreProvider } from "../../providers/store/store";
+
+@Component({
+  selector: 'adminSettings',
+  templateUrl: 'adminSettings.html',
+})
+export class AdminSettingsComponent {
+  settingsForm: FormGroup;
+  store: Store;
+  prevStore: Store;
+  subscription: Subscription;
+
+  constructor(
+    public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
+    private events: Events, private formBuilder: FormBuilder,
+  ) {
+
+  }
+
+  ngOnDestroy() {
+    if (this.subscription) this.subscription.unsubscribe();
+  }
+
+  ngOnInit() {
+    this.subscription = this.storeProvider.storeSubject.subscribe(store => {
+      this.store = store;
+      this.prevStore = this.commonCodeProvider.deepCopy(store);
+    })
+
+    this.events.subscribe('canLeaveAdminQuestion', async () => {
+      let canLeave = await this.verifyChanges();
+      this.events.publish('canLeaveAdmin', canLeave)
+    });
+
+    this.settingsForm = this.formBuilder.group({
+      moduleCashRegister: new FormControl(this.store.moduleCashRegister),
+      moduleManualOrders: new FormControl(this.store.moduleManualOrders),
+      moduleDelivery: new FormControl(this.store.moduleDelivery),
+    });
+  }
+
+  verifyChanges() {
+    return this.prevStore.moduleCashRegister == this.store.moduleCashRegister &&
+      this.prevStore.moduleManualOrders == this.store.moduleManualOrders &&
+      this.prevStore.moduleDelivery == this.store.moduleDelivery;
+  }
+
+
+}

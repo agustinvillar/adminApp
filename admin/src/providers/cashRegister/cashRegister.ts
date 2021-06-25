@@ -77,7 +77,6 @@ export class CashRegisterProvider {
                 return { id, ...data };
             });
         }).subscribe(res => {
-            debugger;
             this.allCurrentCashRegister = res;
             this.allCashSubject.next(res);
         })

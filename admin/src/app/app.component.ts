@@ -852,7 +852,7 @@ export class MyApp {
         if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
           this.pages.push(this.pageAdminOrder);
         }
-        this.pages.push(this.pageCashRegister);
+        if (this.restaurant.moduleCashRegister) this.pages.push(this.pageCashRegister);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);

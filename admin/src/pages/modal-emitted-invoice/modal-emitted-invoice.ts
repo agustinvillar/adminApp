@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { AdminPaymentStatus, userType } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
 import { AdminTableOrder } from '../../models/adminTableOrder';
+import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
@@ -13,6 +14,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import * as Error from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { PrintProvider } from '../../providers/print/print';
+import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
@@ -26,14 +28,17 @@ export class ModalEmittedInvoicePage extends ModalPage {
   enumPaymentStatus = AdminPaymentStatus;
   subscription: Subscription;
   canBillAndClose: boolean;
+  store: Store;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events, public loadingProvider: LoadingProvider,
     private adminPaymentProvider: AdminPaymentsProvider, private modalCtrl: ModalController,
     private adminOrderProvider: AdminOrdersProvider, private userProvider: UserProvider,
     private invoiceProvider: InvoiceProvider, private commonProvider: CommonCodeProvider,
-    private printProvider: PrintProvider, private cashRegisterProvider: CashRegisterProvider) {
+    private printProvider: PrintProvider, private cashRegisterProvider: CashRegisterProvider,
+    private storeProvider: StoreProvider) {
     super(viewCtrl, events)
+    this.store = this.storeProvider.getCurrent();
     this.adminTableOrder = this.navParams.get("adminOrder");
     this.subscription = this.adminOrderProvider.getAdminOrder(this.adminTableOrder).subscribe(res => {
       let aux: any = res;
@@ -54,17 +59,20 @@ export class ModalEmittedInvoicePage extends ModalPage {
   async nullInvoice(payment: AdminPayment) {
     try {
       await this.loadingProvider.present("Anulando factura...");
-      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+
       let data: any = {
         payment: payment,
         adminOrderId: this.adminTableOrder.id,
       }
-      if (cashRegister) {
-        if (cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
-        data.cashRegisterId = cashRegister.id;
-        data.userId = this.userProvider.getCurrentUser().id;
-      } else {
-        throw Error.ERROR_NO_CASH_REGISTER
+      if (this.store.moduleCashRegister) {
+        let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+        if (cashRegister) {
+          if (cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
+          data.cashRegisterId = cashRegister.id;
+          data.userId = this.userProvider.getCurrentUser().id;
+        } else {
+          throw Error.ERROR_NO_CASH_REGISTER
+        }
       }
       let response = await this.invoiceProvider.nullInvoice(payment);
       payment.note = response;

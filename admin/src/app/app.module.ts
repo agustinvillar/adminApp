@@ -187,6 +187,8 @@ import { CashRegisterPage } from '../pages/cash-register/cash-register';
 import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
 import { CloseCashRegisterPage } from '../pages/close-cash-register/close-cash-register';
 import { CashReportsComponent } from '../components/cashReports/cashReports';
+import { OnlineSettingsComponent } from '../components/onlineSettings/onlineSettings';
+import { AdminSettingsComponent } from '../components/adminSettings/adminSettings';
 
 
 // export const firebaseConfig = {
@@ -318,6 +320,8 @@ export const firebaseConfig = {
     ModalOpenCashRegisterPage,
     CloseCashRegisterPage,
     CashReportsComponent,
+    OnlineSettingsComponent,
+    AdminSettingsComponent,
     /* import pages */
   ],
   imports: [
@@ -468,6 +472,8 @@ export const firebaseConfig = {
     ModalOpenCashRegisterPage,
     CloseCashRegisterPage,
     CashReportsComponent,
+    OnlineSettingsComponent,
+    AdminSettingsComponent,
     /* import pages */
   ],
   providers: [

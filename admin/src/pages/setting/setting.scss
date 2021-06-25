@@ -1,8 +1,27 @@
 page-setting {
-  .mailIcon{
+
+  .moduleHeader {
+    margin-left: 2%;
+    max-width: 88%;
+    text-align: center!important;
+    font-size: 2.5rem;
+    ion-row{
+      text-align: center!important;
+      ion-icon{
+        max-width: 5%;
+      }
+    }
+    span{
+      text-align: center!important;
+      margin-left: 2%;
+    }
+  }
+
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
+
   .class1 {
     padding-left: 10px;
     color: #3095C8;
@@ -33,8 +52,8 @@ page-setting {
   color: rgb(0, 0, 0);
 }
 
-.stay-margin{
-  margin-right: 5px; 
-  margin-top: 5px; 
+.stay-margin {
+  margin-right: 5px;
+  margin-top: 5px;
   margin-left: 3px
 }
