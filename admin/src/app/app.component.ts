@@ -849,8 +849,8 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) && this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
-        if (this.restaurant.moduleCashRegister) this.pages.push(this.pageCashRegister);
+        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) && this.restaurant && this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
+        if (this.restaurant && this.restaurant.moduleCashRegister) this.pages.push(this.pageCashRegister);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
@@ -882,7 +882,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) && this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
+        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) &&this.restaurant &&  this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         break;
@@ -921,7 +921,7 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
-        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) && this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
+        if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) &&this.restaurant &&  this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
