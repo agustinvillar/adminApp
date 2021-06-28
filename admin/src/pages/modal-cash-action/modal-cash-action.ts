@@ -1,0 +1,49 @@
+import { Component } from '@angular/core';
+import { Events, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { CashRegister } from '../../models/cashRegister';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { ModalPage } from '../abstracts/modal';
+
+
+@Component({
+  selector: 'page-modal-cash-action',
+  templateUrl: 'modal-cash-action.html',
+})
+export class ModalCashActionPage extends ModalPage {
+  cashRegister: CashRegister;
+  isAdding: boolean;
+  total: number = 0;
+  description: string = "";
+
+  constructor(public navCtrl: NavController, public navParams: NavParams,
+    private modalCtrl: ModalController, private cashRegisterProvider: CashRegisterProvider,
+    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
+    public viewCtrl: ViewController, public events: Events,) {
+    super(viewCtrl, events)
+    this.isAdding = this.navParams.get('isAdding');
+    this.cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+
+  }
+
+  async addMovement() {
+    try {
+      if (!this.total) throw 'Ingrese un valor';
+      await this.loadingProvider.present("Agregando movimiento...");
+      await this.cashRegisterProvider.addBasicMovement(this.cashRegister, Number(this.total), this.description, this.isAdding).catch(err => {
+        this.commonProvider.showErrorMsg('Ha ocurrido un error');
+        this.loadingProvider.dismiss();
+      })
+      await this.loadingProvider.dismiss();
+      this.dismiss();
+    } catch (err) {
+      this.loadingProvider.dismiss();
+      this.commonProvider.showErrorMsg(err);
+    }
+  }
+
+  dismiss() {
+    this.viewCtrl.dismiss();
+  }
+}

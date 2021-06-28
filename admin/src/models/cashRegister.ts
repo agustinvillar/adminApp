@@ -11,6 +11,7 @@ export class CashRegister {
     supervisor?:User;
     closed?:boolean;
     isClosing?:boolean;
+    globalRegisterRef?:string;
   
     constructor() {
     }

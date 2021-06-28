@@ -15,7 +15,21 @@
   </ion-col>
 
   <ion-col col-2>
+
     <ion-buttons end>
+      <mat-menu #inicio="matMenu" style="top: 51px;">
+        <button mat-menu-item (click)="cashAdd()">
+          <ion-icon name="md-add"></ion-icon> Ingreso
+        </button>
+        <button mat-menu-item (click)="cashRemove()">
+          <ion-icon name="md-remove"></ion-icon> Retiro
+        </button>
+      </mat-menu>
+      <button *ngIf="!submitAction && !isMarket && cashIcon" href="#" [matMenuTriggerFor]="inicio" class="mail-button" ion-button
+        icon-only>
+        <ion-icon name="myicon-cash-register"></ion-icon>
+      </button>
+
       <button *ngIf="!submitAction && !isMarket" (click)="showMessages()" class="mail-button" ion-button icon-only
         tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
         <ion-icon name="mail">
@@ -27,6 +41,9 @@
         <ion-icon name="md-checkmark"></ion-icon>
         <span class="submit-text-button">Guardar</span>
       </button>
+
+
     </ion-buttons>
+
   </ion-col>
 </ion-row>

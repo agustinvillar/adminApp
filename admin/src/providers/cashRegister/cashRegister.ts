@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import firebase from 'firebase';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import { CashRegister } from '../../models/cashRegister';
 import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
@@ -9,6 +9,7 @@ import moment from 'moment';
 import { CashMovement } from '../../models/cashMovement';
 import { MovementType, userType } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
+import { Store } from '../../models/store';
 
 /*
   Generated class for the BatchesProvider provider.
@@ -25,6 +26,7 @@ export class CashRegisterProvider {
     initiated: boolean = false;
     storeId: string;
     userId: string;
+    subscriptions: Array<Subscription>;
 
     constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider,
         private events: Events) {
@@ -43,16 +45,44 @@ export class CashRegisterProvider {
         if (user.userType == userType.admin || user.userType == userType.cahseer) {
             this.storeId = storeId;
             this.userId = user.id;
-            let servertime = await this.generalProvider.getServerTime();
-            let time = moment(servertime);
-            let year = time.year();
-            let month = time.month();
+            let time = await this.getTimeData();
             if (user.userType == userType.admin) {
-                this.adminListen(year, month);
-                this.casheerListen(year, month)
+                let store = await this.getStoreById(storeId);
+                if (store.currentCashRegister) this.adminCashSubscription(time, store.currentCashRegister.id);
             }
-            if (user.userType == userType.cahseer) this.casheerListen(year, month, true);
+            if (user.userType == userType.cahseer) this.casheerListen(time.year, time.month, true);
         }
+    }
+
+    adminCashSubscription(time, globalCashRef) {
+        this.adminListen(globalCashRef);
+        this.casheerListen(time.year, time.month)
+    }
+
+    async getTimeData() {
+        let servertime = await this.generalProvider.getServerTime();
+        let time = moment(servertime);
+        let year = time.year();
+        let month = time.month();
+        return { year: year, month: month };
+    }
+
+    getStoreById(id) {
+        let store;
+        const db = firebase.firestore();
+        const collection = db.doc('stores/' + id);
+
+        return new Promise<Store>((resolve, reject) => {
+            collection.get().then(doc => {
+                store = doc.data() as Store;
+                store.id = doc.id;
+                resolve(store);
+            });
+        });
+    }
+
+    unsubscribeArray() {
+        for (let sub of this.subscriptions) sub.unsubscribe();
     }
 
     casheerListen(year, month, event?) {
@@ -72,8 +102,8 @@ export class CashRegisterProvider {
         })
     }
 
-    adminListen(year, month) {
-        this.afs.collection<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/', ref => ref.where('year', '==', year).where('month', '==', month).where('closed', '==', false)).snapshotChanges().map(actions => {
+    adminListen(cashId) {
+        this.afs.collection<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/', ref => ref.where('globalRegisterRef', '==', cashId)).snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as CashRegister;
                 const id = a.payload.doc.id;
@@ -86,7 +116,7 @@ export class CashRegisterProvider {
     }
 
 
-    async createCashRegister(user) {
+    async createCashRegister(user, globalCashId) {
         let servtime = await this.generalProvider.getServerTime();
         let time = moment(servtime);
         let cashRegister = {
@@ -96,24 +126,25 @@ export class CashRegisterProvider {
             month: time.month(),
             day: time.date(),
             casheer: user,
+            globalRegisterRef: globalCashId,
         }
         return cashRegister;
     }
 
     transactionOpenCashRegisterGlobal(user) {
+        let cashRegisterRef;
         return firebase.firestore().runTransaction(async t => {
             const storeRef = this.afs.doc('stores/' + this.storeId).ref;
             const data = await storeRef.get();
             const store = data.data();
             if (store.currentCashRegister) throw { systemError: true, msg: 'ya existe' }
-            const cashRegisterRef = this.afs.collection<CashRegister>('cashRegisterGlobal/' + this.storeId + '/cashRegister/').ref.doc();
+            cashRegisterRef = this.afs.collection<CashRegister>('cashRegisterGlobal/' + this.storeId + '/cashRegister/').ref.doc();
             let servtime = await this.generalProvider.getServerTime();
             let time = moment(servtime);
             let cashRegister = {
                 id: cashRegisterRef.id,
                 openingUser: user,
                 closed: false,
-                cashRegisters: [],
                 openedAt: moment(servtime).format('YYYY-MM-DD HH:mm'),
                 year: time.year(),
                 month: time.month(),
@@ -122,6 +153,9 @@ export class CashRegisterProvider {
             return t.update(storeRef, {
                 currentCashRegister: cashRegister,
             });
+        }).then(async res => {
+            let time = await this.getTimeData();
+            this.adminCashSubscription(time, cashRegisterRef.id);
         });
     }
 
@@ -137,7 +171,9 @@ export class CashRegisterProvider {
             return t.update(storeRef, {
                 currentCashRegister: null,
             });
-        });
+        }).then(res => {
+            this.unsubscribeArray();
+        })
     }
 
 
@@ -147,7 +183,7 @@ export class CashRegisterProvider {
             cashRegister.id = cashRegisterRef.id;
             const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
             let cashMovement = {
-                amount: total,
+                amount: Number(total),
                 movementType: MovementType.DEPOSIT,
                 cashRegisterId: cashRegister.id,
                 userId: cashRegister.casheer.id,
@@ -198,6 +234,21 @@ export class CashRegisterProvider {
                 return { id, ...data };
             });
         })
+    }
+
+    addBasicMovement(cashRegister, total, description, isDeposit) {
+        return firebase.firestore().runTransaction(async t => {
+            const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
+            let cashMovement = {
+                amount: total,
+                movementType: isDeposit ? MovementType.DEPOSIT : MovementType.WITHDRAWAL,
+                cashRegisterId: cashRegister.id,
+                userId: cashRegister.casheer.id,
+                date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+                description: description,
+            }
+            return t.set(cashMovementRef, cashMovement);
+        });
     }
 
 

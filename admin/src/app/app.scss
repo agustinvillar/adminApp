@@ -466,8 +466,8 @@ input[type="file"] {
   padding: 10px 32px;
 }
 
-.modal-order{
-  .modal-wrapper{
+.modal-order {
+  .modal-wrapper {
     height: 80% !important;
   }
 }
@@ -552,19 +552,27 @@ ion-modal ion-backdrop {
   height: 0;
 }
 
-.modal-wrapper{
-  @media (max-width: 600px) {      
-   min-width: 100%!important;
-   min-height: 100%!important;
+.modal-wrapper {
+  @media (max-width: 600px) {
+    min-width: 100% !important;
+    min-height: 100% !important;
   }
 }
-.modal-normal{
-}
-.modal-smaller{
+
+.modal-normal {}
+
+.modal-smaller {
   .modal-wrapper {
     height: 30%;
   }
 }
+
+.modal-small {
+  .modal-wrapper {
+    height: 35%;
+  }
+}
+
 .modal-align-left {
   .modal-wrapper {
     left: 5%;
@@ -588,7 +596,7 @@ ion-modal ion-backdrop {
     top: 5%;
     height: 90%;
     width: 60%;
-    left:20%;
+    left: 20%;
   }
 }
 
@@ -649,4 +657,20 @@ ion-fab {
   z-index: 5;
   background-color: white;
   margin-top: 0%;
+}
+
+ion-icon {
+  &[class*="myicon-"] {
+    mask-size: contain;
+    mask-position: 50% 50%;
+    mask-repeat: no-repeat;
+    background: currentColor;
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  // custom icons
+  &[class*="myicon-cash-register"] {
+    mask-image: url(../assets/icon/ico_caja2.svg);
+  }
 }

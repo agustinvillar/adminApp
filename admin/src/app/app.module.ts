@@ -190,6 +190,7 @@ import { CashReportsComponent } from '../components/cashReports/cashReports';
 import { OnlineSettingsComponent } from '../components/onlineSettings/onlineSettings';
 import { AdminSettingsComponent } from '../components/adminSettings/adminSettings';
 import { ParserProvider } from '../providers/parser/parser';
+import { ModalCashActionPage } from '../pages/modal-cash-action/modal-cash-action';
 
 
 // export const firebaseConfig = {
@@ -323,6 +324,7 @@ export const firebaseConfig = {
     CashReportsComponent,
     OnlineSettingsComponent,
     AdminSettingsComponent,
+    ModalCashActionPage,
     /* import pages */
   ],
   imports: [
@@ -475,6 +477,7 @@ export const firebaseConfig = {
     CashReportsComponent,
     OnlineSettingsComponent,
     AdminSettingsComponent,
+    ModalCashActionPage,
     /* import pages */
   ],
   providers: [

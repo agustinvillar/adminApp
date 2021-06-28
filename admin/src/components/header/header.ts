@@ -8,6 +8,8 @@ import { MessagesProvider } from '../../providers/messages/messages';
 import { Subscription } from 'rxjs';
 import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
 import { userType } from '../../app/enums';
+import { ModalCashActionPage } from '../../pages/modal-cash-action/modal-cash-action';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 
 @Component({
   selector: 'header',
@@ -25,21 +27,28 @@ export class HeaderComponent {
   store: Store;
   subscriptionsArray: Array<Subscription> = [];
   isMarket: boolean;
+  cashIcon: boolean = false;
   constructor(
     public menu: MenuController, public userProvider: UserProvider, public events: Events,
     public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
-    public messagesProvider: MessagesProvider, public modalCtrl: ModalController
+    public messagesProvider: MessagesProvider, public modalCtrl: ModalController,
+    private cashRegisterProvider: CashRegisterProvider,
   ) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe("pinUnPin", value => {
       this.pinMenu = value;
     });
     let user = this.userProvider.getCurrentUser();
-    this.isMarket = user.userType == userType.MARKET
+    this.isMarket = user.userType == userType.MARKET;
     if (!this.isMarket) {
       this.store = this.storeProvider.getCurrent();
       this.setNotificationsBadge();
       this.getNewMessages();
+      this.cashIcon = this.cashRegisterProvider.getCurrentCashRegister() && this.store.moduleCashRegister;
+      let cashSub = this.cashRegisterProvider.cashSubject.subscribe(res => {
+        this.cashIcon = res && this.store.moduleCashRegister;
+      });
+      this.subscriptionsArray.push(cashSub);
     }
   }
 
@@ -61,6 +70,19 @@ export class HeaderComponent {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ModalmessagesPage)
+    modalMessages.present();
+  }
+
+  cashAdd() {
+    this.cashModal(true);
+  }
+
+  cashRemove() {
+    this.cashModal(false);
+  }
+
+  cashModal(adding) {
+    let modalMessages = this.modalCtrl.create(ModalCashActionPage, { isAdding: adding }, { cssClass: 'modal-small' })
     modalMessages.present();
   }
 

@@ -166,9 +166,19 @@ export class CloseCashRegisterPage {
 
   async ionViewCanLeave(): Promise<boolean> {
     return new Promise<boolean>((resolve) => {
-      return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, ()=>{resolve(true)}, ()=>{resolve(false)})
+      return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, () => { resolve(true) }, () => { resolve(false) })
     });
 
+  }
+
+  async closeCash() {
+    await this.loadingProvider.present("cerrando caja...");
+    await this.cashRegisterProvider.transactionCloseCashRegister(this.cashRegister).catch(err => {
+      this.loadingProvider.dismiss();
+      this.commonProvider.showErrorMsg('Ha ocurrido un error');
+    })
+    this.navCtrl.pop();
+    await this.loadingProvider.dismiss();
   }
 
 }

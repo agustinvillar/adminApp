@@ -5,18 +5,19 @@ import { PayMethod } from "./payMethod";
 export class CashMovement {
     id?: string;
     movement?: any;
-    amount?:number;
+    amount?: number;
     movementType?: Enums.MovementType;
-    paymentMethod?:PayMethod;
+    paymentMethod?: PayMethod;
     cashRegisterId?: string;
     userId?: string;
-    date?:string;
-    year?:number;
-    month?:number;
-    day?:number;
-    dayOfWeek?:number;
-    timeOfDay?:number;
-    isDevolution?:boolean;
+    date?: string;
+    year?: number;
+    month?: number;
+    day?: number;
+    dayOfWeek?: number;
+    timeOfDay?: number;
+    isDevolution?: boolean;
+    description?: string;
 
     constructor() {
     }

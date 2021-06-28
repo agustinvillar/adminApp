@@ -35,7 +35,7 @@ export class CashRegisterPage {
     let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
     let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
       this.allCashRegisters = allCash.sort((a, b) => {
-        if (a.casheer.id == this.user.id) return -1
+        if (a.casheer.id == this.user.id && b.casheer.id != this.user.id) return -1
         else {
           if (a.closed && !b.closed) return 1;
           else if (!a.closed && b.closed) return -1;

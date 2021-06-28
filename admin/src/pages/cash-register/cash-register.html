@@ -31,7 +31,7 @@
       No hay cajas abiertas por cajeros aún
     </ion-row>
     <ion-row *ngFor="let cashRegister of allCashRegisters">
-      <ion-card *ngIf="!cashRegister.closed">
+      <ion-card>
         <ion-card-header>
           <h1>
             <span *ngIf="user.id != cashRegister.casheer.id">

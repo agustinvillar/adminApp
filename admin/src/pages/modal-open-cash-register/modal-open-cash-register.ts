@@ -5,6 +5,7 @@ import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister"
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
 import { CURRENCY_UNITS } from "../../providers/constants";
 import { LoadingProvider } from "../../providers/loading/loading";
+import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 
 @Component({
@@ -19,7 +20,7 @@ export class ModalOpenCashRegisterPage {
   constructor(public navCtrl: NavController, public navParams: NavParams, private commonProvider: CommonCodeProvider,
     private viewCtrl: ViewController, private generalProvider: GeneralProvider,
     private userProvider: UserProvider, private cashRegisterProvider: CashRegisterProvider,
-    private loadingProvider: LoadingProvider) {
+    private loadingProvider: LoadingProvider, private storeProvider:StoreProvider) {
     this.currencyArray = this.commonProvider.cloneArray(CURRENCY_UNITS);
   }
 
@@ -34,7 +35,7 @@ export class ModalOpenCashRegisterPage {
 
   async openCash() {
     this.loadingProvider.present("Abriendo la caja...");
-    let cashRegister = await this.cashRegisterProvider.createCashRegister(this.userProvider.getCurrentUser());
+    let cashRegister = await this.cashRegisterProvider.createCashRegister(this.userProvider.getCurrentUser(), this.storeProvider.getCurrent().currentCashRegister.id);
     this.cashRegisterProvider.transactionOpenCashRegister(cashRegister, this.total).then(res => {
       this.loadingProvider.dismiss();
       this.dismiss();
