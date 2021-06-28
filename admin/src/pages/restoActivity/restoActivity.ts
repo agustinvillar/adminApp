@@ -437,7 +437,7 @@ export class RestoActivityPage {
     }
   }
 
-  openClose(open) {
+  openClose(open: boolean, removing?: boolean) {
     const loadCont = open ? "Ocupando la mesa" : "Liberando la mesa";
     this.loading.present(loadCont);
 
@@ -478,14 +478,16 @@ export class RestoActivityPage {
           position: 'middle'
         });
         if (this.selectedMovement) {
-          this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
-          this.orderProvider.getFamilyOrders(this.selectedMovement);
-          for (let to of this.selectedMovement.tableOpenings) {
-            if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
-              this.tableMovementsProvider.prepareForCashPayment(to);
-              let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
-              if (pay > 0) {
-                await this.payWithCash(to);
+          if(!removing){
+            this.tableMovementsProvider.evaluateCulteryInFamily(this.selectedMovement, null);
+            this.orderProvider.getFamilyOrders(this.selectedMovement);
+            for (let to of this.selectedMovement.tableOpenings) {
+              if (!this.selectedMovement.pending && ((to.orders && to.orders.length > 0) || this.selectedMovement.hasActiveBookOrders) && !to.paymentId) {
+                this.tableMovementsProvider.prepareForCashPayment(to);
+                let pay = this.tableMovementsProvider.calculateTotalToPay(to, this.selectedMovement.hasActiveBookOrders);
+                if (pay > 0) {
+                  await this.payWithCash(to);
+                }
               }
             }
           }
@@ -497,6 +499,7 @@ export class RestoActivityPage {
                   table.isBusy = false;
                   this.selectedMovement = null;
                   this.listenToSubscription = true;
+                  this.loading.dismiss();
                 })
               } catch (err) {
                 this.listenToSubscription = true;
@@ -566,8 +569,9 @@ export class RestoActivityPage {
       title: '¿Desea cerrar la mesa?',
       html: 'La mesa le aparecerá cerrada al usuario y no podrá abonar por la app si tiene pagos pendientes. Confirme si se efectuará el pago en efectivo o si la mesa fue abandonada, pudiendo luego aplicar la multa correspondiente.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Mesa abandonada' + '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo' + '</button><br></div>',
-
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Paga en efectivo' + '</button><br>' +
+        (!this.user.isSuperUser ? '</div>' :
+        '<br><button id="btnGiveOptionsRemove" type="button" role="button" class="customSwalBtnBlue roundedButton">' + 'Eliminar movimiento' + '</button><br></div>'),
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -585,6 +589,29 @@ export class RestoActivityPage {
       this.srIntegrationProvider.closeTable(this.store, this.selectedMovement, true);
       Swal.close();
     });
+    let btn3 = document.getElementById("btnGiveOptionsRemove");
+    btn3.addEventListener("click", (e:Event)=>{
+      Swal.close();
+      Swal({
+        type: 'warning',
+        title: '¿Esta seguro de que desea eliminar el movimiento de la mesa?',
+        html: 'Se eliminara el movimiento de la mesa y se desocupara la misma, no se efectuara el pago en efectivo ni se colocara como moroso al usuario.'+
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Aceptar' + '</button><br>',
+        showCancelButton: false,
+        showConfirmButton: false,
+      })
+      let btn1 = document.getElementById("btnGiveOptionsCancel");
+      btn1.addEventListener("click", (e:Event)=>{
+        Swal.close();
+      });
+      let btn2 = document.getElementById("btnGiveOptionsOk");
+      btn2.addEventListener("click", (e:Event)=>{
+        this.openClose(false, true);
+        this.loading.dismiss();
+        Swal.close();
+      })
+    })
   }
 
   async payWithCash(to: TableOpening) {
