@@ -23,6 +23,11 @@
   </ion-card>
   <div *ngIf="store && store.currentCashRegister">
     <ion-row>
+      <button ion-button block color="primary" (click)="closeDay()" ion-button>
+        Cierre diario
+      </button>
+    </ion-row>
+    <ion-row>
       <button *ngIf="!myCashRegister" ion-button block color="primary" (click)="openMyCash()" ion-button>
         Abrir Caja
       </button>

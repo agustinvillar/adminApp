@@ -112,6 +112,7 @@ export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser m
 export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
 export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';
 
-export const ERROR_NO_CASH_REGISTER = 'No hay una caja abierta para poder realizar la devolución';
+export const ERROR_NO_CASH_REGISTER_DEVOLUTION = 'No hay una caja abierta para poder realizar la devolución';
+export const ERROR_NO_CASH_REGISTER_PAY = 'No hay una caja abierta para poder realizar el pago';
 export const ERROR_CASH_REGISTER_IS_CLOSING ='La caja se encuentra en proceso de cierre, no es posible realizar devoluciones al momento';
 export const MSG_LEAVE_WITHOUT_CLOSE_CASH ='Desea salir y dejar el cierre de la caja pendiente?';

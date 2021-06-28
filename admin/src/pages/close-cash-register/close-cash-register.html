@@ -14,7 +14,8 @@
 <ion-content padding>
   <ion-card>
     <ion-row>
-      <span *ngIf="cashRegister && cashRegister.isClosing" class='warning'>La caja se encuentra en estado de cierre, el
+      <span *ngIf="!readOnly && !closingDay && cashRegister && cashRegister.isClosing" class='warning'>La caja se
+        encuentra en estado de cierre, el
         cajero no podra realizar mas movimientos a menos que se cancele el cierre, o se finalice el mismo y se abra una
         nueva caja.</span>
     </ion-row>
@@ -63,11 +64,14 @@
   <button ion-button block color="primary" (click)="viewMovements()" ion-button>
     Ver todos los movimientos
   </button>
-  <button ion-button block color="primary" (click)="cancelClosing()" ion-button>
+  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="cancelClosing()" ion-button>
     Cancelar Cierre
   </button>
-  <button ion-button block color="primary" (click)="closeCash()" ion-button>
+  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="closeCash()" ion-button>
     Cerrar Caja
+  </button>
+  <button *ngIf="closingDay" ion-button block color="primary" (click)="closeDay()" ion-button>
+    Cerrar dia
   </button>
 
 

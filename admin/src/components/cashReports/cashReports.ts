@@ -19,7 +19,7 @@ export class CashReportsComponent {
     displayedColumnsGroup = ['Key', 'Count', 'Total'];
 
     dataSourceMovements: MatTableDataSource<any>
-    displayedColumnsMovements= ['date', 'movementType', 'paymentMethod', 'Total'];
+    displayedColumnsMovements= ['date', 'movementType', 'paymentMethod', 'description', 'Total'];
 
     constructor(public navCtrl: NavController, public navParams: NavParams, 
         private commonProvider:CommonCodeProvider) {

@@ -50,12 +50,13 @@ export class ModalManualDetailsPage extends ModalPage {
       }
       if (this.store.moduleCashRegister) {
         let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
-        if (cashRegister) {
+        if (cashRegister && this.store.currentCashRegister) {
           if (cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
           data.cashRegisterId = cashRegister.id;
           data.userId = this.userProvider.getCurrentUser().id;
+          data.globalRegisterRef = this.store.currentCashRegister.id;
         } else {
-          throw Error.ERROR_NO_CASH_REGISTER;
+          throw Error.ERROR_NO_CASH_REGISTER_DEVOLUTION;
         }
       }
       let response = await this.invoiceProvider.nullTable(this.adminTableOrder);

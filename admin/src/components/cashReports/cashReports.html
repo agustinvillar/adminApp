@@ -94,6 +94,14 @@
             </mat-cell>
         </ng-container>
 
+        <ng-container matColumnDef="description">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
+            <mat-cell *matCellDef="let element">
+                <span *ngIf="element.description && element.description!=''"> {{ element.description }}</span>
+                <span *ngIf="!element.description || element.description==''"> --- </span>
+            </mat-cell>
+        </ng-container>
+
         <ng-container matColumnDef="Total">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
             <mat-cell *matCellDef="let element"> ${{ element.amount }} </mat-cell>

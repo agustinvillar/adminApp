@@ -29,7 +29,6 @@ export class CashRegisterPage {
     private userProvider: UserProvider, private modalCtrl: ModalController) {
   }
 
-
   ionViewWillEnter() {
     this.user = this.userProvider.getCurrentUser();
     let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
@@ -68,11 +67,32 @@ export class CashRegisterPage {
     await this.loadingProvider.dismiss();
   }
 
+  async seeData(cashRegister) {
+    await this.loadingProvider.present("cargando...");
+    await this.cashRegisterProvider.isClosingCashRegister(cashRegister.id, true);
+    this.navCtrl.push(CloseCashRegisterPage, { cashRegister: cashRegister, readOnly: true });
+    this.loadingProvider.dismiss();
+  }
+
   async closeCash(cashRegister) {
     await this.loadingProvider.present("iniciando cierre...");
     await this.cashRegisterProvider.isClosingCashRegister(cashRegister.id, true);
     this.navCtrl.push(CloseCashRegisterPage, { cashRegister: cashRegister });
     this.loadingProvider.dismiss();
+  }
+
+  async closeDay() {
+    try {
+      for (let cash of this.allCashRegisters) {
+        if (!cash.closed) throw 'Cierre todas las cajas individuales antes de cerrar el día';
+      }
+      await this.loadingProvider.present('cerrando el día...');
+      this.navCtrl.push(CloseCashRegisterPage, { closingDay: true });
+      this.loadingProvider.dismiss();
+    } catch (err) {
+      this.commonProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
+    }
   }
 
 }

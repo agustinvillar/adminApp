@@ -10,6 +10,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_LEAVE_WITHOUT_CLOSE_CASH } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 
 /**
  * Generated class for the CloseCashRegisterPage page.
@@ -24,6 +25,8 @@ import { StoreProvider } from '../../providers/store/store';
 })
 export class CloseCashRegisterPage {
   cashRegister: CashRegister;
+  readOnly: boolean;
+  closingDay: boolean;
   store: Store;
   allCashRegisterMovements: Array<CashMovement>;
   cashRegisterTotal: number = 0;
@@ -44,21 +47,25 @@ export class CloseCashRegisterPage {
 
   reportsGroup: Array<{ movements: Array<CashMovement>, Key: string, Total: any }>;
   reportMovements: Array<CashMovement>;
-
-
-
+  closing:boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private cashRegisterProvider: CashRegisterProvider, private storeProvider: StoreProvider,
-    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider) {
+    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
+    private userProvider: UserProvider) {
     this.loadingProvider.present("cargando...");
     this.store = this.storeProvider.getCurrent();
     this.cashRegister = this.navParams.get('cashRegister');
+    this.closingDay = this.navParams.get('closingDay');
+    this.readOnly = this.navParams.get('readOnly');
     this.subjectSubscription = this.cashRegisterProvider.allCashSubject.subscribe(res => {
-      this.cashRegister = res.find(cr => { return cr.id == this.cashRegister.id });
-      if (this.cashRegister) this.generateTotals();
-      else this.loadingProvider.dismiss();
+      if (!this.closingDay) {
+        this.cashRegister = res.find(cr => { return cr.id == this.cashRegister.id });
+        if (this.cashRegister) this.generateTotalsRegister();
+
+      } else this.generateTotalsDay();
+      this.loadingProvider.dismiss();
     })
   }
 
@@ -78,40 +85,54 @@ export class CloseCashRegisterPage {
     this.deliveryMovements = [];
   }
 
-  generateTotals() {
+
+  generateTotalsRegister() {
     this.resetFields();
-    this.cashRegisterProvider.getAllCashMovementsForTheDay(this.cashRegister.id).subscribe(res => {
+    this.cashRegisterProvider.getAllCashMovementsForRegister(this.cashRegister.id).subscribe(res => {
       this.allCashRegisterMovements = res;
-      for (let movement of this.allCashRegisterMovements) {
-        if (movement.paymentMethod) {
-          this.evaluateTypeAndInsert(movement);
-          if (movement.paymentMethod.cash) {
-            if (movement.isDevolution) {
-              this.devolutionTotal -= movement.amount;
-              this.cashRegisterTotal -= movement.amount;
-              this.total -= movement.amount;
-            } else {
-              this.cashRegisterTotal += movement.amount;
-              this.total += movement.amount;
-            }
+      this.generateTotals();
+    })
+  }
+
+  generateTotalsDay() {
+    this.resetFields();
+    this.cashRegisterProvider.getAllCashMovementsForDay(this.store.currentCashRegister.id).subscribe(res => {
+      this.allCashRegisterMovements = res;
+      this.generateTotals();
+    })
+  }
+
+  generateTotals() {
+    for (let movement of this.allCashRegisterMovements) {
+      if (movement.paymentMethod) {
+        this.evaluateTypeAndInsert(movement);
+        if (movement.paymentMethod.cash) {
+          if (movement.isDevolution) {
+            this.devolutionTotal -= movement.amount;
+            this.cashRegisterTotal -= movement.amount;
+            this.total -= movement.amount;
           } else {
-            this.searchAndInsert(movement)
-          }
-        } else {
-          if (movement.movementType == MovementType.DEPOSIT) {
-            this.depositTotal += movement.amount
             this.cashRegisterTotal += movement.amount;
             this.total += movement.amount;
           }
-          else if (movement.movementType == MovementType.WITHDRAWAL) {
-            this.cashRegisterTotal -= movement.amount;
-            this.withDrawalTotal -= movement.amount;
-            this.total -= movement.amount;
-          }
+        } else {
+          this.searchAndInsert(movement)
+        }
+      } else {
+        if (movement.movementType == MovementType.DEPOSIT) {
+          this.depositTotal += movement.amount
+          this.cashRegisterTotal += movement.amount;
+          this.total += movement.amount;
+        }
+        else if (movement.movementType == MovementType.WITHDRAWAL) {
+          this.cashRegisterTotal -= movement.amount;
+          this.withDrawalTotal -= movement.amount;
+          this.total -= movement.amount;
         }
       }
-      this.loadingProvider.dismiss();
-    })
+    }
+    this.loadingProvider.dismiss();
+
   }
 
   evaluateTypeAndInsert(movement: CashMovement) {
@@ -165,10 +186,11 @@ export class CloseCashRegisterPage {
   }
 
   async ionViewCanLeave(): Promise<boolean> {
-    return new Promise<boolean>((resolve) => {
-      return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, () => { resolve(true) }, () => { resolve(false) })
-    });
-
+    if (this.closing || (!this.closingDay && !this.readOnly)) {
+      return new Promise<boolean>((resolve) => {
+        return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, () => { resolve(true) }, () => { resolve(false) })
+      });
+    } else return true;
   }
 
   async closeCash() {
@@ -177,8 +199,22 @@ export class CloseCashRegisterPage {
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg('Ha ocurrido un error');
     })
+    this.closing = true;
     this.navCtrl.pop();
     await this.loadingProvider.dismiss();
+  }
+
+  async closeDay() {
+    try {
+      await this.loadingProvider.present('cerrando el día...');
+      this.cashRegisterProvider.transactionCloseCashRegisterGlobal(this.userProvider.getCurrentUser());
+      this.loadingProvider.dismiss();
+      this.navCtrl.pop();
+    } catch (err) {
+      this.commonProvider.showErrorMsg(err);
+      this.loadingProvider.dismiss();
+    }
+
   }
 
 }

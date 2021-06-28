@@ -9,6 +9,7 @@ export class CashMovement {
     movementType?: Enums.MovementType;
     paymentMethod?: PayMethod;
     cashRegisterId?: string;
+    globalRegisterRef?:string;
     userId?: string;
     date?: string;
     year?: number;

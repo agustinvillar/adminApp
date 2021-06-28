@@ -188,6 +188,7 @@ export class CashRegisterProvider {
                 cashRegisterId: cashRegister.id,
                 userId: cashRegister.casheer.id,
                 date: cashRegister.openedAt,
+                globalRegisterRef: cashRegister.globalRegisterRef,
             }
             await t.set(cashRegisterRef, cashRegister);
             return t.set(cashMovementRef, cashMovement);
@@ -216,8 +217,18 @@ export class CashRegisterProvider {
         })
     }
 
-    getAllCashMovementsForTheDay(cashRegisterId) {
+    getAllCashMovementsForRegister(cashRegisterId) {
         return this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/', ref => ref.where('cashRegisterId', '==', cashRegisterId)).snapshotChanges().map(actions => {
+            return actions.map(a => {
+                const data = a.payload.doc.data() as CashMovement;
+                const id = a.payload.doc.id;
+                return { id, ...data };
+            });
+        })
+    }
+
+    getAllCashMovementsForDay(cashDayId) {
+        return this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/', ref => ref.where('globalRegisterRef', '==', cashDayId)).snapshotChanges().map(actions => {
             return actions.map(a => {
                 const data = a.payload.doc.data() as CashMovement;
                 const id = a.payload.doc.id;
@@ -246,6 +257,7 @@ export class CashRegisterProvider {
                 userId: cashRegister.casheer.id,
                 date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
                 description: description,
+                globalRegisterRef: cashRegister.globalRegisterRef,
             }
             return t.set(cashMovementRef, cashMovement);
         });
