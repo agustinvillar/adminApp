@@ -1,4 +1,4 @@
-import { SoftwareIntegration, StoreIntegration } from './../../app/enums';
+import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -36,7 +36,6 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 import { AuditProvider } from '../../providers/audit/audit';
-import { User } from '../../models/user';
 import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
 import { ItemProvider } from '../../providers/item/item';
 import { ParserProvider } from '../../providers/parser/parser';
