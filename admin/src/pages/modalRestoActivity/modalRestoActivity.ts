@@ -55,6 +55,7 @@ export class ModalRestoActivityPage extends ModalPage {
   surcharge: number;
   booking: Bookings;
   personPayingForAll: TableOpening;
+  isSuperUser: boolean;
 
   constructor(
     public viewCtrl: ViewController,
@@ -84,6 +85,7 @@ export class ModalRestoActivityPage extends ModalPage {
 
   async ionViewWillEnter() {
     this.loadingProvider.present("cargando...");
+    this.isSuperUser = await this.userProvider.getCurrentUser().isSuperUser;
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
@@ -348,12 +350,12 @@ export class ModalRestoActivityPage extends ModalPage {
     });
     let btn2 = document.getElementById("btnGiveOptionsOk");
     btn2.addEventListener("click", (e: Event) => {
-      this.loadingProvider.present('eliminando...');
-      this.tableMovementsProvider.resolvePending(this.pending.id).then(()=>{
+      this.loadingProvider.present("eliminando...");
+      this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
         Swal.close();
         this.viewCtrl.dismiss();
         this.loadingProvider.dismiss();
-      })
+      });
     });
   }
 
