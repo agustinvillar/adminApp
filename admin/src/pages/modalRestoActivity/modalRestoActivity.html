@@ -225,5 +225,6 @@
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Confirmar deuda</button>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()">Confirmar
     regularidad</button>
+    <button *ngIf="fromPending && user.isSuperUser" ion-button block outline color="primary" (click)="deleteMovement()">Eliminar movimiento</button>
 
 </ion-content>
