@@ -30,6 +30,7 @@ import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
 import { Payment } from "../../models/payment";
+import { CANCEL_ERROR_TYPE } from "../../providers/constants";
 
 @Component({
   selector: "page-modalRestoActivity",
@@ -349,13 +350,27 @@ export class ModalRestoActivityPage extends ModalPage {
       Swal.close();
     });
     let btn2 = document.getElementById("btnGiveOptionsOk");
-    btn2.addEventListener("click", (e: Event) => {
-      this.loadingProvider.present("eliminando...");
-      this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
-        Swal.close();
-        this.viewCtrl.dismiss();
-        this.loadingProvider.dismiss();
-      });
+    btn2.addEventListener("click", async (e: Event) => {
+      try{
+        await this.checkPassword();
+        this.loadingProvider.present("eliminando...");
+        this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
+          Swal.close();
+          this.viewCtrl.dismiss();
+          this.loadingProvider.dismiss();
+        });
+      }
+      catch(err){
+        if(err != CANCEL_ERROR_TYPE){
+          this.loadingProvider.dismiss();
+          return Swal({
+            type: 'error',
+            title: err,
+            heightAuto: false
+          });
+        }
+          this.loadingProvider.dismiss();
+      }
     });
   }
 
@@ -508,5 +523,19 @@ export class ModalRestoActivityPage extends ModalPage {
       tableOpening: tableOpn,
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw CANCEL_ERROR_TYPE
   }
 }
