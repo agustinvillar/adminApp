@@ -1,166 +1,157 @@
-import { InvoicesPage } from './../pages/invoices/invoices';
-import { PaymentProvider } from './../providers/payment/payment';
-import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
-import { NgModule, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { IonicApp, IonicModule } from 'ionic-angular';
-import { MyApp } from './app.component';
-import { IonicSelectableModule } from 'ionic-selectable';
-import { BrowserModule } from '@angular/platform-browser';
-import { StatusBar } from '@ionic-native/status-bar';
-import { SplashScreen } from '@ionic-native/splash-screen';
-import { Geolocation } from '@ionic-native/geolocation';
-import { NativeGeocoder } from '@ionic-native/native-geocoder';
-import { BrMaskerModule } from 'brmasker-ionic-3';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
+import { HttpClientModule } from '@angular/common/http';
+import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HttpModule } from '@angular/http';
 import {
-  MatInputModule,
-  MatTableModule,
-  MatMenuModule,
   MatButtonModule,
+  MatInputModule,
+  MatMenuModule,
+  MatTableModule,
   MatTooltipModule,
 } from '@angular/material';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { MatCardModule } from '@angular/material/card';
+import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatCardModule } from '@angular/material/card';
-import { HttpModule } from '@angular/http';
-import { HttpClientModule } from '@angular/common/http';
+import { BrowserModule } from '@angular/platform-browser';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { Calendar } from '@ionic-native/calendar/ngx';
+import { Geolocation } from '@ionic-native/geolocation';
+import { NativeGeocoder } from '@ionic-native/native-geocoder';
+import { SplashScreen } from '@ionic-native/splash-screen';
+import { StatusBar } from '@ionic-native/status-bar';
+import { IonicStorageModule } from '@ionic/storage';
 import { AngularCropperjsModule } from 'angular-cropperjs';
-
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
-import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFireAuthModule } from 'angularfire2/auth';
+import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFirestoreModule } from 'angularfire2/firestore';
-import { DragulaModule } from 'ng2-dragula';
-import { DragulaService } from 'ng2-dragula';
-
+import { BrMaskerModule } from 'brmasker-ionic-3';
+import { CalendarModule } from 'ion2-calendar';
+import { IonicApp, IonicModule } from 'ionic-angular';
+import { IonicSelectableModule } from 'ionic-selectable';
+import { TooltipsModule } from 'ionic-tooltips';
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
+import { DragulaModule, DragulaService } from 'ng2-dragula';
+import { FileUploadModule } from 'ng2-file-upload';
+import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
-import { CalendarModule } from 'ion2-calendar';
-
+import { FinancialComponent } from '../components/financial/financial';
+import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
+import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
+import { SharedComponentsModule } from '../components/shared-components.module';
+//pages
+import { CategoriesPage } from '../pages/categories/categories';
+import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
+import { CategoryDetailPage } from '../pages/category-detail/category-detail';
+import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
+import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
+import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
+import { CouponsPage } from '../pages/coupons/coupons';
+import { CustomCategoryPopOverPage } from '../pages/customCategoryPopOver/customCategoryPopOver';
+import { DiscountsPage } from '../pages/discounts/discounts';
+import { ExtraPage } from '../pages/extra/extra';
+import { FinancialPage } from '../pages/financial/financial';
+import { GiftsPage } from '../pages/gifts/gifts';
+import { HomePage } from '../pages/home/home';
+import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
+import { InvoicesPage } from '../pages/invoices/invoices';
+import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
+import { LoginPage } from '../pages/login/login';
+import { MarketDetailsPage } from '../pages/market-details/market-details';
+import { MarketFinancesPage } from '../pages/market-finances/market-finances';
+import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
+import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
+import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
+import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
+import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
+import { ModalOrderPage } from '../pages/modal-order/modal-order';
+import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
+import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
+import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
+import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
+import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
+import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
+import { ModalLogPage } from '../pages/modalLog/modalLog';
+import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
+import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
+import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
+import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
+import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
+import { ModalTimePage } from '../pages/modalTime/modalTime';
+import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
+import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
+import { OrderPage } from '../pages/order/order';
+import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
+import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
+import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
+import { PreviewRestoModalPage } from '../pages/previewRestoModal/previewRestoModal';
+import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
+import { PromotionsPage } from '../pages/promotions/promotions';
+import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
+import { RefundsPage } from '../pages/refunds/refunds';
+import { RegisterPage } from '../pages/register/register';
+import { ReportsPage } from '../pages/reports/reports';
+import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
+import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
+import { SearchPage } from '../pages/search/search';
+import { SectorsPage } from '../pages/sectors/sectors';
+import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
+import { SettingPage } from '../pages/setting/setting';
+import { SuperLoginPage } from '../pages/superLogin/superLogin';
+import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
+import { TablesPage } from '../pages/tables/tables';
+import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
+import { WaitersPage } from '../pages/waiters/waiters';
 // import providers
-import { UserProvider } from '../providers/user/user';
-import { ItemProvider } from '../providers/item/item';
-import { CategoryProvider } from '../providers/category/category';
-import { NewCategoryProvider } from '../providers/newCategory/newCategory';
-import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
-import { TableProvider } from '../providers/table/table';
-import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { GeneralProvider } from '../providers/API/general/general';
+import { AuditProvider } from '../providers/audit/audit';
+import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
+import { CategoryProvider } from '../providers/category/category';
+import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
+import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+import { ExtraProvider } from '../providers/extra/extra';
+import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { ItemProvider } from '../providers/item/item';
+import { LoadingProvider } from '../providers/loading/loading';
+import { LogProvider } from '../providers/log/log';
+import { MarketProvider } from '../providers/market/market';
+import { MessagesProvider } from '../providers/messages/messages';
+import { NewCategoryProvider } from '../providers/newCategory/newCategory';
 import { NotificationProvider } from '../providers/notification/notification';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
+import { ParserProvider } from '../providers/parser/parser';
+import { PaymentProvider } from '../providers/payment/payment';
+import { PrintProvider } from '../providers/print/print';
+import { PromotionsProvider } from '../providers/promotions/promotions';
+import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
-import { TaxProvider } from '../providers/tax/tax';
-import { StoreProvider } from '../providers/store/store';
-import { LoadingProvider } from '../providers/loading/loading';
-import { ToastProvider } from '../providers/toast/toast';
-import { ExtraProvider } from '../providers/extra/extra';
 import { SoundsProvider } from '../providers/sounds/sounds';
-import { GeneralProvider } from '../providers/API/general/general';
-import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
-import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
-import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
-
-import { NgxPaginationModule } from 'ngx-pagination';
-import { TooltipsModule } from 'ionic-tooltips';
-
-// import pages ModalBookingPage
-import { ItemDetailPage } from '../pages/item-detail/item-detail';
-import { CategoriesPage } from '../pages/categories/categories';
-import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
-import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
-import { TablesPage } from '../pages/tables/tables';
-import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
-import { OrderPage } from '../pages/order/order';
-import { BookingPage } from '../pages/booking/booking';
-import { HomePage } from '../pages/home/home';
-import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
-import { LoginPage } from '../pages/login/login';
-import { SuperLoginPage } from '../pages/superLogin/superLogin';
-import { RegisterPage } from '../pages/register/register';
-import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
-import { SettingPage } from '../pages/setting/setting';
-import { ExtraPage } from '../pages/extra/extra';
-import { CommonCodeProvider } from '../providers/common-code/common-code';
-import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
-import { PreviewRestoModalPage } from './../pages/previewRestoModal/previewRestoModal';
-import { FormsModule } from '@angular/forms';
-import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
-import { WaitersPage } from './../pages/waiters/waiters';
-import { PendingTablesPage } from './../pages/pendingTables/pendingTables';
-import { PromotionsProvider } from '../providers/promotions/promotions';
-import { PromotionsPage } from '../pages/promotions/promotions';
-import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
-import { Calendar } from '@ionic-native/calendar/ngx';
-import { ModalLogPage } from './../pages/modalLog/modalLog';
-import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
-import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
-import { CustomCategoryPopOverPage } from '../pages/customCategoryPopOver/customCategoryPopOver';
-import { LogProvider } from '../providers/log/log';
-import { ModalTimePage } from '../pages/modalTime/modalTime';
-import { BlacklistModal } from '../pages/blacklistModal/blacklistModal';
-import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
-import { FileUploadModule } from 'ng2-file-upload';
-import { BatchesProvider } from '../providers/batches/batches';
-import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
-import { IonicStorageModule } from '@ionic/storage';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
-import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
-import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
-import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
-import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
-import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
-import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { PrintProvider } from '../providers/print/print';
-import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
-import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
-import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
-import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
-import { HeaderComponent } from '../components/header/header';
-import { PipesModule } from '../pipes/pipes.module';
-import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
-import { DiscountsPage } from '../pages/discounts/discounts';
-import { CouponsPage } from '../pages/coupons/coupons';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
-import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
-import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
-import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
-import { SectorsPage } from '../pages/sectors/sectors';
-import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
-import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
-import { FinancialPage } from '../pages/financial/financial';
-import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
-import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
-import { AuditProvider } from '../providers/audit/audit';
-import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
-import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
-import { MarketDetailsPage } from '../pages/market-details/market-details';
-import { MarketFinancesPage } from '../pages/market-finances/market-finances';
-import { MarketProvider } from '../providers/market/market';
-import { FinancialComponent } from '../components/financial/financial';
-import { ReportsPage } from '../pages/reports/reports';
-import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
-import { GiftsPage } from '../pages/gifts/gifts';
-import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
-import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
-import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
-import { ParserProvider } from '../providers/parser/parser';
+import { StoreProvider } from '../providers/store/store';
+import { TableProvider } from '../providers/table/table';
+import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { TaxProvider } from '../providers/tax/tax';
+import { ToastProvider } from '../providers/toast/toast';
+import { UserProvider } from '../providers/user/user';
+import { PipesModule } from './../pipes/pipes.module';
+import { MyApp } from './app.component';
 
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -184,13 +175,11 @@ export const firebaseConfig = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     MyApp,
-    ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
     CategoryAdminPage,
     ModalreasonsPage,
     ModalBookingPage,
-    BookingPage,
     ModalforgotpasswordPage,
     TablesDetailPage,
     TablesPage,
@@ -226,7 +215,6 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
     ItemPopOverPage,
@@ -236,7 +224,6 @@ export const firebaseConfig = {
     InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    HeaderComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
@@ -301,11 +288,11 @@ export const firebaseConfig = {
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage'],
     }),
     PipesModule,
+    SharedComponentsModule,
   ],
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ItemDetailPage,
     CategoriesPage,
     CategoriesAdminPage,
     CategoryAdminPage,
@@ -314,7 +301,6 @@ export const firebaseConfig = {
     ResetpasswordPage,
     ModalBookingPage,
     ModalforgotpasswordPage,
-    BookingPage,
     OrderPage,
     ModalreasonsPage,
     PromotionsPage,
@@ -348,7 +334,6 @@ export const firebaseConfig = {
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
-    BlacklistModal,
     ModalFamilyConfirmationPage,
     CategoryPopOverPage,
     ItemPopOverPage,
@@ -358,7 +343,6 @@ export const firebaseConfig = {
     InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    HeaderComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,

@@ -1,28 +1,31 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, Events, PopoverController } from 'ionic-angular';
-import { CategoryDetailPage } from "../category-detail/category-detail";
-import { NewCategoryProvider } from "../../providers/newCategory/newCategory";
-import { ItemDetailPage } from "../item-detail/item-detail";
-import { ItemProvider } from "../../providers/item/item";
-import { StoreProvider } from "../../providers/store/store";
-import { Category } from "../../models/category";
-import { CategoryStore } from "../../models/categoryStore";
-import { NewCategory } from "../../models/newCategory";
-import { UserProvider } from '../../providers/user/user';
-import { CategoryProvider } from '../../providers/category/category';
-import { Subscription } from 'rxjs';
-import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
-import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
-import { LogProvider } from '../../providers/log/log';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { Store } from '../../models/store';
-import { AuditProvider } from '../../providers/audit/audit';
-import * as Enums from '../../app/enums';
+import {
+  ActionSheetController,
+  Events,
+  NavController,
+  PopoverController,
+} from 'ionic-angular';
 import { DragulaService } from 'ng2-dragula';
+import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
+import { Category } from '../../models/category';
+import { CategoryStore } from '../../models/categoryStore';
+import { NewCategory } from '../../models/newCategory';
+import { Store } from '../../models/store';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { AuditProvider } from '../../providers/audit/audit';
+import { CategoryProvider } from '../../providers/category/category';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
-
+import { LogProvider } from '../../providers/log/log';
+import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
+import { CategoryDetailPage } from '../category-detail/category-detail';
+import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
 
 @Component({
   selector: 'page-categories',
@@ -34,28 +37,39 @@ export class CategoriesPage {
   categorys: Array<NewCategory>;
   store: Store;
   subscription: Subscription;
-  categoriesSubscription: Subscription
+  categoriesSubscription: Subscription;
   itemSubscription: Subscription;
   imageToShow: string = DEFAULT_ITEM_THUMB;
   orderChanged: boolean;
 
   constructor(
-    public nav: NavController, public actionSheetCtrl: ActionSheetController, public newCategoryProvider: NewCategoryProvider,
-    public itemProvider: ItemProvider, public storeProvider: StoreProvider, public events: Events,
-    public userProvider: UserProvider, public categoryProvider: CategoryProvider, public popoverCtrl: PopoverController,
-    public logProvider: LogProvider, public generalProvider: GeneralProvider, public commonCodeProvider: CommonCodeProvider,
-    public auditProvider: AuditProvider, private dragulaService: DragulaService,
+    public nav: NavController,
+    public actionSheetCtrl: ActionSheetController,
+    public newCategoryProvider: NewCategoryProvider,
+    public itemProvider: ItemProvider,
+    public storeProvider: StoreProvider,
+    public events: Events,
+    public userProvider: UserProvider,
+    public categoryProvider: CategoryProvider,
+    public popoverCtrl: PopoverController,
+    public logProvider: LogProvider,
+    public generalProvider: GeneralProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public auditProvider: AuditProvider,
+    private dragulaService: DragulaService,
     private loadingProvider: LoadingProvider
   ) {
     this.store = storeProvider.getCurrent();
-    this.categoriesSubscription = this.newCategoryProvider.all().subscribe(cats => {
-      this.categorys = cats;
-    });
+    this.categoriesSubscription = this.newCategoryProvider
+      .all()
+      .subscribe((cats) => {
+        this.categorys = cats;
+      });
     this.checkCategories();
-    this.itemSubscription = this.itemProvider.itemSubject.subscribe(res => {
+    this.itemSubscription = this.itemProvider.itemSubject.subscribe((res) => {
       this.checkCategories();
     });
-    this.dragulaService.destroy("categriesDrag");
+    this.dragulaService.destroy('categriesDrag');
     this.dragulaService.createGroup('categriesDrag', {
       revertOnSpill: true,
       accepts: (el, target, source, sibling) => {
@@ -71,7 +85,7 @@ export class CategoriesPage {
   }
 
   destroySecDrag() {
-    this.dragulaService.destroy("categriesDrag");
+    this.dragulaService.destroy('categriesDrag');
   }
 
   createSecDrag() {
@@ -90,11 +104,11 @@ export class CategoriesPage {
     for (let cat of this.categoryStore) {
       var count = 0;
       let catId;
-      cat.id ? catId = cat.id : catId = cat.categoryId;
+      cat.id ? (catId = cat.id) : (catId = cat.categoryId);
       if (catId) {
-        let items = this.itemProvider.getAllItems().filter(it => {
+        let items = this.itemProvider.getAllItems().filter((it) => {
           return it.categoryId == catId;
-        })
+        });
         count = items.length;
         cat.itemCount = count;
         //PREVENT CATEGORY REMOVAL
@@ -111,7 +125,7 @@ export class CategoriesPage {
   }
 
   addCat() {
-    this.nav.push(ItemDetailPage, { categorys: this.categorys });
+    this.nav.push('ItemDetailPage', { categorys: this.categorys });
   }
 
   // show options
@@ -124,7 +138,14 @@ export class CategoriesPage {
           role: 'destructive',
           handler: () => {
             // remove category
-            this.auditProvider.saveCategoryRecord(this.store, category, null, this.userProvider.getCurrentUser(), Enums.AuditActions.DELETE, Enums.AuditType.CATEGORY_STORE);
+            this.auditProvider.saveCategoryRecord(
+              this.store,
+              category,
+              null,
+              this.userProvider.getCurrentUser(),
+              Enums.AuditActions.DELETE,
+              Enums.AuditType.CATEGORY_STORE
+            );
             this.storeProvider.removeCategory(category).then(() => {
               this.logProvider.addError({
                 newStore: this.storeProvider.getCurrent(),
@@ -133,38 +154,52 @@ export class CategoriesPage {
                 userMail: this.userProvider.getCurrentUser().email,
                 timeStamp: new Date(),
                 page: 'categories eliminar',
-                time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+                time: this.generalProvider
+                  .getCalculatedTime()
+                  .format('YYYY-MM-DD HH:mm'),
               });
-              this.itemProvider.removeByCategory(category, this.store, this.userProvider.getCurrentUser());
-              this.categoryProvider.getCategoryById(category.id ? category.id : category.categoryId).then(cat => {
-                let cate: any = cat;
-                this.categoryProvider.deleteStoreInCategory(category.id ? category.id : category.categoryId);
-              })
+              this.itemProvider.removeByCategory(
+                category,
+                this.store,
+                this.userProvider.getCurrentUser()
+              );
+              this.categoryProvider
+                .getCategoryById(
+                  category.id ? category.id : category.categoryId
+                )
+                .then((cat) => {
+                  let cate: any = cat;
+                  this.categoryProvider.deleteStoreInCategory(
+                    category.id ? category.id : category.categoryId
+                  );
+                });
             });
-          }
-        }, {
+          },
+        },
+        {
           text: 'Cancelar',
           role: 'cancel',
-          handler: () => {
-          }
-        }
-      ]
+          handler: () => {},
+        },
+      ],
     });
     actionSheet.present();
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create(CategoryPopOverPage, { category: category, store: this.store });
+    let popover = this.popoverCtrl.create(CategoryPopOverPage, {
+      category: category,
+      store: this.store,
+    });
     popover.present({
       ev: myEvent,
-    })
+    });
   }
-
 
   applyOrderToCategoryStore() {
     this.commonCodeProvider.reOrderCategoryArray(this.categoryStore);
     this.store.categoryStore = this.categoryStore;
-    return this.storeProvider.updateCategoryStoreArray(this.store)
+    return this.storeProvider.updateCategoryStoreArray(this.store);
   }
 
   ionViewCanLeave() {
@@ -174,49 +209,61 @@ export class CategoriesPage {
 
   async canLeaveResult() {
     let resolveLeaving;
-    const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
+    const canLeave = new Promise<Boolean>(
+      (resolve) => (resolveLeaving = resolve)
+    );
     Swal({
       title: '¿Desea salir sin guardar el orden de las categorías?',
       type: 'question',
-      html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Descartar' + '</button>' +
-        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Guardar' + '</button><br></div>',
+      html:
+        '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' +
+        'Descartar' +
+        '</button>' +
+        '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' +
+        'Guardar' +
+        '</button><br></div>',
       showCancelButton: false,
       allowOutsideClick: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnCashConfirmationOk");
-    btn.addEventListener("click", async (e: Event) => {
+    let btn = document.getElementById('btnCashConfirmationOk');
+    btn.addEventListener('click', async (e: Event) => {
       Swal.close();
-      await this.loadingProvider.present("guardando cambios ...");
+      await this.loadingProvider.present('guardando cambios ...');
       await this.applyOrderToCategoryStore();
       await this.loadingProvider.dismiss();
       this.orderChanged = false;
       resolveLeaving(true);
     });
-    let btn2 = document.getElementById("btnCashConfirmationCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById('btnCashConfirmationCancel');
+    btn2.addEventListener('click', (e: Event) => {
       Swal.close();
       this.orderChanged = false;
-      resolveLeaving(true)
+      resolveLeaving(true);
     });
     return canLeave;
   }
 
-  submit(){
-    this.commonCodeProvider.showConfirmationSwal("¿Desea guardar los cambios?", async ()=>{
-      await this.loadingProvider.present("guardando cambios ...");
-      await this.applyOrderToCategoryStore();
-      await this.loadingProvider.dismiss();
-      this.orderChanged = false;
-    });
+  submit() {
+    this.commonCodeProvider.showConfirmationSwal(
+      '¿Desea guardar los cambios?',
+      async () => {
+        await this.loadingProvider.present('guardando cambios ...');
+        await this.applyOrderToCategoryStore();
+        await this.loadingProvider.dismiss();
+        this.orderChanged = false;
+      }
+    );
   }
 
   ionViewWillEnter() {
-    this.subscription = this.storeProvider.storeSubject.subscribe(res => {
+    this.subscription = this.storeProvider.storeSubject.subscribe((res) => {
       this.categoryStore = res.categoryStore;
       this.checkCategories();
     });
-    this.events.subscribe('saveCategoryOrder', () => { this.submit(); });
+    this.events.subscribe('saveCategoryOrder', () => {
+      this.submit();
+    });
   }
 
   ionViewWillLeave() {

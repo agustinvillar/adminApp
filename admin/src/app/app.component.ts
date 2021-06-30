@@ -25,7 +25,6 @@ import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
 import { User } from '../models/user';
-import { BookingPage } from '../pages/booking/booking';
 import { CategoriesPage } from '../pages/categories/categories';
 import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
 import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
@@ -130,7 +129,7 @@ export class MyApp {
     title: 'Reservas',
     icon: PAGE_ICON,
     count: 0,
-    component: BookingPage,
+    component: 'BookingPage',
   };
   public pageOrder = {
     title: 'Órdenes',
@@ -741,8 +740,8 @@ export class MyApp {
       if (this.pages[this.findIndexOfPage(RestoActivityPage)])
         this.pages[this.findIndexOfPage(RestoActivityPage)].count =
           tableActivityBadges;
-      if (this.pages[this.findIndexOfPage(BookingPage)])
-        this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
+      if (this.pages[this.findIndexOfPage('BookingPage')])
+        this.pages[this.findIndexOfPage('BookingPage')].count = bookingsBadges;
       this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
       this.notificationBadgesProvider.setAllBadges(this.allBadges);
     }
