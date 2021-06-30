@@ -2,8 +2,8 @@
   "hosting": {
     //"target": "admin",
     //"target": "testadminprod",
-    "target": "testadminintegrations",
-    //"target": "testadmin", 
+    //"target": "testadminintegrations",
+    "target": "testadmin", 
 
     "public": "www",
     "ignore": [
