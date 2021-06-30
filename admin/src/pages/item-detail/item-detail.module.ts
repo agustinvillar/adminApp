@@ -12,4 +12,4 @@ import { ItemDetailPage } from './item-detail';
     SharedComponentsModule,
   ],
 })
-export class HomePageModule {}
+export class ItemDetailPageModule {}

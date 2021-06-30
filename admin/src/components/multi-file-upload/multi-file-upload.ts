@@ -1,15 +1,19 @@
 import { Component, ViewChild } from '@angular/core';
-import { FileUploader, FileLikeObject } from 'ng2-file-upload';
+import {
+  Events,
+  ModalController,
+  PopoverController,
+  ViewController,
+} from 'ionic-angular';
+import { FileLikeObject, FileUploader } from 'ng2-file-upload';
 import { Store } from '../../models/store';
-import { PopoverController, ViewController, ModalController, Events } from 'ionic-angular';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LogProvider } from '../../providers/log/log';
 import { UserProvider } from '../../providers/user/user';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ImgCropperPage } from '../../pages/img-cropper/img-cropper';
 
 @Component({
   selector: 'app-multi-file-upload',
-  templateUrl: 'multi-file-upload.html'
+  templateUrl: 'multi-file-upload.html',
 })
 export class MultiFileUploadComponent {
   public uploader: FileUploader = new FileUploader({});
@@ -20,17 +24,21 @@ export class MultiFileUploadComponent {
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
 
   constructor(
-    public popoverCtrl: PopoverController, public modalCtrl: ModalController,
-    public viewCtrl: ViewController, public logProvider:LogProvider, public userProvider:UserProvider, 
-    public commonCodeProvider: CommonCodeProvider, public events: Events
+    public popoverCtrl: PopoverController,
+    public modalCtrl: ModalController,
+    public viewCtrl: ViewController,
+    public logProvider: LogProvider,
+    public userProvider: UserProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public events: Events
   ) {
-    this.events.subscribe('images-uploaded', ()=>{
+    this.events.subscribe('images-uploaded', () => {
       this.uploader.queue = [];
-    })
+    });
   }
 
-  getFiles(): FileLikeObject[]{
-    return this.uploader.queue.map((fileItem)=>{
+  getFiles(): FileLikeObject[] {
+    return this.uploader.queue.map((fileItem) => {
       return fileItem.file;
     });
   }
@@ -44,11 +52,15 @@ export class MultiFileUploadComponent {
     this.uploader.queue.splice(reorderEvent.detail.to, 0, element);
   }
 
-  editImage(file, index){
-    let modalEdit = this.modalCtrl.create(ImgCropperPage, { img: file }, { enableBackdropDismiss: false});
+  editImage(file, index) {
+    let modalEdit = this.modalCtrl.create(
+      'ImgCropperPage',
+      { img: file },
+      { enableBackdropDismiss: false }
+    );
     modalEdit.present();
-    modalEdit.onDidDismiss((data)=>{
+    modalEdit.onDidDismiss((data) => {
       this.uploader.queue[index].file = data;
-    })
+    });
   }
 }

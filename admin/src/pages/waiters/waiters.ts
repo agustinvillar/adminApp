@@ -1,15 +1,22 @@
-import { RegisterPage } from './../register/register';
 import { Component } from '@angular/core';
-import { NavController, Events, NavParams, ModalController } from 'ionic-angular';
-import { Store } from "../../models/store";
-import { StoreProvider } from "../../providers/store/store";
-import { User } from '../../models/user';
-import { UserProvider } from '../../providers/user/user';
+import {
+  Events,
+  IonicPage,
+  ModalController,
+  NavController,
+  NavParams,
+} from 'ionic-angular';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { ModalusertypePage } from '../modalusertype/modalusertype';
+import { Store } from '../../models/store';
+import { User } from '../../models/user';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
+import { ModalusertypePage } from '../modalusertype/modalusertype';
+import { RegisterPage } from './../register/register';
 
+@IonicPage()
 @Component({
   selector: 'page-waiters',
   templateUrl: 'waiters.html',
@@ -24,34 +31,46 @@ export class WaitersPage {
   userSubscription;
 
   constructor(
-    public nav: NavController, public storeProvider: StoreProvider, public navParams: NavParams,
-    public userProvider: UserProvider, public events: Events, private modalCtrl: ModalController,
+    public nav: NavController,
+    public storeProvider: StoreProvider,
+    public navParams: NavParams,
+    public userProvider: UserProvider,
+    public events: Events,
+    private modalCtrl: ModalController,
     private loadingProvider: LoadingProvider
   ) {
     this.restoType = this.userProvider.getTypeOfRestaurant();
-    this.searchTerm = "";
+    this.searchTerm = '';
     if (this.restoType == Enums.typeOfRestaurant.onlyTa) {
       this.userTypeList = Enums.userType.cahseer;
     } else {
       this.userTypeList = Enums.userType.waiter;
     }
     this.resto = this.storeProvider.getCurrent();
-    this.userSubscription = this.userProvider.getAllUsers(this.resto.id).subscribe(async (users) => {
-      this.users = await users;
-      this.filteredUsers = this.users.filter(us => { return us.userType == this.userTypeList });
-    });
+    this.userSubscription = this.userProvider
+      .getAllUsers(this.resto.id)
+      .subscribe(async (users) => {
+        this.users = await users;
+        this.filteredUsers = this.users.filter((us) => {
+          return us.userType == this.userTypeList;
+        });
+      });
   }
 
   segmentChanged() {
     console.log(this.users);
     if (this.userTypeList == Enums.userType.waiter) {
-      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.waiter })
-    }
-    else if (this.userTypeList == Enums.userType.cahseer) {
-      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.cahseer })
-    }
-    else {
-      this.filteredUsers = this.users.filter(us => { return us.userType == Enums.userType.admin });
+      this.filteredUsers = this.users.filter((us) => {
+        return us.userType == Enums.userType.waiter;
+      });
+    } else if (this.userTypeList == Enums.userType.cahseer) {
+      this.filteredUsers = this.users.filter((us) => {
+        return us.userType == Enums.userType.cahseer;
+      });
+    } else {
+      this.filteredUsers = this.users.filter((us) => {
+        return us.userType == Enums.userType.admin;
+      });
     }
   }
 
@@ -67,16 +86,21 @@ export class WaitersPage {
     Swal({
       type: 'info',
       title: 'Eliminar usuario',
-      html: '¿Seguro de que quiere eliminar éste usuario?' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Eliminar' + '</button>' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
+      html:
+        '¿Seguro de que quiere eliminar éste usuario?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
+        'Eliminar' +
+        '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnGreen">' +
+        'Cancelar' +
+        '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnGiveOptionsAccept");
-    btn.addEventListener("click", async (e: Event) => {
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', async (e: Event) => {
       Swal.close();
-      this.loadingProvider.present("eliminando...");
+      this.loadingProvider.present('eliminando...');
       // if (waiter.userType == Enums.userType.waiter && waiter.assignedTables && waiter.assignedTables.length) {
       //   let store = this.storeProvider.getCurrent();
       //   for (let t of store.tables) {
@@ -89,14 +113,14 @@ export class WaitersPage {
         this.loadingProvider.dismiss();
       });
     });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', (e: Event) => {
       Swal.close();
-    })
+    });
   }
 
   editUserRol(user: User) {
-    let modal = this.modalCtrl.create(ModalusertypePage, { user: user })
+    let modal = this.modalCtrl.create(ModalusertypePage, { user: user });
     modal.present();
   }
 

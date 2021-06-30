@@ -3,6 +3,7 @@ import * as firebase from 'firebase';
 import {
   ActionSheetController,
   Events,
+  IonicPage,
   LoadingController,
   NavController,
   NavParams,
@@ -30,8 +31,8 @@ import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
-import { ItemPopOverPage } from '../item-pop-over/item-pop-over';
 
+@IonicPage()
 @Component({
   selector: 'page-category-detail',
   templateUrl: 'category-detail.html',
@@ -319,7 +320,7 @@ export class CategoryDetailPage {
     }
   }
   presentPopover(myEvent, item) {
-    let popover = this.popoverCtrl.create(ItemPopOverPage, { item: item });
+    let popover = this.popoverCtrl.create('ItemPopOverPage', { item: item });
     popover.present({
       ev: myEvent,
     });

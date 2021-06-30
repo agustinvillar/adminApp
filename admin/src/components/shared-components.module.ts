@@ -6,6 +6,6 @@ import { HeaderComponent } from './header/header';
 @NgModule({
   declarations: [HeaderComponent],
   imports: [IonicModule, PipesModule],
-  exports: [HeaderComponent],
+  exports: [HeaderComponent, PipesModule],
 })
 export class SharedComponentsModule {}

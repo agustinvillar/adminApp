@@ -26,7 +26,6 @@ import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { SplashScreen } from '@ionic-native/splash-screen';
 import { StatusBar } from '@ionic-native/status-bar';
 import { IonicStorageModule } from '@ionic/storage';
-import { AngularCropperjsModule } from 'angular-cropperjs';
 // Import the AF2 Module
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireAuthModule } from 'angularfire2/auth';
@@ -43,31 +42,8 @@ import { DragulaModule, DragulaService } from 'ng2-dragula';
 import { FileUploadModule } from 'ng2-file-upload';
 import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
-import { FinancialComponent } from '../components/financial/financial';
-import { MultiFileUploadComponent } from '../components/multi-file-upload/multi-file-upload';
-import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { SharedComponentsModule } from '../components/shared-components.module';
 //pages
-import { CategoriesPage } from '../pages/categories/categories';
-import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { CategoryDetailPage } from '../pages/category-detail/category-detail';
-import { CategoryPopOverPage } from '../pages/category-pop-over/category-pop-over';
-import { CategoryAdminPage } from '../pages/categoryAdmin/categoryAdmin';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { CouponsPage } from '../pages/coupons/coupons';
-import { CustomCategoryPopOverPage } from '../pages/customCategoryPopOver/customCategoryPopOver';
-import { DiscountsPage } from '../pages/discounts/discounts';
-import { ExtraPage } from '../pages/extra/extra';
-import { FinancialPage } from '../pages/financial/financial';
-import { GiftsPage } from '../pages/gifts/gifts';
-import { HomePage } from '../pages/home/home';
-import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
-import { InvoicesPage } from '../pages/invoices/invoices';
-import { ItemPopOverPage } from '../pages/item-pop-over/item-pop-over';
-import { LoginPage } from '../pages/login/login';
-import { MarketDetailsPage } from '../pages/market-details/market-details';
-import { MarketFinancesPage } from '../pages/market-finances/market-finances';
-import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
 import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
@@ -91,7 +67,6 @@ import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawayt
 import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
-import { OrderPage } from '../pages/order/order';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
@@ -104,15 +79,6 @@ import { RegisterPage } from '../pages/register/register';
 import { ReportsPage } from '../pages/reports/reports';
 import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
-import { SearchPage } from '../pages/search/search';
-import { SectorsPage } from '../pages/sectors/sectors';
-import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
-import { SettingPage } from '../pages/setting/setting';
-import { SuperLoginPage } from '../pages/superLogin/superLogin';
-import { TablepopoverPage } from '../pages/tablepopover/tablepopover';
-import { TablesPage } from '../pages/tables/tables';
-import { TablesDetailPage } from '../pages/tablesDetail/tablesDetail';
-import { WaitersPage } from '../pages/waiters/waiters';
 // import providers
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -175,74 +141,40 @@ export const firebaseConfig = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     MyApp,
-    CategoriesPage,
-    CategoriesAdminPage,
-    CategoryAdminPage,
     ModalreasonsPage,
     ModalBookingPage,
     ModalforgotpasswordPage,
-    TablesDetailPage,
-    TablesPage,
-    OrderPage,
-    HomePage,
-    CategoryDetailPage,
     ModalmessagesPage,
     ModalOrderPage,
-    TablepopoverPage,
-    CustomCategoryPopOverPage,
     ModalRestoActivityPage,
-    MultiFileUploadComponent,
-    LoginPage,
-    SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
     ModalusertypePage,
-    SettingPage,
-    ExtraPage,
-    ImgCropperPage,
     PromotionsPage,
     PromotionPopOverPage,
     ModalmanualbookingPage,
     PreviewRestoModalPage,
     ModaltakeawaytimePage,
-    WaitersPage,
     PromotionsPage,
     PromotionsdetailPage,
     ModalLogPage,
-    SearchPage,
     ResetpasswordPage,
-    WaitersPage,
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
     ModalFamilyConfirmationPage,
-    CategoryPopOverPage,
-    ItemPopOverPage,
     ModalPaymentsinfoPage,
     ReportsPage,
-    ConnectionLostPage,
-    InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    ResizableImageComponent,
-    DiscountsPage,
-    CouponsPage,
     ModalAddOrderPage,
     PhotoRestoUploadPage,
     ModalAddItemPage,
-    SectorsPage,
-    SectorsDetailPage,
-    MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
-    FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
-    MarketDetailsPage,
-    MarketFinancesPage,
-    FinancialComponent,
     ModalAssignWaiterPage,
-    GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     /* import pages */
@@ -253,7 +185,6 @@ export const firebaseConfig = {
     HttpModule,
     HttpClientModule,
     FileUploadModule,
-    AngularCropperjsModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
@@ -293,74 +224,40 @@ export const firebaseConfig = {
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    CategoriesPage,
-    CategoriesAdminPage,
-    CategoryAdminPage,
-    TablesDetailPage,
-    TablesPage,
     ResetpasswordPage,
     ModalBookingPage,
     ModalforgotpasswordPage,
-    OrderPage,
     ModalreasonsPage,
     PromotionsPage,
-    MultiFileUploadComponent,
     PhotoRestoUploadPage,
     ModalmessagesPage,
     ModalusertypePage,
-    TablepopoverPage,
-    CustomCategoryPopOverPage,
-    HomePage,
-    CategoryDetailPage,
     ModalOrderPage,
     ModalRestoActivityPage,
-    LoginPage,
-    SuperLoginPage,
     RegisterPage,
     RestoActivityPage,
-    ImgCropperPage,
-    SettingPage,
-    ExtraPage,
     ModalmanualbookingPage,
     ModaltakeawaytimePage,
     PreviewRestoModalPage,
-    WaitersPage,
     PromotionsPage,
     PromotionsdetailPage,
     PromotionPopOverPage,
     ModalLogPage,
-    SearchPage,
-    WaitersPage,
     PendingTablesPage,
     RefundsPage,
     ModalTimePage,
     ModalFamilyConfirmationPage,
-    CategoryPopOverPage,
-    ItemPopOverPage,
     ModalPaymentsinfoPage,
     ReportsPage,
-    ConnectionLostPage,
-    InvoicesPage,
     PaymentsInvoicePage,
     ModalViewQRPage,
-    ResizableImageComponent,
-    DiscountsPage,
-    CouponsPage,
     ModalAddOrderPage,
     ModalAddItemPage,
-    SectorsPage,
-    SectorsDetailPage,
-    MenuCreationPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
-    FinancialPage,
     ModalCategoryPhotoPickerPage,
     ReviewsModalPage,
-    MarketDetailsPage,
-    MarketFinancesPage,
-    FinancialComponent,
     ModalAssignWaiterPage,
-    GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
     /* import pages */

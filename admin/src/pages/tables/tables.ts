@@ -1,40 +1,46 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController, Events, Loading, LoadingController, ModalController } from 'ionic-angular';
-import { StoreProvider } from "../../providers/store/store";
-import { Table } from "../../models/table";
-import { Store } from "../../models/store";
-import { TablesDetailPage } from "../tablesDetail/tablesDetail";
-import { PopoverController } from 'ionic-angular';
-import { TablepopoverPage } from '../tablepopover/tablepopover';
-import { UserProvider } from '../../providers/user/user';
+import {
+  ActionSheetController,
+  Events,
+  IonicPage,
+  Loading,
+  LoadingController,
+  ModalController,
+  NavController,
+  PopoverController,
+} from 'ionic-angular';
+import * as jsPDF from 'jspdf';
 import { Subscription } from 'rxjs';
-import Swal from 'sweetalert2'
+import Swal from 'sweetalert2';
 import { userType } from '../../app/enums';
+import { Store } from '../../models/store';
+import { Table } from '../../models/table';
 import { User } from '../../models/user';
-import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
 import { WaiterDayOfWeek } from '../../models/waiterDayOfWeek';
 import { WaiterShift } from '../../models/waiterShift';
-import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
-import { LoadingProvider } from '../../providers/loading/loading';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import * as jsPDF from 'jspdf';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
+import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
+import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
 
-
+@IonicPage()
 @Component({
   selector: 'page-tables',
   templateUrl: 'tables.html',
 })
 export class TablesPage {
-  store: Store
+  store: Store;
   tables: Array<Table>;
-  table: Table
+  table: Table;
   tablesCount: any;
   subjectSubscription: Subscription;
   loading: Loading;
   userType: any;
   readonly filters = {
     tables: 'tables',
-    waiters: 'waiters'
+    waiters: 'waiters',
   };
   tableFilter = this.filters.tables;
   waiters: Array<User>;
@@ -43,13 +49,17 @@ export class TablesPage {
   selectedWaiter: User;
   isSuperAdmin: boolean;
 
-
   constructor(
-    public nav: NavController, public actionSheetCtrl: ActionSheetController,
-    public storeProvider: StoreProvider, public popoverCtrl: PopoverController,
-    public loadingCtrl: LoadingController, private loadingProvider: LoadingProvider,
-    public events: Events, public userProvider: UserProvider,
-    public modalCtrl: ModalController, private commonProvider: CommonCodeProvider
+    public nav: NavController,
+    public actionSheetCtrl: ActionSheetController,
+    public storeProvider: StoreProvider,
+    public popoverCtrl: PopoverController,
+    public loadingCtrl: LoadingController,
+    private loadingProvider: LoadingProvider,
+    public events: Events,
+    public userProvider: UserProvider,
+    public modalCtrl: ModalController,
+    private commonProvider: CommonCodeProvider
   ) {
     this.store = storeProvider.getCurrent();
   }
@@ -59,60 +69,83 @@ export class TablesPage {
     if (this.userSubscription) this.userSubscription.unsubscribe();
   }
   ionViewWillEnter() {
-    this.userSubscription = this.userProvider.getWaiters(this.store.id).subscribe((users) => {
-      this.waiters = users;
-    });
-    this.subjectSubscription = this.storeProvider.tableSubject.subscribe(res => {
-      this.tables = res;
-      this.tables.sort((n1, n2) => {
-        return (n1.numberToShow ? n1.numberToShow : n1.numberId) - (n2.numberToShow ? n2.numberToShow : n2.numberId)
+    this.userSubscription = this.userProvider
+      .getWaiters(this.store.id)
+      .subscribe((users) => {
+        this.waiters = users;
       });
-    });
+    this.subjectSubscription = this.storeProvider.tableSubject.subscribe(
+      (res) => {
+        this.tables = res;
+        this.tables.sort((n1, n2) => {
+          return (
+            (n1.numberToShow ? n1.numberToShow : n1.numberId) -
+            (n2.numberToShow ? n2.numberToShow : n2.numberId)
+          );
+        });
+      }
+    );
     this.userType = this.userProvider.getCurrentUser().userType;
     this.isSuperAdmin = this.userProvider.getCurrentUser().isSuperUser;
   }
 
   // view table detail
   viewTable(cat) {
-    this.nav.push(TablesDetailPage, { table: cat });
+    this.nav.push('TablesDetailPage', { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
   // go to add table page
   addTable() {
-    if (this.userType == userType.backoffice || this.userType == userType.admin) {
+    if (
+      this.userType == userType.backoffice ||
+      this.userType == userType.admin
+    ) {
       Swal({
         title: '¿Desea agregar una mesa o varias?',
         type: 'question',
-        html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Multiples Mesas' + '</button>' +
-          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Una Mesa' + '</button><br></div>',
+        html:
+          '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' +
+          'Multiples Mesas' +
+          '</button>' +
+          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' +
+          'Una Mesa' +
+          '</button><br></div>',
         showCancelButton: false,
         allowOutsideClick: true,
         showConfirmButton: false,
         showCloseButton: true,
-
       });
-      let btn = document.getElementById("btnCashConfirmationOk");
-      btn.addEventListener("click", (e: Event) => {
-        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+      let btn = document.getElementById('btnCashConfirmationOk');
+      btn.addEventListener('click', (e: Event) => {
+        this.nav.push('TablesDetailPage', {
+          tables: this.tables,
+          multiple: false,
+        });
         this.tables = this.storeProvider.getTables();
         Swal.close();
       });
-      let btn2 = document.getElementById("btnCashConfirmationCancel");
-      btn2.addEventListener("click", (e: Event) => {
-        this.nav.push(TablesDetailPage, { tables: this.tables, multiple: true });
+      let btn2 = document.getElementById('btnCashConfirmationCancel');
+      btn2.addEventListener('click', (e: Event) => {
+        this.nav.push('TablesDetailPage', {
+          tables: this.tables,
+          multiple: true,
+        });
         this.tables = this.storeProvider.getTables();
         Swal.close();
       });
     } else {
-      this.nav.push(TablesDetailPage, { tables: this.tables, multiple: false });
+      this.nav.push('TablesDetailPage', {
+        tables: this.tables,
+        multiple: false,
+      });
       this.tables = this.storeProvider.getTables();
     }
   }
 
   async generateQRPDF() {
     this.loadingProvider.present('generando...');
-    var doc = new jsPDF("p", "pt", "a4");
+    var doc = new jsPDF('p', 'pt', 'a4');
 
     doc.autoTable({
       html: '#pdfTable',
@@ -124,11 +157,11 @@ export class TablesPage {
       tableLineColor: 200,
       tableLineWidth: 0,
       headStyles: {
-        theme: 'grid'
+        theme: 'grid',
       },
-      columnStyles:{
-        0:{
-          cellWidth: 'auto'
+      columnStyles: {
+        0: {
+          cellWidth: 'auto',
         },
       },
       styles: {
@@ -136,7 +169,7 @@ export class TablesPage {
         cellWidth: 'wrap',
         fontSize: 10,
         cellPadding: 8,
-        overflowColumns: 'linebreak'
+        overflowColumns: 'linebreak',
       },
       didDrawCell: function (data) {
         if (data.column.index === 1 && data.cell.section === 'body') {
@@ -148,9 +181,8 @@ export class TablesPage {
           }
         }
       },
-      didParseCell: function(data, opts){
-        if(data.section === 'body')
-          data.cell.styles.cellPadding = 60;
+      didParseCell: function (data, opts) {
+        if (data.section === 'body') data.cell.styles.cellPadding = 60;
       },
     });
     doc.save('QRMesas.pdf');
@@ -172,27 +204,29 @@ export class TablesPage {
               duration: 2000,
             });
             this.loading.present();
-            this.storeProvider.removeTable(table).then(res => {
+            this.storeProvider.removeTable(table).then((res) => {
               this.loading.dismiss();
-            })
+            });
             this.tables = this.storeProvider.getTables();
-          }
-        }, {
+          },
+        },
+        {
           text: 'Cancelar',
           role: 'cancel',
-          handler: () => {
-          }
-        }
-      ]
+          handler: () => {},
+        },
+      ],
     });
     actionSheet.present();
   }
 
   presentPopover(myEvent, table) {
-    let popover = this.popoverCtrl.create(TablepopoverPage, { tables: table });
+    let popover = this.popoverCtrl.create('TablepopoverPage', {
+      tables: table,
+    });
     popover.present({
       ev: myEvent,
-    })
+    });
   }
 
   showSegment() {
@@ -205,45 +239,72 @@ export class TablesPage {
   }
 
   assignTables(shift: WaiterShift, day) {
-    let modal = this.modalCtrl.create(ModalAssignWaiterPage, { waiter: this.selectedWaiter, shift: shift, waiterDayOfWeek: day })
-    modal.onDidDismiss(() => {
-
-    })
+    let modal = this.modalCtrl.create(ModalAssignWaiterPage, {
+      waiter: this.selectedWaiter,
+      shift: shift,
+      waiterDayOfWeek: day,
+    });
+    modal.onDidDismiss(() => {});
     modal.present();
   }
 
   editShift(shift: WaiterShift, day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: true, shift: shift, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+      isAdding: false,
+      isEditing: true,
+      shift: shift,
+      waiterDayOfWeek: day,
+      waiter: this.selectedWaiter,
+    });
     modal.present();
   }
 
   addShift(day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: false, isEditing: false, shift: null, waiterDayOfWeek: day, waiter: this.selectedWaiter })
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+      isAdding: false,
+      isEditing: false,
+      shift: null,
+      waiterDayOfWeek: day,
+      waiter: this.selectedWaiter,
+    });
     modal.present();
   }
 
   addDay() {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, { isAdding: true, isEditing: false, shift: null, waiterDayOfWeek: null, waiter: this.selectedWaiter })
-    modal.onDidDismiss(result => {
+    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+      isAdding: true,
+      isEditing: false,
+      shift: null,
+      waiterDayOfWeek: null,
+      waiter: this.selectedWaiter,
+    });
+    modal.onDidDismiss((result) => {
       this.sortDays();
-    })
+    });
     modal.present();
   }
 
   deleteShift(shift: WaiterShift, day: WaiterDayOfWeek) {
-    this.commonProvider.showConfirmationSwal("Desea borrar el turno?", async () => {
-      this.loadingProvider.present("eliminando turno...");
-      day.shifts = day.shifts.filter(s => {
-        return s.id != shift.id;
-      })
-      if (!day.shifts.length) {
-        this.selectedWaiter.waiterShiftsDays = this.selectedWaiter.waiterShiftsDays.filter(dayShift => {
-          return dayShift.day != day.day;
-        })
+    this.commonProvider.showConfirmationSwal(
+      'Desea borrar el turno?',
+      async () => {
+        this.loadingProvider.present('eliminando turno...');
+        day.shifts = day.shifts.filter((s) => {
+          return s.id != shift.id;
+        });
+        if (!day.shifts.length) {
+          this.selectedWaiter.waiterShiftsDays =
+            this.selectedWaiter.waiterShiftsDays.filter((dayShift) => {
+              return dayShift.day != day.day;
+            });
+        }
+        await this.userProvider.updateAssignedTables(
+          this.selectedWaiter,
+          this.selectedWaiter.waiterShiftsDays
+        );
+        this.loadingProvider.dismiss();
       }
-      await this.userProvider.updateAssignedTables(this.selectedWaiter, this.selectedWaiter.waiterShiftsDays);
-      this.loadingProvider.dismiss();
-    })
+    );
   }
 
   sortDays() {
@@ -251,9 +312,8 @@ export class TablesPage {
   }
 
   async saveAutomaticTableConfig() {
-    this.loadingProvider.present("guardando cambios");
+    this.loadingProvider.present('guardando cambios');
     await this.storeProvider.updateAutomaticTableAssignment(this.store);
     this.loadingProvider.dismiss();
   }
-
 }

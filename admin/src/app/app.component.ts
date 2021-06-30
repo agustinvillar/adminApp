@@ -25,25 +25,9 @@ import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
 import { User } from '../models/user';
-import { CategoriesPage } from '../pages/categories/categories';
-import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { ExtraPage } from '../pages/extra/extra';
-import { GiftsPage } from '../pages/gifts/gifts';
-import { HomePage } from '../pages/home/home';
-import { LoginPage } from '../pages/login/login';
-import { MarketDetailsPage } from '../pages/market-details/market-details';
-import { MarketFinancesPage } from '../pages/market-finances/market-finances';
-import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
-import { OrderPage } from '../pages/order/order';
 import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
-import { SectorsPage } from '../pages/sectors/sectors';
-import { SettingPage } from '../pages/setting/setting';
-import { SuperLoginPage } from '../pages/superLogin/superLogin';
-import { TablesPage } from '../pages/tables/tables';
-import { WaitersPage } from '../pages/waiters/waiters';
 import { GeneralProvider } from '../providers/API/general/general';
 import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
@@ -68,7 +52,6 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { UserProvider } from '../providers/user/user';
 // import pages
 import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
 
 declare var html2canvas: any;
 // end import pages
@@ -109,10 +92,10 @@ export class MyApp {
   public modalInProcess: boolean = false;
   private modal: Modal;
   private connected = true;
-  private pageBeforeConnectionLost;
+  public pageBeforeConnectionLost;
   private confirmationCashOpenings;
   private closedTables;
-  private paramsBeforeConnectionLost;
+  public paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
@@ -135,19 +118,19 @@ export class MyApp {
     title: 'Órdenes',
     icon: PAGE_ICON,
     count: 0,
-    component: OrderPage,
+    component: 'OrderPage',
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
     icon: PAGE_ICON,
     count: 0,
-    component: SearchPage,
+    component: 'SearchPage',
   };
   public pageFinances = {
     title: 'Finanzas',
     icon: PAGE_ICON,
     count: 0,
-    component: HomePage,
+    component: 'HomePage',
   };
   public pageMorose = {
     title: 'Mesas Morosas',
@@ -159,7 +142,7 @@ export class MyApp {
     title: 'Ajustes del Lugar',
     icon: PAGE_ICON,
     count: 0,
-    component: SettingPage,
+    component: 'SettingPage',
   };
   public pageRefunds = {
     title: 'Pagos y reembolsos',
@@ -171,61 +154,61 @@ export class MyApp {
     title: 'Detalle de mercado',
     icon: PAGE_ICON,
     count: 0,
-    component: MarketDetailsPage,
+    component: 'MarketDetailsPage',
   };
   public pageMarketFinances = {
     title: 'Finanzas',
     icon: PAGE_ICON,
     count: 0,
-    component: MarketFinancesPage,
+    component: 'MarketFinancesPage',
   };
   public pageSubMenu = {
     title: 'Platos',
     icon: PAGE_ICON,
     count: 0,
-    component: CategoriesPage,
+    component: 'CategoriesPage',
   };
   public pageSubTables = {
     title: 'Mesas',
     icon: PAGE_ICON,
     count: 0,
-    component: TablesPage,
+    component: 'TablesPage',
   };
   public pageSubCategories = {
     title: 'Categorías',
     icon: PAGE_ICON,
     count: 0,
-    component: CategoriesAdminPage,
+    component: 'CategoriesAdminPage',
   };
   public pageSubExtras = {
     title: 'Extras',
     icon: PAGE_ICON,
     count: 0,
-    component: ExtraPage,
+    component: 'ExtraPage',
   };
   public pageSubUsers = {
     title: 'Gestión de Usuarios',
     icon: PAGE_ICON,
     count: 0,
-    component: WaitersPage,
+    component: 'WaitersPage',
   };
   public pageSubSectors = {
     title: 'Sistema de Impresión',
     icon: PAGE_ICON,
     count: 0,
-    component: SectorsPage,
+    component: 'SectorsPage',
   };
   public pageSubMenuCreator = {
     title: 'Creador de Menu',
     icon: PAGE_ICON,
     count: 0,
-    component: MenuCreationPage,
+    component: 'MenuCreationPage',
   };
   public pageSubGifts = {
     title: 'Regalos',
     icon: PAGE_ICON,
     count: 0,
-    component: GiftsPage,
+    component: 'GiftsPage',
   };
 
   public pages = [];
@@ -301,7 +284,7 @@ export class MyApp {
                 });
               });
             } else {
-              this.nav.setRoot(LoginPage);
+              this.nav.setRoot('LoginPage');
             }
           });
           events.subscribe('superName', (storeName) => {
@@ -398,7 +381,7 @@ export class MyApp {
                 if (user.isSuperUser) {
                   this.isSuperUser = true;
                   this.pagesBuilder(Enums.userType.admin, true, true, true);
-                  this.nav.setRoot(SuperLoginPage);
+                  this.nav.setRoot('SuperLoginPage');
                 } else {
                   this.userLoginSubscribeNotificationsAndBadges();
                   // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
@@ -412,7 +395,7 @@ export class MyApp {
                   this.user = null;
                   this.restaurant = null;
                   this.resto = null;
-                  this.nav.push(LoginPage);
+                  this.nav.push('LoginPage');
                   Swal({
                     type: 'info',
                     title: 'Problema de conexión',
@@ -432,7 +415,7 @@ export class MyApp {
               });
             } else if (user === false) {
               this.unSubNoti();
-              this.nav.setRoot(LoginPage);
+              this.nav.setRoot('LoginPage');
             }
           });
         })
@@ -501,7 +484,7 @@ export class MyApp {
               .getActive()
               .getNavParams();
             this.events.publish('CloseModal');
-            this.nav.setRoot(ConnectionLostPage);
+            this.nav.setRoot('ConnectionLostPage');
             this.pinMenu(false);
           }
           this.connected = false;
@@ -735,8 +718,8 @@ export class MyApp {
       let tableActivityBadges = x.tableActivity;
       let bookingsBadges = x.bookConf + x.bookCanc + x.bookAsist;
 
-      if (this.pages[this.findIndexOfPage(OrderPage)])
-        this.pages[this.findIndexOfPage(OrderPage)].count = orderBadges;
+      if (this.pages[this.findIndexOfPage('OrderPage')])
+        this.pages[this.findIndexOfPage('OrderPage')].count = orderBadges;
       if (this.pages[this.findIndexOfPage(RestoActivityPage)])
         this.pages[this.findIndexOfPage(RestoActivityPage)].count =
           tableActivityBadges;
@@ -791,7 +774,7 @@ export class MyApp {
           });
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event) => {
-            this.nav.setRoot(OrderPage);
+            this.nav.setRoot('OrderPage');
             this.notificationProvider.removeAll(records);
             clearInterval(interval);
             isShowing = false;

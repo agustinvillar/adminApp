@@ -1,17 +1,16 @@
 import { Component } from '@angular/core';
-import { NavController } from 'ionic-angular';
-import { RegisterPage } from "../register/register";
+import { Events, IonicPage, NavController } from 'ionic-angular';
 import { IonicSelectableComponent } from 'ionic-selectable';
-import { RestoActivityPage } from "../restoActivity/restoActivity";
-import { UserProvider } from "../../providers/user/user";
-import { StoreProvider } from "../../providers/store/store";
-import { Store } from "../../models/store";
-import { Events } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { Store } from '../../models/store';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
+import { RegisterPage } from '../register/register';
 
+@IonicPage()
 @Component({
   selector: 'page-superLogin',
-  templateUrl: 'superLogin.html'
+  templateUrl: 'superLogin.html',
 })
 export class SuperLoginPage {
   email: any;
@@ -19,14 +18,18 @@ export class SuperLoginPage {
   storeList: Array<Store>;
   storeSelected: string;
   storeName: string;
-  emptyRestoListText: string = "Cargando lista de restaurantes ...";
+  emptyRestoListText: string = 'Cargando lista de restaurantes ...';
 
-  constructor(public nav: NavController, public events: Events,
-    public userProvider: UserProvider, public storeProvider: StoreProvider) {
-    storeProvider.all().subscribe(snapshot => {
+  constructor(
+    public nav: NavController,
+    public events: Events,
+    public userProvider: UserProvider,
+    public storeProvider: StoreProvider
+  ) {
+    storeProvider.all().subscribe((snapshot) => {
       this.emptyRestoListText = 'No se encontraron restaurantes';
       this.storeList = snapshot;
-      this.storeList.sort(function(a, b) {
+      this.storeList.sort(function (a, b) {
         if (a.name > b.name) {
           return 1;
         }
@@ -42,13 +45,16 @@ export class SuperLoginPage {
         Swal({
           type: 'info',
           title: 'Problema con Base de Datos',
-          html: 'Error al conectarse con la base de datos. Intente mas tarde.' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+          html:
+            'Error al conectarse con la base de datos. Intente mas tarde.' +
+            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
+            'Aceptar' +
+            '</button>',
           showCancelButton: false,
           showConfirmButton: false,
         });
-        let btn3 = document.getElementById("btnGiveOptionsAccept");
-        btn3.addEventListener("click", (e: Event) => {
+        let btn3 = document.getElementById('btnGiveOptionsAccept');
+        btn3.addEventListener('click', (e: Event) => {
           Swal.close();
         });
       }
@@ -71,10 +77,5 @@ export class SuperLoginPage {
     this.nav.setRoot(RegisterPage);
   }
 
-  restoChange(event: {
-    component: IonicSelectableComponent,
-    value: any
-  }) { }
-
-
+  restoChange(event: { component: IonicSelectableComponent; value: any }) {}
 }

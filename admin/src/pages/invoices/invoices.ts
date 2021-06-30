@@ -1,20 +1,28 @@
-import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
+import { Component } from '@angular/core';
+import { MatTableDataSource } from '@angular/material';
+import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import moment from 'moment';
+import { Store } from './../../models/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
-import { Store } from './../../models/store';
 import { StoreProvider } from './../../providers/store/store';
-import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
-import { MatTableDataSource } from '@angular/material';
-import moment from 'moment';
+import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
 
+@IonicPage()
 @Component({
   selector: 'page-invoices',
   templateUrl: 'invoices.html',
 })
 export class InvoicesPage {
   store: Store;
-  displayedColumns: string[] = ['Date', 'Descr', 'Facturas', 'Debe', 'Haber', 'Balance'];
+  displayedColumns: string[] = [
+    'Date',
+    'Descr',
+    'Facturas',
+    'Debe',
+    'Haber',
+    'Balance',
+  ];
   dataSource: MatTableDataSource<any>;
   accountStates: any[];
   payments: any[];
@@ -22,30 +30,38 @@ export class InvoicesPage {
   areInfo: boolean;
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider, 
-    private paymentProvider: PaymentProvider, private loader: LoadingProvider
+    public navCtrl: NavController,
+    public navParams: NavParams,
+    private storeProvider: StoreProvider,
+    private paymentProvider: PaymentProvider,
+    private loader: LoadingProvider
   ) {
     this.page = 1;
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.loader.present('Cargando...');
-        this.paymentProvider.getAccountStates(this.store.id).then(res => {
-          this.accountStates = this.formatData(res.AccountStates);
-          this.areInfo = this.accountStates && this.accountStates.length > 0
-          this.payments = res.Payments;
-          this.sortAccountStates();
-          this.dataSource = new MatTableDataSource(this.accountStates);
-          this.loader.dismiss();
-        }).catch(() => {
-          this.loader.dismiss();
-        });
+        this.paymentProvider
+          .getAccountStates(this.store.id)
+          .then((res) => {
+            this.accountStates = this.formatData(res.AccountStates);
+            this.areInfo = this.accountStates && this.accountStates.length > 0;
+            this.payments = res.Payments;
+            this.sortAccountStates();
+            this.dataSource = new MatTableDataSource(this.accountStates);
+            this.loader.dismiss();
+          })
+          .catch(() => {
+            this.loader.dismiss();
+          });
       }
     });
   }
 
   seeDetail(invoice): void {
-    const payments = this.payments.filter(p => p.InvoiceId == invoice.InvoiceId);
+    const payments = this.payments.filter(
+      (p) => p.InvoiceId == invoice.InvoiceId
+    );
     this.navCtrl.push(PaymentsInvoicePage, { payments: payments });
   }
 
@@ -62,29 +78,39 @@ export class InvoicesPage {
   }
 
   formatCurrency(total: number) {
-    const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
+    const currencyFormat = Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    });
     return currencyFormat.format(total);
   }
 
   nextPage() {
     this.loader.present('Cargando...');
     this.page++;
-    this.paymentProvider.getAccountStates(this.store.id, this.page).then(res => {
-      const data = this.formatData(res.AccountStates);
-      for (const account of data) {
-        if (!this.accountStates.some(d => d.AccountStateId == account.AccountStateId))
-          this.accountStates.push(account);
-      }
-      for (const payment of res.Payments) {
-        if (!this.payments.some(p => p.PaymentId == payment.PaymentId))
-          this.payments.push(payment);
-      }
-      this.sortAccountStates();
-      this.dataSource = new MatTableDataSource(this.accountStates);
-      this.loader.dismiss();
-    }).catch(() => {
-      this.loader.dismiss();
-    });
+    this.paymentProvider
+      .getAccountStates(this.store.id, this.page)
+      .then((res) => {
+        const data = this.formatData(res.AccountStates);
+        for (const account of data) {
+          if (
+            !this.accountStates.some(
+              (d) => d.AccountStateId == account.AccountStateId
+            )
+          )
+            this.accountStates.push(account);
+        }
+        for (const payment of res.Payments) {
+          if (!this.payments.some((p) => p.PaymentId == payment.PaymentId))
+            this.payments.push(payment);
+        }
+        this.sortAccountStates();
+        this.dataSource = new MatTableDataSource(this.accountStates);
+        this.loader.dismiss();
+      })
+      .catch(() => {
+        this.loader.dismiss();
+      });
   }
 
   sortAccountStates() {
@@ -92,5 +118,4 @@ export class InvoicesPage {
       return a1.AccountStateId - a2.AccountStateId;
     });
   }
-
 }

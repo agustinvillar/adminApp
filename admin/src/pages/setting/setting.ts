@@ -9,7 +9,12 @@ import {
   Validators,
 } from '@angular/forms';
 import * as firebase from 'firebase';
-import { Events, ModalController, NavController } from 'ionic-angular';
+import {
+  Events,
+  IonicPage,
+  ModalController,
+  NavController,
+} from 'ionic-angular';
 import moment from 'moment';
 import { FileUploader } from 'ng2-file-upload';
 import Swal from 'sweetalert2';
@@ -40,7 +45,6 @@ import { ParserProvider } from '../../providers/parser/parser';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { CategoriesPage } from '../categories/categories';
 import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { ModalTimePage } from '../modalTime/modalTime';
@@ -51,6 +55,7 @@ import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { StoreIntegration } from './../../app/enums';
 declare var google: any;
 
+@IonicPage()
 @Component({
   selector: 'page-setting',
   templateUrl: 'setting.html',
@@ -1046,7 +1051,7 @@ export class SettingPage {
   }
 
   createDishes() {
-    this.nav.push(CategoriesPage);
+    this.nav.push('CategoriesPage');
   }
 
   showQr() {

@@ -1,5 +1,10 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController, NavParams } from 'ionic-angular';
+import {
+  IonicPage,
+  ModalController,
+  NavController,
+  NavParams,
+} from 'ionic-angular';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
 import { GiftedProduct } from '../../models/giftedProduct';
@@ -12,13 +17,12 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalQuarterInfoPage } from '../modal-quarter-info/modal-quarter-info';
 
-
+@IonicPage()
 @Component({
   selector: 'page-gifts',
   templateUrl: 'gifts.html',
 })
 export class GiftsPage {
-
   giftedProducts: Array<Array<GiftedProduct>>;
   activeGiftedProducts: Array<GiftedProduct>;
   inactiveGiftedProducts: Array<GiftedProduct>;
@@ -26,24 +30,33 @@ export class GiftsPage {
   subscriptionsArray: Array<Subscription> = [];
   store: Store;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    private storeProvider: StoreProvider, private giftedProductProvider: GiftedProductsProvider,
-    private generalProvider: GeneralProvider, private loadingProvider: LoadingProvider,
-    private modalCtrl: ModalController, private commonProvider: CommonCodeProvider) {
-  }
+  constructor(
+    public navCtrl: NavController,
+    public navParams: NavParams,
+    private storeProvider: StoreProvider,
+    private giftedProductProvider: GiftedProductsProvider,
+    private generalProvider: GeneralProvider,
+    private loadingProvider: LoadingProvider,
+    private modalCtrl: ModalController,
+    private commonProvider: CommonCodeProvider
+  ) {}
 
   ionViewWillLoad() {
     this.store = this.storeProvider.getCurrent();
-    let sub2 = this.giftedProductProvider.all(this.store.id).subscribe((gifts: Array<GiftedProduct>) => {
-      this.giftedProducts = [];
-      this.activeGiftedProducts = [];
-      this.inactiveGiftedProducts = [];
-      this.loadAllGifts(gifts);
-    });
+    let sub2 = this.giftedProductProvider
+      .all(this.store.id)
+      .subscribe((gifts: Array<GiftedProduct>) => {
+        this.giftedProducts = [];
+        this.activeGiftedProducts = [];
+        this.inactiveGiftedProducts = [];
+        this.loadAllGifts(gifts);
+      });
     this.subscriptionsArray.push(sub2);
-    let sub3 = this.giftedProductProvider.allGrantedGift(this.store.id).subscribe((res: Array<GrantedGift>) => {
-      this.grantedGifts = res;
-    });
+    let sub3 = this.giftedProductProvider
+      .allGrantedGift(this.store.id)
+      .subscribe((res: Array<GrantedGift>) => {
+        this.grantedGifts = res;
+      });
     this.subscriptionsArray.push(sub3);
   }
 
@@ -64,13 +77,18 @@ export class GiftsPage {
     for (let i = 0; i < gifts.length; i++) {
       gift = gifts[i];
       let isFirstQuarter = date <= 15;
-      let quarterResult = await this.getLastQuarterInfo(gift, month, year, isFirstQuarter);
+      let quarterResult = await this.getLastQuarterInfo(
+        gift,
+        month,
+        year,
+        isFirstQuarter
+      );
       gift.quarterSum = quarterResult.giftSum;
       gift.quarterQuantity = quarterResult.giftQty;
       // gift.quantity = quarterResult.totalQty
-      this.isGiftActive(gift, now) ?
-        this.activeGiftedProducts.push(gift) :
-        this.inactiveGiftedProducts.push(gift);
+      this.isGiftActive(gift, now)
+        ? this.activeGiftedProducts.push(gift)
+        : this.inactiveGiftedProducts.push(gift);
     }
     this.giftedProducts.push(this.activeGiftedProducts);
     this.giftedProducts.push(this.inactiveGiftedProducts);
@@ -83,23 +101,32 @@ export class GiftsPage {
     let totalQty = 0;
     let giftDate;
     let halfOfMonth = moment(year + '-' + month + '-' + 15, 'YYYY-MM-DD');
-    let startOfMonth = halfOfMonth.clone().startOf('month').format("YYYY-MM-DD");
-    let endOfMonth = halfOfMonth.clone().endOf("month").format("YYYY-MM-DD");
-    let gifts: any = this.grantedGifts.filter(gift => {
+    let startOfMonth = halfOfMonth
+      .clone()
+      .startOf('month')
+      .format('YYYY-MM-DD');
+    let endOfMonth = halfOfMonth.clone().endOf('month').format('YYYY-MM-DD');
+    let gifts: any = this.grantedGifts.filter((gift) => {
       return gift.giftId == giftP.id;
-    })
+    });
     if (gifts) {
       for (let gift of gifts) {
         if (giftP.id == gift.giftId) {
           totalQty += Number(gift.amount);
           giftDate = moment(gift.date, 'YYYY-MM-DD');
           if (isFirstQuarter) {
-            if (giftDate.isSameOrAfter(startOfMonth) && giftDate.isSameOrBefore(halfOfMonth)) {
+            if (
+              giftDate.isSameOrAfter(startOfMonth) &&
+              giftDate.isSameOrBefore(halfOfMonth)
+            ) {
               quarterGiftsSum += Number(gift.amount) * Number(giftP.value);
               quarterGiftQty += Number(gift.amount);
             }
           } else {
-            if (giftDate.isAfter(halfOfMonth) && giftDate.isSameOrBefore(endOfMonth)) {
+            if (
+              giftDate.isAfter(halfOfMonth) &&
+              giftDate.isSameOrBefore(endOfMonth)
+            ) {
               quarterGiftsSum += Number(gift.amount) * Number(giftP.value);
               quarterGiftQty += Number(gift.amount);
             }
@@ -107,14 +134,18 @@ export class GiftsPage {
         }
       }
     }
-    return { giftSum: quarterGiftsSum.toFixed(2), giftQty: quarterGiftQty.toFixed(0), totalQty: totalQty };
+    return {
+      giftSum: quarterGiftsSum.toFixed(2),
+      giftQty: quarterGiftQty.toFixed(0),
+      totalQty: totalQty,
+    };
   }
 
   getFullQuarterInfo(gift) {
-    this.loadingProvider.present("calculando...");
-    let grantedGifs: any = this.grantedGifts.filter(giftP => {
+    this.loadingProvider.present('calculando...');
+    let grantedGifs: any = this.grantedGifts.filter((giftP) => {
       return gift.id == giftP.giftId;
-    })
+    });
     grantedGifs.sort((a, b) => {
       if (a.date < b.date) {
         return -1;
@@ -127,9 +158,20 @@ export class GiftsPage {
     if (gift.quarterInfo && gift.quarterInfo.length) {
       let lastSaved = gift.quarterInfo[gift.quarterInfo.length - 1];
       let lastSavedDate = moment(lastSaved.to, 'YYYY-MM-DD').add(1, 'days');
-      let newArray = this.commonProvider.cloneArray(gift.quarterInfo)
-      this.calculateQuartersLogic(gift, lastSavedDate, newArray, gift.quarterInfo);
-      this.modalCtrl.create(ModalQuarterInfoPage, { allQuartersInfo: newArray, store: this.store }, { cssClass: 'modal-auto-height' }).present();
+      let newArray = this.commonProvider.cloneArray(gift.quarterInfo);
+      this.calculateQuartersLogic(
+        gift,
+        lastSavedDate,
+        newArray,
+        gift.quarterInfo
+      );
+      this.modalCtrl
+        .create(
+          ModalQuarterInfoPage,
+          { allQuartersInfo: newArray, store: this.store },
+          { cssClass: 'modal-auto-height' }
+        )
+        .present();
       this.loadingProvider.dismiss();
     } else {
       let firstGift = grantedGifs ? grantedGifs[0] : null;
@@ -137,8 +179,13 @@ export class GiftsPage {
         let firstGiftDate = moment(firstGift.date, 'YYYY-MM-DD');
         let allQuartersInfo = [];
         this.calculateQuartersLogic(gift, firstGiftDate, allQuartersInfo, []);
-        this.modalCtrl.create(ModalQuarterInfoPage, { allQuartersInfo: allQuartersInfo, store: this.store }, { cssClass: 'modal-auto-height' }
-        ).present();
+        this.modalCtrl
+          .create(
+            ModalQuarterInfoPage,
+            { allQuartersInfo: allQuartersInfo, store: this.store },
+            { cssClass: 'modal-auto-height' }
+          )
+          .present();
         this.loadingProvider.dismiss();
       } else {
         this.commonProvider.showErrorMsg('No se han usado regalos aún');
@@ -147,7 +194,12 @@ export class GiftsPage {
     }
   }
 
-  calculateQuartersLogic(gift, firstGiftDate, allQuartersInfo, allQuartersToSave) {
+  calculateQuartersLogic(
+    gift,
+    firstGiftDate,
+    allQuartersInfo,
+    allQuartersToSave
+  ) {
     let giftLastDate = moment(gift.validUntil);
     let year = giftLastDate.year();
     let month = giftLastDate.month() + 1;
@@ -155,35 +207,55 @@ export class GiftsPage {
     let isFirstQuarter = firstGiftDate.date() <= 15;
     let currentYear = firstGiftDate.year();
     let currentMonth = firstGiftDate.month() + 1;
-    let currentHalfOfMonth = moment(currentYear + '-' + currentMonth + '-' + 15, 'YYYY-MM-DD')
+    let currentHalfOfMonth = moment(
+      currentYear + '-' + currentMonth + '-' + 15,
+      'YYYY-MM-DD'
+    );
     let currentStartOfMonth = currentHalfOfMonth.clone().startOf('month');
-    let currentEndOfMonth = currentHalfOfMonth.clone().endOf("month");
+    let currentEndOfMonth = currentHalfOfMonth.clone().endOf('month');
     let currentInterval;
     let lastQuarterInfo;
     while (month <= currentMonth || year >= currentYear) {
-      currentHalfOfMonth = moment(currentYear + '-' + currentMonth + '-' + 15, 'YYYY-MM-DD');
+      currentHalfOfMonth = moment(
+        currentYear + '-' + currentMonth + '-' + 15,
+        'YYYY-MM-DD'
+      );
       currentStartOfMonth = currentHalfOfMonth.clone().startOf('month');
-      currentEndOfMonth = currentHalfOfMonth.clone().endOf("month");
-      if (isFirstQuarter && nowMoment >= currentStartOfMonth && giftLastDate > currentStartOfMonth) {
-        lastQuarterInfo = this.getLastQuarterInfo(gift, currentMonth, currentYear, true);
+      currentEndOfMonth = currentHalfOfMonth.clone().endOf('month');
+      if (
+        isFirstQuarter &&
+        nowMoment >= currentStartOfMonth &&
+        giftLastDate > currentStartOfMonth
+      ) {
+        lastQuarterInfo = this.getLastQuarterInfo(
+          gift,
+          currentMonth,
+          currentYear,
+          true
+        );
         currentInterval = {
-          from: currentStartOfMonth.format("YYYY-MM-DD"),
-          to: currentHalfOfMonth.format("YYYY-MM-DD"),
+          from: currentStartOfMonth.format('YYYY-MM-DD'),
+          to: currentHalfOfMonth.format('YYYY-MM-DD'),
           amount: Number(lastQuarterInfo.giftSum),
           quantity: Number(lastQuarterInfo.giftQty),
-          pending: nowMoment < currentHalfOfMonth
+          pending: nowMoment < currentHalfOfMonth,
         };
         if (!currentInterval.pending) allQuartersToSave.push(currentInterval);
         allQuartersInfo.push(currentInterval);
       }
       if (giftLastDate > currentHalfOfMonth && nowMoment > currentHalfOfMonth) {
-        lastQuarterInfo = this.getLastQuarterInfo(gift, currentMonth, currentYear, false);
+        lastQuarterInfo = this.getLastQuarterInfo(
+          gift,
+          currentMonth,
+          currentYear,
+          false
+        );
         currentInterval = {
-          from: currentHalfOfMonth.format("YYYY-MM-DD"),
-          to: currentEndOfMonth.format("YYYY-MM-DD"),
+          from: currentHalfOfMonth.format('YYYY-MM-DD'),
+          to: currentEndOfMonth.format('YYYY-MM-DD'),
           amount: Number(lastQuarterInfo.giftSum),
           quantity: Number(lastQuarterInfo.giftQty),
-          pending: nowMoment < currentEndOfMonth
+          pending: nowMoment < currentEndOfMonth,
         };
         if (!currentInterval.pending) allQuartersToSave.push(currentInterval);
         allQuartersInfo.push(currentInterval);
@@ -192,7 +264,7 @@ export class GiftsPage {
       }
       isFirstQuarter = true;
       if (currentMonth == 12 && year > currentYear) {
-        currentYear++
+        currentYear++;
         currentMonth = 1;
       } else {
         currentMonth++;
@@ -202,8 +274,6 @@ export class GiftsPage {
   }
 
   isGiftActive(gift: GiftedProduct, now: string) {
-    return gift.active && now >= gift.startDate && now <= gift.validUntil
+    return gift.active && now >= gift.startDate && now <= gift.validUntil;
   }
-
-
 }

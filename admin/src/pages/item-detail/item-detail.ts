@@ -35,7 +35,6 @@ import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
-import { CategoriesPage } from '../categories/categories';
 import { LoadingProvider } from './../../providers/loading/loading';
 
 @IonicPage()
@@ -253,7 +252,7 @@ export class ItemDetailPage {
             type: 'info',
             showConfirmButton: true,
             onClose: () => {
-              this.nav.setRoot(CategoriesPage);
+              this.nav.setRoot('CategoriesPage');
             },
           });
         }
@@ -285,7 +284,7 @@ export class ItemDetailPage {
       let btn = document.getElementById('btnGiveOptionsAccept');
       btn.addEventListener('click', (e: Event) => {
         if (this.isEditing) {
-          this.nav.setRoot(CategoriesPage);
+          this.nav.setRoot('CategoriesPage');
         } else {
           this.nav.pop();
         }

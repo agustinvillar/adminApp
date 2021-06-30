@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import {
   ActionSheetController,
   Events,
+  IonicPage,
   NavController,
   PopoverController,
 } from 'ionic-angular';
@@ -24,9 +25,8 @@ import { LogProvider } from '../../providers/log/log';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { CategoryDetailPage } from '../category-detail/category-detail';
-import { CategoryPopOverPage } from '../category-pop-over/category-pop-over';
 
+@IonicPage()
 @Component({
   selector: 'page-categories',
   templateUrl: 'categories.html',
@@ -121,7 +121,7 @@ export class CategoriesPage {
   }
 
   viewCat(cat) {
-    this.nav.push(CategoryDetailPage, { category: cat });
+    this.nav.push('CategoryDetailPage', { category: cat });
   }
 
   addCat() {
@@ -187,7 +187,7 @@ export class CategoriesPage {
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create(CategoryPopOverPage, {
+    let popover = this.popoverCtrl.create('CategoryPopOverPage', {
       category: category,
       store: this.store,
     });
