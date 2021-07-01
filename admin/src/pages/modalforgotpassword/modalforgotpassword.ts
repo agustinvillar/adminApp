@@ -9,6 +9,7 @@ import {
 import {
   AlertController,
   Events,
+  IonicPage,
   NavController,
   ViewController,
 } from 'ionic-angular';
@@ -17,6 +18,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 
+@IonicPage()
 @Component({
   selector: 'page-modalforgotpassword',
   templateUrl: 'modalforgotpassword.html',

@@ -22,8 +22,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalAssignWaiterPage } from '../modal-assign-waiter/modal-assign-waiter';
-import { ModalWaiterAddShiftPage } from '../modal-waiter-add-shift/modal-waiter-add-shift';
 
 @IonicPage()
 @Component({
@@ -239,7 +237,7 @@ export class TablesPage {
   }
 
   assignTables(shift: WaiterShift, day) {
-    let modal = this.modalCtrl.create(ModalAssignWaiterPage, {
+    let modal = this.modalCtrl.create('ModalAssignWaiterPage', {
       waiter: this.selectedWaiter,
       shift: shift,
       waiterDayOfWeek: day,
@@ -249,7 +247,7 @@ export class TablesPage {
   }
 
   editShift(shift: WaiterShift, day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
       isAdding: false,
       isEditing: true,
       shift: shift,
@@ -260,7 +258,7 @@ export class TablesPage {
   }
 
   addShift(day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
       isAdding: false,
       isEditing: false,
       shift: null,
@@ -271,7 +269,7 @@ export class TablesPage {
   }
 
   addDay() {
-    let modal = this.modalCtrl.create(ModalWaiterAddShiftPage, {
+    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
       isAdding: true,
       isEditing: false,
       shift: null,

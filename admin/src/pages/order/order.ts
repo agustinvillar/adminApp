@@ -36,7 +36,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalOrderPage } from '../modal-order/modal-order';
 import { PaymentProvider } from './../../providers/payment/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
@@ -851,7 +850,7 @@ export class OrderPage {
   viewOrder(order) {
     this.resetBadge();
     let modal = this.modalCtrl.create(
-      ModalOrderPage,
+      'ModalOrderPage',
       { order: order },
       { cssClass: 'modal-order' }
     );

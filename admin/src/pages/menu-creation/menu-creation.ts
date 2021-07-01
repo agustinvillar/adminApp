@@ -12,7 +12,6 @@ import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalMenuMappingPage } from '../modal-menu-mapping/modal-menu-mapping';
 
 @IonicPage()
 @Component({
@@ -229,7 +228,7 @@ export class MenuCreationPage {
   }
 
   goToMenuMapping(menu) {
-    this.navCtrl.push(ModalMenuMappingPage, {
+    this.navCtrl.push('ModalMenuMappingPage', {
       menu: menu,
       menuArray: this.menuArray,
     });

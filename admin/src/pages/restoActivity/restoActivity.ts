@@ -37,8 +37,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
-import { ReviewsModalPage } from '../modal-reviews/modalreviews';
 import { ModalLogPage } from '../modalLog/modalLog';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { PaymentOrderType } from './../../app/enums';
@@ -1034,7 +1032,7 @@ export class RestoActivityPage {
             this.nav.setRoot('OrderPage', { order: data.order });
           }
           if (data.createAddOrderModal) {
-            let modal = this.modalCtrl.create(ModalAddOrderPage, {
+            let modal = this.modalCtrl.create('ModalAddOrderPage', {
               tableOpening: data.tableOpening,
               tableOpeningFamilyRef: data.tableOpeningFamilyRef,
             });
@@ -1126,7 +1124,7 @@ export class RestoActivityPage {
   }
 
   showReviews() {
-    const modal = this.modalCtrl.create(ReviewsModalPage, {
+    const modal = this.modalCtrl.create('ReviewsModalPage', {
       feedbacks: this.store.storeFeedbacks,
     });
     return modal.present();

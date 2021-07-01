@@ -3,7 +3,6 @@ import { Events, IonicPage, NavController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { UserProvider } from '../../providers/user/user';
-import { ModalforgotpasswordPage } from '../modalforgotpassword/modalforgotpassword';
 
 @IonicPage()
 @Component({
@@ -22,7 +21,7 @@ export class LoginPage {
   ) {}
 
   resetPassword() {
-    this.nav.push(ModalforgotpasswordPage);
+    this.nav.push('ModalforgotpasswordPage');
   }
   // login and go to home page
   login() {

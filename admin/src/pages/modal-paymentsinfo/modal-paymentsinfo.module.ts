@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { MatTableModule } from '@angular/material';
 import { IonicModule, IonicPageModule } from 'ionic-angular';
-import { SharedComponentsModule } from '../../components/shared-components.module';
 import { ModalPaymentsinfoPage } from './modal-paymentsinfo';
 
 @NgModule({
@@ -10,7 +9,6 @@ import { ModalPaymentsinfoPage } from './modal-paymentsinfo';
     IonicModule,
     IonicPageModule.forChild(ModalPaymentsinfoPage),
     MatTableModule,
-    SharedComponentsModule,
   ],
   exports: [ModalPaymentsinfoPage],
 })

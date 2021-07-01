@@ -45,7 +45,6 @@ import { ParserProvider } from '../../providers/parser/parser';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
@@ -1328,7 +1327,7 @@ export class SettingPage {
   }
 
   openCalendar() {
-    let modal = this.modalController.create(ModalCalendarPage);
+    let modal = this.modalController.create('ModalCalendarPage');
     modal.present();
     modal.onDidDismiss(() => {});
   }

@@ -31,7 +31,6 @@ import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
 import { CategoriesAdminPage } from '../categoriesAdmin/categoriesAdmin';
-import { ModalCategoryPhotoPickerPage } from '../modal-category-photo-picker/modal-category-photo-picker';
 
 @IonicPage()
 @Component({
@@ -209,7 +208,7 @@ export class CategoryAdminPage {
   }
 
   chooseFile() {
-    let modal = this.modalCtrl.create(ModalCategoryPhotoPickerPage, {
+    let modal = this.modalCtrl.create('ModalCategoryPhotoPickerPage', {
       customCat: this.customCategory,
     });
     modal.present();

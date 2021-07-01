@@ -16,7 +16,6 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalOrderPage } from '../modal-order/modal-order';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 
 @IonicPage()
@@ -160,7 +159,7 @@ export class SearchPage {
     }
   }
   viewOrder(order) {
-    let modal = this.modalCtrl.create(ModalOrderPage, { order: order });
+    let modal = this.modalCtrl.create('ModalOrderPage', { order: order });
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {

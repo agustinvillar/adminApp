@@ -44,19 +44,6 @@ import { NgxPaginationModule } from 'ngx-pagination';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { SharedComponentsModule } from '../components/shared-components.module';
 //pages
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAssignWaiterPage } from '../pages/modal-assign-waiter/modal-assign-waiter';
-import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
-import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
-import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
-import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
-import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
-import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
-import { ModalBookingPage } from '../pages/modalBooking/modalBooking';
-import { ModalforgotpasswordPage } from '../pages/modalforgotpassword/modalforgotpassword';
 import { ModalLogPage } from '../pages/modalLog/modalLog';
 import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
@@ -129,27 +116,14 @@ export const firebaseConfig = {
   declarations: [
     MyApp,
     ModalreasonsPage,
-    ModalBookingPage,
-    ModalforgotpasswordPage,
     ModalmessagesPage,
-    ModalOrderPage,
     ModalRestoActivityPage,
     ModalusertypePage,
     ModalmanualbookingPage,
     ModaltakeawaytimePage,
     ModalLogPage,
     ModalTimePage,
-    ModalFamilyConfirmationPage,
     ModalViewQRPage,
-    ModalAddOrderPage,
-    ModalAddItemPage,
-    ModalMenuMappingPage,
-    ModalCalendarPage,
-    ModalCategoryPhotoPickerPage,
-    ReviewsModalPage,
-    ModalAssignWaiterPage,
-    ModalQuarterInfoPage,
-    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   imports: [
@@ -197,28 +171,15 @@ export const firebaseConfig = {
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ModalBookingPage,
-    ModalforgotpasswordPage,
     ModalreasonsPage,
     ModalmessagesPage,
     ModalusertypePage,
-    ModalOrderPage,
     ModalRestoActivityPage,
     ModalmanualbookingPage,
     ModaltakeawaytimePage,
     ModalLogPage,
     ModalTimePage,
-    ModalFamilyConfirmationPage,
     ModalViewQRPage,
-    ModalAddOrderPage,
-    ModalAddItemPage,
-    ModalMenuMappingPage,
-    ModalCalendarPage,
-    ModalCategoryPhotoPickerPage,
-    ReviewsModalPage,
-    ModalAssignWaiterPage,
-    ModalQuarterInfoPage,
-    ModalWaiterAddShiftPage,
     /* import pages */
   ],
   providers: [

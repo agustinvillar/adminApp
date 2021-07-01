@@ -1,28 +1,27 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
-import { NewCategory } from '../../models/newCategory';
-import { Subscription } from 'rxjs';
-import { CategoryProvider } from '../../providers/category/category';
-import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
-import { ItemProvider } from '../../providers/item/item';
-import { StoreProvider } from '../../providers/store/store';
-import { Store } from '../../models/store';
+import {
+  IonicPage,
+  NavController,
+  NavParams,
+  ViewController,
+} from 'ionic-angular';
 import { DragulaService } from 'ng2-dragula';
-import { Item } from '../../models/item';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { PreLoadedMenu } from '../../models/PreLoadedMenu';
-import { CustomCategory } from '../../models/customCategory';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { Events } from 'ionic-angular';
+import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
+import { Item } from '../../models/item';
+import { NewCategory } from '../../models/newCategory';
+import { PreLoadedMenu } from '../../models/PreLoadedMenu';
+import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { CategoryProvider } from '../../providers/category/category';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { MSG_MENU_MISSING_ITEMS } from '../../providers/errors';
-/**
- * Generated class for the ModalMenuMappingPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+import { ItemProvider } from '../../providers/item/item';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+
+@IonicPage()
 @Component({
   selector: 'page-modal-menu-mapping',
   templateUrl: 'modal-menu-mapping.html',
@@ -47,22 +46,28 @@ export class ModalMenuMappingPage {
   takeAway: boolean;
   market: boolean;
 
-
-  constructor(public navCtrl: NavController, public navParams: NavParams,
-    private categoryProvider: CategoryProvider, private customCategoryProvider: CustomCategoryProvider,
-    private viewCtrl: ViewController, private itemProvider: ItemProvider,
-    public storeProvider: StoreProvider, private dragulaService: DragulaService,
-    private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private generalProvider: GeneralProvider) {
+  constructor(
+    public navCtrl: NavController,
+    public navParams: NavParams,
+    private categoryProvider: CategoryProvider,
+    private customCategoryProvider: CustomCategoryProvider,
+    private viewCtrl: ViewController,
+    private itemProvider: ItemProvider,
+    public storeProvider: StoreProvider,
+    private dragulaService: DragulaService,
+    private commonProvider: CommonCodeProvider,
+    private loadingProvider: LoadingProvider,
+    private generalProvider: GeneralProvider
+  ) {
     this.store = this.storeProvider.getCurrent();
     this.menu = this.navParams.get('menu');
     this.menuArray = this.navParams.get('menuArray');
-    this.categoryProvider.returnAllCats().then(all => {
+    this.categoryProvider.returnAllCats().then((all) => {
       this.totalCategories = all;
       this.sortCategoriesWithItems();
       this.validateMenuData();
     });
-    this.dragulaService.destroy("menuDrag");
+    this.dragulaService.destroy('menuDrag');
     this.dragulaService.createGroup('menuDrag', {
       revertOnSpill: true,
       copy: (el, source) => {
@@ -77,15 +82,16 @@ export class ModalMenuMappingPage {
       },
     });
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
-      if (value.name == "menuSecDrag") {
+      if (value.name == 'menuSecDrag') {
         this.menu.categories = value.sourceModel;
       } else {
-        let cate = this.menu.categories[value.target.id]
+        let cate = this.menu.categories[value.target.id];
         if (value.source.id == 'right') {
-          let itemExists = cate.items.find(it => {
+          let itemExists = cate.items.find((it) => {
             return it.id == value.item.id;
-          })
-          if (!itemExists) cate.items.push({ id: value.item.id, name: value.item.name });
+          });
+          if (!itemExists)
+            cate.items.push({ id: value.item.id, name: value.item.name });
         }
       }
     });
@@ -113,21 +119,24 @@ export class ModalMenuMappingPage {
   }
 
   deleteSection(sect) {
-    this.commonProvider.showConfirmationSwal('¿Seguro que desea eliminar la sección?', () => {
-      this.menu.categories = this.menu.categories.filter(cat => {
-        return cat.catId != sect.catId;
-      });
-    });
+    this.commonProvider.showConfirmationSwal(
+      '¿Seguro que desea eliminar la sección?',
+      () => {
+        this.menu.categories = this.menu.categories.filter((cat) => {
+          return cat.catId != sect.catId;
+        });
+      }
+    );
   }
 
   deleteItem(sect, item) {
-    sect.items = sect.items.filter(it => {
+    sect.items = sect.items.filter((it) => {
       return it.id != item.id;
-    })
+    });
   }
 
   destroySecDrag() {
-    this.dragulaService.destroy("menuSecDrag");
+    this.dragulaService.destroy('menuSecDrag');
   }
 
   createSecDrag() {
@@ -142,7 +151,7 @@ export class ModalMenuMappingPage {
   }
 
   sortList(cate) {
-    cate.items.sort(function(a, b) {
+    cate.items.sort(function (a, b) {
       let nameA = a.name.toUpperCase(); // ignore upper and lowercase
       let nameB = b.name.toUpperCase(); // ignore upper and lowercase
       if (nameA < nameB) {
@@ -155,9 +164,7 @@ export class ModalMenuMappingPage {
     });
   }
 
-  ionViewDidLoad() {
-
-  }
+  ionViewDidLoad() {}
   ionViewDidLeave() {
     if (this.subscription) this.subscription.unsubscribe();
   }
@@ -168,19 +175,31 @@ export class ModalMenuMappingPage {
 
   save() {
     this.loadingProvider.present('guardando cambios');
-    this.commonProvider.showConfirmationSwal('Desea guardar los cambios?', () => {
-      this.menu.dateModified = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
-      this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
-        this.loadingProvider.dismiss();
-        this.changesSaved = true;
-        this.viewCtrl.dismiss();
-      })
-    })
+    this.commonProvider.showConfirmationSwal(
+      'Desea guardar los cambios?',
+      () => {
+        this.menu.dateModified = this.generalProvider
+          .getCalculatedTime()
+          .format('YYYY-MM-DD HH:mm');
+        this.storeProvider.updatePreLoadedMenus(this.menuArray).then((res) => {
+          this.loadingProvider.dismiss();
+          this.changesSaved = true;
+          this.viewCtrl.dismiss();
+        });
+      }
+    );
   }
 
-  savePromotion(category){
-    if(this.discount == "" || Number(this.discount) < 1 || !this.discount || !(this.discount.length > 0)){
-     return this.commonProvider.showErrorMsg('Debe ingresar un descuento válido');
+  savePromotion(category) {
+    if (
+      this.discount == '' ||
+      Number(this.discount) < 1 ||
+      !this.discount ||
+      !(this.discount.length > 0)
+    ) {
+      return this.commonProvider.showErrorMsg(
+        'Debe ingresar un descuento válido'
+      );
     }
     this.discount = this.discountInput(this.discount);
     category.promotions = {
@@ -189,12 +208,12 @@ export class ModalMenuMappingPage {
       takeAway: this.takeAway,
       table: this.table,
       market: this.market,
-      storeId: this.store.id
-    }
-    this.commonProvider.showSuccessMsg("¡Promoción guardada con éxito!");
+      storeId: this.store.id,
+    };
+    this.commonProvider.showSuccessMsg('¡Promoción guardada con éxito!');
   }
 
-  deletePromotion(category){
+  deletePromotion(category) {
     category.promotions = null;
     this.commonProvider.showSuccessMsg('¡Promoción eliminada con éxito!');
   }
@@ -202,25 +221,32 @@ export class ModalMenuMappingPage {
   async ionViewCanLeave() {
     let resolveLeaving;
     if (!this.changesSaved) {
-      const canLeave = new Promise<Boolean>(resolve => resolveLeaving = resolve);
+      const canLeave = new Promise<Boolean>(
+        (resolve) => (resolveLeaving = resolve)
+      );
       Swal({
         title: 'Desea salir sin guardar los cambios?',
         type: 'question',
-        html: '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>' +
-          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' + 'Proseguir' + '</button><br></div>',
+        html:
+          '<br><br><div class="swalButtonContainer"><button id="btnCashConfirmationCancel" type="button" role="button"" class="customSwalBtnRed">' +
+          'Cancelar' +
+          '</button>' +
+          '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' +
+          'Proseguir' +
+          '</button><br></div>',
         showCancelButton: false,
         allowOutsideClick: false,
         showConfirmButton: false,
       });
-      let btn = document.getElementById("btnCashConfirmationOk");
-      btn.addEventListener("click", (e: Event) => {
+      let btn = document.getElementById('btnCashConfirmationOk');
+      btn.addEventListener('click', (e: Event) => {
         Swal.close();
         resolveLeaving(true);
       });
-      let btn2 = document.getElementById("btnCashConfirmationCancel");
-      btn2.addEventListener("click", (e: Event) => {
+      let btn2 = document.getElementById('btnCashConfirmationCancel');
+      btn2.addEventListener('click', (e: Event) => {
         Swal.close();
-        resolveLeaving(false)
+        resolveLeaving(false);
       });
       return canLeave;
     } else {
@@ -232,33 +258,35 @@ export class ModalMenuMappingPage {
   selectCat($event) {
     this.items = [];
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
-    this.itemSubscription = this.itemProvider.findByCategory(this.selectedCat.id).subscribe(async items => {
-      this.items = items;
-      this.items.sort((a, b) => {
-        if (a.name > b.name) {
-          return 1;
-        }
-        if (a.name < b.name) {
-          return -1;
-        }
-        return 0;
+    this.itemSubscription = this.itemProvider
+      .findByCategory(this.selectedCat.id)
+      .subscribe(async (items) => {
+        this.items = items;
+        this.items.sort((a, b) => {
+          if (a.name > b.name) {
+            return 1;
+          }
+          if (a.name < b.name) {
+            return -1;
+          }
+          return 0;
+        });
       });
-    });
   }
 
   addSection() {
     if (!this.selectedCustomCat) {
-      this.commonProvider.showErrorMsg('Seleccione una categoría')
+      this.commonProvider.showErrorMsg('Seleccione una categoría');
     } else {
-      let existsAlready = this.menu.categories.find(cat => {
+      let existsAlready = this.menu.categories.find((cat) => {
         return cat.catId == this.selectedCustomCat.id;
-      })
+      });
       if (existsAlready) {
-        this.commonProvider.showErrorMsg('La categoría ya existe')
+        this.commonProvider.showErrorMsg('La categoría ya existe');
       } else {
         this.menu.categories.push({
           catId: this.selectedCustomCat.id,
-          items: []
+          items: [],
         });
         this.validateMenuData();
       }
@@ -267,12 +295,16 @@ export class ModalMenuMappingPage {
 
   validateMenuData() {
     this.loadingProvider.present('cargando carta...');
-    this.itemProvider.findByStoreOnce(this.store.id).then(res => {
+    this.itemProvider.findByStoreOnce(this.store.id).then((res) => {
       let items: any = res;
-      let missingItems = this.itemProvider.validateMenuData(this.menu, this.totalCategories, items)
+      let missingItems = this.itemProvider.validateMenuData(
+        this.menu,
+        this.totalCategories,
+        items
+      );
       if (missingItems) {
         this.commonProvider.showErrorMsg(MSG_MENU_MISSING_ITEMS);
-        this.storeProvider.updatePreLoadedMenus(this.menuArray).then(res => {
+        this.storeProvider.updatePreLoadedMenus(this.menuArray).then((res) => {
           this.loadingProvider.dismiss();
         });
       } else {
@@ -282,15 +314,19 @@ export class ModalMenuMappingPage {
   }
 
   discountInput(input) {
-    let porcentajes: RegExpExecArray = new RegExp(/[1-9][0-9]?(\.[0-9]{1,2})?/).exec(input);
-    if (!porcentajes)
-      return "";
-    let porcentaje: string = porcentajes.length > 0 && Number(porcentajes[0]) <= 100 && Number(porcentajes[0]) > 0 ? porcentajes[0] + "%" : "";
+    let porcentajes: RegExpExecArray = new RegExp(
+      /[1-9][0-9]?(\.[0-9]{1,2})?/
+    ).exec(input);
+    if (!porcentajes) return '';
+    let porcentaje: string =
+      porcentajes.length > 0 &&
+      Number(porcentajes[0]) <= 100 &&
+      Number(porcentajes[0]) > 0
+        ? porcentajes[0] + '%'
+        : '';
 
-    if (porcentaje.includes(".00"))
-      porcentaje = porcentaje.replace(".00", "");
+    if (porcentaje.includes('.00')) porcentaje = porcentaje.replace('.00', '');
 
     return porcentaje;
   }
-
 }

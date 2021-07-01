@@ -25,7 +25,6 @@ import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
 import { User } from '../models/user';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { GeneralProvider } from '../providers/API/general/general';
 import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
@@ -588,7 +587,7 @@ export class MyApp {
       this.tableMovementsProvider.getFamilyInitiated() &&
       this.tableMovementsProvider.getFamilyInitiated().length > 0
     ) {
-      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, {
+      this.modal = this.modalCtrl.create('ModalFamilyConfirmationPage', {
         toConfirm: conf,
       });
       this.modal.present();

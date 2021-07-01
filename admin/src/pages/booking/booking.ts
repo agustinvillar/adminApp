@@ -17,7 +17,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalBookingPage } from '../modalBooking/modalBooking';
 import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { LoadingProvider } from './../../providers/loading/loading';
 
@@ -99,7 +98,9 @@ export class BookingPage {
     this.resetBadge();
 
     if (booking.manualBooking) {
-      let modal = this.modalCtrl.create(ModalBookingPage, { booking: booking });
+      let modal = this.modalCtrl.create('ModalBookingPage', {
+        booking: booking,
+      });
       modal.present().then(() => {
         this.loading.dismiss();
       });
@@ -117,7 +118,7 @@ export class BookingPage {
                 user.bookingShowUpPercent = 100;
               }
             }
-            let modal = this.modalCtrl.create(ModalBookingPage, {
+            let modal = this.modalCtrl.create('ModalBookingPage', {
               booking: booking,
               percent: user.bookingShowUpPercent,
             });
