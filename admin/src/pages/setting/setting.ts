@@ -49,9 +49,6 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { ModalreasonsPage } from '../modalreasons/modalreasons';
 import { ModalTimePage } from '../modalTime/modalTime';
 import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
-import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
-import { PreviewRestoModalPage } from '../previewRestoModal/previewRestoModal';
-import { ResetpasswordPage } from '../resetpassword/resetpassword';
 import { StoreIntegration } from './../../app/enums';
 declare var google: any;
 
@@ -371,7 +368,7 @@ export class SettingPage {
   }
 
   resetPassword() {
-    this.nav.push(ResetpasswordPage);
+    this.nav.push('ResetpasswordPage');
   }
 
   onlyLetters(): ValidatorFn {
@@ -616,7 +613,7 @@ export class SettingPage {
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
-    const modal = this.modalController.create(PreviewRestoModalPage, {
+    const modal = this.modalController.create('PreviewRestoModalPage', {
       resto: resto,
     });
     return modal.present();
@@ -961,7 +958,7 @@ export class SettingPage {
   }
 
   goto() {
-    this.nav.push(PhotoRestoUploadPage);
+    this.nav.push('PhotoRestoUploadPage');
   }
 
   setMax(number) {

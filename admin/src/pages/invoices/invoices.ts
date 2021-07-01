@@ -6,7 +6,6 @@ import { Store } from './../../models/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { StoreProvider } from './../../providers/store/store';
-import { PaymentsInvoicePage } from './../payments-invoice/payments-invoice';
 
 @IonicPage()
 @Component({
@@ -62,7 +61,7 @@ export class InvoicesPage {
     const payments = this.payments.filter(
       (p) => p.InvoiceId == invoice.InvoiceId
     );
-    this.navCtrl.push(PaymentsInvoicePage, { payments: payments });
+    this.navCtrl.push('PaymentsInvoicePage', { payments: payments });
   }
 
   formatData(data: any[]) {

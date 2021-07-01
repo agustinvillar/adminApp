@@ -7,7 +7,13 @@ import {
   Validators,
 } from '@angular/forms';
 import * as firebase from 'firebase';
-import { Events, Navbar, NavController, NavParams } from 'ionic-angular';
+import {
+  Events,
+  IonicPage,
+  Navbar,
+  NavController,
+  NavParams,
+} from 'ionic-angular';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { ErrorLog } from '../../models/errorlog';
@@ -21,6 +27,7 @@ import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
+@IonicPage()
 @Component({
   selector: 'page-register',
   templateUrl: 'register.html',

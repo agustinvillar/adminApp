@@ -5,7 +5,6 @@ import Swal from 'sweetalert2';
 import { Store } from '../../models/store';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { RegisterPage } from '../register/register';
 
 @IonicPage()
 @Component({
@@ -74,7 +73,7 @@ export class SuperLoginPage {
   }
 
   register() {
-    this.nav.setRoot(RegisterPage);
+    this.nav.setRoot('RegisterPage');
   }
 
   restoChange(event: { component: IonicSelectableComponent; value: any }) {}

@@ -3,6 +3,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import {
   AlertController,
   Events,
+  IonicPage,
   ModalController,
   NavController,
   Select,
@@ -45,6 +46,7 @@ import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 
+@IonicPage()
 @Component({
   selector: 'page-restoActivity',
   templateUrl: 'restoActivity.html',

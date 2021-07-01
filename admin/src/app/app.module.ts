@@ -52,7 +52,6 @@ import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-pick
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
-import { ModalPaymentsinfoPage } from '../pages/modal-paymentsinfo/modal-paymentsinfo';
 import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
@@ -67,18 +66,6 @@ import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawayt
 import { ModalTimePage } from '../pages/modalTime/modalTime';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
-import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
-import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
-import { PreviewRestoModalPage } from '../pages/previewRestoModal/previewRestoModal';
-import { PromotionPopOverPage } from '../pages/promotion-pop-over/promotionPopOver';
-import { PromotionsPage } from '../pages/promotions/promotions';
-import { PromotionsdetailPage } from '../pages/promotionsdetail/promotionsdetail';
-import { RefundsPage } from '../pages/refunds/refunds';
-import { RegisterPage } from '../pages/register/register';
-import { ReportsPage } from '../pages/reports/reports';
-import { ResetpasswordPage } from '../pages/resetpassword/resetpassword';
-import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 // import providers
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -147,28 +134,14 @@ export const firebaseConfig = {
     ModalmessagesPage,
     ModalOrderPage,
     ModalRestoActivityPage,
-    RegisterPage,
-    RestoActivityPage,
     ModalusertypePage,
-    PromotionsPage,
-    PromotionPopOverPage,
     ModalmanualbookingPage,
-    PreviewRestoModalPage,
     ModaltakeawaytimePage,
-    PromotionsPage,
-    PromotionsdetailPage,
     ModalLogPage,
-    ResetpasswordPage,
-    PendingTablesPage,
-    RefundsPage,
     ModalTimePage,
     ModalFamilyConfirmationPage,
-    ModalPaymentsinfoPage,
-    ReportsPage,
-    PaymentsInvoicePage,
     ModalViewQRPage,
     ModalAddOrderPage,
-    PhotoRestoUploadPage,
     ModalAddItemPage,
     ModalMenuMappingPage,
     ModalCalendarPage,
@@ -224,32 +197,18 @@ export const firebaseConfig = {
   bootstrap: [IonicApp],
   entryComponents: [
     MyApp,
-    ResetpasswordPage,
     ModalBookingPage,
     ModalforgotpasswordPage,
     ModalreasonsPage,
-    PromotionsPage,
-    PhotoRestoUploadPage,
     ModalmessagesPage,
     ModalusertypePage,
     ModalOrderPage,
     ModalRestoActivityPage,
-    RegisterPage,
-    RestoActivityPage,
     ModalmanualbookingPage,
     ModaltakeawaytimePage,
-    PreviewRestoModalPage,
-    PromotionsPage,
-    PromotionsdetailPage,
-    PromotionPopOverPage,
     ModalLogPage,
-    PendingTablesPage,
-    RefundsPage,
     ModalTimePage,
     ModalFamilyConfirmationPage,
-    ModalPaymentsinfoPage,
-    ReportsPage,
-    PaymentsInvoicePage,
     ModalViewQRPage,
     ModalAddOrderPage,
     ModalAddItemPage,

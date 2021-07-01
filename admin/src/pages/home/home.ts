@@ -19,7 +19,6 @@ import { ReportProvider } from '../../providers/report/report';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalmessagesPage } from '../modalmessages/modalmessages';
-import { ReportsPage } from '../reports/reports';
 import { LoadingProvider } from './../../providers/loading/loading';
 
 export enum GRAPH_TYPE {
@@ -359,6 +358,6 @@ export class HomePage {
   }
 
   goToReports() {
-    return this.nav.push(ReportsPage, { store: this.store });
+    return this.nav.push('ReportsPage', { store: this.store });
   }
 }

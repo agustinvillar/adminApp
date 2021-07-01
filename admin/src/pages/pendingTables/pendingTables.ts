@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import {
   Events,
+  IonicPage,
   Loading,
   LoadingController,
   ModalController,
@@ -21,6 +22,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 
+@IonicPage()
 @Component({
   selector: 'page-pendingTables',
   templateUrl: 'pendingTables.html',

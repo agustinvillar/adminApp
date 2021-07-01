@@ -6,11 +6,17 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { AlertController, NavController, NavParams } from 'ionic-angular';
+import {
+  AlertController,
+  IonicPage,
+  NavController,
+  NavParams,
+} from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { UserProvider } from '../../providers/user/user';
 
+@IonicPage()
 @Component({
   selector: 'page-resetpassword',
   templateUrl: 'resetpassword.html',

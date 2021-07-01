@@ -14,7 +14,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalusertypePage } from '../modalusertype/modalusertype';
-import { RegisterPage } from './../register/register';
 
 @IonicPage()
 @Component({
@@ -75,11 +74,14 @@ export class WaitersPage {
   }
 
   newUser() {
-    this.nav.push(RegisterPage, { userType: true, restoType: this.restoType });
+    this.nav.push('RegisterPage', {
+      userType: true,
+      restoType: this.restoType,
+    });
   }
 
   edit(user) {
-    this.nav.push(RegisterPage, { edit: user, restoType: this.restoType });
+    this.nav.push('RegisterPage', { edit: user, restoType: this.restoType });
   }
 
   delete(waiter: User) {

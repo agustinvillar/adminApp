@@ -2,6 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import firebase from 'firebase';
 import {
   Events,
+  IonicPage,
   ModalController,
   NavController,
   NavParams,
@@ -17,6 +18,7 @@ import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
+@IonicPage()
 @Component({
   selector: 'page-photo-resto-upload',
   templateUrl: 'photo-resto-upload.html',

@@ -26,8 +26,6 @@ import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
 import { User } from '../models/user';
 import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
-import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { GeneralProvider } from '../providers/API/general/general';
 import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
@@ -50,8 +48,6 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { StoreProvider } from '../providers/store/store';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { UserProvider } from '../providers/user/user';
-// import pages
-import { RefundsPage } from './../pages/refunds/refunds';
 
 declare var html2canvas: any;
 // end import pages
@@ -106,7 +102,7 @@ export class MyApp {
     title: 'Actividad del Lugar',
     icon: PAGE_ICON,
     count: 0,
-    component: RestoActivityPage,
+    component: 'RestoActivityPage',
   };
   public pageBook = {
     title: 'Reservas',
@@ -136,7 +132,7 @@ export class MyApp {
     title: 'Mesas Morosas',
     icon: PAGE_ICON,
     count: 0,
-    component: PendingTablesPage,
+    component: 'PendingTablesPage',
   };
   public pageSettings = {
     title: 'Ajustes del Lugar',
@@ -148,7 +144,7 @@ export class MyApp {
     title: 'Pagos y reembolsos',
     icon: PAGE_ICON,
     count: 0,
-    component: RefundsPage,
+    component: 'RefundsPage',
   };
   public pageMarketDetails = {
     title: 'Detalle de mercado',
@@ -720,8 +716,8 @@ export class MyApp {
 
       if (this.pages[this.findIndexOfPage('OrderPage')])
         this.pages[this.findIndexOfPage('OrderPage')].count = orderBadges;
-      if (this.pages[this.findIndexOfPage(RestoActivityPage)])
-        this.pages[this.findIndexOfPage(RestoActivityPage)].count =
+      if (this.pages[this.findIndexOfPage('RestoActivityPage')])
+        this.pages[this.findIndexOfPage('RestoActivityPage')].count =
           tableActivityBadges;
       if (this.pages[this.findIndexOfPage('BookingPage')])
         this.pages[this.findIndexOfPage('BookingPage')].count = bookingsBadges;
@@ -801,7 +797,7 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
+    if (page == this.pages[this.findIndexOfPage('RestoActivityPage')]) {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
