@@ -164,7 +164,7 @@ export class OrderPage {
           this.autoAcceptOrders.push(taOrder.id);
           await this.orderProvider.updateStatusCancel(
             taOrder,
-            Enums.orderStatus.Cancelado,
+            Enums.orderStatus.Aceptado,
             inc,
             taOrder.userId,
             msg.ERROR_PAYMENT_DENIED,
