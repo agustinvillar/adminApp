@@ -1,27 +1,30 @@
-import { Injectable } from '@angular/core';
+import { Injectable } from "@angular/core";
 import { Order } from "../../models/order";
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import {
+  AngularFirestore,
+  AngularFirestoreCollection,
+} from "angularfire2/firestore";
 import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-import { Subscription, BehaviorSubject } from 'rxjs';
-import firebase from 'firebase';
-import { Store } from '../../models/store';
-import * as Enums from '../../app/enums';
-import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
-import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/errorlog';
-import { CommonCodeProvider } from '../common-code/common-code';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { Events } from 'ionic-angular';
-import { TWELVE_NUMBER } from '../constants';
-import swal from 'sweetalert2';
-import { CartItem } from '../../models/cart-item';
-import { OrderFamily } from '../../models/orderFamily';
-import { PaymentProvider } from '../payment/payment';
-import { orderType } from '../../app/enums';
-import { TableProvider } from '../table/table';
+import moment from "moment";
+import { Subscription, BehaviorSubject } from "rxjs";
+import firebase from "firebase";
+import { Store } from "../../models/store";
+import * as Enums from "../../app/enums";
+import { CustomerNotificationProvider } from "../customerNotification/customerNotification";
+import { PushNotificationProvider } from "../pushNotifications/pushNotifications";
+import { GeneralProvider } from "../API/general/general";
+import { LogProvider } from "../log/log";
+import { ErrorLog } from "../../models/errorlog";
+import { CommonCodeProvider } from "../common-code/common-code";
+import { TableOpeningFamily } from "../../models/tableOpeningFamily";
+import { Events } from "ionic-angular";
+import { TWELVE_NUMBER } from "../constants";
+import swal from "sweetalert2";
+import { CartItem } from "../../models/cart-item";
+import { OrderFamily } from "../../models/orderFamily";
+import { PaymentProvider } from "../payment/payment";
+import { orderType } from "../../app/enums";
+import { TableProvider } from "../table/table";
 const FOUR_HOURS = 4;
 
 @Injectable()
@@ -35,20 +38,28 @@ export class OrderProvider {
   private tableOrderSubscription: Subscription;
   private takeAwayOrderSubscription: Subscription;
   private bookingOrderSubscription: Subscription;
-  public tableOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
-  public takeAwayOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
-  public bookingOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
+  public tableOrdersSubject: BehaviorSubject<Array<Order>> =
+    new BehaviorSubject<Array<Order>>([]);
+  public takeAwayOrdersSubject: BehaviorSubject<Array<Order>> =
+    new BehaviorSubject<Array<Order>>([]);
+  public bookingOrdersSubject: BehaviorSubject<Array<Order>> =
+    new BehaviorSubject<Array<Order>>([]);
 
   constructor(
-    public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
-    public paymentProvider: PaymentProvider, public tableProvider: TableProvider
-  ) { }
+    public afs: AngularFirestore,
+    public customerNotificationProvider: CustomerNotificationProvider,
+    public pushProvider: PushNotificationProvider,
+    public generalProvider: GeneralProvider,
+    public logProvider: LogProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public events: Events,
+    public paymentProvider: PaymentProvider,
+    public tableProvider: TableProvider
+  ) {}
 
   init(storeId) {
     this.storeId = storeId;
-    let store_sub = this.get(this.storeId).subscribe(store => {
+    let store_sub = this.get(this.storeId).subscribe((store) => {
       store_sub.unsubscribe();
       this.store = store;
       // default order by latest
@@ -57,51 +68,60 @@ export class OrderProvider {
       this.subscribeToBookingsOrders();
 
       this.processOrders();
-      this.getTakeAwayForStore().subscribe(ta => {
+      this.getTakeAwayForStore().subscribe((ta) => {
         if (!ta[0].alertShowed) {
           swal({
-            type: 'info',
-            title: 'Nuevo Take Away recibido!'
-          })
+            type: "info",
+            title: "Nuevo Take Away recibido!",
+          });
           this.updateShowedAlert(ta[0]);
         }
-      })
+      });
     });
   }
 
   processOrders() {
     this.events.subscribe("IntervalOneHour", () => {
-      if (this.tableOrderSubscription) this.tableOrderSubscription.unsubscribe();
-      if (this.takeAwayOrderSubscription) this.takeAwayOrderSubscription.unsubscribe();
-      if (this.bookingOrderSubscription) this.bookingOrderSubscription.unsubscribe();
+      if (this.tableOrderSubscription)
+        this.tableOrderSubscription.unsubscribe();
+      if (this.takeAwayOrderSubscription)
+        this.takeAwayOrderSubscription.unsubscribe();
+      if (this.bookingOrderSubscription)
+        this.bookingOrderSubscription.unsubscribe();
       this.subscribeToTableOrders();
       this.subscribeToTakeAwayOrders();
       this.subscribeToBookingsOrders();
-    })
+    });
   }
 
   subscribeToTableOrders() {
-    this.tableOrderSubscription = this.getOrdersForDate().subscribe(orders => {
-      this.tableOrders = orders;
-      this.tableOrdersSubject.next(this.tableOrders);
-    });
+    this.tableOrderSubscription = this.getOrdersForDate().subscribe(
+      (orders) => {
+        this.tableOrders = orders;
+        this.tableOrdersSubject.next(this.tableOrders);
+      }
+    );
   }
   subscribeToTakeAwayOrders() {
-    this.takeAwayOrderSubscription = this.getTakeAwaydOrders().subscribe(orders => {
-      this.takeAwayOrders = orders;
-      this.takeAwayOrdersSubject.next(this.takeAwayOrders);
-    });
+    this.takeAwayOrderSubscription = this.getTakeAwaydOrders().subscribe(
+      (orders) => {
+        this.takeAwayOrders = orders;
+        this.takeAwayOrdersSubject.next(this.takeAwayOrders);
+      }
+    );
   }
   subscribeToBookingsOrders() {
-    this.bookingOrderSubscription = this.getBookingdOrders().subscribe(orders => {
-      this.bookingOrders = orders;
-      this.bookingOrdersSubject.next(this.bookingOrders);
-    });
+    this.bookingOrderSubscription = this.getBookingdOrders().subscribe(
+      (orders) => {
+        this.bookingOrders = orders;
+        this.bookingOrdersSubject.next(this.bookingOrders);
+      }
+    );
   }
 
   all() {
-    return this.orderCollection.snapshotChanges().map(actions => {
-      return actions.map(a => {
+    return this.orderCollection.snapshotChanges().map((actions) => {
+      return actions.map((a) => {
         const data = a.payload.doc.data() as Order;
         const id = a.payload.doc.id;
         return { id, ...data };
@@ -113,17 +133,17 @@ export class OrderProvider {
     let batch = firebase.firestore().batch();
     let docRef;
     let orders: any = [];
-    this.getOrdersForBooking(booking.id).then(res => {
+    this.getOrdersForBooking(booking.id).then((res) => {
       orders = res;
-      let ordersToCancel = orders.filter(order => {
-        return order.bookingId == booking.id
+      let ordersToCancel = orders.filter((order) => {
+        return order.bookingId == booking.id;
       });
       if (ordersToCancel.length > 0) {
         for (let order of ordersToCancel) {
-          docRef = this.afs.doc<Order>('orders/' + order.id);
+          docRef = this.afs.doc<Order>("orders/" + order.id);
           batch.update(docRef.ref, {
             status: Enums.orderStatus.Cancelado,
-            cancelSource: Enums.cancelSource.customer
+            cancelSource: Enums.cancelSource.customer,
           });
         }
         return batch.commit();
@@ -133,15 +153,30 @@ export class OrderProvider {
 
   //GETS
   get(id: string) {
-    return this.afs.doc<Store>('stores/' + id).valueChanges();
+    return this.afs.doc<Store>("stores/" + id).valueChanges();
   }
 
   getOrdersForDate() {
-    let currentDateMinusTwelve = this.generalProvider.getCalculatedTime().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    let currentDatePlusTwelve = this.generalProvider.getCalculatedTime().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Mesa).where('orderDate', ">=", currentDateMinusTwelve).where('orderDate', "<", currentDatePlusTwelve).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
-        return actions.map(a => {
+    let currentDateMinusTwelve = this.generalProvider
+      .getCalculatedTime()
+      .subtract(TWELVE_NUMBER, "hours")
+      .format("YYYY-MM-DD HH:mm");
+    let currentDatePlusTwelve = this.generalProvider
+      .getCalculatedTime()
+      .add(TWELVE_NUMBER, "hours")
+      .format("YYYY-MM-DD HH:mm");
+    return this.afs
+      .collection<Order>("orders", (ref) =>
+        ref
+          .where("store.id", "==", this.storeId)
+          .where("orderType", "==", Enums.orderType.Mesa)
+          .where("orderDate", ">=", currentDateMinusTwelve)
+          .where("orderDate", "<", currentDatePlusTwelve)
+          .orderBy("orderDate", "asc")
+      )
+      .snapshotChanges()
+      .map((actions) => {
+        return actions.map((a) => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
           return { id, ...data };
@@ -150,10 +185,21 @@ export class OrderProvider {
   }
 
   getTakeAwaydOrders() {
-    let currentDateMinusFour = this.generalProvider.getCalculatedTime().subtract(FOUR_HOURS, 'hours').format('YYYY-MM-DD HH:mm');
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.TakeAway).where('orderDate', ">=", currentDateMinusFour).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
-        return actions.map(a => {
+    let currentDateMinusFour = this.generalProvider
+      .getCalculatedTime()
+      .subtract(FOUR_HOURS, "hours")
+      .format("YYYY-MM-DD HH:mm");
+    return this.afs
+      .collection<Order>("orders", (ref) =>
+        ref
+          .where("store.id", "==", this.storeId)
+          .where("orderType", "==", Enums.orderType.TakeAway)
+          .where("orderDate", ">=", currentDateMinusFour)
+          .orderBy("orderDate", "asc")
+      )
+      .snapshotChanges()
+      .map((actions) => {
+        return actions.map((a) => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
           return { id, ...data };
@@ -162,21 +208,44 @@ export class OrderProvider {
   }
 
   getTakeAwayForStore() {
-    return this.afs.collection<Order>('orders', ref => ref.where('store.id', '==', this.storeId).where('orderType', '==', Enums.orderType.TakeAway).orderBy('orderDate', 'desc')).snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as Order;
-        const id = a.payload.doc.id;
-        return { id, ...data }
+    return this.afs
+      .collection<Order>("orders", (ref) =>
+        ref
+          .where("store.id", "==", this.storeId)
+          .where("orderType", "==", Enums.orderType.TakeAway)
+          .orderBy("orderDate", "desc")
+      )
+      .snapshotChanges()
+      .map((actions) => {
+        return actions.map((a) => {
+          const data = a.payload.doc.data() as Order;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
       });
-    });
   }
 
   getBookingdOrders() {
-    let currentDateMinusTwelve = this.generalProvider.getCalculatedTime().subtract(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    let currentDatePlusTwelve = this.generalProvider.getCalculatedTime().add(TWELVE_NUMBER, 'hours').format('YYYY-MM-DD HH:mm');
-    return this.afs.collection<Order>('orders',
-      ref => ref.where('store.id', '==', this.storeId).where('orderType', "==", Enums.orderType.Reserva).where('orderDate', ">=", currentDateMinusTwelve).where('orderDate', "<", currentDatePlusTwelve).orderBy('orderDate', 'asc')).snapshotChanges().map(actions => {
-        return actions.map(a => {
+    let currentDateMinusTwelve = this.generalProvider
+      .getCalculatedTime()
+      .subtract(TWELVE_NUMBER, "hours")
+      .format("YYYY-MM-DD HH:mm");
+    let currentDatePlusTwelve = this.generalProvider
+      .getCalculatedTime()
+      .add(TWELVE_NUMBER, "hours")
+      .format("YYYY-MM-DD HH:mm");
+    return this.afs
+      .collection<Order>("orders", (ref) =>
+        ref
+          .where("store.id", "==", this.storeId)
+          .where("orderType", "==", Enums.orderType.Reserva)
+          .where("orderDate", ">=", currentDateMinusTwelve)
+          .where("orderDate", "<", currentDatePlusTwelve)
+          .orderBy("orderDate", "asc")
+      )
+      .snapshotChanges()
+      .map((actions) => {
+        return actions.map((a) => {
           const data = a.payload.doc.data() as Order;
           const id = a.payload.doc.id;
           return { id, ...data };
@@ -188,11 +257,13 @@ export class OrderProvider {
     let order;
     let orders = [];
     const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).where('bookingId', ">=", bookId);
+    const collection = db.collection("orders");
+    let query = collection
+      .where("store.id", "==", this.storeId)
+      .where("bookingId", ">=", bookId);
     return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
+      query.get().then((snapshot) => {
+        snapshot.forEach((doc) => {
           order = doc.data();
           order.id = doc.id;
           orders.push(order);
@@ -206,37 +277,42 @@ export class OrderProvider {
     let order;
     let orders = [];
     const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('bookingId', '==', bookId);
+    const collection = db.collection("orders");
+    let query = collection.where("bookingId", "==", bookId);
     return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
+      query.get().then((snapshot) => {
+        snapshot.forEach((doc) => {
           order = doc.data();
           order.id = doc.id;
           orders.push(order);
         });
         resolve(orders);
-      })
-    })
+      });
+    });
   }
 
   getFamilyOrders(family: TableOpeningFamily) {
-    return this.getOrdersByFamily(family).then(res => {
+    return this.getOrdersByFamily(family).then((res) => {
       let orders: any = res;
       for (let to of family.tableOpenings) {
-        to.orders = orders.filter(o => {
-          return o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado;
+        to.orders = orders.filter((o) => {
+          return (
+            o.tableOpeningId == to.id && o.status != Enums.orderStatus.Cancelado
+          );
         });
       }
-    })
+    });
   }
   getAllFamilyOrdersQuery(famId): Promise<Order[]> {
     let ta;
     let tas = [];
-    let query = firebase.firestore().collection('orders').where('tableOpeningFamilyId', '==', famId);
+    let query = firebase
+      .firestore()
+      .collection("orders")
+      .where("tableOpeningFamilyId", "==", famId);
     return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
-        snapshot.forEach(doc => {
+      query.get().then((snapshot) => {
+        snapshot.forEach((doc) => {
           ta = doc.data();
           ta.id = doc.id;
           tas.push(ta);
@@ -245,9 +321,12 @@ export class OrderProvider {
       });
     });
   }
-  sortOrdersIntoFamilyOpenings(family: TableOpeningFamily, orders: Array<Order>) {
+  sortOrdersIntoFamilyOpenings(
+    family: TableOpeningFamily,
+    orders: Array<Order>
+  ) {
     for (let to of family.tableOpenings) {
-      to.orders = orders.filter(o => {
+      to.orders = orders.filter((o) => {
         return o.tableOpeningId == to.id;
       });
     }
@@ -257,12 +336,14 @@ export class OrderProvider {
     let order;
     let orders = [];
     const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('store.id', '==', this.storeId).where('tableOpeningFamilyId', "==", family.id);
+    const collection = db.collection("orders");
+    let query = collection
+      .where("store.id", "==", this.storeId)
+      .where("tableOpeningFamilyId", "==", family.id);
     return new Promise((resolve, reject) => {
-      query.get().then(snapshot => {
+      query.get().then((snapshot) => {
         if (!snapshot.empty) {
-          snapshot.forEach(doc => {
+          snapshot.forEach((doc) => {
             order = doc.data();
             order.id = doc.id;
             orders.push(order);
@@ -278,15 +359,21 @@ export class OrderProvider {
     let orders = [];
     let query = null;
     const db = firebase.firestore();
-    const collection = db.collection('orders');
+    const collection = db.collection("orders");
     if (start && end)
-      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc').startAt(start).endAt(end);
+      query = collection
+        .where("store.id", "==", this.storeId)
+        .orderBy("orderDate", "asc")
+        .startAt(start)
+        .endAt(end);
     else
-      query = collection.where('store.id', '==', this.storeId).orderBy('orderDate', 'asc');
+      query = collection
+        .where("store.id", "==", this.storeId)
+        .orderBy("orderDate", "asc");
     return new Promise<Order[]>((resolve, reject) => {
-      query.get().then(snapshot => {
+      query.get().then((snapshot) => {
         if (!snapshot.empty) {
-          snapshot.forEach(doc => {
+          snapshot.forEach((doc) => {
             order = doc.data();
             order.id = doc.id;
             orders.push(order);
@@ -299,10 +386,25 @@ export class OrderProvider {
 
   getCurrentShiftBadges() {
     return {
-      'bookings': this.bookingOrders && this.bookingOrders.length > 0 ? this.bookingOrders.filter(order => { return (order.orderType === Enums.orderType.Reserva); }).length : 0,
-      'tables': this.tableOrders && this.tableOrders.length > 0 ? this.tableOrders.filter(order => { return (!order.closed && order.orderType === Enums.orderType.Mesa); }).length : 0,
-      'takeAway': this.takeAwayOrders && this.takeAwayOrders.length > 0 ? this.takeAwayOrders.filter(order => { return (order.orderType === Enums.orderType.TakeAway); }).length : 0,
-    }
+      bookings:
+        this.bookingOrders && this.bookingOrders.length > 0
+          ? this.bookingOrders.filter((order) => {
+              return order.orderType === Enums.orderType.Reserva;
+            }).length
+          : 0,
+      tables:
+        this.tableOrders && this.tableOrders.length > 0
+          ? this.tableOrders.filter((order) => {
+              return !order.closed && order.orderType === Enums.orderType.Mesa;
+            }).length
+          : 0,
+      takeAway:
+        this.takeAwayOrders && this.takeAwayOrders.length > 0
+          ? this.takeAwayOrders.filter((order) => {
+              return order.orderType === Enums.orderType.TakeAway;
+            }).length
+          : 0,
+    };
   }
 
   getTableOrdersMemory() {
@@ -311,11 +413,18 @@ export class OrderProvider {
 
   ngOnDestroy() {
     if (this.tableOrderSubscription) this.tableOrderSubscription.unsubscribe();
-    if (this.takeAwayOrderSubscription) this.takeAwayOrderSubscription.unsubscribe();
-    if (this.bookingOrderSubscription) this.bookingOrderSubscription.unsubscribe();
+    if (this.takeAwayOrderSubscription)
+      this.takeAwayOrderSubscription.unsubscribe();
+    if (this.bookingOrderSubscription)
+      this.bookingOrderSubscription.unsubscribe();
   }
 
-  textByStatus(order: Order, status: Enums.orderStatus, cancelMotive?: string, paymentFailed?: boolean) {
+  textByStatus(
+    order: Order,
+    status: Enums.orderStatus,
+    cancelMotive?: string,
+    paymentFailed?: boolean
+  ) {
     let text;
     let qty;
     let moreItems;
@@ -325,144 +434,181 @@ export class OrderProvider {
       text = "Tu orden de ";
       moreItems = order.items.length;
       if (qty > 1) {
-        text += qty + "x "
+        text += qty + "x ";
       }
       text += order.items[0].name;
       if (moreItems > 1) {
         text += " y " + moreItems + " items más";
       }
       if (status == Enums.orderStatus.Aceptado) {
-        title = "orden aceptada!"
+        title = "orden aceptada!";
         text += " ha sido aceptada por el restaurante";
       } else if (status == Enums.orderStatus.Preparando) {
-        title = "orden en preparación!"
+        title = "orden en preparación!";
         text += " está siendo preparada por el restaurante";
       } else if (status == Enums.orderStatus.Pronto) {
-        title = "Take Away listo para retirar!"
+        title = "Take Away listo para retirar!";
         text += " está pronta!";
       } else if (status == Enums.orderStatus.Cancelado) {
         if (paymentFailed) {
-          title = "Lo sentimos, tu pago fue rechazado."
-          text += " ha sido cancelada"
+          title = "Lo sentimos, tu pago fue rechazado.";
+          text += " ha sido cancelada";
         } else {
-          title = "Su orden fue cancelada"
+          title = "Su orden fue cancelada";
           text += " ha sido cancelada.";
         }
         if (cancelMotive) {
           text += " El motivo es: " + cancelMotive;
         }
       } else if (status == Enums.orderStatus.Servido) {
-        title = "Su orden fue servida"
+        title = "Su orden fue servida";
         text += " fue servida. Esperamos que disfrute su comida!";
       }
       return { title: title, text: text };
     }
-    throw "No hay items"
+    throw "No hay items";
   }
 
-
-  updateStatus(order: Order, status: Enums.orderStatus, incremental, userId: string,
-    notify: boolean) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      status: status,
-      updatedAt: incremental,
-    }).then(() => {
-      order.status = status;
-      this.updateTableOrders(order);
-      if (notify) {
-        try {
-          let res = this.textByStatus(order, status);
-          this.pushProvider.sendPush(res.title, res.text, userId);
-          let estimated = '';
-          if (order.estimatedTimeTA) {
-            estimated = order.estimatedTimeTA;
+  updateStatus(
+    order: Order,
+    status: Enums.orderStatus,
+    incremental,
+    userId: string,
+    notify: boolean
+  ) {
+    return this.afs
+      .doc<Order>("orders/" + order.id)
+      .update({
+        status: status,
+        updatedAt: incremental,
+      })
+      .then(() => {
+        order.status = status;
+        this.updateTableOrders(order);
+        if (notify) {
+          try {
+            let res = this.textByStatus(order, status);
+            this.pushProvider.sendPush(res.title, res.text, userId);
+            let estimated = "";
+            if (order.estimatedTimeTA) {
+              estimated = order.estimatedTimeTA;
+            }
+            this.customerNotificationProvider.notifyCustomerOrder(
+              userId,
+              status,
+              "",
+              estimated
+            );
+          } catch (error) {
+            if (error) {
+              this.generalProvider.getServerIncremental().then((time) => {
+                let errors: ErrorLog = {
+                  error: error,
+                  date: time,
+                  userId: this.store.id,
+                  page: "SearchPage",
+                  function: "search L130",
+                  module: "adminApp",
+                };
+                this.logProvider.addError(errors);
+                this.logProvider.logErrors(errors);
+                this.logProvider.sendErrorViaEmail(errors);
+              });
+            }
           }
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, '', estimated);
-        } catch (error) {
-          if (error) {
-            this.generalProvider.getServerIncremental().then(time => {
+        }
+      });
+  }
+
+  updateShowedAlert(order) {
+    return this.afs.doc<Order>("orders/" + order.id).update({
+      alertShowed: true,
+    });
+  }
+
+  updateStatusCancel(
+    order: Order,
+    status: Enums.orderStatus,
+    incremental,
+    userId: string,
+    cancelMotive: string,
+    cancelSource: Enums.cancelSource
+  ) {
+    return this.afs
+      .doc<Order>("orders/" + order.id)
+      .update({
+        status: status,
+        updatedAt: incremental,
+        cancelMotive: cancelMotive,
+        cancelSource: cancelSource,
+      })
+      .then(() => {
+        order.status = status;
+        this.updateTableOrders(order);
+        firebase.firestore().collection("printEvent").add({
+          event: Enums.PrintEvents.ORDER_CANCELLED,
+          entityId: order.id,
+          entityIdArray: null,
+          read: false,
+        });
+        if (cancelMotive != null) {
+          try {
+            let res = this.textByStatus(
+              order,
+              status,
+              null,
+              cancelSource == Enums.cancelSource.paymentProvider
+            );
+            this.pushProvider.sendPush(res.title, res.text, userId);
+            this.customerNotificationProvider.notifyCustomerOrder(
+              userId,
+              status,
+              cancelMotive,
+              null,
+              cancelSource
+            );
+          } catch (error) {
+            this.generalProvider.getServerIncremental().then((time) => {
               let errors: ErrorLog = {
                 error: error,
                 date: time,
                 userId: this.store.id,
                 page: "SearchPage",
                 function: "search L130",
-                module: "adminApp"
-              }
-              this.logProvider.addError(
-                errors
-              )
+                module: "adminApp",
+              };
+              this.logProvider.addError(errors);
               this.logProvider.logErrors(errors);
               this.logProvider.sendErrorViaEmail(errors);
             });
           }
         }
-      }
-    });
-  }
-
-  updateShowedAlert(order) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      alertShowed: true
-    })
-  }
-
-  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
-      status: status,
-      updatedAt: incremental,
-      cancelMotive: cancelMotive,
-      cancelSource: cancelSource,
-    }).then(() => {
-      order.status = status;
-      this.updateTableOrders(order);
-      if (cancelMotive != null) {
-        try {
-          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
-          this.pushProvider.sendPush(res.title, res.text, userId);
-          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive, null, cancelSource);
-        } catch (error) {
-          this.generalProvider.getServerIncremental().then(time => {
-            let errors: ErrorLog = {
-              error: error,
-              date: time,
-              userId: this.store.id,
-              page: "SearchPage",
-              function: "search L130",
-              module: "adminApp"
-            }
-            this.logProvider.addError(
-              errors
-            )
-            this.logProvider.logErrors(errors);
-            this.logProvider.sendErrorViaEmail(errors);
-          });
-        }
-      }
-    });
+      });
   }
 
   updateEstimatedTime(order: Order, time: string, incremental) {
-    return this.afs.doc<Order>('orders/' + order.id).update({
+    return this.afs.doc<Order>("orders/" + order.id).update({
       estimatedTimeTA: time,
-      updatedAt: incremental
+      updatedAt: incremental,
     });
   }
 
   async add(data: {
-    item: CartItem,
-    tableOpeningFamilyId: string,
-    tableOpening: TableOpening,
-    incremental: any,
-    store: Store,
-    orderNum: any
+    item: CartItem;
+    tableOpeningFamilyId: string;
+    tableOpening: TableOpening;
+    incremental: any;
+    store: Store;
+    orderNum: any;
   }) {
     try {
       const now = moment(data.incremental.Date);
-      let orderRef = this.afs.collection<Order>('orders').ref.doc();
+      let orderRef = this.afs.collection<Order>("orders").ref.doc();
       const order = {
         userId: data.tableOpening.userId,
-        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+        address: data.tableOpening.tableNumberToShow
+          ? data.tableOpening.tableNumberToShow.toString()
+          : data.tableOpening.tableNumber.toString(),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         tableOpeningId: data.tableOpening.id,
         items: [data.item],
@@ -481,16 +627,19 @@ export class OrderProvider {
           id: data.store.id,
           name: data.store.name,
           logoImage: data.store.logoImage || "",
-        }
+        },
       };
-      await this.afs.collection<Order>('orders').add(order);
+      await this.afs.collection<Order>("orders").add(order);
       this.updateTableOrders(order);
-      await firebase.firestore().collection('printEvent').add({
-        event: Enums.PrintEvents.NEW_TABLE_ORDER,
-        entityId: null,
-        entityIdArray: [orderRef.id],
-        read: false,
-      });
+      await firebase
+        .firestore()
+        .collection("printEvent")
+        .add({
+          event: Enums.PrintEvents.NEW_TABLE_ORDER,
+          entityId: null,
+          entityIdArray: [orderRef.id],
+          read: false,
+        });
       return Promise.resolve(order);
     } catch (e) {
       const error: ErrorLog = {
@@ -498,27 +647,29 @@ export class OrderProvider {
         extraData: data.tableOpeningFamilyId,
         page: "OrderProvider",
         function: "add A422",
-        module: "adminApp"
-      }
+        module: "adminApp",
+      };
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
-      throw (e);
+      throw e;
     }
   }
 
   async addOrderFamily(data: {
-    items: Array<CartItem>,
-    tableOpening: TableOpening,
-    tableOpeningFamilyId: string,
-    store: Store,
-    increDate: any
+    items: Array<CartItem>;
+    tableOpening: TableOpening;
+    tableOpeningFamilyId: string;
+    store: Store;
+    increDate: any;
   }) {
     try {
       const now = moment(data.increDate.Date);
-      await this.afs.collection<OrderFamily>('orderFamily').add({
+      await this.afs.collection<OrderFamily>("orderFamily").add({
         userId: data.tableOpening.userId,
-        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
+        address: data.tableOpening.tableNumberToShow
+          ? data.tableOpening.tableNumberToShow.toString()
+          : data.tableOpening.tableNumber.toString(),
         tableOpeningFamilyId: data.tableOpeningFamilyId,
         takeAwayHour: null,
         orderType: orderType.Mesa,
@@ -540,8 +691,8 @@ export class OrderProvider {
         extraData: data.tableOpeningFamilyId,
         page: "OrderProvider",
         function: "addOrderFamily A423",
-        module: "adminApp"
-      }
+        module: "adminApp",
+      };
       this.logProvider.addError(error);
       this.logProvider.logErrors(error);
       this.logProvider.sendErrorViaEmail(error);
@@ -550,7 +701,9 @@ export class OrderProvider {
 
   async updateTableOrders(order: Order) {
     if (order.tableOpeningFamilyId) {
-      const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(order.tableOpeningFamilyId);
+      const allTableOrders: Order[] = await this.getAllFamilyOrdersQuery(
+        order.tableOpeningFamilyId
+      );
       this.tableProvider.updateOrdersTransaction(order, allTableOrders);
     }
   }
