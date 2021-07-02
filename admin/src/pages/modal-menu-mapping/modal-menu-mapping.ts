@@ -15,7 +15,6 @@ import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CategoryProvider } from '../../providers/category/category';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { MSG_MENU_MISSING_ITEMS } from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -50,7 +49,6 @@ export class ModalMenuMappingPage {
     public navCtrl: NavController,
     public navParams: NavParams,
     private categoryProvider: CategoryProvider,
-    private customCategoryProvider: CustomCategoryProvider,
     private viewCtrl: ViewController,
     private itemProvider: ItemProvider,
     public storeProvider: StoreProvider,

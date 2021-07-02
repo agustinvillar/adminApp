@@ -86,7 +86,6 @@ export class ModalmanualbookingPage extends ModalPage {
     super(viewCtrl, events);
 
     this.store = storeProvider.getCurrent();
-    let now = this.generalProvider.getCalculatedTime();
     let currentTime = this.generalProvider.getCalculatedTime().format('HH:mm');
     this.myDate = currentTime;
     let open = this.commonCodeProvider.storeIsOpen(this.store, currentTime);
@@ -152,7 +151,6 @@ export class ModalmanualbookingPage extends ModalPage {
   }
 
   storeChecks() {
-    let now = this.generalProvider.getCalculatedTime();
     let currentTime = this.generalProvider.getCalculatedTime().format('HH:mm');
     this.myDate = currentTime;
     let result = this.commonCodeProvider.storeIsOpen(
@@ -471,12 +469,6 @@ export class ModalmanualbookingPage extends ModalPage {
     } else {
       this.selectedHour = hour;
     }
-    let day = moment(
-      moment(this.selectedDate).add(-1, 'months').format('YYYY-MM-DD') +
-        ' ' +
-        hour,
-      'YYYY-MM-DD HH:mm'
-    );
   }
 
   recalculateAvailableBookings() {

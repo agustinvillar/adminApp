@@ -333,7 +333,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.loading.present();
       this.tableFamily.pending = true;
-      let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.evaluateCulteryInFamily(
           this.tableFamily,

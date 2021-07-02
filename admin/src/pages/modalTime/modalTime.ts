@@ -71,7 +71,6 @@ export class ModalTimePage extends ModalPage {
         secondOpen: '',
         secondCloses: '',
       });
-      let control = this.timeForm.controls;
       this.restaurant.daysSchedule.forEach((x) => {
         this.timeForm.addControl(
           x.name + 'Open',
@@ -139,7 +138,6 @@ export class ModalTimePage extends ModalPage {
         maxTime: '',
         disableBookings: '',
       });
-      let control = this.timeForm.controls;
       this.restaurant.daysSchedule.forEach((x) => {
         this.timeForm.addControl(x.name + 'Open', new FormControl(x.open));
         this.timeForm.addControl(

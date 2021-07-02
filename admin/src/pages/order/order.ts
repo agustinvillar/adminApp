@@ -357,7 +357,6 @@ export class OrderPage {
       loader.present();
       this.generalProvider.getServerIncremental().then(async (inc) => {
         try {
-          let id = value.item.id;
           let userId = value.item.userId;
           if (value.target.id != value.source.id) {
             if (value.target.id == 'PrepTo' || value.target.id == 'PrepBook') {

@@ -18,7 +18,6 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { ReportProvider } from '../../providers/report/report';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { LoadingProvider } from './../../providers/loading/loading';
 
 export enum GRAPH_TYPE {
   ORDERS,
@@ -67,7 +66,6 @@ export class HomePage {
     private nav: Nav,
     public userProvider: UserProvider,
     private generalProvider: GeneralProvider,
-    private loading: LoadingProvider,
     public menu: MenuController,
     private storeProvider: StoreProvider,
     public notificationsBadgesProvider: NotificationBadgesProvider,

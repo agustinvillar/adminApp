@@ -1,11 +1,5 @@
 import { Component } from '@angular/core';
-import {
-  Events,
-  IonicPage,
-  NavController,
-  NavParams,
-  ViewController,
-} from 'ionic-angular';
+import { Events, IonicPage, NavParams, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { CartItem } from '../../models/cart-item';
@@ -49,7 +43,6 @@ export class ModalAddItemPage extends ModalPage {
   constructor(
     public viewCtrl: ViewController,
     public events: Events,
-    private navCtrl: NavController,
     private navParams: NavParams,
     private commonCodeProvider: CommonCodeProvider,
     private storeProvider: StoreProvider,

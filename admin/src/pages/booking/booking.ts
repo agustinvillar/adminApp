@@ -141,13 +141,12 @@ export class BookingPage {
     }
   }
 
-  viewManualBooking(booking) {
-    let modal2 = this.modalCtrl.create(
-      'ModalmanualbookingPage',
-      { booking: booking },
-      { cssClass: 'custom-modal', enableBackdropDismiss: true }
-    );
-    modal2.onDidDismiss((data) => {
+  viewManualBooking() {
+    let modal2 = this.modalCtrl.create('ModalmanualbookingPage', {
+      cssClass: 'custom-modal',
+      enableBackdropDismiss: true,
+    });
+    modal2.onDidDismiss(() => {
       this.filterBookings();
     });
     modal2.present();

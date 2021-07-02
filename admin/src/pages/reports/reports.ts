@@ -518,7 +518,6 @@ export class ReportsPage {
     ];
 
     this.waitersTables.forEach((element) => {
-      let tip = element.tip.toFixed(2);
       rows.push({
         number: element.number,
         occurrences: element.occurrences,

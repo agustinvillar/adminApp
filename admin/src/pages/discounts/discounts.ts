@@ -37,7 +37,7 @@ export class DiscountsPage {
     private storeProvider: StoreProvider,
     private loader: LoadingProvider
   ) {
-    this.store = storeProvider.getCurrent();
+    this.store = this.storeProvider.getCurrent();
   }
 
   async getDiscounts() {

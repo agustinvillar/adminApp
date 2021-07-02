@@ -7,13 +7,21 @@ import {
 } from 'ionic-angular';
 import { Store } from '../../models/store';
 
+interface QuarterInfo {
+  from: string;
+  to: string;
+  amount: number;
+  pending?: boolean;
+  quantity?: number;
+}
+
 @IonicPage()
 @Component({
   selector: 'page-modal-quarter-info',
   templateUrl: 'modal-quarter-info.html',
 })
 export class ModalQuarterInfoPage {
-  allQuartersInfo: Array<{ from: string; to: string; amount: number }>;
+  allQuartersInfo: Array<QuarterInfo>;
   store: Store;
   constructor(
     public navCtrl: NavController,

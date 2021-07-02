@@ -1,12 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import firebase from 'firebase';
-import {
-  Events,
-  IonicPage,
-  ModalController,
-  NavController,
-  NavParams,
-} from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams } from 'ionic-angular';
 import { DragulaService } from 'ng2-dragula';
 import { FileUploader } from 'ng2-file-upload';
 import swal from 'sweetalert2';
@@ -41,7 +35,6 @@ export class PhotoRestoUploadPage {
     private logProvider: LogProvider,
     private userProvider: UserProvider,
     private generalProvider: GeneralProvider,
-    private modalCtrl: ModalController,
     public events: Events
   ) {
     this.store = storeProvider.getCurrent();

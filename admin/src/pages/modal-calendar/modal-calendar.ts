@@ -102,15 +102,13 @@ export class ModalCalendarPage {
           'El restaurante cerrará',
           this.userProvider.getCurrentUser()
         )
-        .then((res) => {
-          let closedToday = this.storeProvider
-            .getCurrent()
-            .closedDaysCalendar.find((date) => {
-              return (
-                moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') ==
-                this.generalProvider.getCalculatedTime().format('YYYY-MM-DD')
-              );
-            });
+        .then(() => {
+          this.storeProvider.getCurrent().closedDaysCalendar.find((date) => {
+            return (
+              moment(date, 'YYYY-MM-DD').format('YYYY-MM-DD') ==
+              this.generalProvider.getCalculatedTime().format('YYYY-MM-DD')
+            );
+          });
           this.storeProvider.updateCalendar(this.restaurant).then((res) => {
             let user = this.userProvider.getCurrentUser();
             this.auditProider.saveStoreRecord(

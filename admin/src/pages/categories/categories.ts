@@ -167,8 +167,7 @@ export class CategoriesPage {
                 .getCategoryById(
                   category.id ? category.id : category.categoryId
                 )
-                .then((cat) => {
-                  let cate: any = cat;
+                .then(() => {
                   this.categoryProvider.deleteStoreInCategory(
                     category.id ? category.id : category.categoryId
                   );
