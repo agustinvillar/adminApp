@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { MatTableModule } from '@angular/material';
+import { MatButtonModule, MatTableModule } from '@angular/material';
 import { IonicModule, IonicPageModule } from 'ionic-angular';
 import { ModalPaymentsinfoPage } from './modal-paymentsinfo';
 
@@ -8,6 +8,7 @@ import { ModalPaymentsinfoPage } from './modal-paymentsinfo';
   imports: [
     IonicModule,
     IonicPageModule.forChild(ModalPaymentsinfoPage),
+    MatButtonModule,
     MatTableModule,
   ],
   exports: [ModalPaymentsinfoPage],

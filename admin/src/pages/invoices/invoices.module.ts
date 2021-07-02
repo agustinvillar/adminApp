@@ -1,5 +1,5 @@
 import { NgModule } from '@angular/core';
-import { MatTableModule } from '@angular/material';
+import { MatButtonModule, MatTableModule } from '@angular/material';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { IonicPageModule } from 'ionic-angular';
 import { SharedComponentsModule } from '../../components/shared-components.module';
@@ -9,6 +9,7 @@ import { InvoicesPage } from './invoices';
   declarations: [InvoicesPage],
   imports: [
     IonicPageModule.forChild(InvoicesPage),
+    MatButtonModule,
     MatTableModule,
     MatPaginatorModule,
     SharedComponentsModule,

@@ -2,25 +2,9 @@ import { HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { HttpModule } from '@angular/http';
-import {
-  MatButtonModule,
-  MatInputModule,
-  MatMenuModule,
-  MatTableModule,
-  MatTooltipModule,
-} from '@angular/material';
-import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { Calendar } from '@ionic-native/calendar/ngx';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -32,16 +16,8 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { BrMaskerModule } from 'brmasker-ionic-3';
-import { CalendarModule } from 'ion2-calendar';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { IonicSelectableModule } from 'ionic-selectable';
-import { TooltipsModule } from 'ionic-tooltips';
-// Import chart module
-import { ChartsModule } from 'ng2-charts';
-import { DragulaModule, DragulaService } from 'ng2-dragula';
-import { FileUploadModule } from 'ng2-file-upload';
-import { NgxPaginationModule } from 'ngx-pagination';
-import { SharedComponentsModule } from '../components/shared-components.module';
 // import providers
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -79,7 +55,6 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { TaxProvider } from '../providers/tax/tax';
 import { ToastProvider } from '../providers/toast/toast';
 import { UserProvider } from '../providers/user/user';
-import { PipesModule } from './../pipes/pipes.module';
 import { MyApp } from './app.component';
 
 // export const firebaseConfig = {
@@ -108,41 +83,20 @@ export const firebaseConfig = {
     IonicSelectableModule,
     HttpModule,
     HttpClientModule,
-    FileUploadModule,
     IonicModule.forRoot(MyApp),
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     AngularFireDatabaseModule,
     AngularFireAuthModule,
-    ChartsModule,
-    DragulaModule,
-    CalendarModule,
     BrMaskerModule,
     FormsModule,
-    MatDatepickerModule,
-    MatFormFieldModule,
-    MatInputModule,
     MatNativeDateModule,
     BrowserAnimationsModule,
-    MatSelectModule,
-    MatSlideToggleModule,
-    MatRadioModule,
-    MatProgressBarModule,
-    MatSnackBarModule,
     HttpClientModule,
-    MatCardModule,
-    NgxPaginationModule,
-    MatTableModule,
-    MatMenuModule,
-    MatButtonModule,
-    MatTooltipModule,
-    TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
       driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage'],
     }),
-    PipesModule,
-    SharedComponentsModule,
   ],
   bootstrap: [IonicApp],
   entryComponents: [MyApp],
@@ -150,7 +104,6 @@ export const firebaseConfig = {
     StatusBar,
     SplashScreen,
     UserProvider,
-    Calendar,
     ItemProvider,
     CategoryProvider,
     NewCategoryProvider,
@@ -169,7 +122,6 @@ export const firebaseConfig = {
     ToastProvider,
     ExtraProvider,
     NativeGeocoder,
-    DragulaService,
     CommonCodeProvider,
     NotificationBadgesProvider,
     PromotionsProvider,
@@ -190,7 +142,6 @@ export const firebaseConfig = {
     MarketProvider,
     GiftedProductsProvider,
     ParserProvider,
-    /* import services */
   ],
 })
 export class AppModule {}

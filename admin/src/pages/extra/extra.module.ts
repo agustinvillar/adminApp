@@ -1,5 +1,10 @@
 import { NgModule } from '@angular/core';
-import { MatCardModule, MatFormFieldModule } from '@angular/material';
+import {
+  MatButtonModule,
+  MatCardModule,
+  MatFormFieldModule,
+  MatInputModule,
+} from '@angular/material';
 import { IonicPageModule } from 'ionic-angular';
 import { SharedComponentsModule } from '../../components/shared-components.module';
 import { ExtraPage } from './extra';
@@ -8,8 +13,10 @@ import { ExtraPage } from './extra';
   declarations: [ExtraPage],
   imports: [
     IonicPageModule.forChild(ExtraPage),
+    MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
+    MatInputModule,
     SharedComponentsModule,
   ],
 })

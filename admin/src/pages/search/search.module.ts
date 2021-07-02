@@ -1,7 +1,9 @@
 import { NgModule } from '@angular/core';
 import {
+  MatButtonModule,
   MatDatepickerModule,
   MatFormFieldModule,
+  MatInputModule,
   MatProgressBarModule,
   MatSelectModule,
   MatSlideToggleModule,
@@ -14,8 +16,10 @@ import { SearchPage } from './search';
   declarations: [SearchPage],
   imports: [
     IonicPageModule.forChild(SearchPage),
+    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
+    MatInputModule,
     MatProgressBarModule,
     MatSelectModule,
     MatSlideToggleModule,

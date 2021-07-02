@@ -1,7 +1,9 @@
 import { NgModule } from '@angular/core';
 import {
+  MatButtonModule,
   MatDatepickerModule,
   MatFormFieldModule,
+  MatInputModule,
   MatProgressBarModule,
   MatTableModule,
   MatTooltipModule,
@@ -14,8 +16,10 @@ import { RefundsPage } from './refunds';
   declarations: [RefundsPage],
   imports: [
     IonicPageModule.forChild(RefundsPage),
+    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
+    MatInputModule,
     MatProgressBarModule,
     MatTableModule,
     MatTooltipModule,

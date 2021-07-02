@@ -1,7 +1,9 @@
 import { NgModule } from '@angular/core';
 import {
+  MatButtonModule,
   MatDatepickerModule,
   MatFormFieldModule,
+  MatInputModule,
   MatProgressBarModule,
   MatTableModule,
 } from '@angular/material';
@@ -13,8 +15,10 @@ import { MarketFinancesPage } from './market-finances';
   declarations: [MarketFinancesPage],
   imports: [
     IonicPageModule.forChild(MarketFinancesPage),
+    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
+    MatInputModule,
     MatProgressBarModule,
     MatTableModule,
     SharedComponentsModule,

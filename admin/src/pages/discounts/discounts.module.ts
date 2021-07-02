@@ -1,5 +1,10 @@
 import { NgModule } from '@angular/core';
-import { MatDatepickerModule, MatTableModule } from '@angular/material';
+import {
+  MatButtonModule,
+  MatDatepickerModule,
+  MatInputModule,
+  MatTableModule,
+} from '@angular/material';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { IonicPageModule } from 'ionic-angular';
 import { SharedComponentsModule } from '../../components/shared-components.module';
@@ -9,8 +14,10 @@ import { DiscountsPage } from './discounts';
   declarations: [DiscountsPage],
   imports: [
     IonicPageModule.forChild(DiscountsPage),
+    MatButtonModule,
     MatDatepickerModule,
     MatFormFieldModule,
+    MatInputModule,
     MatTableModule,
     SharedComponentsModule,
   ],
