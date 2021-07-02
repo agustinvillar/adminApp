@@ -17,7 +17,6 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalmanualbookingPage } from '../modalmanualbooking/modalmanualbooking';
 import { LoadingProvider } from './../../providers/loading/loading';
 
 @IonicPage()
@@ -144,7 +143,7 @@ export class BookingPage {
 
   viewManualBooking(booking) {
     let modal2 = this.modalCtrl.create(
-      ModalmanualbookingPage,
+      'ModalmanualbookingPage',
       { booking: booking },
       { cssClass: 'custom-modal', enableBackdropDismiss: true }
     );

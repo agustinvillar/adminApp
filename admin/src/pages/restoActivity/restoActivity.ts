@@ -37,8 +37,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalLogPage } from '../modalLog/modalLog';
-import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 import { PaymentOrderType } from './../../app/enums';
 import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -1022,7 +1020,7 @@ export class RestoActivityPage {
       this.selectedTable.hasMovement
     ) {
       let modal = this.modalCtrl.create(
-        ModalRestoActivityPage,
+        'ModalRestoActivityPage',
         { tableOpeningFamily: this.selectedMovement },
         { cssClass: 'modal-align-left' }
       );
@@ -1053,7 +1051,7 @@ export class RestoActivityPage {
   }
 
   viewLog() {
-    let modal = this.modalCtrl.create(ModalLogPage, {
+    let modal = this.modalCtrl.create('ModalLogPage', {
       activity: this.selectedMovement.activityLog,
     });
     modal.onDidDismiss((data) => {});

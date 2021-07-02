@@ -13,7 +13,6 @@ import { User } from '../../models/user';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalusertypePage } from '../modalusertype/modalusertype';
 
 @IonicPage()
 @Component({
@@ -122,7 +121,7 @@ export class WaitersPage {
   }
 
   editUserRol(user: User) {
-    let modal = this.modalCtrl.create(ModalusertypePage, { user: user });
+    let modal = this.modalCtrl.create('ModalusertypePage', { user: user });
     modal.present();
   }
 

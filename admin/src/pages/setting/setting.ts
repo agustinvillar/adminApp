@@ -45,9 +45,6 @@ import { ParserProvider } from '../../providers/parser/parser';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalreasonsPage } from '../modalreasons/modalreasons';
-import { ModalTimePage } from '../modalTime/modalTime';
-import { ModalViewQRPage } from '../modalViewQR/modalViewQR';
 import { StoreIntegration } from './../../app/enums';
 declare var google: any;
 
@@ -1020,7 +1017,7 @@ export class SettingPage {
   }
   adjustTime(type) {
     try {
-      const modal = this.modalController.create(ModalTimePage, {
+      const modal = this.modalController.create('ModalTimePage', {
         resto: this.restaurant,
         type: Number(type),
       });
@@ -1053,13 +1050,13 @@ export class SettingPage {
   showQr() {
     if (this.restaurant.takeAwayQR) {
       this.modalController
-        .create(ModalViewQRPage, { qr: this.restaurant.takeAwayQR })
+        .create('ModalViewQRPage', { qr: this.restaurant.takeAwayQR })
         .present();
     } else {
       this.storeProvider.generateTakeAwayQR().then(
         () => {
           this.modalController
-            .create(ModalViewQRPage, {
+            .create('ModalViewQRPage', {
               qr: this.storeProvider.getCurrent().takeAwayQR,
             })
             .present();
@@ -1077,7 +1074,7 @@ export class SettingPage {
         return this.restaurant.market.id == mark.id;
       }));
       this.modalController
-        .create(ModalViewQRPage, { qr: market.marketQRCode, market: true })
+        .create('ModalViewQRPage', { qr: market.marketQRCode, market: true })
         .present();
     }
   }
@@ -1098,7 +1095,7 @@ export class SettingPage {
     )
       this.restaurant.locality = null;
     if (closeResto) {
-      let modal = this.modalCtrl.create(ModalreasonsPage, {
+      let modal = this.modalCtrl.create('ModalreasonsPage', {
         source: 'calendar',
       });
       modal.onDidDismiss(async (reasons) => {

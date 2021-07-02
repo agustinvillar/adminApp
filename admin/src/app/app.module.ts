@@ -41,18 +41,7 @@ import { ChartsModule } from 'ng2-charts';
 import { DragulaModule, DragulaService } from 'ng2-dragula';
 import { FileUploadModule } from 'ng2-file-upload';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { NgxQRCodeModule } from 'ngx-qrcode3';
 import { SharedComponentsModule } from '../components/shared-components.module';
-//pages
-import { ModalLogPage } from '../pages/modalLog/modalLog';
-import { ModalmanualbookingPage } from '../pages/modalmanualbooking/modalmanualbooking';
-import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
-import { ModalreasonsPage } from '../pages/modalreasons/modalreasons';
-import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
-import { ModaltakeawaytimePage } from '../pages/modaltakeawaytime/modaltakeawaytime';
-import { ModalTimePage } from '../pages/modalTime/modalTime';
-import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
-import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 // import providers
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
@@ -113,19 +102,7 @@ export const firebaseConfig = {
 
 @NgModule({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  declarations: [
-    MyApp,
-    ModalreasonsPage,
-    ModalmessagesPage,
-    ModalRestoActivityPage,
-    ModalusertypePage,
-    ModalmanualbookingPage,
-    ModaltakeawaytimePage,
-    ModalLogPage,
-    ModalTimePage,
-    ModalViewQRPage,
-    /* import pages */
-  ],
+  declarations: [MyApp],
   imports: [
     BrowserModule,
     IonicSelectableModule,
@@ -139,7 +116,6 @@ export const firebaseConfig = {
     AngularFireAuthModule,
     ChartsModule,
     DragulaModule,
-    NgxQRCodeModule,
     CalendarModule,
     BrMaskerModule,
     FormsModule,
@@ -169,19 +145,7 @@ export const firebaseConfig = {
     SharedComponentsModule,
   ],
   bootstrap: [IonicApp],
-  entryComponents: [
-    MyApp,
-    ModalreasonsPage,
-    ModalmessagesPage,
-    ModalusertypePage,
-    ModalRestoActivityPage,
-    ModalmanualbookingPage,
-    ModaltakeawaytimePage,
-    ModalLogPage,
-    ModalTimePage,
-    ModalViewQRPage,
-    /* import pages */
-  ],
+  entryComponents: [MyApp],
   providers: [
     StatusBar,
     SplashScreen,

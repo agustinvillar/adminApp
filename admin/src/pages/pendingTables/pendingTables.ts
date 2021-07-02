@@ -20,7 +20,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 
 @IonicPage()
 @Component({
@@ -66,7 +65,7 @@ export class PendingTablesPage {
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, {
+    let modal = this.modalCtrl.create('ModalRestoActivityPage', {
       pending: movement,
       fromPending: true,
     });

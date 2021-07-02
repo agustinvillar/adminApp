@@ -18,7 +18,6 @@ import { NotificationBadgesProvider } from '../../providers/notificationBadges/n
 import { ReportProvider } from '../../providers/report/report';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { ModalmessagesPage } from '../modalmessages/modalmessages';
 import { LoadingProvider } from './../../providers/loading/loading';
 
 export enum GRAPH_TYPE {
@@ -331,7 +330,7 @@ export class HomePage {
   showMessages() {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage);
+    let modalMessages = this.modalCtrl.create('ModalmessagesPage');
     modalMessages.present();
   }
 

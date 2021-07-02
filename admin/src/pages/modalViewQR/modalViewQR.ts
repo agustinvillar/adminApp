@@ -1,6 +1,12 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import {
+  IonicPage,
+  NavController,
+  NavParams,
+  ViewController,
+} from 'ionic-angular';
 
+@IonicPage()
 @Component({
   selector: 'page-modalViewQR',
   templateUrl: 'modalViewQR.html',

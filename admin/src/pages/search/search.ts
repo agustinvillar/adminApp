@@ -16,7 +16,6 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ModalRestoActivityPage } from '../modalRestoActivity/modalRestoActivity';
 
 @IonicPage()
 @Component({
@@ -163,7 +162,7 @@ export class SearchPage {
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, {
+    let modal = this.modalCtrl.create('ModalRestoActivityPage', {
       tableOpeningFamily: movement,
     });
     modal.onDidDismiss((data) => {});
