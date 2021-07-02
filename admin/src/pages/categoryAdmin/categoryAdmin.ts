@@ -27,6 +27,7 @@ import { CustomCategoryProvider } from '../../providers/customCategory/customCat
 import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
@@ -208,7 +209,7 @@ export class CategoryAdminPage {
   }
 
   chooseFile() {
-    let modal = this.modalCtrl.create('ModalCategoryPhotoPickerPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_CAT_PHOTO_PICKER_PAGE, {
       customCat: this.customCategory,
     });
     modal.present();

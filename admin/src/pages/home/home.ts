@@ -15,6 +15,7 @@ import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { MessagesProvider } from '../../providers/messages/messages';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { ReportProvider } from '../../providers/report/report';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
@@ -328,20 +329,20 @@ export class HomePage {
   showMessages() {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create('ModalmessagesPage');
+    let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_MSGS_PAGE);
     modalMessages.present();
   }
 
   goToInvoices() {
-    return this.nav.push('InvoicesPage');
+    return this.nav.push(ADMIN_PAGES.FINANCE_INVOICES_PAGE);
   }
 
   goToDiscounts() {
-    return this.nav.push('DiscountsPage');
+    return this.nav.push(ADMIN_PAGES.FINANCE_DISCOUNTS_PAGE);
   }
 
   goToCoupons() {
-    return this.nav.push('CouponsPage');
+    return this.nav.push(ADMIN_PAGES.FINANCE_COUPONS_PAGE);
   }
 
   ionViewWillLeave() {
@@ -351,10 +352,10 @@ export class HomePage {
   }
 
   goToCardDetails() {
-    return this.nav.push('FinancialPage');
+    return this.nav.push(ADMIN_PAGES.FINANCE_FINANCIAL_PAGE);
   }
 
   goToReports() {
-    return this.nav.push('ReportsPage', { store: this.store });
+    return this.nav.push(ADMIN_PAGES.REPORTS_PAGE, { store: this.store });
   }
 }

@@ -20,6 +20,7 @@ import { WaiterDayOfWeek } from '../../models/waiterDayOfWeek';
 import { WaiterShift } from '../../models/waiterShift';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -89,7 +90,7 @@ export class TablesPage {
 
   // view table detail
   viewTable(cat) {
-    this.nav.push('TablesDetailPage', { table: cat });
+    this.nav.push(ADMIN_PAGES.TABLES_DETAIL_PAGE, { table: cat });
     this.tables = this.storeProvider.getTables();
   }
 
@@ -116,7 +117,7 @@ export class TablesPage {
       });
       let btn = document.getElementById('btnCashConfirmationOk');
       btn.addEventListener('click', (e: Event) => {
-        this.nav.push('TablesDetailPage', {
+        this.nav.push(ADMIN_PAGES.TABLES_DETAIL_PAGE, {
           tables: this.tables,
           multiple: false,
         });
@@ -125,7 +126,7 @@ export class TablesPage {
       });
       let btn2 = document.getElementById('btnCashConfirmationCancel');
       btn2.addEventListener('click', (e: Event) => {
-        this.nav.push('TablesDetailPage', {
+        this.nav.push(ADMIN_PAGES.TABLES_DETAIL_PAGE, {
           tables: this.tables,
           multiple: true,
         });
@@ -133,7 +134,7 @@ export class TablesPage {
         Swal.close();
       });
     } else {
-      this.nav.push('TablesDetailPage', {
+      this.nav.push(ADMIN_PAGES.TABLES_DETAIL_PAGE, {
         tables: this.tables,
         multiple: false,
       });
@@ -219,7 +220,7 @@ export class TablesPage {
   }
 
   presentPopover(myEvent, table) {
-    let popover = this.popoverCtrl.create('TablepopoverPage', {
+    let popover = this.popoverCtrl.create(ADMIN_PAGES.TABLE_POPOVER_PAGE, {
       tables: table,
     });
     popover.present({
@@ -237,7 +238,7 @@ export class TablesPage {
   }
 
   assignTables(shift: WaiterShift, day) {
-    let modal = this.modalCtrl.create('ModalAssignWaiterPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ASSIGN_WAITER_PAGE, {
       waiter: this.selectedWaiter,
       shift: shift,
       waiterDayOfWeek: day,
@@ -247,7 +248,7 @@ export class TablesPage {
   }
 
   editShift(shift: WaiterShift, day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_WAITER_ADD_SHIFT_PAGE, {
       isAdding: false,
       isEditing: true,
       shift: shift,
@@ -258,7 +259,7 @@ export class TablesPage {
   }
 
   addShift(day: WaiterDayOfWeek) {
-    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_WAITER_ADD_SHIFT_PAGE, {
       isAdding: false,
       isEditing: false,
       shift: null,
@@ -269,7 +270,7 @@ export class TablesPage {
   }
 
   addDay() {
-    let modal = this.modalCtrl.create('ModalWaiterAddShiftPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_WAITER_ADD_SHIFT_PAGE, {
       isAdding: true,
       isEditing: false,
       shift: null,

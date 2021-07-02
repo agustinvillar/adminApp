@@ -5,6 +5,7 @@ import * as Enums from '../../app/enums';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 
 @IonicPage()
@@ -39,11 +40,11 @@ export class SectorsPage {
   }
 
   view(sector: Sector): void {
-    this.nav.push('SectorsDetailPage', { sector: sector });
+    this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE, { sector: sector });
   }
 
   add(): void {
-    this.nav.push('SectorsDetailPage');
+    this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE);
   }
 
   showOptions(sector: Sector): void {

@@ -24,6 +24,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -308,9 +309,9 @@ export class RegisterPage {
           this.selectedUserType
         )
         .then(
-          (a) => {
+          () => {
             this.loadingProvider.dismiss();
-            this.nav.setRoot('HomePage');
+            this.nav.setRoot(ADMIN_PAGES.FINANCES_PAGE);
           },
           (error) => {
             Swal({
@@ -366,7 +367,7 @@ export class RegisterPage {
         )
         .then((a) => {
           this.loadingProvider.dismiss();
-          this.nav.setRoot('WaitersPage');
+          this.nav.setRoot(ADMIN_PAGES.WAITERS_PAGE);
         })
         .catch((e) => {
           const error: ErrorLog = {
@@ -487,12 +488,12 @@ export class RegisterPage {
         Swal.close();
       });
       this.loadingProvider.dismiss();
-      this.nav.setRoot('WaitersPage');
+      this.nav.setRoot(ADMIN_PAGES.WAITERS_PAGE);
     }
     this.loadingProvider.dismiss();
   }
   // go to login page
   login() {
-    this.nav.setRoot('LoginPage');
+    this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
   }
 }

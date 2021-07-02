@@ -14,6 +14,7 @@ import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { GiftedProductsProvider } from '../../providers/giftedProducts/giftedProducts';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 
 @IonicPage()
@@ -166,7 +167,7 @@ export class GiftsPage {
       );
       this.modalCtrl
         .create(
-          'ModalQuarterInfoPage',
+          ADMIN_PAGES.MODAL_QUARTER_INFO_PAGE,
           { allQuartersInfo: newArray, store: this.store },
           { cssClass: 'modal-auto-height' }
         )
@@ -180,7 +181,7 @@ export class GiftsPage {
         this.calculateQuartersLogic(gift, firstGiftDate, allQuartersInfo, []);
         this.modalCtrl
           .create(
-            'ModalQuarterInfoPage',
+            ADMIN_PAGES.MODAL_QUARTER_INFO_PAGE,
             { allQuartersInfo: allQuartersInfo, store: this.store },
             { cssClass: 'modal-auto-height' }
           )

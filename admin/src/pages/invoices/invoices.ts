@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { MatTableDataSource } from '@angular/material';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import moment from 'moment';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { Store } from './../../models/store';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
@@ -61,7 +62,9 @@ export class InvoicesPage {
     const payments = this.payments.filter(
       (p) => p.InvoiceId == invoice.InvoiceId
     );
-    this.navCtrl.push('PaymentsInvoicePage', { payments: payments });
+    this.navCtrl.push(ADMIN_PAGES.PAYMENTS_INVOICE_PAGE, {
+      payments: payments,
+    });
   }
 
   formatData(data: any[]) {

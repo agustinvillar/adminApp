@@ -19,6 +19,7 @@ import {
   DEFAULT_CUSTOM_CATEGORY_IMG,
 } from '../../providers/constants';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
@@ -52,10 +53,12 @@ export class CategoriesAdminPage {
   }
 
   viewCat(customCategory) {
-    this.nav.push('CategoryAdminPage', { customCategory: customCategory });
+    this.nav.push(ADMIN_PAGES.CATEGORY_ADMIN_PAGE, {
+      customCategory: customCategory,
+    });
   }
   addCat() {
-    this.nav.push('CategoryAdminPage');
+    this.nav.push(ADMIN_PAGES.CATEGORY_ADMIN_PAGE);
   }
 
   hasItems(customCategory) {
@@ -179,7 +182,7 @@ export class CategoriesAdminPage {
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create('CustomCategoryPopOverPage', {
+    let popover = this.popoverCtrl.create(ADMIN_PAGES.CUSTOM_CAT_POPOVER_PAGE, {
       category: category,
       store: this.store,
     });

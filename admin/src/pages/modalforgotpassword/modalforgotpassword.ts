@@ -15,6 +15,7 @@ import {
 } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { GeneralProvider } from '../../providers/API/general/general';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 
@@ -98,7 +99,7 @@ export class ModalforgotpasswordPage extends ModalPage {
                 showConfirmButton: false,
                 timer: 1200,
               });
-              this.nav.setRoot('LoginPage');
+              this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
             });
             let btn2 = document.getElementById('btnforgotPasswordCancel');
             btn2.addEventListener('click', (e: Event) => Swal.close());

@@ -5,9 +5,9 @@ import { userType } from '../../app/enums';
 import { Store } from '../../models/store';
 import { MessagesProvider } from '../../providers/messages/messages';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-
 @Component({
   selector: 'header',
   templateUrl: 'header.html',
@@ -67,7 +67,7 @@ export class HeaderComponent {
   showMessages() {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create('ModalmessagesPage');
+    let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_MSGS_PAGE);
     modalMessages.present();
   }
 

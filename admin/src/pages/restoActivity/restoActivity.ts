@@ -32,6 +32,7 @@ import {
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../../providers/order/order';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { PrintProvider } from '../../providers/print/print';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../../providers/store/store';
@@ -222,13 +223,14 @@ export class RestoActivityPage {
         if (
           view.instance &&
           view.instance.constructor &&
-          view.instance.constructor.name != 'CategoriesPage' &&
-          view.instance.constructor.name != 'CategoryDetailPage' &&
-          view.instance.constructor.name != 'ItemDetailPage' &&
-          view.instance.constructor.name != 'ModalMenuMappingPage' &&
-          view.instance.constructor.name != 'MenuCreationPage' &&
-          view.instance.constructor.name != 'OrderPage' &&
-          view.instance.constructor.name != 'ModalOrderPage'
+          view.instance.constructor.name != ADMIN_PAGES.CATEGORIES_PAGE &&
+          view.instance.constructor.name != ADMIN_PAGES.CATEGORY_DETAIL_PAGE &&
+          view.instance.constructor.name != ADMIN_PAGES.ITEM_DETAIL_PAGE &&
+          view.instance.constructor.name !=
+            ADMIN_PAGES.MODAL_MENU_MAPPING_PAGE &&
+          view.instance.constructor.name != ADMIN_PAGES.MENUS_PAGE &&
+          view.instance.constructor.name != ADMIN_PAGES.ORDER_PAGE &&
+          view.instance.constructor.name != ADMIN_PAGES.MODAL_ORDER_PAGE
         ) {
           if (change) {
             if (document.visibilityState === 'hidden') {
@@ -1020,20 +1022,23 @@ export class RestoActivityPage {
       this.selectedTable.hasMovement
     ) {
       let modal = this.modalCtrl.create(
-        'ModalRestoActivityPage',
+        ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE,
         { tableOpeningFamily: this.selectedMovement },
         { cssClass: 'modal-align-left' }
       );
       modal.onDidDismiss((data) => {
         if (data != null) {
           if (data.goToOrders == true) {
-            this.nav.setRoot('OrderPage', { order: data.order });
+            this.nav.setRoot(ADMIN_PAGES.ORDER_PAGE, { order: data.order });
           }
           if (data.createAddOrderModal) {
-            let modal = this.modalCtrl.create('ModalAddOrderPage', {
-              tableOpening: data.tableOpening,
-              tableOpeningFamilyRef: data.tableOpeningFamilyRef,
-            });
+            let modal = this.modalCtrl.create(
+              ADMIN_PAGES.MODAL_ADD_ORDER_PAGE,
+              {
+                tableOpening: data.tableOpening,
+                tableOpeningFamilyRef: data.tableOpeningFamilyRef,
+              }
+            );
             modal.present();
           }
         }
@@ -1051,10 +1056,10 @@ export class RestoActivityPage {
   }
 
   viewLog() {
-    let modal = this.modalCtrl.create('ModalLogPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_LOG_PAGE, {
       activity: this.selectedMovement.activityLog,
     });
-    modal.onDidDismiss((data) => {});
+    modal.onDidDismiss(() => {});
     modal.present();
   }
 
@@ -1066,7 +1071,7 @@ export class RestoActivityPage {
   }
 
   goToOrders(order) {
-    this.nav.push('OrderPage', { order: order });
+    this.nav.push(ADMIN_PAGES.ORDER_PAGE, { order: order });
   }
 
   getWaiters() {
@@ -1122,7 +1127,7 @@ export class RestoActivityPage {
   }
 
   showReviews() {
-    const modal = this.modalCtrl.create('ReviewsModalPage', {
+    const modal = this.modalCtrl.create(ADMIN_PAGES.REVIEWS_MODAL_PAGE, {
       feedbacks: this.store.storeFeedbacks,
     });
     return modal.present();

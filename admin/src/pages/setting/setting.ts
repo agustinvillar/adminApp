@@ -41,6 +41,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { OrderProvider } from '../../providers/order/order';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { ParserProvider } from '../../providers/parser/parser';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
@@ -364,7 +365,7 @@ export class SettingPage {
   }
 
   resetPassword() {
-    this.nav.push('ResetpasswordPage');
+    this.nav.push(ADMIN_PAGES.RESET_PASSWORD_PAGE);
   }
 
   onlyLetters(): ValidatorFn {
@@ -609,9 +610,12 @@ export class SettingPage {
     resto.name = controls.name.value;
     resto.address = controls.address.value;
     resto.city = controls.city.value;
-    const modal = this.modalController.create('PreviewRestoModalPage', {
-      resto: resto,
-    });
+    const modal = this.modalController.create(
+      ADMIN_PAGES.PREVIEW_RESTO_MODAL_PAGE,
+      {
+        resto: resto,
+      }
+    );
     return modal.present();
   }
 
@@ -954,7 +958,7 @@ export class SettingPage {
   }
 
   goto() {
-    this.nav.push('PhotoRestoUploadPage');
+    this.nav.push(ADMIN_PAGES.PHOTO_RESTO_UPLOAD_PAGE);
   }
 
   setMax(number) {
@@ -1012,12 +1016,12 @@ export class SettingPage {
   }
 
   openBlacklistModal() {
-    let modal = this.modalCtrl.create('BlacklistModal');
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_BLACKLIST_PAGE);
     modal.present();
   }
   adjustTime(type) {
     try {
-      const modal = this.modalController.create('ModalTimePage', {
+      const modal = this.modalController.create(ADMIN_PAGES.MODAL_TIME_PAGE, {
         resto: this.restaurant,
         type: Number(type),
       });
@@ -1044,19 +1048,21 @@ export class SettingPage {
   }
 
   createDishes() {
-    this.nav.push('CategoriesPage');
+    this.nav.push(ADMIN_PAGES.CATEGORIES_PAGE);
   }
 
   showQr() {
     if (this.restaurant.takeAwayQR) {
       this.modalController
-        .create('ModalViewQRPage', { qr: this.restaurant.takeAwayQR })
+        .create(ADMIN_PAGES.MODAL_VIEW_QR_PAGE, {
+          qr: this.restaurant.takeAwayQR,
+        })
         .present();
     } else {
       this.storeProvider.generateTakeAwayQR().then(
         () => {
           this.modalController
-            .create('ModalViewQRPage', {
+            .create(ADMIN_PAGES.MODAL_VIEW_QR_PAGE, {
               qr: this.storeProvider.getCurrent().takeAwayQR,
             })
             .present();
@@ -1074,7 +1080,10 @@ export class SettingPage {
         return this.restaurant.market.id == mark.id;
       }));
       this.modalController
-        .create('ModalViewQRPage', { qr: market.marketQRCode, market: true })
+        .create(ADMIN_PAGES.MODAL_VIEW_QR_PAGE, {
+          qr: market.marketQRCode,
+          market: true,
+        })
         .present();
     }
   }
@@ -1095,7 +1104,7 @@ export class SettingPage {
     )
       this.restaurant.locality = null;
     if (closeResto) {
-      let modal = this.modalCtrl.create('ModalreasonsPage', {
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_REASONS_PAGE, {
         source: 'calendar',
       });
       modal.onDidDismiss(async (reasons) => {
@@ -1324,7 +1333,7 @@ export class SettingPage {
   }
 
   openCalendar() {
-    let modal = this.modalController.create('ModalCalendarPage');
+    let modal = this.modalController.create(ADMIN_PAGES.MODAL_CALENDAR_PAGE);
     modal.present();
     modal.onDidDismiss(() => {});
   }

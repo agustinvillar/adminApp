@@ -32,6 +32,7 @@ import * as errors from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
@@ -252,7 +253,7 @@ export class ItemDetailPage {
             type: 'info',
             showConfirmButton: true,
             onClose: () => {
-              this.nav.setRoot('CategoriesPage');
+              this.nav.setRoot(ADMIN_PAGES.CATEGORIES_PAGE);
             },
           });
         }
@@ -282,16 +283,16 @@ export class ItemDetailPage {
       });
 
       let btn = document.getElementById('btnGiveOptionsAccept');
-      btn.addEventListener('click', (e: Event) => {
+      btn.addEventListener('click', () => {
         if (this.isEditing) {
-          this.nav.setRoot('CategoriesPage');
+          this.nav.setRoot(ADMIN_PAGES.CATEGORIES_PAGE);
         } else {
           this.nav.pop();
         }
         Swal.close();
       });
       let btn2 = document.getElementById('btnGiveOptionsCancel');
-      btn2.addEventListener('click', (e: Event) => {
+      btn2.addEventListener('click', () => {
         Swal.close();
       });
     };

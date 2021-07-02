@@ -15,6 +15,7 @@ import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { BookingProvider } from '../../providers/booking/booking';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -97,7 +98,7 @@ export class BookingPage {
     this.resetBadge();
 
     if (booking.manualBooking) {
-      let modal = this.modalCtrl.create('ModalBookingPage', {
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_BOOKING_PAGE, {
         booking: booking,
       });
       modal.present().then(() => {
@@ -117,7 +118,7 @@ export class BookingPage {
                 user.bookingShowUpPercent = 100;
               }
             }
-            let modal = this.modalCtrl.create('ModalBookingPage', {
+            let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_BOOKING_PAGE, {
               booking: booking,
               percent: user.bookingShowUpPercent,
             });
@@ -142,7 +143,7 @@ export class BookingPage {
   }
 
   viewManualBooking() {
-    let modal2 = this.modalCtrl.create('ModalmanualbookingPage', {
+    let modal2 = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_BOOKING_PAGE, {
       cssClass: 'custom-modal',
       enableBackdropDismiss: true,
     });

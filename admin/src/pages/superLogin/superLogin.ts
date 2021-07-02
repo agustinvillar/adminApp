@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { Events, IonicPage, NavController } from 'ionic-angular';
-import { IonicSelectableComponent } from 'ionic-selectable';
 import Swal from 'sweetalert2';
 import { Store } from '../../models/store';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -73,8 +73,6 @@ export class SuperLoginPage {
   }
 
   register() {
-    this.nav.setRoot('RegisterPage');
+    this.nav.setRoot(ADMIN_PAGES.REGISTER_PAGE);
   }
-
-  restoChange(event: { component: IonicSelectableComponent; value: any }) {}
 }

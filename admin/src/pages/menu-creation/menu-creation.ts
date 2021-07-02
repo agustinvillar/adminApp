@@ -11,6 +11,7 @@ import { RestoMenu } from '../../models/restoMenu';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 
 @IonicPage()
@@ -228,7 +229,7 @@ export class MenuCreationPage {
   }
 
   goToMenuMapping(menu) {
-    this.navCtrl.push('ModalMenuMappingPage', {
+    this.navCtrl.push(ADMIN_PAGES.MODAL_MENU_MAPPING_PAGE, {
       menu: menu,
       menuArray: this.menuArray,
     });

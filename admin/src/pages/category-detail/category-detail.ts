@@ -28,6 +28,7 @@ import {
 import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
@@ -257,12 +258,14 @@ export class CategoryDetailPage {
 
   // add new item to this category
   addItem() {
-    this.nav.push('ItemDetailPage', { category: this.categoryStore });
+    this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, {
+      category: this.categoryStore,
+    });
   }
 
   // view item detail
   viewItem(item) {
-    this.nav.push('ItemDetailPage', { item: item });
+    this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, { item: item });
   }
 
   addPromotion() {
@@ -320,7 +323,9 @@ export class CategoryDetailPage {
     }
   }
   presentPopover(myEvent, item) {
-    let popover = this.popoverCtrl.create('ItemPopOverPage', { item: item });
+    let popover = this.popoverCtrl.create(ADMIN_PAGES.ITEM_POPOVER_PAGE, {
+      item: item,
+    });
     popover.present({
       ev: myEvent,
     });

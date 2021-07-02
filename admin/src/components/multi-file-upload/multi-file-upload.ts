@@ -9,6 +9,7 @@ import { FileLikeObject, FileUploader } from 'ng2-file-upload';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LogProvider } from '../../providers/log/log';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { UserProvider } from '../../providers/user/user';
 
 @Component({
@@ -54,7 +55,7 @@ export class MultiFileUploadComponent {
 
   editImage(file, index) {
     let modalEdit = this.modalCtrl.create(
-      'ImgCropperPage',
+      ADMIN_PAGES.IMG_CROPPER_PAGE,
       { img: file },
       { enableBackdropDismiss: false }
     );

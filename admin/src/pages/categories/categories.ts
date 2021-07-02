@@ -23,6 +23,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -121,11 +122,11 @@ export class CategoriesPage {
   }
 
   viewCat(cat) {
-    this.nav.push('CategoryDetailPage', { category: cat });
+    this.nav.push(ADMIN_PAGES.CATEGORY_DETAIL_PAGE, { category: cat });
   }
 
   addCat() {
-    this.nav.push('ItemDetailPage', { categorys: this.categorys });
+    this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, { categorys: this.categorys });
   }
 
   // show options
@@ -186,7 +187,7 @@ export class CategoriesPage {
   }
 
   presentPopover(myEvent, category) {
-    let popover = this.popoverCtrl.create('CategoryPopOverPage', {
+    let popover = this.popoverCtrl.create(ADMIN_PAGES.CAT_POPOVER_PAGE, {
       category: category,
       store: this.store,
     });

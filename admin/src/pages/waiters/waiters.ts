@@ -11,6 +11,7 @@ import * as Enums from '../../app/enums';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -73,14 +74,17 @@ export class WaitersPage {
   }
 
   newUser() {
-    this.nav.push('RegisterPage', {
+    this.nav.push(ADMIN_PAGES.REGISTER_PAGE, {
       userType: true,
       restoType: this.restoType,
     });
   }
 
   edit(user) {
-    this.nav.push('RegisterPage', { edit: user, restoType: this.restoType });
+    this.nav.push(ADMIN_PAGES.REGISTER_PAGE, {
+      edit: user,
+      restoType: this.restoType,
+    });
   }
 
   delete(waiter: User) {
@@ -121,7 +125,9 @@ export class WaitersPage {
   }
 
   editUserRol(user: User) {
-    let modal = this.modalCtrl.create('ModalusertypePage', { user: user });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_USER_TYPE_PAGE, {
+      user: user,
+    });
     modal.present();
   }
 

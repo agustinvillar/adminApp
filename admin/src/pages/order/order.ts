@@ -29,6 +29,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../../providers/order/order';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SoundsProvider } from '../../providers/sounds/sounds';
@@ -849,7 +850,7 @@ export class OrderPage {
   viewOrder(order) {
     this.resetBadge();
     let modal = this.modalCtrl.create(
-      'ModalOrderPage',
+      ADMIN_PAGES.MODAL_ORDER_PAGE,
       { order: order },
       { cssClass: 'modal-order' }
     );

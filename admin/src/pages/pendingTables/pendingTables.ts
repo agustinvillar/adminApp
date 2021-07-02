@@ -15,6 +15,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../../providers/store/store';
@@ -65,14 +66,14 @@ export class PendingTablesPage {
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create('ModalRestoActivityPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
       pending: movement,
       fromPending: true,
     });
     modal.onDidDismiss((data) => {
       if (data != null) {
         if (data.goToOrders == true) {
-          this.navCtrl.setRoot('OrderPage', { order: data.order });
+          this.navCtrl.setRoot(ADMIN_PAGES.ORDER_PAGE, { order: data.order });
         }
       }
     });

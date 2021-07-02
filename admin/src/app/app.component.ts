@@ -40,6 +40,7 @@ import { IntervalsProvider } from '../providers/intervals/intervals';
 import { NotificationProvider } from '../providers/notification/notification';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
+import { ADMIN_PAGES } from '../providers/pages';
 import { PaymentProvider } from '../providers/payment/payment';
 import { PrintProvider } from '../providers/print/print';
 import { SettingProvider } from '../providers/setting/setting';
@@ -101,109 +102,109 @@ export class MyApp {
     title: 'Actividad del Lugar',
     icon: PAGE_ICON,
     count: 0,
-    component: 'RestoActivityPage',
+    component: ADMIN_PAGES.PLACE_ACTIVITY_PAGE,
   };
   public pageBook = {
     title: 'Reservas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'BookingPage',
+    component: ADMIN_PAGES.BOOKINGS_PAGE,
   };
   public pageOrder = {
     title: 'Órdenes',
     icon: PAGE_ICON,
     count: 0,
-    component: 'OrderPage',
+    component: ADMIN_PAGES.ORDER_PAGE,
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'SearchPage',
+    component: ADMIN_PAGES.SEARCH_TABLE_HIST_PAGE,
   };
   public pageFinances = {
     title: 'Finanzas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'HomePage',
+    component: ADMIN_PAGES.FINANCES_PAGE,
   };
   public pageMorose = {
     title: 'Mesas Morosas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'PendingTablesPage',
+    component: ADMIN_PAGES.MOROSE_PAGE,
   };
   public pageSettings = {
     title: 'Ajustes del Lugar',
     icon: PAGE_ICON,
     count: 0,
-    component: 'SettingPage',
+    component: ADMIN_PAGES.SETTINGS_PAGE,
   };
   public pageRefunds = {
     title: 'Pagos y reembolsos',
     icon: PAGE_ICON,
     count: 0,
-    component: 'RefundsPage',
+    component: ADMIN_PAGES.REFUNDS_PAGE,
   };
   public pageMarketDetails = {
     title: 'Detalle de mercado',
     icon: PAGE_ICON,
     count: 0,
-    component: 'MarketDetailsPage',
+    component: ADMIN_PAGES.MARKET_DETAILS_PAGE,
   };
   public pageMarketFinances = {
     title: 'Finanzas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'MarketFinancesPage',
+    component: ADMIN_PAGES.MARKET_FINANCES_PAGE,
   };
   public pageSubMenu = {
     title: 'Platos',
     icon: PAGE_ICON,
     count: 0,
-    component: 'CategoriesPage',
+    component: ADMIN_PAGES.CATEGORIES_PAGE,
   };
   public pageSubTables = {
     title: 'Mesas',
     icon: PAGE_ICON,
     count: 0,
-    component: 'TablesPage',
+    component: ADMIN_PAGES.TABLES_PAGE,
   };
   public pageSubCategories = {
     title: 'Categorías',
     icon: PAGE_ICON,
     count: 0,
-    component: 'CategoriesAdminPage',
+    component: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
   };
   public pageSubExtras = {
     title: 'Extras',
     icon: PAGE_ICON,
     count: 0,
-    component: 'ExtraPage',
+    component: ADMIN_PAGES.EXTRA_PAGE,
   };
   public pageSubUsers = {
     title: 'Gestión de Usuarios',
     icon: PAGE_ICON,
     count: 0,
-    component: 'WaitersPage',
+    component: ADMIN_PAGES.WAITERS_PAGE,
   };
   public pageSubSectors = {
     title: 'Sistema de Impresión',
     icon: PAGE_ICON,
     count: 0,
-    component: 'SectorsPage',
+    component: ADMIN_PAGES.PRINT_SECTORS_PAGE,
   };
   public pageSubMenuCreator = {
     title: 'Creador de Menu',
     icon: PAGE_ICON,
     count: 0,
-    component: 'MenuCreationPage',
+    component: ADMIN_PAGES.MENUS_PAGE,
   };
   public pageSubGifts = {
     title: 'Regalos',
     icon: PAGE_ICON,
     count: 0,
-    component: 'GiftsPage',
+    component: ADMIN_PAGES.GIFTS_PAGE,
   };
 
   public pages = [];
@@ -279,7 +280,7 @@ export class MyApp {
                 });
               });
             } else {
-              this.nav.setRoot('LoginPage');
+              this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
             }
           });
           events.subscribe('superName', (storeName) => {
@@ -376,7 +377,7 @@ export class MyApp {
                 if (user.isSuperUser) {
                   this.isSuperUser = true;
                   this.pagesBuilder(Enums.userType.admin, true, true, true);
-                  this.nav.setRoot('SuperLoginPage');
+                  this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE);
                 } else {
                   this.userLoginSubscribeNotificationsAndBadges();
                   // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
@@ -390,7 +391,7 @@ export class MyApp {
                   this.user = null;
                   this.restaurant = null;
                   this.resto = null;
-                  this.nav.push('LoginPage');
+                  this.nav.push(ADMIN_PAGES.LOGIN_PAGE);
                   Swal({
                     type: 'info',
                     title: 'Problema de conexión',
@@ -410,7 +411,7 @@ export class MyApp {
               });
             } else if (user === false) {
               this.unSubNoti();
-              this.nav.setRoot('LoginPage');
+              this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
             }
           });
         })
@@ -479,7 +480,7 @@ export class MyApp {
               .getActive()
               .getNavParams();
             this.events.publish('CloseModal');
-            this.nav.setRoot('ConnectionLostPage');
+            this.nav.setRoot(ADMIN_PAGES.CONNECTION_LOST_PAGE);
             this.pinMenu(false);
           }
           this.connected = false;
@@ -587,7 +588,7 @@ export class MyApp {
       this.tableMovementsProvider.getFamilyInitiated() &&
       this.tableMovementsProvider.getFamilyInitiated().length > 0
     ) {
-      this.modal = this.modalCtrl.create('ModalFamilyConfirmationPage', {
+      this.modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_CONFIRMATION_PAGE, {
         toConfirm: conf,
       });
       this.modal.present();
@@ -713,13 +714,16 @@ export class MyApp {
       let tableActivityBadges = x.tableActivity;
       let bookingsBadges = x.bookConf + x.bookCanc + x.bookAsist;
 
-      if (this.pages[this.findIndexOfPage('OrderPage')])
-        this.pages[this.findIndexOfPage('OrderPage')].count = orderBadges;
-      if (this.pages[this.findIndexOfPage('RestoActivityPage')])
-        this.pages[this.findIndexOfPage('RestoActivityPage')].count =
-          tableActivityBadges;
-      if (this.pages[this.findIndexOfPage('BookingPage')])
-        this.pages[this.findIndexOfPage('BookingPage')].count = bookingsBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.ORDER_PAGE)])
+        this.pages[this.findIndexOfPage(ADMIN_PAGES.ORDER_PAGE)].count =
+          orderBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)])
+        this.pages[
+          this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)
+        ].count = tableActivityBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.BOOKINGS_PAGE)])
+        this.pages[this.findIndexOfPage(ADMIN_PAGES.BOOKINGS_PAGE)].count =
+          bookingsBadges;
       this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
       this.notificationBadgesProvider.setAllBadges(this.allBadges);
     }
@@ -769,7 +773,7 @@ export class MyApp {
           });
           let btn = document.getElementById('btnGiveOptionsAccept');
           btn.addEventListener('click', (e: Event) => {
-            this.nav.setRoot('OrderPage');
+            this.nav.setRoot(ADMIN_PAGES.ORDER_PAGE);
             this.notificationProvider.removeAll(records);
             clearInterval(interval);
             isShowing = false;
@@ -796,7 +800,9 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    if (page == this.pages[this.findIndexOfPage('RestoActivityPage')]) {
+    if (
+      page == this.pages[this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)]
+    ) {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }

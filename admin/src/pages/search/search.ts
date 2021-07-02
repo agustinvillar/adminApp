@@ -12,6 +12,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { OrderProvider } from '../../providers/order/order';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
@@ -158,11 +159,13 @@ export class SearchPage {
     }
   }
   viewOrder(order) {
-    let modal = this.modalCtrl.create('ModalOrderPage', { order: order });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ORDER_PAGE, {
+      order: order,
+    });
     modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create('ModalRestoActivityPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
       tableOpeningFamily: movement,
     });
     modal.onDidDismiss((data) => {});

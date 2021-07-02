@@ -13,6 +13,7 @@ import { CategoryStore } from '../../models/categoryStore';
 import { TableOpening } from '../../models/tableOpening';
 import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { ModalPage } from '../abstracts/modal';
@@ -105,7 +106,7 @@ export class ModalAddOrderPage extends ModalPage {
   }
 
   addItem(item) {
-    let modal = this.modalCtrl.create('ModalAddItemPage', {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ITEM_PAGE, {
       item: item,
       tableOpening: this.tableOpening,
       tableOpeningFamilyRef: this.tableOpeningFamilyRef,
