@@ -1,5 +1,4 @@
 import { Component, HostListener, ViewChild } from '@angular/core';
-import { AngularFirestore } from 'angularfire2/firestore';
 import {
   AlertController,
   Events,
@@ -22,7 +21,6 @@ import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { User } from '../../models/user';
 import { GeneralProvider } from '../../providers/API/general/general';
-import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import {
@@ -107,8 +105,6 @@ export class RestoActivityPage {
     public events: Events,
     public userProvider: UserProvider,
     public storeProvider: StoreProvider,
-    public afs: AngularFirestore,
-    public bookingProvider: BookingProvider,
     public toastCtrl: ToastController,
     public commonCodeProvider: CommonCodeProvider,
     public loading: LoadingProvider,
@@ -139,15 +135,18 @@ export class RestoActivityPage {
       duration: 3000,
       position: 'middle',
     });
+
     this.selectedTable = null;
     this.subscriptions = [];
-    let sub1 = this.userProvider.authenticated.subscribe((res) => {
+    const sub1 = this.userProvider.authenticated.subscribe((res) => {
       this.user = res;
     });
     this.subscriptions.push(sub1);
+
     this.tablesCollectionFamily =
       this.tableMovementsProvider.getFamilyInitiated();
-    let sub2 = this.storeProvider.storeSubject.subscribe((store) => {
+
+    const sub2 = this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
         this.store = store;
         this.giftUsed = this.checkActiveGiftedProducts();
@@ -174,12 +173,14 @@ export class RestoActivityPage {
       }
     });
     this.subscriptions.push(sub2);
-    let sub3 = this.orderProvider.tableOrdersSubject.subscribe((orders) => {
+
+    const sub3 = this.orderProvider.tableOrdersSubject.subscribe((orders) => {
       this.orders = orders;
       this.getFamilyOrders();
     });
     this.subscriptions.push(sub3);
-    let sub4 = this.tableMovementsProvider.tableSubject.subscribe(
+
+    const sub4 = this.tableMovementsProvider.tableSubject.subscribe(
       (tableOpeningFamilyArray) => {
         this.tablesCollectionFamily = tableOpeningFamilyArray;
         if (this.selectedTable && this.listenToSubscription) {
@@ -193,7 +194,7 @@ export class RestoActivityPage {
     );
     this.subscriptions.push(sub4);
     this.initializeFeedback();
-
+    this.loading.dismiss();
     // TODO report by most sale item
   }
 

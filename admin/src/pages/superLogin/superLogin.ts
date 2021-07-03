@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Events, IonicPage, NavController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { Store } from '../../models/store';
+import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
@@ -23,9 +24,14 @@ export class SuperLoginPage {
     public nav: NavController,
     public events: Events,
     public userProvider: UserProvider,
-    public storeProvider: StoreProvider
-  ) {
-    storeProvider.all().subscribe((snapshot) => {
+    public storeProvider: StoreProvider,
+    public loading: LoadingProvider
+  ) {}
+
+  async ionViewWillEnter() {
+    await this.loading.dismiss();
+    await this.loading.present('Cargando...');
+    this.storeProvider.all().subscribe((snapshot) => {
       this.emptyRestoListText = 'No se encontraron restaurantes';
       this.storeList = snapshot;
       this.storeList.sort(function (a, b) {
@@ -37,8 +43,10 @@ export class SuperLoginPage {
         }
         return 0;
       });
+      this.loading.dismiss();
     });
-    events.subscribe('restostatus', (restostatus) => {
+
+    this.events.subscribe('restostatus', (restostatus) => {
       if (restostatus == false) {
         this.userProvider.logout();
         Swal({
@@ -66,6 +74,7 @@ export class SuperLoginPage {
     for (let i = 0; i < this.storeList.length; i++) {
       if (this.storeList[i].id == this.storeSelected) {
         this.storeName = this.storeList[i].name;
+        break;
       }
     }
     this.events.publish('superName', this.storeName);

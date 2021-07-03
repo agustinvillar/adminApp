@@ -5,12 +5,10 @@ import { AngularFireAuth } from 'angularfire2/auth/auth';
 import {
   App,
   Events,
-  LoadingController,
   MenuController,
   Modal,
   ModalController,
-  Platform,
-  ToastController,
+  Platform
 } from 'ionic-angular';
 import moment from 'moment';
 import { Subscription } from 'rxjs';
@@ -26,7 +24,6 @@ import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
 import { User } from '../models/user';
 import { GeneralProvider } from '../providers/API/general/general';
-import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import {
@@ -34,9 +31,10 @@ import {
   DEPLOY_VERSION,
   PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
-  TAKE_AWAY_SOUND_TIME,
+  TAKE_AWAY_SOUND_TIME
 } from '../providers/constants';
 import { IntervalsProvider } from '../providers/intervals/intervals';
+import { LoadingProvider } from '../providers/loading/loading';
 import { NotificationProvider } from '../providers/notification/notification';
 import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../providers/order/order';
@@ -213,215 +211,167 @@ export class MyApp {
   private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    platform: Platform,
-    statusBar: StatusBar,
-    public events: Events,
-    public afAuth: AngularFireAuth,
-    public notificationProvider: NotificationProvider,
-    public storeProvider: StoreProvider,
-    public orderProvider: OrderProvider,
-    public notificationBadgesProvider: NotificationBadgesProvider,
-    public tableMovementsProvider: TableMovementsProvider,
-    public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider,
-    public toastCtrl: ToastController,
-    public menu: MenuController,
-    public batchesProvider: BatchesProvider,
-    public userProvider: UserProvider,
-    public commonProvider: CommonCodeProvider,
-    public modalCtrl: ModalController,
-    public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider,
+    public platform: Platform,
+    public statusBar: StatusBar,
     private app: App,
+    public afAuth: AngularFireAuth,
+    public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider,
+    public events: Events,
+    public generalProvider: GeneralProvider,
     public intervalsProvider: IntervalsProvider,
+    public loading: LoadingProvider,
+    public menu: MenuController,
+    public modalCtrl: ModalController,
+    public notificationBadgesProvider: NotificationBadgesProvider,
+    public notificationProvider: NotificationProvider,
+    public orderProvider: OrderProvider,
+    public paymentProvider: PaymentProvider,
     public printProvider: PrintProvider,
+    public settingsProvider: SettingProvider,
     public soundsProvider: SoundsProvider,
-    private paymentProvider: PaymentProvider
+    public storeProvider: StoreProvider,
+    public tableMovementsProvider: TableMovementsProvider,
+    public userProvider: UserProvider
   ) {
-    platform.ready().then(() => {
-      this.intervalsProvider.init();
-      this.settingsProvider.getConstants().then((res) => {
-        this.daysLog = res.daysRestoLog;
-      });
-      this.settingsProvider.getConstants().then((res) => {
-        this.restoLog = res.restoLog;
-      });
-      this.generalProvider
-        .getServerTime()
-        .then((res) => {
-          this.generalProvider.setServerTime(res);
-          this.firstLoad = true;
-          statusBar.styleDefault();
-          this.generalProvider.setServerTime(res);
-          this.settingsProvider.getConstantsOnce();
-          // check auth on init
-          afAuth.authState.take(1).subscribe((authData) => {
-            this.checkInternetConection();
-            // if user logged in
-            if (authData) {
-              userProvider.initProviders(authData);
-              this.events.subscribe('LogOut', (res) => {
-                Swal({
-                  type: 'error',
-                  title: 'Error',
-                  html:
-                    'El restaurante asociado a ésta cuenta ya no existe.' +
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
-                    'Aceptar' +
-                    '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-                let btn3 = document.getElementById('btnGiveOptionsAccept');
-                btn3.addEventListener('click', (e: Event) => {
-                  Swal.close();
-                  this.logout();
-                });
-              });
-            } else {
-              this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
-            }
-          });
-          events.subscribe('superName', (storeName) => {
-            this.superUs = storeName;
-          });
-          events.subscribe('superUserLogin', () => {
-            //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
-            this.userLoginSubscribeNotificationsAndBadges();
-          });
-          events.subscribe('notiAllowChange', () => {
-            this.checkIfUserAllowsNotifications();
-          });
+    this.platform.ready().then(() => this.initApp());
+  }
 
-          // listen for auth change
-          userProvider.authenticated.subscribe((user) => {
-            this.events.subscribe('LogOut', (res) => {
-              Swal({
-                type: 'error',
-                title: 'Error',
-                html:
-                  'El restaurante asociado a ésta cuenta ya no existe.' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
-                  'Aceptar' +
-                  '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-              let btn3 = document.getElementById('btnGiveOptionsAccept');
-              btn3.addEventListener('click', (e: Event) => {
-                Swal.close();
-                this.logout();
+  async initApp() {
+    this.intervalsProvider.init();
+    this.settingsProvider.getConstants().then((res) => {
+      this.daysLog = res.daysRestoLog;
+      this.restoLog = res.restoLog;
+    });
+
+    try {
+      await this.loading.present('Iniciando...');
+      const res = await this.generalProvider.getServerTime();
+      this.generalProvider.setServerTime(res);
+      this.firstLoad = true;
+      this.statusBar.styleDefault();
+      this.generalProvider.setServerTime(res);
+      this.settingsProvider.getConstantsOnce();
+
+      this.events.subscribe('superName', (storeName) => {
+        this.superUs = storeName;
+      });
+      this.events.subscribe('superUserLogin', () =>
+        // Once the superUser has picked a restaurant,
+        // it can now subscribe to notifications and initialize badges
+        this.userLoginSubscribeNotificationsAndBadges()
+      );
+      this.events.subscribe('notiAllowChange', () =>
+        this.checkIfUserAllowsNotifications()
+      );
+
+      this.subscribeForceLogout();
+      await this.loading.dismiss();
+
+      // check auth on init
+      this.afAuth.authState.take(1).subscribe(async (authData) => {
+        this.checkInternetConection();
+        // if user logged in
+        if (authData) {
+          await this.loading.present('Iniciando...');
+          this.userProvider.initProviders(authData);
+        } else {
+          this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
+        }
+      });
+
+      // listen for auth change
+      this.userProvider.authenticated.subscribe(async (user) => {
+        if (user === AUTH_ERROR_NO_PERMISSION) {
+          this.errorSwal(
+            'Error',
+            'No tiene permisos para ingresar. Contacte con un administrador.'
+          );
+          await this.loading.dismiss();
+          this.logout();
+        } else if (user === false) {
+          this.unSubNoti();
+          this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
+          await this.loading.dismiss();
+        } else if (user) {
+          await this.loading.dismiss();
+          await this.loading.present('Iniciando...');
+
+          this.user = user;
+          this.userProvider.setCurrent(user);
+          this.deployVersion = DEPLOY_VERSION;
+
+          if (user.userType == Enums.userType.MARKET) {
+            this.userLoginMarket();
+          } else {
+            this.orderProvider.takeAwayOrdersSubject.subscribe((res) => {
+              this.takeAwayPendingOrders = res.filter((ta) => {
+                return ta.status == Enums.orderStatus.Pendiente;
               });
             });
-            if (user == AUTH_ERROR_NO_PERMISSION) {
-              Swal({
-                type: 'error',
-                title: 'Error',
-                html:
-                  'No tiene permisos para ingresar. Contacte con un administrador.' +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
-                  'Aceptar' +
-                  '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-              let btn3 = document.getElementById('btnGiveOptionsAccept');
-              btn3.addEventListener('click', (e: Event) => {
-                Swal.close();
-              });
-              // logout
-              this.logout();
-            } else if (user) {
-              this.user = user;
-              this.userProvider.setCurrent(user);
-              this.deployVersion = DEPLOY_VERSION;
-              if (user.userType == Enums.userType.MARKET) {
-                this.userLoginMarket();
-              } else {
-                this.orderProvider.takeAwayOrdersSubject.subscribe((res) => {
-                  this.takeAwayPendingOrders = res.filter((ta) => {
-                    return ta.status == Enums.orderStatus.Pendiente;
-                  });
-                });
-                setInterval(() => {
-                  if (
-                    this.takeAwayPendingOrders &&
-                    this.takeAwayPendingOrders.length > 0
-                  ) {
-                    this.soundsProvider.playPendingTaSound();
-                  }
-                }, TAKE_AWAY_SOUND_TIME);
-                //DO CLEAR
-                setInterval(() => {
-                  this.checkTakeAwayHours();
-                  this.checkBookingHours();
-                }, 5000 * 60);
-
-                setInterval(() => {
-                  if (this.confirmationCashOpenings) {
-                    for (let cashConfirmation of this
-                      .confirmationCashOpenings) {
-                      this.soundsProvider.addSoundNotification(
-                        this.storeProvider.getCurrent().id,
-                        Enums.SoundNotificationType
-                          .PAYMENT_CONFIRMATION_NEEDED_CASH,
-                        null,
-                        cashConfirmation.tableNumberToShow
-                          ? cashConfirmation.tableNumberToShow
-                          : cashConfirmation.tableNumber
-                      );
-                    }
-                  }
-                }, 1000 * 15);
-                if (user.isSuperUser) {
-                  this.isSuperUser = true;
-                  this.pagesBuilder(Enums.userType.admin, true, true, true);
-                  this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE);
-                } else {
-                  this.userLoginSubscribeNotificationsAndBadges();
-                  // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-                }
-                //subscribes normal user to notifications and initializes badges
+            setInterval(() => {
+              if (
+                this.takeAwayPendingOrders &&
+                this.takeAwayPendingOrders.length > 0
+              ) {
+                this.soundsProvider.playPendingTaSound();
               }
-              this.settingsProvider.adminStatus();
-              events.subscribe('restostatus', (restostatus) => {
-                if (restostatus == false) {
-                  this.logout();
-                  this.user = null;
-                  this.restaurant = null;
-                  this.resto = null;
-                  this.nav.push(ADMIN_PAGES.LOGIN_PAGE);
-                  Swal({
-                    type: 'info',
-                    title: 'Problema de conexión',
-                    html:
-                      'Error al conectarse con la base de datos. Intente más tarde.' +
-                      '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
-                      'Aceptar' +
-                      '</button>',
-                    showCancelButton: false,
-                    showConfirmButton: false,
-                  });
-                  let btn3 = document.getElementById('btnGiveOptionsAccept');
-                  btn3.addEventListener('click', (e: Event) => {
-                    Swal.close();
-                  });
+            }, TAKE_AWAY_SOUND_TIME);
+            //DO CLEAR
+            setInterval(() => {
+              this.checkTakeAwayHours();
+              this.checkBookingHours();
+            }, 5000 * 60);
+
+            setInterval(() => {
+              if (this.confirmationCashOpenings) {
+                for (let cashConfirmation of this.confirmationCashOpenings) {
+                  this.soundsProvider.addSoundNotification(
+                    this.storeProvider.getCurrent().id,
+                    Enums.SoundNotificationType
+                      .PAYMENT_CONFIRMATION_NEEDED_CASH,
+                    null,
+                    cashConfirmation.tableNumberToShow
+                      ? cashConfirmation.tableNumberToShow
+                      : cashConfirmation.tableNumber
+                  );
                 }
-              });
-            } else if (user === false) {
-              this.unSubNoti();
-              this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
+              }
+            }, 1000 * 15);
+            if (user.isSuperUser) {
+              this.isSuperUser = true;
+              this.pagesBuilder(Enums.userType.admin, true, true, true);
+              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
+            } else {
+              this.userLoginSubscribeNotificationsAndBadges();
+              // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
+            }
+            //subscribes normal user to notifications and initializes badges
+          }
+
+          this.settingsProvider.adminStatus();
+
+          this.events.subscribe('restostatus', (restostatus) => {
+            if (restostatus == false) {
+              this.logout();
+              this.user = null;
+              this.restaurant = null;
+              this.resto = null;
+              this.nav.push(ADMIN_PAGES.LOGIN_PAGE);
+              this.errorSwal(
+                'Problema de conexión',
+                'Error al conectarse con la base de datos. Intente más tarde'
+              );
             }
           });
-        })
-        .catch(() => {
-          this.errorSwal(
-            'Error de conexión',
-            'Compruebe su conexión a internet y vuelva a cargar la página'
-          );
-        });
-    });
+        }
+      });
+    } catch (e) {
+      this.errorSwal(
+        'Error de conexión',
+        'Compruebe su conexión a internet y vuelva a cargar la página'
+      );
+    }
   }
 
   userLoginSubscribeNotificationsAndBadges() {
@@ -842,13 +792,20 @@ export class MyApp {
     });
   }
 
+  subscribeForceLogout() {
+    this.events.subscribe('LogOut', () => {
+      this.errorSwal(
+        'Error',
+        'El restaurante asociado a ésta cuenta ya no existe.'
+      );
+      this.logout();
+    });
+  }
+
   // logout
   logout() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cerrando sesión ...',
-    });
-    loader.present();
-    this.userProvider.logout().then((after) => {
+    this.loading.present('Cerrando sesión ...');
+    this.userProvider.logout().then(() => {
       this.unsubscribeAll();
       window.location.reload();
     });
@@ -876,7 +833,7 @@ export class MyApp {
       showConfirmButton: false,
     });
     let btn3 = document.getElementById('btnGiveOptionsAccept');
-    btn3.addEventListener('click', (e: Event) => {
+    btn3.addEventListener('click', () => {
       Swal.close();
     });
   }

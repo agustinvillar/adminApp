@@ -29,10 +29,10 @@ export class LoginPage {
     if (this.formIsValid()) {
       this.loadingProvider.present('Ingresando ...');
       this.userProvider.login(this.email, this.password).subscribe(
-        (authData) => {
+        () => {
           this.loadingProvider.dismiss();
         },
-        (error) => {
+        () => {
           this.loadingProvider.dismiss();
           Swal({
             type: 'info',
@@ -46,7 +46,7 @@ export class LoginPage {
             showConfirmButton: false,
           });
           let btn3 = document.getElementById('btnGiveOptionsAccept');
-          btn3.addEventListener('click', (e: Event) => {
+          btn3.addEventListener('click', () => {
             Swal.close();
           });
         }
