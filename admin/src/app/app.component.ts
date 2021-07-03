@@ -439,14 +439,18 @@ export class MyApp {
           restoTypeFormat: this.orderPageNav,
         });
         this.suscribeToPrinting();
+
+        this.events.subscribe('updateMyBadges', (res) => {
+          this.updateBadge(res);
+        });
+        //set unread notifications on login
+        this.updateBadge(
+          this.notificationBadgesProvider.getNotificationBadges()
+        );
+
         this.printProvider.init();
       }
       this.firstLoad = false;
-      this.events.subscribe('updateMyBadges', (res) => {
-        this.updateBadge(res);
-      });
-      //set unread notifications on login
-      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
     });
   }
 
