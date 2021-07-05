@@ -37,11 +37,12 @@ import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin
 import { ModalAddOrderPage } from '../modal-add-order/modal-add-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { ReviewsModalPage } from '../modal-reviews/modalreviews';
-import { ERROR_TABLE_IS_ON_PAY_FLOW, WARNING_TABLE_ALREADY_HAS_WAITER } from '../../providers/errors';
+import * as Error from '../../providers/errors';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { Subscription } from 'rxjs';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { PrintProvider } from '../../providers/print/print';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 
 
 @Component({
@@ -113,7 +114,7 @@ export class RestoActivityPage {
     public logProvider: LogProvider, public orderProvider: OrderProvider,
     public alertCtrl: AlertController, public srIntegrationProvider: SRIntegrationProvider,
     public adminOrdersProvider: AdminOrdersProvider, public adminPaymentProvider: AdminPaymentsProvider,
-    private printProvider:PrintProvider,
+    private printProvider:PrintProvider, private cashRegisterProvider:CashRegisterProvider
   ) {
     this.billingInfo = {
       CountBooking: 0, CountTableOpening: 0, CountTakeAway: 0,
@@ -471,9 +472,25 @@ export class RestoActivityPage {
 
   async payTable() {
     await this.loading.present('Efectuando pago...');
-    await this.adminPaymentProvider.transactionPaymentSetAllPaid(this.selectedMovement);
+    let data: any = {
+      paymentData: this.selectedMovement.payments[0],
+      adminOrderData: this.selectedMovement,
+    }
+    if(this.store.moduleCashRegister){
+      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+      if (cashRegister && this.store.currentCashRegister) {
+        if(cashRegister.isClosing) throw Error.ERROR_CASH_REGISTER_IS_CLOSING;
+        data.cashRegisterId = cashRegister.id;
+        data.userId = this.userProvider.getCurrentUser().id;
+        data.globalRegisterRef = this.store.currentCashRegister.id;
+      }else{
+        throw Error.ERROR_NO_CASH_REGISTER_PAY
+      }
+    }
+    await this.adminPaymentProvider.transactionSetPaidStatus(data);
     this.loading.dismiss();
   }
+
   printTable() {
     this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement);
     if (this.selectedMovement.total && this.selectedMovement.total > 0) {
@@ -509,7 +526,7 @@ export class RestoActivityPage {
         if (to.payingForAll) someonPayingForAll = to.payingForAll;
       });
       if (confirmationCashInProcess) {
-        this.commonCodeProvider.showErrorMsg(ERROR_TABLE_IS_ON_PAY_FLOW);
+        this.commonCodeProvider.showErrorMsg(Error.ERROR_TABLE_IS_ON_PAY_FLOW);
         return;
       }
       if (someonPayingForAll && !someonPayingForAll.closed) {
@@ -712,7 +729,7 @@ export class RestoActivityPage {
 
   assignTable() {
     if (this.selectedMovement.waiter) {
-      this.commonCodeProvider.showConfirmationSwal(WARNING_TABLE_ALREADY_HAS_WAITER, () => {
+      this.commonCodeProvider.showConfirmationSwal(Error.WARNING_TABLE_ALREADY_HAS_WAITER, () => {
         this.selectRef.open();
       })
     } else {
