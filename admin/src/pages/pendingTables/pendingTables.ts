@@ -15,6 +15,8 @@ import { PaymentProvider } from '../../providers/payment/payment';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { ERROR_CASH_REGISTER_IS_CLOSING, ERROR_NO_CASH_REGISTER_PAY } from '../../providers/errors';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 
 @Component({
   selector: 'page-pendingTables',
@@ -30,7 +32,8 @@ export class PendingTablesPage {
     public navCtrl: NavController, public storeProvider: StoreProvider, public tableMovementsProvider: TableMovementsProvider,
     public modalCtrl: ModalController, public events: Events, public loadingCtrl: LoadingController,
     public userProvider: UserProvider, private paymentProvider: PaymentProvider, private bookingProvider: BookingProvider,
-    private loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider
+    private loadingProvider: LoadingProvider, public srIntegrationProvider: SRIntegrationProvider,
+    private cashRegisterProvider:CashRegisterProvider,
   ) {
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
@@ -135,7 +138,25 @@ export class PendingTablesPage {
     return this.paymentProvider.payWithCash(
       to, total, PaymentOrderType.TABLE_OPENING, pend.family
     ).then(async (paymentId) => {
-      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(pend.family, to, paymentId, true, to.payWithPOS);
+      let data: any = {
+        family: pend.family,
+        tOpening: to,
+        paymentId: paymentId,
+        closed: true,
+        isPOs: to.payWithPOS,
+      };
+      if (this.store.moduleCashRegister) {
+        let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+        if (cashRegister && this.store.currentCashRegister) {
+          if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
+          data.cashRegisterId = cashRegister.id;
+          data.userId = this.userProvider.getCurrentUser().id;
+          data.globalRegisterRef = this.store.currentCashRegister.id;
+        } else {
+          throw ERROR_NO_CASH_REGISTER_PAY;
+        }
+      }
+      const tableFamily = await this.tableMovementsProvider.transactionCloseTableOpeningCash(data);
       await this.srIntegrationProvider.checkSoftRestPayment(this.store, to, tableFamily);
       await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(paymentId, pend.family.id, to.id);
       let customer = await this.userProvider.getCustomerOnce(to.userId)
