@@ -152,6 +152,7 @@ export class PaymentProvider {
       return this.http.post<any>(url, body, options).toPromise();
     });
   }
+  
 
   refundBooking(bookingRef: string) {
     return this.generalProvider.getJsonWebToken().then(token => {

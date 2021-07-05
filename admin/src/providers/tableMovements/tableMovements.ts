@@ -19,6 +19,7 @@ import * as Enums from "../../app/enums";
 import { Order } from "../../models/order";
 import { AdminOrder } from "../../models/adminOrder";
 import { Payment } from "../../models/payment";
+import { CashMovement } from "../../models/cashMovement";
 
 @Injectable()
 export class TableMovementsProvider {
@@ -533,22 +534,46 @@ export class TableMovementsProvider {
     console.log("--------- END BATCH INIT openedAtNumber ------------");
   }
 
-  updateFirebaseIdTableOpeningPayment(paymentId, tfId, toId) {
+  updateFirebaseIdTableOpeningPayment(data: {
+    paymentId;
+    familyId;
+    toId;
+    cashRegisterId?: string;
+    globalRegisterRef?: string;
+    userId?: string;
+  }) {
     return firebase.firestore().runTransaction((t) => {
       const tFReference = this.afs.doc<TableOpeningFamily>(
-        "tableOpeningFamily/" + tfId
+        "tableOpeningFamily/" + data.familyId
       );
       return t.get(tFReference.ref).then(async (doc) => {
         let tableFamily: any = doc.data();
+        await this.calculateTotalToPayFamily(tableFamily);
         for (let to of tableFamily.tableOpenings) {
-          if (to.id == toId) {
-            to.paymentId = paymentId;
+          if (to.id == data.toId) {
+            to.paymentId = data.paymentId;
             to.payingForAll = false;
             to.paidByOther = false;
             to.payWithPOS = false;
+            if (data.cashRegisterId) {
+              const cashMovementRef = this.afs
+                .collection<CashMovement>(
+                  "cashMovement/" + this.storeId + "/cashMovement/"
+                )
+                .ref.doc();
+              let cashRegister = this.createMenooPaymentMovement(
+                data.cashRegisterId,
+                to.totalPaidByClient,
+                data.paymentId,
+                data.userId,
+                Enums.MovementType.MENOO_TABLE,
+                data.globalRegisterRef,
+                false
+              );
+              await t.set(cashMovementRef, cashRegister);
+            }
           }
         }
-        await this.calculateTotalToPayFamily(tableFamily);
         return t.update(tFReference.ref, {
           tableOpenings: tableFamily.tableOpenings,
         });
@@ -735,7 +760,7 @@ export class TableMovementsProvider {
       }
       if (data.cashRegisterId) {
         const cashMovementRef = this.afs
-          .collection<AdminOrder>(
+          .collection<CashMovement>(
             "cashMovement/" + this.storeId + "/cashMovement/"
           )
           .ref.doc();
@@ -745,7 +770,8 @@ export class TableMovementsProvider {
           data.paymentId,
           data.userId,
           Enums.MovementType.MENOO_TABLE,
-          data.globalRegisterRef
+          data.globalRegisterRef,
+          false
         );
         await t.set(cashMovementRef, cashRegister);
       }
@@ -753,6 +779,29 @@ export class TableMovementsProvider {
       t.update(documentReference.ref, dataToSave);
       return family;
     });
+  }
+
+  createMovementRefund(data: {
+    cashRegisterId: string;
+    total: number;
+    payment;
+    userId: string;
+    globalRegisterRef: string;
+  }) {
+    let cashRegister = this.createMenooPaymentMovement(
+      data.cashRegisterId,
+      data.total,
+      data.payment,
+      data.userId,
+      Enums.MovementType.MENOO_TABLE,
+      data.globalRegisterRef,
+      true,
+    );
+    return this.afs
+      .collection<CashMovement>(
+        "cashMovement/" + this.storeProvider.getCurrent().id + "/cashMovement/"
+      )
+      .add(cashRegister);
   }
 
   createMenooPaymentMovement(
@@ -788,7 +837,7 @@ export class TableMovementsProvider {
       { cash: true },
       null,
       isDevolution,
-      paymentId,
+      paymentId
     );
   }
 

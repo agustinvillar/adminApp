@@ -82,7 +82,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public srIntegrationProvider: SRIntegrationProvider,
     public tableMovementsProvider: TableMovementsProvider,
     public loadingProvider: LoadingProvider,
-    private cashRegisterProvider:CashRegisterProvider
+    private cashRegisterProvider: CashRegisterProvider
   ) {
     super(viewCtrl, events);
     this.isWaiter =
@@ -216,82 +216,108 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   }
 
   confirmPayment() {
-    this.listenToSubscription = false;
-    this.showConfirmationSwal("con la confirmación del pago", () => {
-      this.loading = this.loadingCtrl.create({
-        content: "Confirmando Pago ...",
-      });
-      this.tableOpening.cashPaymentConfirmed = true;
-      this.loading.present();
-      const total = this.originalPayByClient;
-      const cardBin = this.cardDiscounts[this.discountPicked]
-        ? this.cardDiscounts[this.discountPicked].number
-        : undefined;
-      this.paymentProvider
-        .payWithCash(
-          this.tableOpening,
-          total,
-          PaymentOrderType.TABLE_OPENING,
+      this.listenToSubscription = false;
+      this.showConfirmationSwal("con la confirmación del pago", () => {
+        try {
+        this.loading = this.loadingCtrl.create({
+          content: "Confirmando Pago ...",
+        });
+        this.tableOpening.cashPaymentConfirmed = true;
+        this.loading.present();
+        let closed = this.tableMovementProvider.evaluateIfClose(
           this.tableFamily,
-          cardBin
-        )
-        .then(
-          (paymentId) => {
-            let closed = this.tableMovementProvider.evaluateIfClose(
-              this.tableFamily,
-              this.tableOpening.userId,
-              this.tableOpening.payingForAll
-            );
-            if (closed) {
-              this.tableMovementProvider
-                .transactionFreeTable(this.tableFamily, false, false)
-                .then(
-                  async (res) => {
-                    await this.executeCloseTableTransaction(
-                      closed,
-                      paymentId,
-                      this.tableOpening.payWithPOS
-                    );
-                  },
-                  () => {
-                    this.listenToSubscription = true;
-                    this.showErrorSwal(
-                      "Error",
-                      "Hubo un problema al intentar liberar la mesa",
-                      "error"
-                    );
-                    this.loading.dismiss();
-                  }
-                );
-            } else {
-              this.executeCloseTableTransaction(
-                closed,
-                paymentId,
-                this.tableOpening.payWithPOS
-              );
-            }
-          },
-          (err) => {
-            this.listenToSubscription = true;
-            if (err && err.error && err.error.Code && err.error.Code == 100) {
-              this.showErrorSwal(
-                "Error",
-                PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS,
-                "error"
-              );
-              this.dismiss();
-              this.loading.dismiss();
-            } else {
-              this.showErrorSwal(
-                "Error",
-                PAY_WITH_CASH_CONTACT_SUPPORT,
-                "error"
-              );
-              this.loading.dismiss();
-            }
-          }
+          this.tableOpening.userId,
+          this.tableOpening.payingForAll
         );
-    });
+        let data: any = {
+          family: this.tableFamily,
+          tOpening: this.tableOpening,
+          closed: closed,
+          isPOs: this.tableOpening.payWithPOS,
+        };
+        if (this.store.moduleCashRegister && !this.tableOpening.payWithPOS) {
+          let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
+          if (cashRegister && this.store.currentCashRegister) {
+            if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
+            data.cashRegisterId = cashRegister.id;
+            data.userId = this.userProvider.getCurrentUser().id;
+            data.globalRegisterRef = this.store.currentCashRegister.id;
+          } else {
+            throw ERROR_NO_CASH_REGISTER_PAY;
+          }
+        }
+        console.log("doing the cash payment");
+        const total = this.originalPayByClient;
+        const cardBin = this.cardDiscounts[this.discountPicked]
+          ? this.cardDiscounts[this.discountPicked].number
+          : undefined;
+        this.paymentProvider
+          .payWithCash(
+            this.tableOpening,
+            total,
+            PaymentOrderType.TABLE_OPENING,
+            this.tableFamily,
+            cardBin
+          )
+          .then(
+            (paymentId) => {
+              data.paymentId = paymentId;
+              if (closed) {
+                this.tableMovementProvider
+                  .transactionFreeTable(this.tableFamily, false, false)
+                  .then(
+                    async (res) => {
+                      await this.executeCloseTableTransaction(
+                        closed,
+                        paymentId,
+                        this.tableOpening.payWithPOS,
+                        data
+                      );
+                    },
+                    () => {
+                      this.listenToSubscription = true;
+                      this.showErrorSwal(
+                        "Error",
+                        "Hubo un problema al intentar liberar la mesa",
+                        "error"
+                      );
+                      this.loading.dismiss();
+                    }
+                  );
+              } else {
+                this.executeCloseTableTransaction(
+                  closed,
+                  paymentId,
+                  this.tableOpening.payWithPOS,
+                  data
+                );
+              }
+            },
+            (err) => {
+              this.listenToSubscription = true;
+              if (err && err.error && err.error.Code && err.error.Code == 100) {
+                this.showErrorSwal(
+                  "Error",
+                  PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS,
+                  "error"
+                );
+                this.dismiss();
+                this.loading.dismiss();
+              } else {
+                this.showErrorSwal(
+                  "Error",
+                  PAY_WITH_CASH_CONTACT_SUPPORT,
+                  "error"
+                );
+                this.loading.dismiss();
+              }
+            }
+          );
+        } catch (err) {
+          this.commonCodeProvider.showErrorMsg(err);
+          this.loading.dismiss();
+        }
+      });
   }
 
   rejectPayment() {
@@ -378,25 +404,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     });
   }
 
-  executeCloseTableTransaction(closed, paymentId, isPOs) {
-    let data: any = {
-      family: this.tableFamily,
-      tOpening: this.tableOpening,
-      paymentId: paymentId,
-      closed: closed,
-      isPOs: isPOs,
-    };
-    if (this.store.moduleCashRegister) {
-      let cashRegister = this.cashRegisterProvider.getCurrentCashRegister();
-      if (cashRegister && this.store.currentCashRegister) {
-        if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
-        data.cashRegisterId = cashRegister.id;
-        data.userId = this.userProvider.getCurrentUser().id;
-        data.globalRegisterRef = this.store.currentCashRegister.id;
-      } else {
-        throw ERROR_NO_CASH_REGISTER_PAY;
-      }
-    }
+  executeCloseTableTransaction(closed, paymentId, isPOs, data) {
     this.tableMovementProvider.transactionCloseTableOpeningCash(data).then(
       async (tableFamily) => {
         try {

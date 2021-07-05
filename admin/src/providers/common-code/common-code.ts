@@ -1311,7 +1311,7 @@ export class CommonCodeProvider {
       day: day,
       dayOfWeek: dayOfWeek,
       timeOfDay: timeOfDay,
-      devolution: devolution ? devolution : false,
+      isDevolution: devolution ? devolution : false,
       globalRegisterRef: globalRegisterRef,
       paymentRef: paymentRef ? paymentRef : null,
     };
