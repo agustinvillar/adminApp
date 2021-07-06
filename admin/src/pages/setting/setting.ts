@@ -1,4 +1,4 @@
-import { SoftwareIntegration, StoreIntegration } from './../../app/enums';
+import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
