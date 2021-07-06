@@ -10,6 +10,12 @@
         ],
         "testadmin": [
           "testingadminmenoo"
+        ],
+        "testadminprod": [
+          "testingadminmenooprod"
+        ],
+        "testadminintegrations": [
+          "testingadminmenoointegrations"
         ]
       }
     }

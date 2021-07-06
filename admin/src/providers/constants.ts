@@ -1,4 +1,4 @@
-export const DEPLOY_VERSION = '1.0.44'
+export const DEPLOY_VERSION = '1.0.44';
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -17,7 +17,7 @@ export let TAKEAWAY_CANCEL_LIMIT = 30;
 export let TAKEAWAY_SERV_TIME = 15;
 export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
-export let BOOKING_ORDER_SERVE_LIMIT = 15
+export let BOOKING_ORDER_SERVE_LIMIT = 15;
 export let INTERVAL_MINUTES = 15;
 export let RUT_LENGTH = 12;
 export const AUTO_ACCEPT_INTERVAL = 10000;
@@ -30,85 +30,121 @@ export const TWELVE_NUMBER = 12;
 export const MIN_COST_PER_PERSON = 100;
 export const CAN_SWITCH_TABLE = false;
 export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
-export const CANCEL_ERROR_TYPE = "cancel";
+export const CANCEL_ERROR_TYPE = 'cancel';
 
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
-export const DAY_OF_WEEK_ARRAY = [{ number: 0, name: 'Domingo' },
-{ number: 1, name: 'Lunes' },
-{ number: 2, name: 'Martes' },
-{ number: 3, name: 'Miércoles' },
-{ number: 4, name: 'Jueves' },
-{ number: 5, name: 'Viernes' },
-{ number: 6, name: 'Sábado' },
-]
-export const HOURS = ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23"]
-export const MINUTES = ["00", "05", "10", "15", "20", "25", "30", "35", "40", "45", "50", "55"]
-export const CURRENCY_UNITS = [{ name: '01', qty: 0 }, { name: '02', qty: 0 }, { name: '05', qty: 0 }, { name: '10', qty: 0 }, { name: '20', qty: 0 },
-{ name: '50', qty: 0 }, { name: '100', qty: 0 }, { name: '200', qty: 0 }, { name: '500', qty: 0 }, { name: '1000', qty: 0 }, { name: '2000', qty: 0 },];
 
-export const ALPHA_NUMERIC_ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+export const DAY_OF_WEEK_ARRAY = [
+  { number: 0, name: 'Domingo' },
+  { number: 1, name: 'Lunes' },
+  { number: 2, name: 'Martes' },
+  { number: 3, name: 'Miércoles' },
+  { number: 4, name: 'Jueves' },
+  { number: 5, name: 'Viernes' },
+  { number: 6, name: 'Sábado' },
+];
+
+export const HOURS = [
+  '00',
+  '01',
+  '02',
+  '03',
+  '04',
+  '05',
+  '06',
+  '07',
+  '08',
+  '09',
+  '10',
+  '11',
+  '12',
+  '13',
+  '14',
+  '15',
+  '16',
+  '17',
+  '18',
+  '19',
+  '20',
+  '21',
+  '22',
+  '23',
+];
+
+export const MINUTES = [
+  '00',
+  '05',
+  '10',
+  '15',
+  '20',
+  '25',
+  '30',
+  '35',
+  '40',
+  '45',
+  '50',
+  '55',
+];
+
+export const ALPHA_NUMERIC_ALPHABET =
+  '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
-// admin pages
+export let PAGE_ICON = 'ios-home-outline';
 
-
-
-export let ADMIN_PAGES = { PLACE_ACTIVITY_PAGE: 'RestoActivityPage', BOOKINGS_PAGE: 'BookingPage', ORDER_PAGE: 'OrderPage', SEARCH_TABLE_HIST_PAGE: 'SearchPage', FINANCES_PAGE: 'HomePage', MOROSE_PAGE: 'PendingTablesPage', SETTINGS_PAGE: 'SettingPage', REFUNDS_PAGE: 'RefundsPage', PROMOS_PAGE: 'PromotionsPage', CATEGORIES_PAGE: 'CategoriesPage', TABLES_PAGE: 'TablesPage', CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage', EXTRA_PAGE: 'ExtraPage', WAITERS_PAGE: 'WaitersPage', PAGE_ICON: 'ios-home-outline' }
 //export const API_URL = 'https://menooservices.com/';
 export const API_URL = 'https://testing.menooservices.com/';
 
 export const category_images = [
-    { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
-    { fileName: 'americana.png' },
-    { fileName: 'armenia.png' },
-    { fileName: 'bebidas_alcoholicas.png' },
-    { fileName: 'bebidas.png' },
-    { fileName: 'brunch.png' },
-    { fileName: 'cafe.png' },
-    { fileName: 'calzone.png' },
-    { fileName: 'carnes.png' },
-    { fileName: 'Cena.png' },
-    { fileName: 'cerveza.png' },
-    { fileName: 'comida_congelada.png' },
-    { fileName: 'Desayuno.png' },
-    { fileName: 'empanadas.png' },
-    { fileName: 'ensaladas.png' },
-    { fileName: 'Entrada.png' },
-    { fileName: 'falafel.png' },
-    { fileName: 'hamburguesas.png' },
-    { fileName: 'helados.png' },
-    { fileName: 'hindú.png' },
-    { fileName: 'internacional.png' },
-    { fileName: 'lemenyun.png' },
-    { fileName: 'Mediteranea.png' },
-    { fileName: 'menu_infantil.png' },
-    { fileName: 'meriendas.png' },
-    { fileName: 'Mexicana.png' },
-    { fileName: 'minutas.png' },
-    { fileName: 'panchos.png' },
-    { fileName: 'parrilla.png' },
-    { fileName: 'pasta.png' },
-    { fileName: 'peruano.png' },
-    { fileName: 'pescadosYmariscos.png' },
-    { fileName: 'picada.png' },
-    { fileName: 'pizzas.png' },
-    { fileName: 'pollo.png' },
-    { fileName: 'postres.png' },
-    { fileName: 'ramen_asiatica.png' },
-    { fileName: 'sandwiches.png' },
-    { fileName: 'shushi.png' },
-    { fileName: 'sin_gluten.png' },
-    { fileName: 'tapas.png' },
-    { fileName: 'tartas.png' },
-    { fileName: 'tortillas.png' },
-    { fileName: 'vegano.png' },
-    { fileName: 'venezolana.png' },
-    { fileName: 'vinos.png' },
-    { fileName: 'wraps.png' },
-
-]
-
+  { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
+  { fileName: 'americana.png' },
+  { fileName: 'armenia.png' },
+  { fileName: 'bebidas_alcoholicas.png' },
+  { fileName: 'bebidas.png' },
+  { fileName: 'brunch.png' },
+  { fileName: 'cafe.png' },
+  { fileName: 'calzone.png' },
+  { fileName: 'carnes.png' },
+  { fileName: 'Cena.png' },
+  { fileName: 'cerveza.png' },
+  { fileName: 'comida_congelada.png' },
+  { fileName: 'Desayuno.png' },
+  { fileName: 'empanadas.png' },
+  { fileName: 'ensaladas.png' },
+  { fileName: 'Entrada.png' },
+  { fileName: 'falafel.png' },
+  { fileName: 'hamburguesas.png' },
+  { fileName: 'helados.png' },
+  { fileName: 'hindú.png' },
+  { fileName: 'internacional.png' },
+  { fileName: 'lemenyun.png' },
+  { fileName: 'Mediteranea.png' },
+  { fileName: 'menu_infantil.png' },
+  { fileName: 'meriendas.png' },
+  { fileName: 'Mexicana.png' },
+  { fileName: 'minutas.png' },
+  { fileName: 'panchos.png' },
+  { fileName: 'parrilla.png' },
+  { fileName: 'pasta.png' },
+  { fileName: 'peruano.png' },
+  { fileName: 'pescadosYmariscos.png' },
+  { fileName: 'picada.png' },
+  { fileName: 'pizzas.png' },
+  { fileName: 'pollo.png' },
+  { fileName: 'postres.png' },
+  { fileName: 'ramen_asiatica.png' },
+  { fileName: 'sandwiches.png' },
+  { fileName: 'shushi.png' },
+  { fileName: 'sin_gluten.png' },
+  { fileName: 'tapas.png' },
+  { fileName: 'tartas.png' },
+  { fileName: 'tortillas.png' },
+  { fileName: 'vegano.png' },
+  { fileName: 'venezolana.png' },
+  { fileName: 'vinos.png' },
+  { fileName: 'wraps.png' },
+];

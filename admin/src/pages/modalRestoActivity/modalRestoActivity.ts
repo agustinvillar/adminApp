@@ -36,6 +36,8 @@ import {
   ERROR_NO_CASH_REGISTER_PAY,
 } from "../../providers/errors";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { Payment } from "../../models/payment";
+import { CANCEL_ERROR_TYPE } from "../../providers/constants";
 
 @Component({
   selector: "page-modalRestoActivity",
@@ -61,6 +63,7 @@ export class ModalRestoActivityPage extends ModalPage {
   surcharge: number;
   booking: Bookings;
   personPayingForAll: TableOpening;
+  isSuperUser: boolean;
 
   constructor(
     public viewCtrl: ViewController,
@@ -78,9 +81,9 @@ export class ModalRestoActivityPage extends ModalPage {
     public loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider,
     public modalCtrl: ModalController,
-    private cashRegisterProvider: CashRegisterProvider
+    private cashRegisterProvider: CashRegisterProvider,
+    public srIntegrationProvider: SRIntegrationProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -92,6 +95,7 @@ export class ModalRestoActivityPage extends ModalPage {
 
   async ionViewWillEnter() {
     this.loadingProvider.present("cargando...");
+    this.isSuperUser = await this.userProvider.getCurrentUser().isSuperUser;
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
       this.totalToPay = this.tableOpeningFamily.totalToPay;
@@ -335,6 +339,50 @@ export class ModalRestoActivityPage extends ModalPage {
     });
   }
 
+  deleteMovement() {
+    Swal({
+      type: "info",
+      title: "¿Desea eliminar movimiento de esta mesa?",
+      html:
+        "Al confirmar se eliminará dicho movimiento y no se generará ninguna deuda al cliente ni tampoco un pago en efectivo." +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
+        "Cancelar" +
+        "</button>" +
+        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
+        "Confirmar" +
+        "</button><br>",
+      showCancelButton: false,
+      showConfirmButton: false,
+    });
+    let btn1 = document.getElementById("btnGiveOptionsCancel");
+    btn1.addEventListener("click", (e: Event) => {
+      Swal.close();
+    });
+    let btn2 = document.getElementById("btnGiveOptionsOk");
+    btn2.addEventListener("click", async (e: Event) => {
+      try{
+        await this.checkPassword();
+        this.loadingProvider.present("eliminando...");
+        this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
+          Swal.close();
+          this.viewCtrl.dismiss();
+          this.loadingProvider.dismiss();
+        });
+      }
+      catch(err){
+        if(err != CANCEL_ERROR_TYPE){
+          this.loadingProvider.dismiss();
+          return Swal({
+            type: 'error',
+            title: err,
+            heightAuto: false
+          });
+        }
+          this.loadingProvider.dismiss();
+      }
+    });
+  }
+
   calculateTotalToPay(mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
@@ -505,5 +553,19 @@ export class ModalRestoActivityPage extends ModalPage {
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });
     modal.present();
+  }
+
+  async checkPassword() {
+    const res = await Swal({
+      title: 'Ingrese contraseña',
+      input: 'password',
+      showCancelButton: true,
+      cancelButtonText: 'Cancelar',
+      heightAuto: false
+    });
+    if(!res.dismiss){
+      if (!res.value) throw 'Ingrese contraseña';
+      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
+    }else throw CANCEL_ERROR_TYPE
   }
 }

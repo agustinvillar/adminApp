@@ -30,14 +30,14 @@ import { AngularCropperjsModule } from 'angular-cropperjs';
 import { AngularFireModule } from 'angularfire2';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFireAuthModule } from 'angularfire2/auth';
-import { AngularFirestoreModule } from "angularfire2/firestore";
+import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { DragulaModule } from 'ng2-dragula';
 import { DragulaService } from 'ng2-dragula';
 
 // Import chart module
 import { ChartsModule } from 'ng2-charts';
 import { NgxQRCodeModule } from 'ngx-qrcode3';
-import { CalendarModule } from "ion2-calendar";
+import { CalendarModule } from 'ion2-calendar';
 
 // import providers
 import { UserProvider } from '../providers/user/user';
@@ -83,8 +83,8 @@ import { HomePage } from '../pages/home/home';
 import { CategoryDetailPage } from '../pages/category-detail/category-detail';
 import { ModalOrderPage } from '../pages/modal-order/modal-order';
 import { ModalRestoActivityPage } from '../pages/modalRestoActivity/modalRestoActivity';
-import { LoginPage } from "../pages/login/login";
-import { SuperLoginPage } from "../pages/superLogin/superLogin";
+import { LoginPage } from '../pages/login/login';
+import { SuperLoginPage } from '../pages/superLogin/superLogin';
 import { RegisterPage } from '../pages/register/register';
 import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
 import { SettingPage } from '../pages/setting/setting';
@@ -192,7 +192,6 @@ import { AdminSettingsComponent } from '../components/adminSettings/adminSetting
 import { ParserProvider } from '../providers/parser/parser';
 import { ModalCashActionPage } from '../pages/modal-cash-action/modal-cash-action';
 
-
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
 //  authDomain: "comemosya.firebaseapp.com",
@@ -203,19 +202,16 @@ import { ModalCashActionPage } from '../pages/modal-cash-action/modal-cash-actio
 // };
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M",
-  authDomain: "menootest-9fa5a.firebaseapp.com",
-  databaseURL: "https://menootest-9fa5a.firebaseio.com",
-  projectId: "menootest-9fa5a",
-  storageBucket: "menootest-9fa5a.appspot.com",
-  messagingSenderId: "152369353977"
+  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
+  authDomain: 'menootest-9fa5a.firebaseapp.com',
+  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
+  projectId: 'menootest-9fa5a',
+  storageBucket: 'menootest-9fa5a.appspot.com',
+  messagingSenderId: '152369353977',
 };
 
-
 @NgModule({
-  schemas: [
-    CUSTOM_ELEMENTS_SCHEMA
-  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   declarations: [
     MyApp,
     ItemDetailPage,
@@ -366,9 +362,9 @@ export const firebaseConfig = {
     TooltipsModule.forRoot(),
     IonicStorageModule.forRoot({
       name: '__menoo',
-      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage']
+      driverOrder: ['sqlite', 'indexeddb', 'websql', 'localstorage'],
     }),
-    PipesModule
+    PipesModule,
   ],
   bootstrap: [IonicApp],
   entryComponents: [
@@ -531,7 +527,6 @@ export const firebaseConfig = {
     CashRegisterProvider,
     ParserProvider,
     /* import services */
-  ]
+  ],
 })
-export class AppModule {
-}
+export class AppModule {}
