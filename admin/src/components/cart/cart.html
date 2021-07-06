@@ -1,0 +1,72 @@
+<ion-row class="cart-items">
+  <ion-col>
+    <ion-row *ngIf="!newItemList || newItemList.length == 0" class="image-container" align-items-center>
+      <ion-col>
+        <ion-row>
+          <img src="assets/img/unavailabe_image.svg" />
+        </ion-row>
+        <ion-row>
+          <span>No tiene órdenes aún.</span>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+
+    <div *ngIf="newItemList && newItemList.length > 0">
+      <ion-row>
+        <h6 margin-bottom>ITEMS</h6>
+      </ion-row>
+
+      <div *ngFor="let item of newItemList, let i = index"  class="item">
+        <div text-center [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
+          <ion-row align-end >
+            <ion-col class="item-name-col">
+              <span class="pull-left">
+                <span ion-text>{{ item.name }}</span>
+                <ion-chip class="isNew">
+                  <ion-label *ngIf="item.isNew">NUEVO!</ion-label>
+                </ion-chip>
+                <ion-chip class="isPaidChip">
+                  <ion-label *ngIf="item.isPaid">PAGO!</ion-label>
+                </ion-chip>
+              </span>
+            </ion-col>
+            <ion-col class="item-add-col" >
+              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+            </ion-col>
+            <ion-col class="item-qty-col">
+              {{ item.quantity }}
+            </ion-col>
+            <ion-col class="item-add-col">
+              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+            </ion-col>
+            <ion-col class="item-price-col">
+              <span class="pull-right">${{ item.total }}</span>
+            </ion-col>
+            <div class="clear"></div>
+          </ion-row>
+        </div>
+        <ion-row *ngFor="let option of item.options" [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
+          <ion-col padding-left>- {{ option.name }}</ion-col>
+        </ion-row>
+      </div>
+
+      <ion-row margin-top>
+        <ion-col class="item-total-col">
+          <b class="pull-right">TOTAL: </b>
+        </ion-col>
+        <ion-col class="item-price-col">
+          <b class="pull-right">${{ total }}</b>
+        </ion-col>
+      </ion-row>
+    </div>
+  </ion-col>
+</ion-row>
+
+<ion-footer>
+  <button (click)="seeCategoriesModal()" ion-button color="white">
+    Agregar mas items
+  </button>
+  <button [disabled]='!canConfirm' (click)="confirmOrder()" ion-button color="primary">
+    Confirmar Orden
+  </button>
+</ion-footer>

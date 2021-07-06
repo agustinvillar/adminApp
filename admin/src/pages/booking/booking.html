@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content>
-  <div class="bookingMenuSticky">
+  <div class="menuSticky">
     <ion-segment [(ngModel)]="bookingStateTab" (ionChange)="filterBookings($event)" (click)="resetBadge()">
       <ion-segment-button value="Confirmadas">
         Confirmadas <ion-badge danger item-right *ngIf="badgeConf>0">{{ badgeConf }}</ion-badge>

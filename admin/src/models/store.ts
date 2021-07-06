@@ -11,6 +11,7 @@ import { Cities } from "./cities";
 import { OfferCupon } from "./offerCupon";
 import { Sector } from "./sector";
 import { Locality } from "./locality";
+import { PayMethod } from "./payMethod";
 import { GiftedProduct } from "./giftedProduct";
 import { CategoryPromotions } from "./categoryPromotions";
 import { Promotion } from "./promotion";
@@ -107,6 +108,12 @@ export class Store {
   marketAskTableNumber?:boolean;
   collapseCategories?:boolean;
   locality?: Locality;
+  mandatoryGuestQty?:boolean;
+  mandatoryWaiter?:boolean;
+  mandatoryArtisticCutlery?:boolean;
+  mandatoryCutlery?:boolean;
+  payMethods?:Array<PayMethod>;
+  adminModules?: Array<AdminModule>;
   automaticTableAssignment?:boolean;
   ds1_idComercio?: string;
   ds1_claveComercio?: string;
@@ -115,3 +122,11 @@ export class Store {
 
   constructor() {}
 }
+
+export class AdminModule {
+  id: string;
+  name: string;
+
+  constructor() {}
+}
+

@@ -128,7 +128,7 @@
               </label>
               <ion-icon class="pull-right text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()">
               </ion-icon>&nbsp;
-              <span class="pull-right text-12xSec stay-margin" >{{
+              <span class="pull-right text-12xSec stay-margin">{{
                 restaurant.stay }}</span>
               <ion-icon class="pull-right text-2x" name="ios-remove-circle-outline" color="primary"
                 (click)="decrement()"></ion-icon>
@@ -238,7 +238,6 @@
               <ion-label stacked>Código de comercio de GEO Pay</ion-label>
               <ion-input [(ngModel)]="restaurant.merchantId" type="text" formControlName="merchantId"></ion-input>
             </ion-item>
-
             <hr>
             <ion-item *ngIf="isSuper">
               <ion-label style="color:rgb(0, 0, 0);" stacked>No mostrar costo de menú en reservas
@@ -275,17 +274,17 @@
               <button ion-button block color="primary" (click)="showMarketQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiene Take Away
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiene Pedidos
                 <ion-icon
-                  (click)="informationBtn('Tiene Take Away', 'Si se marca la opción tiene take away, se habilita la opción de programar y retirar pedidos en su local.')"
+                  (click)="informationBtn('Tiene Pedidos', 'Si se marca la opción tiene delivery - take away, se habilita la opción de programar pedidos en su local.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-toggle [(ngModel)]="restaurant.isTakeAway" formControlName="isTakeAway"></ion-toggle>
             </ion-item>
             <ion-item>
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Aceptar Take Away Automáticamente
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Aceptar Pedidos Automáticamente
                 <ion-icon
-                  (click)="informationBtn('Aceptar Take Away Automáticamente', 'Si se marca esta opción, al recibir un nuevo Take Away en su restaurante, el mismo será aceptado automáticamente.')"
+                  (click)="informationBtn('Aceptar Pedidos Automáticamente', 'Si se marca esta opción, al recibir un nuevo Pedido en su restaurante, el mismo será aceptado automáticamente.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-toggle [(ngModel)]="restaurant.autoTakeAway" formControlName="autoTakeAway"></ion-toggle>
@@ -301,10 +300,10 @@
               <button ion-button block color="primary" (click)="showQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo mínimo para preparar Take Away (hora actual +
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo mínimo para preparar Pedidos (hora actual +
                 minutos)
                 <ion-icon
-                  (click)="informationBtn('Margen de Take Away', 'El margen de entrega de Take Away se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido, de forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo.')"
+                  (click)="informationBtn('Margen de Pedidos', 'El margen de entrega de Pedidos se refiere al tiempo mínimo necesario (en minutos) que el restaurante necesita para entregar un pedido, de forma que los clientes no puedan concretar una entrega antes de que haya pasado dicho tiempo.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-input [(ngModel)]="restaurant.takeAwayMargin" formControlName="takeAwayMargin" type="number" style="color:rgb(0, 0, 0);"
@@ -312,10 +311,10 @@
                 (keyup)="setMaxTa(restaurant.takeAwayMargin)"></ion-input>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
-              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo máximo para poder realizar Take Away antes del
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo máximo para poder realizar Pedidos antes del
                 cierre del restaurante
                 <ion-icon
-                  (click)="informationBtn('Take away antes del cierre', 'Esta opción se refiere al tiempo que se puede realizar un take away antes del cierre del restaurante.')"
+                  (click)="informationBtn('Pedidos antes del cierre', 'Esta opción se refiere al tiempo que se puede realizar un pedido antes del cierre del restaurante.')"
                   name="information-circle"></ion-icon>
               </ion-label>
               <ion-input [(ngModel)]="restaurant.takeAwayBeforeClose" formControlName="takeAwayBeforeClose" type="number" style="color:rgb(0, 0, 0);"
@@ -438,6 +437,38 @@
             <ion-item>
               <ion-label stacked>Colapsar categorías</ion-label>
               <ion-toggle [(ngModel)]="restaurant.collapseCategories" formControlName="collapseCategories"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Pedir cantidad de comensales
+                <ion-icon
+                  (click)="informationBtn('Cantidad de comensales', 'Al marcar, cada vez que seleccione una mesa, se le pedirá que ingrese la cantidad de comensales obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryGuestQty"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked>Asignación de mozo obligatoria
+                <ion-icon
+                  (click)="informationBtn('Asignar mozo obligatoriamente', 'Al marcar, cada vez que seleccione una mesa, se le pedirá asignar un mozo obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryWaiter"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.artisticCutleryFlag.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked> Pedir cantidad de cubiertos artísticos
+                <ion-icon
+                  (click)="informationBtn('Cubierto artístico', 'Al marcar, cada vez que seleccione una mesa, se le pedirá que ingrese la cantidad de cubiertos artísticos a cobrar obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryArtisticCutlery"></ion-toggle>
+            </ion-item>
+            <ion-item *ngIf="settingsForm.controls.isResto.value && settingsForm.controls.cutlery.value">
+              <ion-label style="color:rgb(0, 0, 0);" stacked> Pedir cantidad de cubiertos
+                <ion-icon
+                  (click)="informationBtn('Cantidad de Cubiertos', 'Al marcar, cada vez que seleccione una mesa, se le pedirá que ingrese la cantidad de cubiertos a cobrar obligatoriamente.')"
+                  name="information-circle"></ion-icon>
+              </ion-label>
+              <ion-toggle formControlName="mandatoryCutlery"></ion-toggle>
             </ion-item>
           </ion-card-content>
         </ion-card>

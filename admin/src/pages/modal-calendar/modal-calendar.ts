@@ -44,10 +44,6 @@ export class ModalCalendarPage {
     this.getCalendar();
   }
 
-  ionViewDidLoad() {
-    // console.log('ionViewDidLoad ModalCalendarPage');
-  }
-
   getCalendar() {
     this.dateMulti = [];
     let now = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');

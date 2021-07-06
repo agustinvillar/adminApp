@@ -70,6 +70,9 @@ import { UserProvider } from '../providers/user/user';
 // import pages
 import { RefundsPage } from './../pages/refunds/refunds';
 import { SearchPage } from './../pages/search/search';
+import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
+import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
+
 
 declare var html2canvas: any;
 // end import pages
@@ -133,10 +136,16 @@ export class MyApp {
     component: BookingPage,
   };
   public pageOrder = {
-    title: 'Órdenes',
+    title: 'Órdenes online',
     icon: PAGE_ICON,
     count: 0,
     component: OrderPage,
+  };
+  public pageAdminOrder = {
+    title: 'Pedidos',
+    icon: PAGE_ICON,
+    count: 0,
+    component: AdminOrderPage
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
@@ -221,6 +230,12 @@ export class MyApp {
     icon: PAGE_ICON,
     count: 0,
     component: MenuCreationPage,
+  };
+  public pageSubPayMethod = {
+    title: 'Cuentas',
+    icon: PAGE_ICON,
+    count: 0,
+    component: PayMethodsPage
   };
   public pageSubGifts = {
     title: 'Regalos',
@@ -398,7 +413,7 @@ export class MyApp {
                 }, 1000 * 15);
                 if (user.isSuperUser) {
                   this.isSuperUser = true;
-                  this.pagesBuilder(Enums.userType.admin, true, true, true);
+                  this.pagesBuilder({ type: Enums.userType.admin, isSuperUser: true });
                   this.nav.setRoot(SuperLoginPage);
                 } else {
                   this.userLoginSubscribeNotificationsAndBadges();
@@ -449,12 +464,7 @@ export class MyApp {
   userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', (store) => {
       this.restaurant = store;
-      this.pagesBuilder(
-        this.user.userType,
-        store.isResto,
-        !store.disableBookings,
-        store.isTakeAway || (store.isMarket && store.market)
-      );
+      this.pagesBuilder({ type: this.user.userType, store })
       if (this.firstLoad) {
         this.setIsAlive();
         this.nav.setRoot(this.homePage.component, {
@@ -473,7 +483,7 @@ export class MyApp {
   }
 
   userLoginMarket() {
-    this.pagesBuilder(Enums.userType.MARKET, true, true, true);
+    this.pagesBuilder({ type: Enums.userType.MARKET });
     this.nav.setRoot(this.homePage.component);
   }
 
@@ -894,15 +904,18 @@ export class MyApp {
     });
   }
 
-  pagesBuilder(
+  pagesBuilder(data: {
     type: Enums.userType,
-    isResto: boolean,
-    hasBookings: boolean,
-    hastA: boolean
-  ) {
+    store?: Store,
+    isSuperUser?: boolean
+  }) {
+    const isResto = data.isSuperUser ? true : data.store && data.store.isResto;
+    const hasBookings = data.isSuperUser ? true :  data.store && !data.store.disableBookings;
+    const hastA = data.isSuperUser ? true : data.store && (data.store.isTakeAway || (data.store.isMarket && data.store.market));
+
     this.pages = [];
     this.submenus = [];
-    switch (type) {
+    switch (data.type) {
       case Enums.userType.MARKET:
         this.pages.push(this.pageMarketDetails);
         this.pages.push(this.pageMarketFinances);
@@ -913,7 +926,6 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
-          this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
@@ -927,16 +939,20 @@ export class MyApp {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
           this.pages.push(this.pageSearch);
+          this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
+        }
+        this.pages.push(this.pageOrder);
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
+        this.submenus.push(this.pageSubPayMethod);
         this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
@@ -962,6 +978,9 @@ export class MyApp {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
         }
         this.pages.push(this.pageOrder);
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
+        }
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         break;
@@ -982,7 +1001,6 @@ export class MyApp {
         if (isResto) {
           this.pages.push(this.pageActivity);
           this.submenus.push(this.pageSubTables);
-          this.pages.push(this.pageOrder);
           if (hasBookings) {
             this.pages.push(this.pageBook);
             if (hastA) {
@@ -996,22 +1014,26 @@ export class MyApp {
             this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
           this.pages.push(this.pageSearch);
+          this.pages.push(this.pageMorose);
         } else {
-          this.pages.push(this.pageOrder);
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
+        }
+        this.pages.push(this.pageOrder);
+        if (this.commonCodeProvider.hasAdminModule(data.store, Enums.AdminModulesIds.PEDIDOS)) {
+          this.pages.push(this.pageAdminOrder);
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenus.push(this.pageSubPayMethod);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         break;
     }
-    if (type == Enums.userType.MARKET) {
+    if (data.type == Enums.userType.MARKET) {
       this.homePage = this.pageMarketDetails;
     } else {
       if (this.orderPageNav == Enums.typeOfRestaurant.onlyTa) {

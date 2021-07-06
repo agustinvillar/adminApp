@@ -70,6 +70,7 @@ import { CustomerNotificationProvider } from '../providers/customerNotification/
 import { MessagesProvider } from '../providers/messages/messages';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
+import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
 
 import { NgxPaginationModule } from 'ngx-pagination';
 import { TooltipsModule } from 'ionic-tooltips';
@@ -132,12 +133,12 @@ import { ModalViewQRPage } from '../pages/modalViewQR/modalViewQR';
 import { ModalmessagesPage } from '../pages/modalmessages/modalmessages';
 import { PaymentsInvoicePage } from '../pages/payments-invoice/payments-invoice';
 import { HeaderComponent } from '../components/header/header';
+import { AdminCustomerFormComponent } from '../components/adminCustomerForm/adminCustomerForm';
+import { MatInputHourComponent } from '../components/mat-input-hour/mat-input-hour';
 import { PipesModule } from '../pipes/pipes.module';
 import { ResizableImageComponent } from '../components/resizableImage/resizableImage';
 import { DiscountsPage } from '../pages/discounts/discounts';
 import { CouponsPage } from '../pages/coupons/coupons';
-import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
-import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
 import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
 import { ModalMenuMappingPage } from '../pages/modal-menu-mapping/modal-menu-mapping';
 import { ModalCalendarPage } from '../pages/modal-calendar/modal-calendar';
@@ -145,8 +146,25 @@ import { SectorsPage } from '../pages/sectors/sectors';
 import { SectorsDetailPage } from '../pages/sectorsDetail/sectorsDetail';
 import { ModalusertypePage } from '../pages/modalusertype/modalusertype';
 import { FinancialPage } from '../pages/financial/financial';
+import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
+import { AdminOrderAddPage } from '../pages/adminOrderAdd/adminOrderAdd';
+import { AdminOrderPayPage } from '../pages/adminOrderPay/adminOrderPay';
+import { AdminOrderDetailPage } from '../pages/adminOrderDetail/AdminOrderDetail';
 import { ModalCategoryPhotoPickerPage } from '../pages/modal-category-photo-picker/modal-category-photo-picker';
+import { ModalAdministrateTablePage } from '../pages/modal-administrate-table/modal-administrate-table';
+import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
+import { AdminInvoiceFormComponent } from '../components/adminInvoiceForm/adminInvoiceForm';
+import { ModalPayAdminOrderPage } from '../pages/modal-pay-admin-order/modal-pay-admin-order';
+import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
+import { CartComponent } from '../components/cart/cart';
+import { ModalAddOrderPage } from '../pages/modal-add-order/modal-add-order';
+import { ModalAddItemPage } from '../pages/modal-add-item/modal-add-item';
+import { ModalAddAdminCustomerPage } from '../pages/modal-add-admin-customer/modal-add-admin-customer';
 import { ReviewsModalPage } from '../pages/modal-reviews/modalreviews';
+import { ModalSelectItemsToPayPage } from '../pages/modal-select-items-to-pay/modal-select-items-to-pay';
+import { ModalDiscountsPage } from '../pages/modal-discounts/modal-discounts';
+import { ModalManualDetailsPage } from '../pages/modal-manual-details/modal-manual-details';
+import { ModalManualTablePage } from '../pages/modal-manual-table/modal-manual-table';
 import { AuditProvider } from '../providers/audit/audit';
 import { ImgCropperPage } from '../pages/img-cropper/img-cropper';
 import { PhotoRestoUploadPage } from '../pages/photo-resto-upload/photo-resto-upload';
@@ -160,6 +178,16 @@ import { GiftsPage } from '../pages/gifts/gifts';
 import { ModalQuarterInfoPage } from '../pages/modal-quarter-info/modal-quarter-info';
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ModalWaiterAddShiftPage } from '../pages/modal-waiter-add-shift/modal-waiter-add-shift';
+import { InvoiceProvider } from '../providers/API/invoice/invoice';
+import { ModalEmittedInvoicePage } from '../pages/modal-emitted-invoice/modal-emitted-invoice';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { AdminPaymentFormComponent } from '../components/adminPaymentForm/adminPaymentForm';
+import { ModalSeeCategoriesPage } from '../pages/modal-see-categories/modal-see-categories';
+import { AddDiscountsComponent } from '../components/add-discounts/add-discounts';
+import { ModalAdminConfirmPaymentPage } from '../pages/modal-admin-confirm-payment/modal-admin-confirm-payment';
+import { ModalSearchAdminClientPage } from '../pages/modal-search-admin-client/modal-search-admin-client';
+import { UserAddressComponent } from '../components/userData/userAddress';
+import { AdminOrderBillPage } from '../pages/admin-order-bill/admin-order-bill';
 import { ParserProvider } from '../providers/parser/parser';
 
 // export const firebaseConfig = {
@@ -237,9 +265,12 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
+    AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
+    ModalSeeCategoriesPage,
     ModalAddOrderPage,
     PhotoRestoUploadPage,
     ModalAddItemPage,
@@ -249,8 +280,27 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
+    AdminOrderPage,
+    AdminOrderAddPage,
+    AdminOrderPayPage,
+    AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
+    ModalAdministrateTablePage,
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminInvoiceFormComponent,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
+    ModalAddAdminCustomerPage,
+    AddDiscountsComponent,
     ReviewsModalPage,
+    ModalSelectItemsToPayPage,
+    ModalDiscountsPage,
+    ModalManualDetailsPage,
+    ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
@@ -258,6 +308,10 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    ModalEmittedInvoicePage,
+    ModalAdminConfirmPaymentPage,
+    ModalSearchAdminClientPage,
+    AdminOrderBillPage,
     /* import pages */
   ],
   imports: [
@@ -359,10 +413,12 @@ export const firebaseConfig = {
     PaymentsInvoicePage,
     ModalViewQRPage,
     HeaderComponent,
+    AdminCustomerFormComponent,
+    MatInputHourComponent,
     ResizableImageComponent,
     DiscountsPage,
     CouponsPage,
-    ModalAddOrderPage,
+    ModalSeeCategoriesPage,
     ModalAddItemPage,
     SectorsPage,
     SectorsDetailPage,
@@ -370,8 +426,27 @@ export const firebaseConfig = {
     ModalMenuMappingPage,
     ModalCalendarPage,
     FinancialPage,
+    AdminOrderPage,
+    AdminOrderAddPage,
+    AdminOrderPayPage,
+    AdminOrderDetailPage,
     ModalCategoryPhotoPickerPage,
+    ModalAdministrateTablePage,
+    ModalManualTablePage,
+    PayMethodsPage,
+    AdminInvoiceFormComponent,
+    AdminPaymentFormComponent,
+    ModalPayAdminOrderPage,
+    CartComponent,
+    ModalAddOrderPage,
+    ModalAddAdminCustomerPage,
+    AddDiscountsComponent,
     ReviewsModalPage,
+    ModalSelectItemsToPayPage,
+    ModalDiscountsPage,
+    ModalManualDetailsPage,
+    ReviewsModalPage,
+    UserAddressComponent,
     MarketDetailsPage,
     MarketFinancesPage,
     FinancialComponent,
@@ -379,6 +454,10 @@ export const firebaseConfig = {
     GiftsPage,
     ModalQuarterInfoPage,
     ModalWaiterAddShiftPage,
+    ModalEmittedInvoicePage,
+    ModalAdminConfirmPaymentPage,
+    ModalSearchAdminClientPage,
+    AdminOrderBillPage,
     /* import pages */
   ],
   providers: [
@@ -421,9 +500,13 @@ export const firebaseConfig = {
     MessagesProvider,
     ApiStoreProvider,
     SRIntegrationProvider,
+    AdminOrdersProvider,
+    AdminCustomersProvider,
+    AdminPaymentsProvider,
     AuditProvider,
     MarketProvider,
     GiftedProductsProvider,
+    InvoiceProvider,
     ParserProvider,
     /* import services */
   ],

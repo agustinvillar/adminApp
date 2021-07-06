@@ -55,9 +55,9 @@ export class TableMovementsProvider {
     });
   }
 
-  addWaiter(tableOpeningFamily) {
+  addWaiter(tableOpeningFamily, waiter) {
     return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
-      waiter: tableOpeningFamily.waiter,
+      waiter: waiter,
     });
   }
 
@@ -750,6 +750,12 @@ export class TableMovementsProvider {
   resolvePending(pendingMovId) {
     return firebase.firestore().doc('pendingTables/' + this.storeId).collection('pending').doc(pendingMovId).update({
       pending: false
+    });
+  }
+
+  updateGuestQty(tableOpeningFamily: TableOpeningFamily) {
+    return this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id).update({
+      guestQuantity: Number(tableOpeningFamily.guestQuantity),
     });
   }
 

@@ -31,6 +31,7 @@ import { PrintProvider } from '../../providers/print/print';
 })
 
 export class ModalOrderPage extends ModalPage {
+  readonly orderTypes = Enums.orderType;
   order: Order;
   takeAwayOpening: Array<TakeAwayOpening>;
   tableOpening: Array<TableOpening>;

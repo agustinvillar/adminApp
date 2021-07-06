@@ -8,7 +8,8 @@ export enum promotionStatus {
 export enum orderType {
   TakeAway = "TakeAway",
   Reserva = "Reserva",
-  Mesa = "Mesas"
+  Mesa = "Mesas",
+  Delivery = "Delivery"
 }
 
 export enum bookingStatus {
@@ -74,7 +75,8 @@ export enum PaymentOrderType {
   TAKE_AWAY = 0,
   TABLE_OPENING = 1,
   DEUDA = 2,
-  BOOKING = 3
+  BOOKING = 3,
+  DELIVERY = 4
 }
 
 export enum PaymentType {
@@ -134,6 +136,50 @@ export enum UpdateType {
   CANCEL = 'CANCEL'
 }
 
+export enum DiscountType {
+  PERCENT = "percent",
+  AMOUNT = "amount",
+}
+
+export enum AdminOrderStatus {
+  EMPTY = 'Sin Consumo',
+  OPEN = 'Abierto',
+  BILLED = 'Impreso',
+  PAYED = 'Pago',
+  CLOSED = 'Cerrado',
+}
+
+export enum AdminPaymentStatus {
+  INVOICE_ISSUED = 'Facturado',
+  INVOICE_NULLED = 'Anulada',
+  INVOICE_REISSUED = 'Re Facturado',
+  PAY_COMPLETED = 'Pago'
+}
+
+export enum AdminOrderType {
+  TABLE = 'Mesa',
+  TAKE_AWAY = 'TakeAway',
+  DELIVERY = 'Delivery'
+}
+
+export enum AdminOrderActions {
+  ADD_ITEM = 'Agregar item',
+  REMOVE_ITEM = 'Sacar item',
+  OPEN = 'Abrir',
+  PRINT = 'Imprimir',
+  ADD_USER = 'Agregar usuario',
+  ADD_DISCOUNT = 'Agregar descuento',
+  REMOVE_DISCOUNT = 'Quitar descuento',
+  SET_PAY_AMOUNT = 'Setear monto',
+  PAY = 'Pagar',
+  CLOSE = 'Cerrar'
+}
+
+export enum AdminModulesIds {
+  PEDIDOS = 'PEDIDOS',
+  MESAS = 'MESAS',
+  GESTION = 'GESTION',
+}
 export enum AuditType {
   STORE = 'store',
   CUSTOM_CATEGORY = 'CustomCategory',
@@ -147,3 +193,4 @@ export enum AuditActions {
   DELETE = 'delete',
   MOVE_CATEGORY = "moveCategory",
 }
+
