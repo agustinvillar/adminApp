@@ -31,6 +31,7 @@ export class CommonCodeProvider {
   interval;
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
+  userName:string;
 
   constructor(
     public afs: AngularFirestore,
@@ -38,6 +39,11 @@ export class CommonCodeProvider {
     public events: Events,
     public loadingProvider: LoadingProvider
   ) {}
+
+
+  init(userName){
+    this.userName=userName;
+  }
 
   assignWaiter(pstore: Store, tableNum) {
     const documentReference = this.afs.doc<Store>("stores/" + pstore.id);
@@ -1314,6 +1320,7 @@ export class CommonCodeProvider {
       isDevolution: devolution ? devolution : false,
       globalRegisterRef: globalRegisterRef,
       paymentRef: paymentRef ? paymentRef : null,
+      casheerName:this.userName,
     };
     return cashMovement;
   }

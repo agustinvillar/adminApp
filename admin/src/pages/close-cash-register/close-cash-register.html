@@ -53,7 +53,7 @@
           <span> Retiros: ${{withDrawalTotal}}</span>
         </ion-row>
         <ion-row>
-          <span> Depositos: ${{depositTotal}}</span>
+          <span> Ingresos: ${{depositTotal}}</span>
         </ion-row>
       </ion-col>
     </ion-row>
@@ -76,7 +76,7 @@
 
 
   <div>
-    <cashReports [adminMovements]="reportMovements"></cashReports>
+    <cashReports [adminMovements]="reportMovements" [casheer]="closingDay"></cashReports>
   </div>
 
 

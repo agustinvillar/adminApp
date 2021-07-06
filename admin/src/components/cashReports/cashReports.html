@@ -1,17 +1,13 @@
 <ion-row
   *ngIf="(this.dataSourceMovements && this.dataSourceMovements.data && this.dataSourceMovements.data.length == 0)&&(this.dataSourceGroup && this.dataSourceGroup.data && this.dataSourceGroup.data.length == 0)"
-  text-center
->
+  text-center>
   <ion-col>
     <img src="../assets/img/unavailabe_image.svg" />
     <div class="error-not-found">No se han encontrado pagos.</div>
   </ion-col>
 </ion-row>
 
-<ion-row
-  *ngIf="this.error && this.error.error && this.error.error.Message"
-  text-center
->
+<ion-row *ngIf="this.error && this.error.error && this.error.error.Message" text-center>
   <ion-col>
     <img src="../assets/img/unavailabe_image.svg" />
     <div class="error-not-found">{{ error.error.Message }}</div>
@@ -19,11 +15,8 @@
 </ion-row>
 
 <div class="table-container">
-  <mat-table
-    *ngIf="this.dataSourceGroup && this.dataSourceGroup.data && this.dataSourceGroup.data.length > 0"
-    #table
-    [dataSource]="dataSourceGroup"
-  >
+  <mat-table *ngIf="this.dataSourceGroup && this.dataSourceGroup.data && this.dataSourceGroup.data.length > 0" #table
+    [dataSource]="dataSourceGroup" matSort>
     <ng-container matColumnDef="Key">
       <mat-header-cell *matHeaderCellDef mat-sort-header>
         <span> Movimientos </span>
@@ -34,16 +27,10 @@
     </ng-container>
 
     <ng-container matColumnDef="Count">
-      <mat-header-cell *matHeaderCellDef mat-sort-header
-        >Cantidad de Pagos</mat-header-cell
-      >
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad de Pagos</mat-header-cell>
       <mat-cell *matCellDef="let element">
         {{element.Payments.length}}
-        <button
-          mat-button
-          color="primary"
-          (click)="this.seeMovements(element.movements)"
-        >
+        <button mat-button color="primary" (click)="this.seeMovements(element.movements)">
           Ver Pagos
           <ion-icon name="ios-paper-outline"></ion-icon>
         </button>
@@ -60,16 +47,24 @@
 </div>
 
 <!-- payment details -->
-<div
-  style="margin-top: 50px"
-  *ngIf="this.dataSourceMovements && this.dataSourceMovements.data && this.dataSourceMovements.data.length > 0"
->
-  <mat-table #table2 [dataSource]="dataSourceMovements">
+<div style="margin-top: 50px"
+  *ngIf="this.dataSourceMovements && this.dataSourceMovements.data && this.dataSourceMovements.data.length > 0">
+  <mat-table #table2 [dataSource]="dataSourceMovements" matSort>
     <ng-container matColumnDef="date">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
       <mat-cell *matCellDef="let element"> {{ element.date }} </mat-cell>
     </ng-container>
-
+    <ng-container *ngIf="casheer" matColumnDef="casheer">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Cajero</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        <span *ngIf="element.casheerName && element.casheerName!=''">
+          <span *ngIf="user && element.userId == user.id"> Mi caja </span>
+          <span *ngIf="user && element.userId != user.id"> {{ element.casheerName }}</span>
+        </span>
+        <span *ngIf="!element.casheerName || element.casheerName==''">
+          ---
+        </span></mat-cell>
+    </ng-container>
     <ng-container matColumnDef="movementType">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
       <mat-cell *matCellDef="let element">
@@ -84,7 +79,7 @@
             TAKE AWAY
           </span>
           <span *ngIf=" element.movementType == movementTypes.DEPOSIT">
-            DEPOSITO
+            INGRESO
           </span>
           <span *ngIf=" element.movementType == movementTypes.WITHDRAWAL">
             RETIRO
@@ -98,19 +93,14 @@
     </ng-container>
 
     <ng-container matColumnDef="paymentMethod">
-      <mat-header-cell *matHeaderCellDef mat-sort-header
-        >Método</mat-header-cell
-      >
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Método</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <span *ngIf="element.paymentMethod">
           <span *ngIf="element.paymentMethod.cash"> Efectivo </span>
           <div *ngIf="!element.paymentMethod.cash">
             <div class="pull-left">
-              {{element.paymentMethod.acquirer}}<span
-                *ngIf="element.paymentMethod.cardName"
-              >
-                - {{element.paymentMethod.cardName}}</span
-              >
+              {{element.paymentMethod.acquirer}}<span *ngIf="element.paymentMethod.cardName">
+                - {{element.paymentMethod.cardName}}</span>
               - {{element.paymentMethod.method}}
             </div>
           </div>
@@ -120,11 +110,10 @@
     </ng-container>
 
     <ng-container matColumnDef="description">
-      <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Descripción</mat-header-cell>
       <mat-cell *matCellDef="let element">
         <span *ngIf="element.description && element.description!=''">
-          {{ element.description }}</span
-        >
+          {{ element.description }}</span>
         <span *ngIf="!element.description || element.description==''">
           ---
         </span>
@@ -134,18 +123,12 @@
     <ng-container matColumnDef="Total">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span *ngIf="element.isDevolution" style="color: red"
-          >-${{ element.amount }}</span
-        >
+        <span *ngIf="element.isDevolution" style="color: red">-${{ element.amount }}</span>
         <span *ngIf="!element.isDevolution">${{ element.amount }}</span>
       </mat-cell>
     </ng-container>
 
-    <mat-header-row
-      *matHeaderRowDef="displayedColumnsMovements"
-    ></mat-header-row>
-    <mat-row
-      *matRowDef="let row; columns: displayedColumnsMovements;"
-    ></mat-row>
+    <mat-header-row *matHeaderRowDef="displayedColumnsMovements"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumnsMovements;"></mat-row>
   </mat-table>
 </div>

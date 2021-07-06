@@ -1,11 +1,68 @@
 page-cash-register {
 
-    .cashClosed{
-        background-color: red;
-    }
+  .cashClosed {
+    background-color: red;
+  }
 
-    .cashOpened{
-        background-color: aqua;
+  .cashOpened {
+    background-color: aqua;
+  }
+
+  .header-button-container {
+    ion-col {
+      min-width: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .cash-close-day {
+        border: 4px color($colors, secondary) solid;
+        border-radius: 10px;
+        max-width: 35%;
+
+        ion-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          ion-icon {
+            color: color($colors, secondary);
+            font-size: 6rem;
+          }
+        }
+      }
+
+      .cash-open-my {
+        border: 4px color($colors, print) solid;
+        border-radius: 10px;
+        max-width: 35%;
+
+        ion-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          ion-icon {
+            color: color($colors, print);
+            font-size: 6rem;
+          }
+        }
+      }
+
+      .my-cash-register {
+        min-height: 100%;
+        padding: 4%;
+        min-width: 100%!important;
+      }
+
     }
+  }
+
+  .chip-col{
+      float: right;
+      justify-content: right;
+      text-align: right;
+  }
+
 
 }

@@ -51,7 +51,7 @@
     <mat-table 
       #table 
       *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" 
-      [dataSource]="dataSource"
+      [dataSource]="dataSource" matSort
     >
       <ng-container matColumnDef="orderNumber">
         <mat-header-cell *matHeaderCellDef mat-sort-header># ORDEN</mat-header-cell>

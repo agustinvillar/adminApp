@@ -11,6 +11,7 @@ export class CashMovement {
     cashRegisterId?: string;
     globalRegisterRef?:string;
     userId?: string;
+    casheerName?:string;
     date?: string;
     year?: number;
     month?: number;

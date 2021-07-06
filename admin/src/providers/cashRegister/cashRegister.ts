@@ -26,6 +26,7 @@ export class CashRegisterProvider {
     initiated: boolean = false;
     storeId: string;
     userId: string;
+    userName:string;
     subscriptions: Array<Subscription>;
 
     constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider,
@@ -45,6 +46,7 @@ export class CashRegisterProvider {
         if (user.userType == userType.admin || user.userType == userType.cahseer) {
             this.storeId = storeId;
             this.userId = user.id;
+            this.userName = user.name;
             let time = await this.getTimeData();
             if (user.userType == userType.admin) {
                 let store = await this.getStoreById(storeId);
@@ -189,6 +191,8 @@ export class CashRegisterProvider {
                 userId: cashRegister.casheer.id,
                 date: cashRegister.openedAt,
                 globalRegisterRef: cashRegister.globalRegisterRef,
+                casheerName: cashRegister.casheer.name,
+                description: 'Apertura de caja',
             }
             await t.set(cashRegisterRef, cashRegister);
             return t.set(cashMovementRef, cashMovement);
@@ -258,6 +262,7 @@ export class CashRegisterProvider {
                 date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
                 description: description,
                 globalRegisterRef: cashRegister.globalRegisterRef,
+                casheerName:this.userName,
             }
             return t.set(cashMovementRef, cashMovement);
         });
