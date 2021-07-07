@@ -1,4 +1,4 @@
-import { SoftwareIntegration, StoreIntegration } from './../../app/enums';
+import { StoreIntegration } from './../../app/enums';
 import { Validators, ValidatorFn, AbstractControl } from '@angular/forms';
 import { FormBuilder, FormControl } from '@angular/forms';
 import { Component, ViewChild } from '@angular/core';
@@ -36,8 +36,9 @@ import { ModalCalendarPage } from '../modal-calendar/modal-calendar';
 import { OrderProvider } from '../../providers/order/order';
 import { Locality } from '../../models/locality';
 import { AuditProvider } from '../../providers/audit/audit';
-import { User } from '../../models/user';
 import { PhotoRestoUploadPage } from '../photo-resto-upload/photo-resto-upload';
+import { ItemProvider } from '../../providers/item/item';
+import { ParserProvider } from '../../providers/parser/parser';
 declare var google: any;
 
 @Component({
@@ -87,7 +88,8 @@ export class SettingPage {
     public commonCodeProvider: CommonCodeProvider, public loadingProvider: LoadingProvider,
     public logProvider: LogProvider, public events: Events, public modalCtrl: ModalController,
     public generalProvider: GeneralProvider, public orderProvider: OrderProvider,
-    public auditProider: AuditProvider
+    public auditProider: AuditProvider, public itemProvider: ItemProvider,
+    public parserProvider: ParserProvider
   ) {
     this.settingProvider.getServicesProvided().subscribe(ser => {
       this.servicesProvided = ser.Options;
@@ -312,15 +314,15 @@ export class SettingPage {
   }
 
   validateForm() {
+    let controls = this.settingsForm.controls;
     if (this.restaurant.softName == this.storeIntegration.DELISOFT_1) {
-      if (!this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
+      if (!controls.ds1_idComercio.value || !this.restaurant.ds1_idComercio|| this.restaurant.ds1_idComercio == "")
         throw 'Debe ingresar un id de comercio para Delisoft 1';
     }
     else if(this.restaurant.softName == this.storeIntegration.SOFTRESTORAN){
       if(!this.restaurant.softId || this.restaurant.softId == "")
         throw 'Debe ingresar el id externo para SoftRestaurant';
     }
-    let controls = this.settingsForm.controls;
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (controls.isResto.value && (!controls.openTableMargin.value || controls.openTableMargin.value == 0))
@@ -349,6 +351,10 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.phone = controls.phone.value;
       this.restaurant.class = controls.class.value;
+      this.restaurant.ds1_idComercio = controls.ds1_idComercio.value;
+      this.restaurant.ds1_claveComercio = controls.ds1_claveComercio.value;
+      this.restaurant.ds1_idApp = controls.ds1_idApp.value;
+      this.restaurant.ds1_claveApp = controls.ds1_claveApp.value;
       if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }
@@ -1033,5 +1039,28 @@ export class SettingPage {
   }
   storeIntegrationIterable(): string[] {
     return Object.keys(StoreIntegration).map(key => StoreIntegration[key]);
+  }
+
+  async generateItemsCSV() {
+    try {
+      this.loadingProvider.present('generando...');
+      let items = await this.itemProvider.getItemsByStore(this.restaurant.id);
+      let fileName = "Items " + this.restaurant.name + ".csv";
+      let csvContent = await this.parserProvider.exportToCSV(items);
+      setTimeout(() => {
+        let encodedUri = encodeURI(csvContent);
+        let link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", fileName);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        this.loadingProvider.dismiss();
+      }, 500)
+    }
+    catch (err) {
+      Swal({ title: 'Error', type: 'error', heightAuto: false, text: err });
+      this.loadingProvider.dismiss();
+    }
   }
 }
