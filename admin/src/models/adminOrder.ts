@@ -3,6 +3,7 @@ import { AdminCustomer } from './adminCustomer';
 import { AdminPayment } from "./adminPayment";
 import { User } from "./user";
 import { CartItem } from "./cart-item";
+import { DeliveryBike } from './deliveryBike';
 export class AdminOrder {
   id?: string;
   storeId: string;
@@ -28,6 +29,7 @@ export class AdminOrder {
   total?: number;
   totalDiscounts?: number;
   isDeleted?: boolean;
+  delivery?:DeliveryBike;
 
   constructor() { }
 }

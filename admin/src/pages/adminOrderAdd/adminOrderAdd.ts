@@ -15,6 +15,9 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
+import { DeliveryBike } from '../../models/deliveryBike';
+import { UserProvider } from '../../providers/user/user';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'page-adminorderadd',
@@ -35,14 +38,21 @@ export class AdminOrderAddPage {
   total: number;
   type: AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
   items: CartItem[] = [];
-  tryAgain:boolean = false;
+  tryAgain: boolean = false;
+  bikes: Array<DeliveryBike>;
+  delivery: DeliveryBike;
+  subscription: Subscription;
 
-  constructor (
+  constructor(
     private navParams: NavParams, public nav: NavController, private modalCtrl: ModalController,
     private storeProvider: StoreProvider, private adminOrdersProvider: AdminOrdersProvider,
-    private logProvider: LogProvider, private loadingProvider: LoadingProvider
+    private logProvider: LogProvider, private loadingProvider: LoadingProvider,
+    private userProvider: UserProvider,
   ) {
     this.store = this.storeProvider.getCurrent();
+    this.subscription = this.userProvider.getDeliveryBikes().subscribe(res => {
+      this.bikes = res;
+    })
     this.initDates();
     this.order = this.navParams.get('order');
     if (this.order) this.initOrderData();
@@ -76,7 +86,7 @@ export class AdminOrderAddPage {
   initOrderData() {
     const date = new Date(this.order.orderDate);
     this.date = date;
-    
+
     const hour = ("0" + date.getHours()).slice(-2);
     const minutes = ("0" + date.getMinutes()).slice(-2);
     this.hour = `${hour}:${minutes}`;
@@ -85,9 +95,11 @@ export class AdminOrderAddPage {
     this.type = this.order.type as AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
     this.items = this.order.items;
   }
+
   setOrderData() {
     if (!this.order) this.order = {} as AdminOrder;
     const date = moment(this.date).format('YYYY-MM-DD');
+    if (this.delivery) this.order.delivery = this.delivery;
     this.order.orderDate = `${date} ${this.hour}`;
     this.order.adminCustomer = this.adminCustomer;
     this.order.type = this.type;
@@ -133,8 +145,8 @@ export class AdminOrderAddPage {
       this.validateOrder();
       this.setOrderData();
 
-      this.loadingProvider.present('Guardando orden...');      
-      this.order.id ? 
+      this.loadingProvider.present('Guardando orden...');
+      this.order.id ?
         await this.adminOrdersProvider.updateOrder(this.order) :
         await this.adminOrdersProvider.addOrder(this.order);
       this.loadingProvider.dismiss();
@@ -157,5 +169,9 @@ export class AdminOrderAddPage {
       title: 'Error',
       text: error
     });
+  }
+
+  ionViewDidLeave() {
+    if (this.subscription) this.subscription.unsubscribe();
   }
 }

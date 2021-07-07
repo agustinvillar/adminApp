@@ -191,6 +191,8 @@ import { OnlineSettingsComponent } from '../components/onlineSettings/onlineSett
 import { AdminSettingsComponent } from '../components/adminSettings/adminSettings';
 import { ParserProvider } from '../providers/parser/parser';
 import { ModalCashActionPage } from '../pages/modal-cash-action/modal-cash-action';
+import { ModalDeliveryBikesPage } from '../pages/modal-delivery-bikes/modal-delivery-bikes';
+import { ModalDeliveryBikeAddPage } from '../pages/modal-delivery-bike-add/modal-delivery-bike-add';
 
 // export const firebaseConfig = {
 //  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
@@ -321,6 +323,8 @@ export const firebaseConfig = {
     OnlineSettingsComponent,
     AdminSettingsComponent,
     ModalCashActionPage,
+    ModalDeliveryBikesPage,
+    ModalDeliveryBikeAddPage,
     /* import pages */
   ],
   imports: [
@@ -475,6 +479,8 @@ export const firebaseConfig = {
     OnlineSettingsComponent,
     AdminSettingsComponent,
     ModalCashActionPage,
+    ModalDeliveryBikesPage,
+    ModalDeliveryBikeAddPage,
     /* import pages */
   ],
   providers: [

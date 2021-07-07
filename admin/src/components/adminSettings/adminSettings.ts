@@ -1,8 +1,9 @@
 import { Component } from "@angular/core";
 import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
-import { Events } from "ionic-angular";
+import { Events, ModalController } from "ionic-angular";
 import { Subscription } from "rxjs";
 import { Store } from "../../models/store";
+import { ModalDeliveryBikesPage } from "../../pages/modal-delivery-bikes/modal-delivery-bikes";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
 import { StoreProvider } from "../../providers/store/store";
 
@@ -18,7 +19,7 @@ export class AdminSettingsComponent {
 
   constructor(
     public storeProvider: StoreProvider, public commonCodeProvider: CommonCodeProvider,
-    private events: Events, private formBuilder: FormBuilder,
+    private events: Events, private formBuilder: FormBuilder, private modalCtrl: ModalController,
   ) {
 
   }
@@ -51,6 +52,11 @@ export class AdminSettingsComponent {
       this.prevStore.moduleManualOrders == this.store.moduleManualOrders &&
       this.prevStore.moduleDelivery == this.store.moduleDelivery &&
       this.prevStore.moduleManualTables == this.store.moduleManualTables;
+  }
+
+  manageBikes() {
+    let modal = this.modalCtrl.create(ModalDeliveryBikesPage);
+    modal.present();
   }
 
 

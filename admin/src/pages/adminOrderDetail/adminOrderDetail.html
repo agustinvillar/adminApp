@@ -35,6 +35,11 @@
       <b>Dirección: </b>
       <span>{{ order.adminCustomer.address }}</span>
     </ion-col>
+    <ion-col *ngIf="order.delivery">
+      <b>Delivery: </b>
+      <span>{{order.delivery.name}} - {{order.delivery.bike}} -
+        {{order.delivery.identification}}</span>
+    </ion-col>
   </ion-row>
   <ion-row>
     <ion-col>

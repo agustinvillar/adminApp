@@ -28,18 +28,21 @@ export class AdminOrderPage {
   allOrders: AdminOrder[];
   ordersToShow: AdminOrder[];
   searchingOrders: boolean = false;
-  
-  dataSource: MatTableDataSource<AdminOrder>;
-  displayedColumns: string[] = [
+  deliveryColumns = [
+    'orderNumber', 'date', 'hour', 'delivery', 'phone', 'address', 'status', 'total'
+  ];
+  takeAwayColumns = [
     'orderNumber', 'date', 'hour', 'phone', 'address', 'status', 'total'
   ];
+  dataSource: MatTableDataSource<AdminOrder>;
+  displayedColumns: string[] = this.takeAwayColumns;
 
   address: string = '';
   phone: string = '';
 
-  constructor (
+  constructor(
     public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
-    private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider, 
+    private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
     private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider
   ) {
     const alphaNumericRegEx = this.commonCodeProvider.alphaNumericRegEx();
@@ -50,12 +53,12 @@ export class AdminOrderPage {
 
     this.adminOrdersProvider.initOrderListeners();
   }
-  
+
   ionViewWillEnter() {
     const sub = this.adminOrdersProvider.adminOrdersSubject.subscribe(async orders => {
-      this.allOrders = orders;   
+      this.allOrders = orders;
       this.allOrders.length ? this.getOrders() : this.ordersToShow = [];
-    }); 
+    });
     this.subscriptions.push(sub);
   }
 
@@ -76,6 +79,8 @@ export class AdminOrderPage {
 
   async getOrders() {
     this.loadingProvider.present('Cargando órdenes...');
+    if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
+    else this.displayedColumns = this.takeAwayColumns;
     this.ordersToShow = this.allOrders;
     if (this.searchingOrders) await this.searchOrders();
     this.filterAdminOrders();
@@ -84,12 +89,12 @@ export class AdminOrderPage {
 
   searchOrders() {
     if (this.phone) {
-      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
-      order.adminCustomer.phone.toString().includes(this.phone.toString())
-      );      
-    }    
+      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) =>
+        order.adminCustomer.phone.toString().includes(this.phone.toString())
+      );
+    }
     if (this.address) {
-      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) => 
+      this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) =>
         order.adminCustomer.address.includes(this.commonCodeProvider.normalizeString(this.address))
       );
     }
@@ -99,7 +104,7 @@ export class AdminOrderPage {
     const orders = this.ordersToShow.filter((order: AdminOrder) => {
       return order.type === this.currentSegment;
     });
-    this.dataSource = new MatTableDataSource(orders);   
+    this.dataSource = new MatTableDataSource(orders);
   }
 
   validateForm() {
@@ -135,7 +140,7 @@ export class AdminOrderPage {
     });
   }
 
-  ionViewWillLeave() {    
+  ionViewWillLeave() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 }
