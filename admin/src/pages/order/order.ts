@@ -755,7 +755,7 @@ export class OrderPage {
   viewOrder(order) {
     this.resetBadge();
     let modal = this.modalCtrl.create(
-      ModalOrderPage,
+      'ModalOrderPage',
       { order: order },
       { cssClass: 'modal-order' }
     );
