@@ -424,6 +424,7 @@ export class MyApp {
                   this.pagesBuilder({ type: Enums.userType.admin, isSuperUser: true });
                   this.nav.setRoot(SuperLoginPage);
                 } else {
+                  this.checkCashRegister();
                   this.userLoginSubscribeNotificationsAndBadges();
                   // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
                 }
