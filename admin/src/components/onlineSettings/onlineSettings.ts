@@ -603,6 +603,7 @@ export class OnlineSettingsComponent {
       this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name)
       this.storeProvider.update(this.restaurant).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
+        this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
         this.loadingProvider.dismiss();
         Swal({
           title: '¡Cambios Guardados!',
