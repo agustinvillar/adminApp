@@ -48,6 +48,9 @@ export const DAY_OF_WEEK_ARRAY = [
   { number: 6, name: 'Sábado' },
 ];
 
+export const CURRENCY_UNITS = [{ name: '01', qty: 0 }, { name: '02', qty: 0 }, { name: '05', qty: 0 }, { name: '10', qty: 0 }, { name: '20', qty: 0 },
+{ name: '50', qty: 0 }, { name: '100', qty: 0 }, { name: '200', qty: 0 }, { name: '500', qty: 0 }, { name: '1000', qty: 0 }, { name: '2000', qty: 0 },];
+
 export const HOURS = [
   '00',
   '01',
