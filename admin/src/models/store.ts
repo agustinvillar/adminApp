@@ -110,6 +110,9 @@ export class Store {
   automaticTableAssignment?:boolean;
   ds1_idComercio?: string;
   printSettings?: PrintSettings;
+  ds1_claveComercio?: string;
+  ds1_idApp?: string;
+  ds1_claveApp?: string;
 
   constructor() {}
 }

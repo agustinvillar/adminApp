@@ -157,34 +157,15 @@ export class ModalOrderPage extends ModalPage {
   }
 
   acceptOrder(order, inc) {
-    this.paymentProvider.confirmPayment(order.id, order.userId).then(token => {
-      this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
-        this.finishSucces();
-      })
-    }).catch(async (err) => {
-      await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
-      this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
-    });
+    this.orderProvider.updateStatus(order, Enums.orderStatus.Aceptado, inc, order.userId, true).then(res => {
+      this.finishSucces();
+    })
   }
 
   finishOrder(order, inc) {
-    this.generalProvider.getServerTime().then(time => {
-      let now = moment(time, 'YYYY-MM-DD HH:mm');
-      let taTime = moment(order.orderDate, 'YYYY-MM-DD HH:mm')
-      if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-        this.paymentProvider.confirmPayment(order.id, order.userId).then(paymentId => {
-          this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
-            this.finishSucces();
-            this.events.publish('statusFinished')
-          })
-        }).catch(async (err) => {
-          await this.orderProvider.updateStatusCancel(order, Enums.orderStatus.Cancelado ,inc, order.userId, msg.ERROR_PAYMENT_DENIED, Enums.cancelSource.paymentProvider)
-          this.finishFailure(msg.ERROR_CANT_PROCESS_PAYMENT, msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message);
-        });
-      }
-      else {
-        this.finishFailure(msg.ERROR_CANT_UPDATE_ORDER, msg.ERROR_CANT_SERVE_ORDER_TIME);
-      }
+    this.orderProvider.updateStatus(order, Enums.orderStatus.Pronto, inc, order.userId, true).then(res => {
+      this.finishSucces();
+      this.events.publish('statusFinished')
     })
   }
 
