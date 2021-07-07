@@ -47,7 +47,7 @@ export class CloseCashRegisterPage {
 
   reportsGroup: Array<{ movements: Array<CashMovement>, Key: string, Total: any }>;
   reportMovements: Array<CashMovement>;
-  closing:boolean = false;
+  canLeave:boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -177,6 +177,7 @@ export class CloseCashRegisterPage {
   async cancelClosing() {
     await this.loadingProvider.present("Cancelando cierre...");
     await this.cashRegisterProvider.isClosingCashRegister(this.cashRegister.id, false);
+    this.canLeave = true;
     this.navCtrl.pop();
     await this.loadingProvider.dismiss();
   }
@@ -186,7 +187,7 @@ export class CloseCashRegisterPage {
   }
 
   async ionViewCanLeave(): Promise<boolean> {
-    if (this.closing || (!this.closingDay && !this.readOnly)) {
+    if (!this.canLeave && !this.closingDay && !this.readOnly) {
       return new Promise<boolean>((resolve) => {
         return this.commonProvider.showConfirmationSwal(MSG_LEAVE_WITHOUT_CLOSE_CASH, () => { resolve(true) }, () => { resolve(false) })
       });
@@ -199,7 +200,7 @@ export class CloseCashRegisterPage {
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg('Ha ocurrido un error');
     })
-    this.closing = true;
+    this.canLeave = true;
     this.navCtrl.pop();
     await this.loadingProvider.dismiss();
   }
