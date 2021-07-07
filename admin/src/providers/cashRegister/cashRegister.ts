@@ -263,6 +263,7 @@ export class CashRegisterProvider {
                 description: description,
                 globalRegisterRef: cashRegister.globalRegisterRef,
                 casheerName:this.userName,
+                isDevolution:!isDeposit,
             }
             return t.set(cashMovementRef, cashMovement);
         });

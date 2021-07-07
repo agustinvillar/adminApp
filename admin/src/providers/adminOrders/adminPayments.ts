@@ -144,7 +144,7 @@ export class AdminPaymentsProvider {
       );
       let doc = await t.get(orderRef.ref);
       let adminOrder = doc.data() as AdminOrder;
-      let payment;
+      let payment = data.paymentData;
       if (adminOrder.type == AdminOrderType.TABLE) {
         adminOrder.payments.forEach((p) => {
           if (p.id == data.paymentData.id) {

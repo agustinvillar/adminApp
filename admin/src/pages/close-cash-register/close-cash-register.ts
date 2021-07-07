@@ -87,16 +87,16 @@ export class CloseCashRegisterPage {
 
 
   generateTotalsRegister() {
-    this.resetFields();
     this.cashRegisterProvider.getAllCashMovementsForRegister(this.cashRegister.id).subscribe(res => {
+      this.resetFields();
       this.allCashRegisterMovements = res;
       this.generateTotals();
     })
   }
 
   generateTotalsDay() {
-    this.resetFields();
     this.cashRegisterProvider.getAllCashMovementsForDay(this.store.currentCashRegister.id).subscribe(res => {
+      this.resetFields();
       this.allCashRegisterMovements = res;
       this.generateTotals();
     })
