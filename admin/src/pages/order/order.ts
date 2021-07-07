@@ -21,7 +21,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   AUTO_ACCEPT_INTERVAL,
   BOOKING_ORDER_SERVE_LIMIT,
-  TAKEAWAY_SERV_TIME,
   TAKE_AWAY_SOUND_TIME,
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
@@ -29,7 +28,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../../providers/order/order';
-import { ADMIN_PAGES } from '../../providers/pages';
 import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SoundsProvider } from '../../providers/sounds/sounds';
@@ -164,34 +162,15 @@ export class OrderPage {
           })
         ) {
           this.autoAcceptOrders.push(taOrder.id);
-          await this.paymentProvider
-            .confirmPayment(taOrder.id, taOrder.userId)
-            .then(async (res) => {
-              await this.orderProvider.updateStatus(
-                taOrder,
-                Enums.orderStatus.Aceptado,
-                inc,
-                taOrder.userId,
-                true
-              );
-              this.events.publish('statusFinished');
-            })
-            .catch(async (err) => {
-              swal({
-                title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
-                type: 'error',
-              });
-              await this.orderProvider.updateStatusCancel(
-                taOrder,
-                Enums.orderStatus.Cancelado,
-                inc,
-                taOrder.userId,
-                msg.ERROR_PAYMENT_DENIED,
-                Enums.cancelSource.paymentProvider
-              );
-              this.events.publish('statusFinished');
-            });
+          await this.orderProvider.updateStatusCancel(
+            taOrder,
+            Enums.orderStatus.Aceptado,
+            inc,
+            taOrder.userId,
+            msg.ERROR_PAYMENT_DENIED,
+            Enums.cancelSource.paymentProvider
+          );
+          this.events.publish('statusFinished');
         }
       }
       if (!this.statusUpdateInProgress) {
@@ -580,105 +559,31 @@ export class OrderPage {
                 });
             }
             if (value.target.id == 'Pron') {
-              this.statusInProgress();
-              this.generalProvider.getServerTime().then((time) => {
-                let now = moment(time, 'YYYY-MM-DD HH:mm');
-                let taTime = moment(value.item.orderDate, 'YYYY-MM-DD HH:mm');
-                if (taTime.diff(now, 'minutes') <= TAKEAWAY_SERV_TIME) {
-                  this.paymentProvider
-                    .confirmPayment(value.item.id, userId)
-                    .then((paymentId) => {
-                      this.orderProvider
-                        .updateStatus(
-                          value.item,
-                          Enums.orderStatus.Pronto,
-                          inc,
-                          userId,
-                          true
-                        )
-                        .then((res) => {
-                          this.finishSucces(loader);
-                          this.events.publish('statusFinished');
-                        });
-                    })
-                    .catch(() => {
-                      swal({
-                        title: msg.ERROR_CANT_CONFIRM_ORDER,
-                        html: msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT,
-                        type: 'error',
-                      });
-                      this.orderProvider
-                        .updateStatus(
-                          value.item,
-                          value.item.status,
-                          inc,
-                          userId,
-                          false
-                        )
-                        .then((res) => {
-                          this.finishSucces(loader);
-                          this.events.publish('statusFinished');
-                        });
-                    });
-                } else {
-                  swal({
-                    title: msg.ERROR_CANT_UPDATE_ORDER,
-                    html: msg.ERROR_CANT_SERVE_ORDER_TIME,
-                    type: 'error',
-                  });
-                  this.orderProvider
-                    .updateStatus(
-                      value.item,
-                      value.item.status,
-                      inc,
-                      userId,
-                      false
-                    )
-                    .then((res) => {
-                      this.finishSucces(loader);
-                      this.events.publish('statusFinished');
-                    });
-                }
-              });
+              this.orderProvider
+                .updateStatus(
+                  value.item,
+                  Enums.orderStatus.Pronto,
+                  inc,
+                  userId,
+                  true
+                )
+                .then((res) => {
+                  this.finishSucces(loader);
+                  this.events.publish('statusFinished');
+                });
             }
             if (value.target.id == 'Acept') {
-              this.statusInProgress();
-              this.paymentProvider
-                .confirmPayment(value.item.id, userId)
-                .then((token) => {
-                  this.orderProvider
-                    .updateStatus(
-                      value.item,
-                      Enums.orderStatus.Aceptado,
-                      inc,
-                      userId,
-                      true
-                    )
-                    .then((res) => {
-                      this.finishSucces(loader);
-                      this.events.publish('statusFinished');
-                    });
-                })
-                .catch((err) => {
-                  swal({
-                    title: msg.ERROR_CANT_PROCESS_PAYMENT,
-                    html:
-                      msg.ERROR_CANT_CONFIRM_CLIENT_PAYMENT + err.error.Message,
-                    type: 'error',
-                  });
-                  this.orderProvider
-                    .updateStatusCancel(
-                      value.item,
-                      Enums.orderStatus.Cancelado,
-                      inc,
-                      userId,
-                      msg.ERROR_PAYMENT_DENIED,
-                      Enums.cancelSource.paymentProvider
-                    )
-                    .then((res) => {
-                      this.finishSucces(loader);
-                      this.events.publish('statusFinished');
-                    });
+              this.orderProvider
+                .updateStatus(
+                  value.item,
+                  Enums.orderStatus.Aceptado,
+                  inc,
+                  userId,
+                  true
+                )
+                .then((res) => {
+                  this.finishSucces(loader);
+                  this.events.publish('statusFinished');
                 });
             }
             if (value.target.id == 'CancTA') {
@@ -850,7 +755,7 @@ export class OrderPage {
   viewOrder(order) {
     this.resetBadge();
     let modal = this.modalCtrl.create(
-      ADMIN_PAGES.MODAL_ORDER_PAGE,
+      ModalOrderPage,
       { order: order },
       { cssClass: 'modal-order' }
     );
