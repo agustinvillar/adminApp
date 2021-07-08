@@ -1,4 +1,4 @@
-import { PaymentDto, ProviderEnum, StatusEnum, GroupByField, MethodEnum } from './../../providers/API/model/PaymentDto';
+import { PaymentDto, ProviderEnum, StatusEnum, GroupByField } from './../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, Input } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
