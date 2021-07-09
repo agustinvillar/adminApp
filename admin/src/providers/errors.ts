@@ -2,7 +2,7 @@ export const UNSECIFIED_SYSTEM_ERROR = 'Ha ocurrido un error, por favor contáct
 
 export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
 export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
-
+export const CANCEL_CUTLERY_ERROR = 'Debe ingresar una cantidad de cubiertos para poder aceptar el pago en efectivo.'
 export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contáctese con soporte técnico'
 
 export const INVALID_NAME = 'Nombre no es válido';

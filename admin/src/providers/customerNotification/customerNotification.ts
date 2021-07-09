@@ -94,11 +94,11 @@ export class CustomerNotificationProvider {
     }
   }
 
-  notifyCashConfirmationFailed(userId: string){
+  notifyCashConfirmationFailed(userId: string, recalculate?: boolean){
     try {
       this.notify({
         'userId': userId, 
-        'msg': 'Tu pago en efectivo no fue aprobado, intenta nuevamente o pide ayuda a los funcionarios del restaurante', 
+        'msg': recalculate ? 'REC' : 'Tu pago en efectivo no fue aprobado, intenta nuevamente o pide ayuda a los funcionarios del restaurante', 
         'redirectTo': '',
         'from':'cash',
       });
