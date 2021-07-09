@@ -321,7 +321,9 @@ export class OrderPage {
     this.events.unsubscribe('IntervalOneMinute');
   }
 
-  init() {
+  async init() {
+    await this.loadingProvider.dismiss();
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
