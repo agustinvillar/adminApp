@@ -573,7 +573,7 @@ export class OrderProvider {
                 error: error,
                 date: time,
                 userId: this.store.id,
-                page: "SearchPage",
+                page: "OrderPage",
                 function: "search L130",
                 module: "adminApp",
               };

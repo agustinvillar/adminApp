@@ -1,15 +1,16 @@
 import { Component } from '@angular/core';
-import { NavController, ActionSheetController } from 'ionic-angular';
-
+import { ActionSheetController, IonicPage, NavController } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { PrintSettings, Store } from "../../models/store";
 import { Sector } from '../../models/sector';
 import { SectorsDetailPage } from '../sectorsDetail/sectorsDetail';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { StoreProvider } from "../../providers/store/store";
-import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../providers/pages';
+import { StoreProvider } from '../../providers/store/store';
 
+@IonicPage()
 @Component({
   selector: 'page-sectors',
   templateUrl: 'sectors.html',
@@ -33,7 +34,7 @@ export class SectorsPage {
     this.store = this.storeProvider.getCurrent();
     if (!this.store.sectors) return;
 
-    this.sectors = this.store.sectors.sort((a,b) => {
+    this.sectors = this.store.sectors.sort((a, b) => {
       if (a.name > b.name) return 1;
       if (a.name < b.name) return -1;
       return 0;
@@ -48,11 +49,11 @@ export class SectorsPage {
   }
 
   view(sector: Sector): void {
-    this.nav.push(SectorsDetailPage, { sector: sector });
+    this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE, { sector: sector });
   }
 
   add(): void {
-    this.nav.push(SectorsDetailPage);
+    this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE);
   }
 
   async submit(): Promise<void> {
@@ -75,31 +76,35 @@ export class SectorsPage {
           role: 'destructive',
           handler: async () => {
             try {
-              const confirm = await Swal({ 
-                text: '¿Seguro que desea eliminar el sector?', 
+              const confirm = await Swal({
+                text: '¿Seguro que desea eliminar el sector?',
                 type: 'question',
                 showCancelButton: true,
                 cancelButtonText: 'Cancelar',
-                confirmButtonText: 'Eliminar'
+                confirmButtonText: 'Eliminar',
               });
-              if (!confirm.value) return
-              
+              if (!confirm.value) return;
+
               this.loadingProvider.present('Eliminando sector ...');
-              await this.storeProvider.updateStoreSectors(this.store, sector, Enums.Actions.DELETE);
+              await this.storeProvider.updateStoreSectors(
+                this.store,
+                sector,
+                Enums.Actions.DELETE
+              );
               this.getSectors();
               Swal({ title: '¡Sector eliminado!', type: 'success' });
             } catch (e) {
               Swal({ title: '¡Error! Vuelva a intentarlo', type: 'error' });
             }
             this.loadingProvider.dismiss();
-          }
-        }, {
+          },
+        },
+        {
           text: 'Cancelar',
           role: 'cancel',
-          handler: () => {
-          }
-        }
-      ]
+          handler: () => {},
+        },
+      ],
     });
     actionSheet.present();
   }
