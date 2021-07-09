@@ -1,13 +1,12 @@
 import { Injectable } from '@angular/core';
-import { User } from '../../models/user';
-import { SoundNotification } from '../../models/soundNotification';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { BehaviorSubject } from 'rxjs';
-import * as sounds from '../soundsConstants';
-import { timeout } from 'rxjs/operators';
-import { SoundNotificationType } from '../../app/enums';
 import moment from 'moment';
-
+import { BehaviorSubject } from 'rxjs';
+import { SoundNotificationType } from '../../app/enums';
+import { SoundNotification } from '../../models/soundNotification';
+import { User } from '../../models/user';
+import { BatchesProvider } from '../batches/batches';
+import * as sounds from '../soundsConstants';
 
 @Injectable()
 export class SoundsProvider {
@@ -15,56 +14,64 @@ export class SoundsProvider {
   private tAsound;
   private tAsoundToSendEveryMinute;
   private bookSound;
-  private chosenSound: string;
   private chosenTableSound: string = '../assets/music/notificacionTable.mp3';
   private chosenBookSound: string = '../assets/music/notificacionBook.mp3';
   private chosenTaSound: string = '../assets/music/notificacionTa.mp3';
-  private chosenTAsoundToSendEveryMinute: string = '../assets/music/notificacionTaSendEveryMinute.mp3';
-
+  private chosenTAsoundToSendEveryMinute: string =
+    '../assets/music/notificacionTaSendEveryMinute.mp3';
 
   private storeId: string;
   private onOff: boolean = true;
   private soundNotificationCollection: Array<SoundNotification>;
-  public soundNotificationSubject: BehaviorSubject<Array<SoundNotification>> = new BehaviorSubject<Array<SoundNotification>>([]);
+  public soundNotificationSubject: BehaviorSubject<Array<SoundNotification>> =
+    new BehaviorSubject<Array<SoundNotification>>([]);
 
   private sentenceBuilder: Array<any>;
   private soundPlaying: boolean;
   private firstListen = true;
 
-  constructor(public afs: AngularFirestore, ) {
+  constructor(
+    private afs: AngularFirestore,
+    private batchesProvider: BatchesProvider
+  ) {}
 
-  }
   init(user: User, storeId) {
     this.storeId = storeId;
-    this.afs.collection<SoundNotification>('soundNotifications/' + this.storeId + '/storeNotifications/').snapshotChanges().map(actions => {
-      return actions.map(a => {
-        const data = a.payload.doc.data() as SoundNotification;
-        const id = a.payload.doc.id;
-        return { id, ...data };
+    this.afs
+      .collection<SoundNotification>(
+        'soundNotifications/' + this.storeId + '/storeNotifications/'
+      )
+      .snapshotChanges()
+      .map((actions) => {
+        return actions.map((a) => {
+          const data = a.payload.doc.data() as SoundNotification;
+          const id = a.payload.doc.id;
+          return { id, ...data };
+        });
+      })
+      .subscribe((res: SoundNotification[]) => {
+        this.soundNotificationCollection = res;
+        this.evaluateNotifications();
       });
-    }).subscribe(res => {
-      let aux: any = res;
-      this.soundNotificationCollection = aux;
-      this.evaluateNotifications();
-    });
     this.onOff = user.activeSound;
   }
 
   evaluateNotifications() {
     if (this.firstListen) {
       this.firstListen = false;
-      if (this.soundNotificationCollection) {
-        let batch = this.afs.firestore.batch();
-        let notfiRef;
-        for (let notification of this.soundNotificationCollection) {
-          notfiRef = this.afs.doc('soundNotifications/' + this.storeId + '/storeNotifications/' + notification.id);
-          batch.delete(notfiRef.ref);
-        }
-        batch.commit();
-      }
+      console.log('FEDE deleteSoundNotifications');
+      this.batchesProvider.deleteSoundNotifications(
+        this.storeId,
+        this.soundNotificationCollection
+      );
     } else {
       setInterval(() => {
-        if (!this.soundPlaying && !this.firstListen && this.soundNotificationCollection && this.soundNotificationCollection[0]) {
+        if (
+          !this.soundPlaying &&
+          !this.firstListen &&
+          this.soundNotificationCollection &&
+          this.soundNotificationCollection[0]
+        ) {
           this.soundPlaying = true;
           this.playNotificationAndDelete(this.soundNotificationCollection[0]);
         }
@@ -73,18 +80,24 @@ export class SoundsProvider {
   }
 
   loadSounds() {
-    this.tAsoundToSendEveryMinute = new Audio(this.chosenTAsoundToSendEveryMinute);
+    this.tAsoundToSendEveryMinute = new Audio(
+      this.chosenTAsoundToSendEveryMinute
+    );
     this.tAsound = new Audio(this.chosenTaSound);
     this.tableSound = new Audio(this.chosenTableSound);
     this.bookSound = new Audio(this.chosenBookSound);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
-    this.afs.collection<SoundNotification>('soundNotifications/' + storeId + '/storeNotifications/').add({
-      type: type,
-      tableNumber: tableNumber,
-      date: date,
-    })
+    this.afs
+      .collection<SoundNotification>(
+        'soundNotifications/' + storeId + '/storeNotifications/'
+      )
+      .add({
+        type: type,
+        tableNumber: tableNumber,
+        date: date,
+      });
   }
 
   evaluateSoundType(notification: SoundNotification) {
@@ -112,7 +125,7 @@ export class SoundsProvider {
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH:
         this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
           this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
-            this.playTableAudio(notification.tableNumber)
+            this.playTableAudio(notification.tableNumber);
           });
         });
         break;
@@ -140,12 +153,16 @@ export class SoundsProvider {
   }
 
   deleteNotification(id) {
-    return this.afs.doc('soundNotifications/' + this.storeId + '/storeNotifications/' + id).delete();
+    return this.afs
+      .doc('soundNotifications/' + this.storeId + '/storeNotifications/' + id)
+      .delete();
   }
 
   playPendingTaSound() {
     if (this.onOff) {
-      this.tAsoundToSendEveryMinute = new Audio(this.chosenTAsoundToSendEveryMinute);
+      this.tAsoundToSendEveryMinute = new Audio(
+        this.chosenTAsoundToSendEveryMinute
+      );
       this.tAsoundToSendEveryMinute.play();
     }
   }
@@ -202,9 +219,13 @@ export class SoundsProvider {
 
   playTableAudio(number) {
     this.sentenceBuilder = [];
-    this.sentenceBuilder.push(sounds.TABLE_SOUND)
+    this.sentenceBuilder.push(sounds.TABLE_SOUND);
     this.evaluateNumber(number);
-    this.recursivePlay(this.sentenceBuilder, 0, 200 * this.sentenceBuilder.length);
+    this.recursivePlay(
+      this.sentenceBuilder,
+      0,
+      200 * this.sentenceBuilder.length
+    );
   }
 
   recursivePlay(array, pos, timeOut) {
@@ -214,7 +235,7 @@ export class SoundsProvider {
     } else {
       this.playSound(array[pos]);
       setTimeout(() => {
-        this.recursivePlay(array, pos + 1, timeOut)
+        this.recursivePlay(array, pos + 1, timeOut);
       }, 300 * array.length);
     }
   }
@@ -222,7 +243,6 @@ export class SoundsProvider {
   soundStopped() {
     this.soundPlaying = false;
   }
-
 
   turnOnOff(value) {
     this.onOff = value;
@@ -244,11 +264,14 @@ export class SoundsProvider {
         this.sentenceBuilder.push(sounds.HUNDRED);
       } else {
         this.switchThreeDigits(Number(number.toString()[0]));
-        let secondDigit = Number(number.toString()[1] + "" + number.toString()[2]);
+        let secondDigit = Number(
+          number.toString()[1] + '' + number.toString()[2]
+        );
         if (secondDigit > 0 && secondDigit % 10 == 0) {
           this.switchTenMultiple(secondDigit);
         } else {
-          if (secondDigit > 0) this.switchTwoDigit(Number(number.toString()[1]));
+          if (secondDigit > 0)
+            this.switchTwoDigit(Number(number.toString()[1]));
           this.switchSingleDigit(Number(number.toString()[2]));
         }
       }
@@ -258,25 +281,25 @@ export class SoundsProvider {
   switchDayOfWeek(number) {
     switch (number) {
       case 0:
-        this.sentenceBuilder.push(sounds.SUNDAY)
+        this.sentenceBuilder.push(sounds.SUNDAY);
         break;
       case 1:
-        this.sentenceBuilder.push(sounds.MONDAY)
+        this.sentenceBuilder.push(sounds.MONDAY);
         break;
       case 2:
-        this.sentenceBuilder.push(sounds.TUESDAY)
+        this.sentenceBuilder.push(sounds.TUESDAY);
         break;
       case 3:
-        this.sentenceBuilder.push(sounds.WEDNESDAY)
+        this.sentenceBuilder.push(sounds.WEDNESDAY);
         break;
       case 4:
-        this.sentenceBuilder.push(sounds.THURSDAY)
+        this.sentenceBuilder.push(sounds.THURSDAY);
         break;
       case 5:
-        this.sentenceBuilder.push(sounds.FRIDAY)
+        this.sentenceBuilder.push(sounds.FRIDAY);
         break;
       case 6:
-        this.sentenceBuilder.push(sounds.SATURDAY)
+        this.sentenceBuilder.push(sounds.SATURDAY);
         break;
     }
   }
@@ -284,40 +307,40 @@ export class SoundsProvider {
   switchMonth(number) {
     switch (number) {
       case 0:
-        this.sentenceBuilder.push(sounds.JANUARY)
+        this.sentenceBuilder.push(sounds.JANUARY);
         break;
       case 1:
-        this.sentenceBuilder.push(sounds.FEBRUARY)
+        this.sentenceBuilder.push(sounds.FEBRUARY);
         break;
       case 2:
-        this.sentenceBuilder.push(sounds.MARCH)
+        this.sentenceBuilder.push(sounds.MARCH);
         break;
       case 3:
-        this.sentenceBuilder.push(sounds.APRIL)
+        this.sentenceBuilder.push(sounds.APRIL);
         break;
       case 4:
-        this.sentenceBuilder.push(sounds.MAY)
+        this.sentenceBuilder.push(sounds.MAY);
         break;
       case 5:
-        this.sentenceBuilder.push(sounds.JUNE)
+        this.sentenceBuilder.push(sounds.JUNE);
         break;
       case 6:
-        this.sentenceBuilder.push(sounds.JULY)
+        this.sentenceBuilder.push(sounds.JULY);
         break;
       case 7:
-        this.sentenceBuilder.push(sounds.AUGUST)
+        this.sentenceBuilder.push(sounds.AUGUST);
         break;
       case 8:
-        this.sentenceBuilder.push(sounds.SEPTEMBER)
+        this.sentenceBuilder.push(sounds.SEPTEMBER);
         break;
       case 9:
-        this.sentenceBuilder.push(sounds.OCTOBER)
+        this.sentenceBuilder.push(sounds.OCTOBER);
         break;
       case 10:
-        this.sentenceBuilder.push(sounds.NOVEMEBER)
+        this.sentenceBuilder.push(sounds.NOVEMEBER);
         break;
       case 11:
-        this.sentenceBuilder.push(sounds.DECEMBER)
+        this.sentenceBuilder.push(sounds.DECEMBER);
         break;
     }
   }
@@ -325,28 +348,28 @@ export class SoundsProvider {
   switchTenMultiple(number) {
     switch (number) {
       case 20:
-        this.sentenceBuilder.push(sounds.TWENTY)
+        this.sentenceBuilder.push(sounds.TWENTY);
         break;
       case 30:
-        this.sentenceBuilder.push(sounds.THIRTY)
+        this.sentenceBuilder.push(sounds.THIRTY);
         break;
       case 40:
-        this.sentenceBuilder.push(sounds.FORTY)
+        this.sentenceBuilder.push(sounds.FORTY);
         break;
       case 50:
-        this.sentenceBuilder.push(sounds.FIFTY)
+        this.sentenceBuilder.push(sounds.FIFTY);
         break;
       case 60:
-        this.sentenceBuilder.push(sounds.SIXTY)
+        this.sentenceBuilder.push(sounds.SIXTY);
         break;
       case 70:
-        this.sentenceBuilder.push(sounds.SEVENTY)
+        this.sentenceBuilder.push(sounds.SEVENTY);
         break;
       case 80:
-        this.sentenceBuilder.push(sounds.EIGHTY)
+        this.sentenceBuilder.push(sounds.EIGHTY);
         break;
       case 90:
-        this.sentenceBuilder.push(sounds.NINETY)
+        this.sentenceBuilder.push(sounds.NINETY);
         break;
     }
   }
@@ -354,49 +377,49 @@ export class SoundsProvider {
   switchSingleDigit(number) {
     switch (number) {
       case 1:
-        this.sentenceBuilder.push(sounds.ONE)
+        this.sentenceBuilder.push(sounds.ONE);
         break;
       case 2:
-        this.sentenceBuilder.push(sounds.TWO)
+        this.sentenceBuilder.push(sounds.TWO);
         break;
       case 3:
-        this.sentenceBuilder.push(sounds.THREE)
+        this.sentenceBuilder.push(sounds.THREE);
         break;
       case 4:
-        this.sentenceBuilder.push(sounds.FOUR)
+        this.sentenceBuilder.push(sounds.FOUR);
         break;
       case 5:
-        this.sentenceBuilder.push(sounds.FIVE)
+        this.sentenceBuilder.push(sounds.FIVE);
         break;
       case 6:
-        this.sentenceBuilder.push(sounds.SIX)
+        this.sentenceBuilder.push(sounds.SIX);
         break;
       case 7:
-        this.sentenceBuilder.push(sounds.SEVEN)
+        this.sentenceBuilder.push(sounds.SEVEN);
         break;
       case 8:
-        this.sentenceBuilder.push(sounds.EIGHT)
+        this.sentenceBuilder.push(sounds.EIGHT);
         break;
       case 9:
-        this.sentenceBuilder.push(sounds.NINE)
+        this.sentenceBuilder.push(sounds.NINE);
         break;
       case 10:
-        this.sentenceBuilder.push(sounds.TEN)
+        this.sentenceBuilder.push(sounds.TEN);
         break;
       case 11:
-        this.sentenceBuilder.push(sounds.ELEVEN)
+        this.sentenceBuilder.push(sounds.ELEVEN);
         break;
       case 12:
-        this.sentenceBuilder.push(sounds.TWELVE)
+        this.sentenceBuilder.push(sounds.TWELVE);
         break;
       case 13:
-        this.sentenceBuilder.push(sounds.THIRTEEN)
+        this.sentenceBuilder.push(sounds.THIRTEEN);
         break;
       case 14:
-        this.sentenceBuilder.push(sounds.FOURTEEN)
+        this.sentenceBuilder.push(sounds.FOURTEEN);
         break;
       case 15:
-        this.sentenceBuilder.push(sounds.FIFTEEN)
+        this.sentenceBuilder.push(sounds.FIFTEEN);
         break;
     }
   }
@@ -404,31 +427,31 @@ export class SoundsProvider {
   switchTwoDigit(number) {
     switch (number) {
       case 1:
-        this.sentenceBuilder.push(sounds.TEN_SOMETHING)
+        this.sentenceBuilder.push(sounds.TEN_SOMETHING);
         break;
       case 2:
-        this.sentenceBuilder.push(sounds.TWENTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.TWENTY_SOMETHING);
         break;
       case 3:
-        this.sentenceBuilder.push(sounds.THIRTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.THIRTY_SOMETHING);
         break;
       case 4:
-        this.sentenceBuilder.push(sounds.FORTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.FORTY_SOMETHING);
         break;
       case 5:
-        this.sentenceBuilder.push(sounds.FIFTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.FIFTY_SOMETHING);
         break;
       case 6:
-        this.sentenceBuilder.push(sounds.SIXTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.SIXTY_SOMETHING);
         break;
       case 7:
-        this.sentenceBuilder.push(sounds.SEVENTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.SEVENTY_SOMETHING);
         break;
       case 8:
-        this.sentenceBuilder.push(sounds.EIGHTY_SOMETHING)
+        this.sentenceBuilder.push(sounds.EIGHTY_SOMETHING);
         break;
       case 9:
-        this.sentenceBuilder.push(sounds.NINETY_SOMETHING)
+        this.sentenceBuilder.push(sounds.NINETY_SOMETHING);
         break;
     }
   }
@@ -436,33 +459,32 @@ export class SoundsProvider {
   switchThreeDigits(number) {
     switch (number) {
       case 1:
-        this.sentenceBuilder.push(sounds.HUNDRED_AND_SOMETHING)
+        this.sentenceBuilder.push(sounds.HUNDRED_AND_SOMETHING);
         break;
       case 2:
-        this.sentenceBuilder.push(sounds.TWO_HUNDRED)
+        this.sentenceBuilder.push(sounds.TWO_HUNDRED);
         break;
       case 3:
-        this.sentenceBuilder.push(sounds.THREE_HUNDRED)
+        this.sentenceBuilder.push(sounds.THREE_HUNDRED);
         break;
       case 4:
-        this.sentenceBuilder.push(sounds.FOUR_HUNDRED)
+        this.sentenceBuilder.push(sounds.FOUR_HUNDRED);
         break;
       case 5:
-        this.sentenceBuilder.push(sounds.FIVE_HUNDRED)
+        this.sentenceBuilder.push(sounds.FIVE_HUNDRED);
         break;
       case 6:
-        this.sentenceBuilder.push(sounds.SIX_HUNDRED)
+        this.sentenceBuilder.push(sounds.SIX_HUNDRED);
         break;
       case 7:
-        this.sentenceBuilder.push(sounds.SEVEN_HUNDRED)
+        this.sentenceBuilder.push(sounds.SEVEN_HUNDRED);
         break;
       case 8:
-        this.sentenceBuilder.push(sounds.EIGHT_HUNDRED)
+        this.sentenceBuilder.push(sounds.EIGHT_HUNDRED);
         break;
       case 9:
-        this.sentenceBuilder.push(sounds.NINE_HUNDRED)
+        this.sentenceBuilder.push(sounds.NINE_HUNDRED);
         break;
     }
   }
-
 }
