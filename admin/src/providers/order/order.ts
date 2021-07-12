@@ -220,6 +220,22 @@ export class OrderProvider {
     })
   }
 
+  getOrderByTableOpeningId(tableOpeningId){
+    let order;
+    const db = firebase.firestore();
+    const collection = db.collection('orders');
+    let query = collection.where('tableOpeningId', '==', tableOpeningId).limit(1);
+    return new Promise<Order>((resolve, reject)=>{
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          resolve(order);
+        });
+      })
+    })
+  }
+
   getFamilyOrders(family: TableOpeningFamily) {
     return this.getOrdersByFamily(family).then(res => {
       let orders: any = res;

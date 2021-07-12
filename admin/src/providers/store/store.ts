@@ -1147,10 +1147,10 @@ export class StoreProvider {
   updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
     this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
       for (const orderSnapshot of ordersSnapshot.docs) {
-        const order = orderSnapshot.data() as Order;
-        order.status = status;
-        order.updatedAt = Date.now();
-        this.afs.collection('orders').doc(orderSnapshot.id).set(order);
+        this.afs.collection('orders').doc(orderSnapshot.id).update({
+          status: status,
+          updatedAt: Date.now()
+        });
       }
     });
   }

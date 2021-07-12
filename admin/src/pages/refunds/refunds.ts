@@ -4,6 +4,7 @@ import { AlertController, Events, IonicPage } from 'ionic-angular';
 import moment from 'moment';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
+import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
@@ -274,12 +275,15 @@ export class RefundsPage {
           this.loading.present('Devolución en proceso ...');
           this.paymentProvider
             .refund(payment.PaymentId)
-            .then((response) => {
+            .then(async (response) => {
               this.loading.dismiss();
               this.storeProvider.updateTakeAwayStatus(
                 payment.EntityFirebaseId,
                 Enums.orderStatus.Cancelado
               );
+              let order: Order = await this.orderProvider.getOrderByTableOpeningId(payment.EntityFirebaseId);
+              if(order.orderType == Enums.orderType.Mesa)
+                await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(order.tableOpeningFamilyId);
               this.paymentProvider
                 .getPaymentsByStore({ from: this.from, to: this.to })
                 .then((payments) => {

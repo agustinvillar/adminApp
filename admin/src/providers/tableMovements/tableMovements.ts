@@ -419,6 +419,26 @@ export class TableMovementsProvider {
     });
   }
 
+  updateCancelTableOpeningFamilyStatus(tFId){
+    return firebase.firestore().runTransaction(t=>{
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tFId);
+      return t.get(tFReference.ref)
+      .then(async doc=>{
+        let tableFamily: any = doc.data();
+        for (let i = 0; i < tableFamily.tableOpenings.length; i++) {
+          const tableOpening = tableFamily.tableOpenings[i];
+          for (let n = 0; n < tableOpening.orders.length; n++) {
+            const order = tableOpening.orders[n];
+            order.status = Enums.orderStatus.Cancelado;
+          }
+        }
+        t.update(tFReference.ref, {
+          tableOpenings: tableFamily.tableOpenings
+        });
+      });
+    });
+  }
+
   //TRANSACTIONS 
 
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, famId, incremental) {
