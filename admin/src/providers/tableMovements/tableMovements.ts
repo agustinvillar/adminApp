@@ -429,7 +429,7 @@ export class TableMovementsProvider {
           const tableOpening = tableFamily.tableOpenings[i];
           for (let n = 0; n < tableOpening.orders.length; n++) {
             const order = tableOpening.orders[n];
-            order.status = Enums.orderStatus.Cancelado;
+            order.status = Enums.orderStatus.Reembolsado;
           }
         }
         t.update(tFReference.ref, {
