@@ -462,7 +462,7 @@ export class CommonCodeProvider {
   }
 
   orderTaken(order: Order) {
-    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) && order.cancelSource == Enums.cancelSource.system);
   }
 
   cancelPendingOrders(orders) {
@@ -495,7 +495,7 @@ export class CommonCodeProvider {
   }
 
   sleep(duration) {
-    return new Promise(resolve => {
+    return new Promise<void>(resolve => {
       setTimeout(() => {
         resolve()
       }, duration * 1000)

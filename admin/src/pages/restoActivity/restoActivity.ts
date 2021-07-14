@@ -815,7 +815,7 @@ export class RestoActivityPage {
       for (let mov of this.selectedMovement.tableOpenings) {
         if (mov.orders) {
           for (let order of mov.orders) {
-            if (order.status != Enums.orderStatus.Cancelado) {
+            if (order.status != Enums.orderStatus.Cancelado && order.status != Enums.orderStatus.Reembolsado) {
               flag = true;
             }
           }

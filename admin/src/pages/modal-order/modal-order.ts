@@ -120,9 +120,9 @@ export class ModalOrderPage extends ModalPage {
                 .refundByOrder(order.id, order.storeId)
                 .then((res) => {
                   this.orderProvider
-                    .updateStatusCancel(
+                    .updateStatusRefunded(
                       order,
-                      Enums.orderStatus.Cancelado,
+                      Enums.orderStatus.Reembolsado,
                       incre,
                       order.userId,
                       cancel.value,
@@ -176,9 +176,9 @@ export class ModalOrderPage extends ModalPage {
                         .refundByOrder(order.id, order.storeId)
                         .then((res) => {
                           this.orderProvider
-                            .updateStatusCancel(
+                            .updateStatusRefunded(
                               order,
-                              Enums.orderStatus.Cancelado,
+                              Enums.orderStatus.Reembolsado,
                               incre,
                               order.userId,
                               cancel.value,

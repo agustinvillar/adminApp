@@ -131,6 +131,28 @@ export class OrderProvider {
     });
   }
 
+  refundBookingOrders(booking){
+    let batch = firebase.firestore().batch();
+    let docRef;
+    let orders: any = [];
+    this.getOrdersForBooking(booking.id).then(res => {
+      orders = res;
+      let ordersToCancel = orders.filter(order => {
+        return order.bookingId == booking.id
+      });
+      if (ordersToCancel.length > 0) {
+        for (let order of ordersToCancel) {
+          docRef = this.afs.doc<Order>('orders/' + order.id);
+          batch.update(docRef.ref, {
+            status: Enums.orderStatus.Reembolsado,
+            cancelSource: Enums.cancelSource.customer
+          });
+        }
+        return batch.commit();
+      }
+    });
+  }
+
   //GETS
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
@@ -423,6 +445,40 @@ export class OrderProvider {
     })
   }
 
+  updateStatusRefunded(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource){
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      order.status = status;
+      this.updateTableOrders(order);
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "OrderPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
+  }
   updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,

@@ -52,22 +52,9 @@
                   >x {{ order.items[0].quantity }} unidades &nbsp;</span
                 >
                 <ion-badge
-                  *ngIf="order.status == 'pendiente'"
-                  color="pendiente"
+                  [color]="order.status"
                 >
                   {{ order.status.toUpperCase() }}
-                </ion-badge>
-                <ion-badge
-                  *ngIf="order.status == 'preparando'"
-                  color="preparando"
-                >
-                  {{ order.status.toUpperCase() }}
-                </ion-badge>
-                <ion-badge *ngIf="order.status == 'servido'" color="servido">
-                  {{ order.status.toUpperCase() }}
-                </ion-badge>
-                <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado"
-                  >{{ order.status.toUpperCase() }}
                 </ion-badge>
                 <span class="pull-right" *ngIf="order.items.length > 0"
                   >${{ order.items[0].total }}</span
