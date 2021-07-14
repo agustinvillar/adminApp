@@ -278,7 +278,6 @@ export class RefundsPage {
           this.loading.present('Devolución en proceso ...');
           try {
             await this.paymentProvider.refund(payment.PaymentId);
-            this.loading.dismiss();
             this.storeProvider.updateTakeAwayStatus(
               payment.EntityFirebaseId,
               Enums.orderStatus.Reembolsado
@@ -306,6 +305,7 @@ export class RefundsPage {
                 }
                 return 0;
               });
+              this.loading.dismiss();
               Swal({
                 title: 'La devolución se ha generado correctamente.',
                 type: 'success',
