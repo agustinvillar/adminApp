@@ -496,10 +496,14 @@ export class SettingPage {
       this.restaurant.name = controls.name.value;
       this.restaurant.phone = controls.phone.value;
       this.restaurant.class = controls.class.value;
-      this.restaurant.ds1_idComercio = controls.ds1_idComercio.value;
-      this.restaurant.ds1_claveComercio = controls.ds1_claveComercio.value;
-      this.restaurant.ds1_idApp = controls.ds1_idApp.value;
-      this.restaurant.ds1_claveApp = controls.ds1_claveApp.value;
+      if(controls.ds1_idComercio.value)
+        this.restaurant.ds1_idComercio = controls.ds1_idComercio.value
+      if(controls.ds1_claveComercio.value)
+        this.restaurant.ds1_claveComercio = controls.ds1_claveComercio.value;
+      if(controls.ds1_idApp.value)
+        this.restaurant.ds1_idApp = controls.ds1_idApp.value;
+      if(controls.ds1_claveApp.value)
+        this.restaurant.ds1_claveApp = controls.ds1_claveApp.value;
       if (controls.paymentProvider.value) {
         this.restaurant.paymentProvider = controls.paymentProvider.value;
       }

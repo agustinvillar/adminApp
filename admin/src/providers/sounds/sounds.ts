@@ -59,7 +59,6 @@ export class SoundsProvider {
   evaluateNotifications() {
     if (this.firstListen) {
       this.firstListen = false;
-      console.log('FEDE deleteSoundNotifications');
       this.batchesProvider.deleteSoundNotifications(
         this.storeId,
         this.soundNotificationCollection
