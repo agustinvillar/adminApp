@@ -199,12 +199,6 @@ export class RefundsPage {
       <td>$ ${tOpening.propina}</td>
      </tr>`;
     }
-    if (tOpening.cutleryPriceTotal && tOpening.cutleryPriceTotal > 0) {
-      html += `<tr>
-      <td>Cubiertos:</td>
-      <td>$ ${tOpening.cutleryPriceTotal}</td>
-     </tr>`;
-    }
     if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
       html += `<tr>
       <td>Cubierto artístico:</td>
@@ -212,7 +206,6 @@ export class RefundsPage {
      </tr>`;
     }
     if (
-      tOpening.payingForAll &&
       tOpening.cutleryPriceTotal &&
       tOpening.cutleryPriceTotal > 0
     ) {
