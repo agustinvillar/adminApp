@@ -183,7 +183,7 @@
           ><span ion-text color="primary">{{ order.items[0].name }} </span>x {{
           order.items[0].quantity }} unidades &nbsp;</span
         >
-        <ion-badge [color]="order.status">
+        <ion-badge *ngIf="order.status" [color]="order.status">
           {{ order.status.toUpperCase() }}</ion-badge
         >
         <span class="pull-right" *ngIf="order.items.length > 0"
