@@ -201,8 +201,7 @@ export class RefundsPage {
     }
     if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
       html += `<tr>
-      <td>Cubiertos x${tOpening.artisticCutleryNumber}
-      <td>Cubierto artístico:</td>
+      <td>Cubiertos artisticos x${tOpening.artisticCutleryNumber}:</td>
       <td>$ ${tOpening.artisticCutleryTotal}</td>
      </tr>`;
     }
