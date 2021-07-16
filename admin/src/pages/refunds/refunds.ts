@@ -282,39 +282,40 @@ export class RefundsPage {
               payment.EntityFirebaseId,
               Enums.orderStatus.Reembolsado
             );
-            try {
-              let order: Order = await this.orderProvider.getOrderByTableOpeningId(payment.EntityFirebaseId);
-              if(order.orderType == Enums.orderType.Mesa)
-                await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(order.tableOpeningFamilyId);
-              const payments = await this.paymentProvider.getPaymentsByStore({
-                from: this.from,
-                to: this.to,
-              });
-              payments.sort(function (a, b) {
-                if (
-                  moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
-                  moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                ) {
-                  return 1;
-                }
-                if (
-                  moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
-                  moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                ) {
-                  return -1;
-                }
-                return 0;
-              });
-              this.loading.dismiss();
-              Swal({
-                title: 'La devolución se ha generado correctamente.',
-                type: 'success',
-                showConfirmButton: true,
-              });
-              this.dataSource = new MatTableDataSource(payments);
-            } catch (error) {
-              throw error;
-            }
+            let order: Order =
+              await this.orderProvider.getOrderByTableOpeningId(
+                payment.EntityFirebaseId
+              );
+            if (order.orderType == Enums.orderType.Mesa)
+              await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(
+                order.tableOpeningFamilyId
+              );
+            const payments = await this.paymentProvider.getPaymentsByStore({
+              from: this.from,
+              to: this.to,
+            });
+            payments.sort(function (a, b) {
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return 1;
+              }
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return -1;
+              }
+              return 0;
+            });
+            this.loading.dismiss();
+            Swal({
+              title: 'La devolución se ha generado correctamente.',
+              type: 'success',
+              showConfirmButton: true,
+            });
+            this.dataSource = new MatTableDataSource(payments);
           } catch (e) {
             const error: ErrorLog = {
               error: JSON.stringify(e),

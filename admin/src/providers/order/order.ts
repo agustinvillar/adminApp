@@ -131,26 +131,23 @@ export class OrderProvider {
     });
   }
 
-  refundBookingOrders(booking){
+  async refundBookingOrders(booking){
     let batch = firebase.firestore().batch();
     let docRef;
-    let orders: any = [];
-    this.getOrdersForBooking(booking.id).then(res => {
-      orders = res;
-      let ordersToCancel = orders.filter(order => {
-        return order.bookingId == booking.id
-      });
-      if (ordersToCancel.length > 0) {
-        for (let order of ordersToCancel) {
-          docRef = this.afs.doc<Order>('orders/' + order.id);
-          batch.update(docRef.ref, {
-            status: Enums.orderStatus.Reembolsado,
-            cancelSource: Enums.cancelSource.customer
-          });
-        }
-        return batch.commit();
-      }
+    let orders: Order[] = await this.getOrdersForBooking(booking.id);
+    const ordersToCancel = orders.filter(order => {
+      return order.bookingId == booking.id
     });
+    if (ordersToCancel.length > 0) {
+      for (let order of ordersToCancel) {
+        docRef = this.afs.doc<Order>('orders/' + order.id);
+        batch.update(docRef.ref, {
+          status: Enums.orderStatus.Reembolsado,
+          cancelSource: Enums.cancelSource.customer
+        });
+      }
+      return batch.commit();
+    }
   }
 
   //GETS
@@ -212,7 +209,7 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('store.id', '==', this.storeId).where('bookingId', ">=", bookId);
-    return new Promise((resolve, reject) => {
+    return new Promise<Order[]>((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           order = doc.data();
@@ -244,9 +241,8 @@ export class OrderProvider {
 
   getOrderByTableOpeningId(tableOpeningId){
     let order;
-    const db = firebase.firestore();
-    const collection = db.collection('orders');
-    let query = collection.where('tableOpeningId', '==', tableOpeningId).limit(1);
+    const collection = firebase.firestore().collection('orders');
+    const query = collection.where('tableOpeningId', '==', tableOpeningId).limit(1);
     return new Promise<Order>((resolve, reject)=>{
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
