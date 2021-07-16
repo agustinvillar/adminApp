@@ -229,10 +229,20 @@ export class RefundsPage {
     }
     if (payment.discounts) {
       for (const discount of payment.discounts) {
-        html += `<tr>
-        <td>${discount.name}:</td>
-        <td>-$${discount.amount}</td>
-        </tr>`;
+        if(!discount.name.includes('IVA')){
+          html += `<tr>
+          <td>${discount.name}:</td>
+          <td>-$${discount.amount}</td>
+          </tr>`;
+        }
+        else{
+          if(payment.paymentType != "POS"){
+            html += `<tr>
+            <td>${discount.name}:</td>
+            <td>-$${discount.amount}</td>
+            </tr>`;
+          }
+        }
       }
     }
     html += '</table>';
