@@ -16,6 +16,7 @@ import { ERROR_CANT_PAY_ALL_CART } from "../errors";
 import { AdminTableOrder } from "../../models/adminTableOrder";
 import { GeneralProvider } from "../API/general/general";
 import moment from "moment";
+import { ItemProvider } from "../item/item";
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -28,7 +29,8 @@ export class AdminPaymentsProvider {
     public afs: AngularFirestore,
     public logProvider: LogProvider,
     public commonProvider: CommonCodeProvider,
-    private generalProvider: GeneralProvider
+    private generalProvider: GeneralProvider,
+    private itemProvider:ItemProvider,
   ) {}
 
   init(storeId: string) {
@@ -109,7 +111,7 @@ export class AdminPaymentsProvider {
           adminOrder.payments.push(paymentToSave);
           adminOrder.items = itemsLeftToPay;
           this.commonProvider.calculateAdminOrderTotal(adminOrder);
-          let status = this.commonProvider.tableStatus(adminOrder);
+          let status = this.tableStatus(adminOrder);
           console.log(status);
           return t.update(orderRef.ref, {
             payments: adminOrder.payments,
@@ -156,7 +158,7 @@ export class AdminPaymentsProvider {
         });
         await t.update(orderRef.ref, {
           payments: adminOrder.payments,
-          status: this.commonProvider.tableStatus(adminOrder),
+          status: this.tableStatus(adminOrder),
         });
       } else {
         adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
@@ -287,7 +289,7 @@ export class AdminPaymentsProvider {
       );
       let doc = await t.get(orderRef.ref);
       let adminOrder = doc.data() as AdminTableOrder;
-      adminOrder.items = this.commonProvider.groupSameItems(
+      adminOrder.items = this.itemProvider.groupSameItems(
         adminOrder.items,
         data.payment.items
       );
@@ -324,7 +326,7 @@ export class AdminPaymentsProvider {
         totalDiscounts: adminOrder.totalDiscounts,
         totalCutlery: adminOrder.totalCutlery,
         totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-        status: this.commonProvider.tableStatus(adminOrder),
+        status: this.tableStatus(adminOrder),
       });
       return t.update(paymentRef, {
         status: data.payment.status,
@@ -350,7 +352,7 @@ export class AdminPaymentsProvider {
       let cashMovementRef;
       let note;
       for (let payment of adminOrder.payments) {
-        adminOrder.items = this.commonProvider.groupSameItems(
+        adminOrder.items = this.itemProvider.groupSameItems(
           adminOrder.items,
           payment.items
         );
@@ -404,5 +406,32 @@ export class AdminPaymentsProvider {
         reOpenedDates: adminOrder.reOpenedDates,
       });
     });
+  }
+
+  tableStatus(adminOrder) {
+    let allPaid;
+    let allNulled;
+    if (!adminOrder.items || !adminOrder.items.length) {
+      if (adminOrder.payments && adminOrder.payments.length) {
+        allPaid = true;
+        allNulled = true;
+        for (let payment of adminOrder.payments) {
+          if (
+            payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED &&
+            payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED
+          )
+            allPaid = false;
+          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED)
+            allNulled = false;
+        }
+        if (allPaid) return Enums.AdminOrderStatus.PAYED;
+        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
+        else return Enums.AdminOrderStatus.BILLED;
+      } else {
+        return Enums.AdminOrderStatus.EMPTY;
+      }
+    } else {
+      return Enums.AdminOrderStatus.OPEN;
+    }
   }
 }

@@ -67,8 +67,4 @@ export class PayMethodsPage {
     if (!this.payMethod) throw error.ERROR_SELECT_METHOD;
   }
 
-  ionViewDidLoad() {
-
-  }
-
 }

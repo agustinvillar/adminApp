@@ -99,7 +99,7 @@
         <ion-list *ngFor="let movement of tablesCollectionFamily">
           <ion-item
             *ngIf="movement.closed && ((notShowNoConsumption && ((movement.totalToPayWithPropina && movement.totalToPayWithPropina>0)||(movement.totalPaidByClient && movement.totalPaidByClient>0)) )|| !notShowNoConsumption)"
-            style="background-color:#d02c39;" (click)="viewMovement(movement)">
+            class="redBackground" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
                 <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
@@ -148,7 +148,7 @@
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let order of manualTableCollection">
           <ion-item *ngIf="((notShowNoConsumption && order.total) || !notShowNoConsumption)"
-            [ngClass]="{closedManual: order.status == adminOrderStatus.CLOSED, openManual: order.status != adminOrderStatus.CLOSED}"
+            [ngClass]="{redBackground: order.status == adminOrderStatus.CLOSED, openManual: order.status != adminOrderStatus.CLOSED}"
             (click)="viewManualTable(order)">
             <div>
               <div class="pull-left">

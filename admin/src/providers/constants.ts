@@ -10,6 +10,7 @@ export let CATEGORY_IMAGES_PATH = 'assets/img/categories/';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
+export let ADMIN_ORDER_NUMBER_START = 10000;
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al administrador.';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;

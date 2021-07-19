@@ -46,10 +46,6 @@ export class ModalPayAdminOrderPage extends ModalPage {
     this.viewCtrl.dismiss();
   }
 
-  selectItemsToPay() {
-
-  }
-
   assignCustomer() {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ADMIN_CUSTOMER_PAGE, { adminCustomer: this.adminCustomer }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {

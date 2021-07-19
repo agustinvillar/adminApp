@@ -7,6 +7,7 @@ import { ModalSeeCategoriesPage } from '../../pages/modal-see-categories/modal-s
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
+import { ItemProvider } from '../../providers/item/item';
 
 @Component({
   selector: 'cart',
@@ -30,6 +31,7 @@ export class CartComponent {
   constructor(
     private loadingProvider: LoadingProvider, private commonProvider: CommonCodeProvider,
     private modalCtrl: ModalController, public storeProvider: StoreProvider,
+    private itemProvider:ItemProvider
   ) {
     this.loadingProvider.present("cargando...");
   }
@@ -63,7 +65,7 @@ export class CartComponent {
 
   evaluateIfExists(newItem) {
     let findIfExists = this.newItemList.find(it => {
-      return this.commonProvider.isSameItemAndVariations(it, newItem);
+      return this.itemProvider.isSameItemAndVariations(it, newItem);
     });
     if (findIfExists) {
       findIfExists.quantity++;

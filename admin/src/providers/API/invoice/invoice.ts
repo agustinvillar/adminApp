@@ -47,7 +47,6 @@ export class InvoiceProvider {
     }
 
     nullInvoice(payment: AdminPayment) {
-        console.log(payment.invoice.InvoiceId);
         let data = {
             TicketId: payment.invoice.InvoiceId,
             Curreny: invoice.Currency.UYU,

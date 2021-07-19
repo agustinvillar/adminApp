@@ -3,6 +3,7 @@ import { Events, IonicPage, NavController, NavParams, ViewController } from 'ion
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { WARNING_NO_SELECTED_ITEMS_TO_PAY } from '../../providers/errors';
+import { ItemProvider } from '../../providers/item/item';
 import { ModalPage } from '../abstracts/modal';
 
 @IonicPage()
@@ -16,6 +17,7 @@ export class ModalSelectItemsToPayPage extends ModalPage {
   canLeave: boolean = false;
   constructor(public navCtrl: NavController, public navParams: NavParams,
     public viewCtrl: ViewController, public events: Events,
+    private itemProvider:ItemProvider,
     private commonProvider: CommonCodeProvider) {
     super(viewCtrl, events)
   }
@@ -51,7 +53,7 @@ export class ModalSelectItemsToPayPage extends ModalPage {
         list1.splice(i, 1);
       }
       let findIfExists = list2.find(it => {
-        return this.commonProvider.isSameItemAndVariations(it, newItem);
+        return this.itemProvider.isSameItemAndVariations(it, newItem);
       })
       newItem.total = newItem.subTotal * newItem.quantity;
       if (findIfExists) {

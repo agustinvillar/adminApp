@@ -1045,67 +1045,6 @@ export class CommonCodeProvider {
     return this.roundNumberTwoDecimals(totalToDiscount);
   }
 
-  isSameItemAndVariations(it1: CartItem, it2: CartItem) {
-    if (it1.id != it2.id) return false;
-    if (it1.options && it2.options) {
-      if (it1.options.length != it2.options.length) return false;
-      for (let i = 0; i < it1.options.length; i++) {
-        if (
-          it1.options[i].name != it2.options[i].name ||
-          it1.options[i].qty != it2.options[i].qty
-        )
-          return false;
-      }
-      return true;
-    }
-    return !it1.options && !it2.options;
-  }
-
-  groupSameItems(items1: Array<CartItem>, itemsToClone: Array<CartItem>) {
-    let optionsSame;
-    let op1;
-    let op2;
-    let it1;
-    let it2;
-    let items2 = this.cloneArray(itemsToClone);
-    for (let i = 0; i < items1.length; i++) {
-      it1 = items1[i];
-      for (let j = 0; j < items2.length; j++) {
-        it2 = items2[j];
-        if (it1.id == it2.id) {
-          if (it1.options && it1.options.length) {
-            if (
-              it2.otions &&
-              it2.options.length &&
-              it2.options.length == it1.options.length
-            ) {
-              optionsSame = true;
-              for (let h = 0; h < it1.options.length; h++) {
-                op1 = it1.options[h];
-                for (let k = 0; k < it2.options.length; k++) {
-                  op2 = it2.options[k];
-                  if (op1.name != op2.name || op1.quantity != op2.quantity)
-                    optionsSame = false;
-                }
-              }
-              if (optionsSame) {
-                it1.quantity += it2.quantity;
-                it1.total = it1.subTotal * it1.quantity;
-                items2.splice(j, 1);
-              }
-            }
-          } else if (!it2.otions || !it2.options.length) {
-            it1.quantity += it2.quantity;
-            it1.total = it1.subTotal * it1.quantity;
-            items2.splice(j, 1);
-          }
-        }
-      }
-    }
-    if (items2.length) this.concatArray(items1, items2);
-    return items1;
-  }
-
   cancelOrderSwal(acceptCallback, rejectCallback) {
     Swal({
       type: "warning",
@@ -1237,33 +1176,6 @@ export class CommonCodeProvider {
         if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED)
           payment.status = Enums.AdminPaymentStatus.PAY_COMPLETED;
       }
-    }
-  }
-
-  tableStatus(adminOrder) {
-    let allPaid;
-    let allNulled;
-    if (!adminOrder.items || !adminOrder.items.length) {
-      if (adminOrder.payments && adminOrder.payments.length) {
-        allPaid = true;
-        allNulled = true;
-        for (let payment of adminOrder.payments) {
-          if (
-            payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED &&
-            payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED
-          )
-            allPaid = false;
-          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED)
-            allNulled = false;
-        }
-        if (allPaid) return Enums.AdminOrderStatus.PAYED;
-        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
-        else return Enums.AdminOrderStatus.BILLED;
-      } else {
-        return Enums.AdminOrderStatus.EMPTY;
-      }
-    } else {
-      return Enums.AdminOrderStatus.OPEN;
     }
   }
 

@@ -1,3 +1,7 @@
+$border-color: #E0E0E0;
+$font-dark-color:#575757;
+$background-collapsed-color:#FFEEE7;
+
 page-modal-see-categories {
 
   ::-webkit-scrollbar,
@@ -34,55 +38,24 @@ page-modal-see-categories {
     cursor: pointer;
   }
 
-  .categoryExtended {
-    border: 1px #E0E0E0 solid;
-    background-color: none;
-    color: #575757 !important;
-  }
-
-  .categoryCollapsed {
-    border: 1px #FFE7DC solid;
-    background-color: #FFEEE7;
-    color: #FF580A;
-  }
-
-  .itemTitleSimplemenu {
-    border: 1px #E0E0E0 solid;
-    background-color: none;
-    color: #FF580A;
-  }
-
-  .genericTitle {
-    border-radius: 10px;
-    margin-bottom: 4px;
-    min-height: 7rem !important;
-    vertical-align: middle;
-
-    ion-row {
-      min-height: inherit !important;
-      vertical-align: middle;
-    }
-
-  }
-
   .category-container {
 
     .categoryExtended {
-      border: 1px #E0E0E0 solid;
+      border: 1px color($border-color) solid;
       background-color: none;
-      color: #575757 !important;
+      color: color($font-dark-color) !important;
     }
 
     .categoryCollapsed {
       border: 1px #FFE7DC solid;
-      background-color: #FFEEE7;
-      color: #FF580A;
+      background-color: color($background-collapsed-color);
+      color: color($colors, primary);
     }
 
     .itemTitleSimplemenu {
-      border: 1px #E0E0E0 solid;
+      border: 1px color($border-color) solid;
       background-color: none;
-      color: #FF580A;
+      color: color($colors, primary);
     }
 
     .genericTitle {

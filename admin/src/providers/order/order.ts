@@ -497,7 +497,7 @@ export class OrderProvider {
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
-        extraData: data?data.tableOpeningFamilyId:null,
+        extraData: data ? data.tableOpeningFamilyId : null,
         page: "OrderProvider",
         function: "add A422",
         module: "adminApp"

@@ -150,8 +150,6 @@ export class ModalManualTablePage extends ModalPage {
   seeInvoices() {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_EMITTED_INVOICES_PAGE, { adminOrder: this.adminTableOrder },
       { cssClass: 'modal-align-center-larger' });
-    modal.onDidDismiss(res => {
-    });
     modal.present();
   }
 

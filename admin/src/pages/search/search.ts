@@ -158,12 +158,7 @@ export class SearchPage {
     this.adminOrdersProvider.getTableOrdersByDate(this.store.id, from, to).subscribe(res => {
       this.waiting = false;
       this.manualTableCollection = res;
-      if (this.manualTableCollection.length == 0) {
-        this.hasResults = false;
-      }
-      else {
-        this.hasResults = true;
-      }
+      this.hasResults = this.manualTableCollection.length > 0
     })
   }
 
@@ -203,8 +198,6 @@ export class SearchPage {
   goToManualTable(order) {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE, { tableOrder: order },
       { cssClass: 'modal-align-left-larger' });
-    modal.onDidDismiss(data => {
-    });
     modal.present();
   }
 
@@ -411,9 +404,5 @@ export class SearchPage {
   refreshHours() {
     this.hourFromChange(this.fromHour);
     this.hourToChange(this.toHour);
-  }
-
-  changeSegment() {
-
   }
 }

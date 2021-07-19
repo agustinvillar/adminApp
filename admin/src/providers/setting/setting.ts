@@ -3,7 +3,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
-import { MOROSE_PENALTY } from "../constants";
+import { ADMIN_ORDER_NUMBER_START, MOROSE_PENALTY } from "../constants";
 import { BOOKING_ORDER_CANCEL_LIMIT, CANCEL_ERROR_TYPE, TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
@@ -45,7 +45,7 @@ export class SettingProvider {
         .then(doc => {
           let order = doc.data();
           if (!order.adminOrderNumber) {
-            order.adminOrderNumber = 10000;
+            order.adminOrderNumber = ADMIN_ORDER_NUMBER_START;
           }
           let valueToReturn = order.adminOrderNumber;
           t.update(documentReference.ref, {
