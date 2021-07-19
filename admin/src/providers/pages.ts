@@ -81,10 +81,5 @@ export let ADMIN_PAGES = {
   MODAL_ADD_ADMIN_CUSTOMER_PAGE:'ModalAddAdminCustomerPage',
   MODAL_DISCOUNTS_PAGE:'ModalDiscountsPage',
   MODAL_MANUAL_DETAILS_PAGE:'ModalManualDetailsPage',
-  MODAL__PAGE:
-  MODAL__PAGE:
-  MODAL__PAGE:
-  MODAL__PAGE:
-  MODAL__PAGE:
 
 };
