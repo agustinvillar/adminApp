@@ -11,6 +11,7 @@ import {
   AlertCmp,
   AlertController,
   Select,
+  IonicPage,
 } from "ionic-angular";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import { Order } from "../../models/order";
@@ -52,6 +53,7 @@ import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments
 import { PrintProvider } from "../../providers/print/print";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 
+IonicPage()
 @Component({
   selector: "page-restoActivity",
   templateUrl: "restoActivity.html",

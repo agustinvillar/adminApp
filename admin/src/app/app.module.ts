@@ -18,12 +18,17 @@ import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { BrMaskerModule } from 'brmasker-ionic-3';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { IonicSelectableModule } from 'ionic-selectable';
+import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
+import { AdminOrdersProvider } from '../providers/adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../providers/adminOrders/adminPayments';
 // import providers
 import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
+import { InvoiceProvider } from '../providers/API/invoice/invoice';
 import { AuditProvider } from '../providers/audit/audit';
 import { BatchesProvider } from '../providers/batches/batches';
 import { BookingProvider } from '../providers/booking/booking';
+import { CashRegisterProvider } from '../providers/cashRegister/cashRegister';
 import { CategoryProvider } from '../providers/category/category';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
@@ -142,6 +147,15 @@ export const firebaseConfig = {
     TaxProvider,
     ToastProvider,
     UserProvider,
+    AdminOrdersProvider,
+    AdminCustomersProvider,
+    AdminPaymentsProvider,
+    AuditProvider,
+    MarketProvider,
+    GiftedProductsProvider,
+    InvoiceProvider,
+    CashRegisterProvider,
+    ParserProvider,
   ],
 })
 export class AppModule {}
