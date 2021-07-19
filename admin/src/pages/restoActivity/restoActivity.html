@@ -170,7 +170,7 @@
               </ion-card>
             </ion-col>
             <ion-col col-12>
-              <ion-card *ngIf="store.storeFeedbacks && store.storeFeedbacks.length > 0">
+              <ion-card *ngIf="store && store.storeFeedbacks && store.storeFeedbacks.length > 0">
                 <ion-item text-center (click)="showFeedback=!showFeedback" tappable>
                   <ion-icon name="ios-star-outline" color="primary" class="customIcon"></ion-icon>
                   <span class="counter">{{ store.rating }}</span>
