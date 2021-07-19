@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { MovementType } from '../../app/enums';
 import { CashMovement } from '../../models/cashMovement';
@@ -12,13 +12,8 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
-/**
- * Generated class for the CloseCashRegisterPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
+@IonicPage()
 @Component({
   selector: 'page-close-cash-register',
   templateUrl: 'close-cash-register.html',
@@ -47,7 +42,7 @@ export class CloseCashRegisterPage {
 
   reportsGroup: Array<{ movements: Array<CashMovement>, Key: string, Total: any }>;
   reportMovements: Array<CashMovement>;
-  canLeave:boolean = false;
+  canLeave: boolean = false;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,

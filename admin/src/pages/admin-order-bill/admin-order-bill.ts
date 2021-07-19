@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, IonicPage } from 'ionic-angular';
 import Swal from 'sweetalert2';
 
 import { DiscountType } from '../../app/enums';
@@ -12,6 +12,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
+@IonicPage()
 @Component({
   selector: 'page-admin-order-bill',
   templateUrl: 'admin-order-bill.html',

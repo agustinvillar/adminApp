@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController, NavParams } from 'ionic-angular';
+import { IonicPage, ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { CashRegister } from '../../models/cashRegister';
 import { Store } from '../../models/store';
@@ -12,6 +12,7 @@ import { UserProvider } from '../../providers/user/user';
 import { CloseCashRegisterPage } from '../close-cash-register/close-cash-register';
 import { ModalOpenCashRegisterPage } from '../modal-open-cash-register/modal-open-cash-register';
 
+@IonicPage()
 @Component({
   selector: 'page-cash-register',
   templateUrl: 'cash-register.html',

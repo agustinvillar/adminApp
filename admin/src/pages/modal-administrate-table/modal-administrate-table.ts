@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, IonicPage } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import * as error from '../../providers/errors';
 import { Store } from '../../models/store';
@@ -16,12 +16,7 @@ import { GrantedGift } from '../../models/grantedGift';
 import { IonicSelectableComponent } from 'ionic-selectable/src/app/components/ionic-selectable/ionic-selectable.module';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 
-/**
- * Generated class for the ModalAdministrateTablePage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-administrate-table',
   templateUrl: 'modal-administrate-table.html',

@@ -1,18 +1,12 @@
 import { AnimationKeyframesSequenceMetadata, Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { DeliveryBike } from '../../models/deliveryBike';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { UserProvider } from '../../providers/user/user';
 
-/**
- * Generated class for the ModalDeliveryBikeAddPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
+@IonicPage()
 @Component({
   selector: 'page-modal-delivery-bike-add',
   templateUrl: 'modal-delivery-bike-add.html',

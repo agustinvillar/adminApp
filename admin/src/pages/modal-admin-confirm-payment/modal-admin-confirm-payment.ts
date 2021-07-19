@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminPayment } from '../../models/adminPayment';
 import { ModalPage } from '../abstracts/modal';
 
-
+@IonicPage()
 @Component({
   selector: 'page-modal-admin-confirm-payment',
   templateUrl: 'modal-admin-confirm-payment.html',

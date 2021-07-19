@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Events, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { AdminPaymentStatus, userType } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
@@ -19,6 +19,7 @@ import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
 
+@IonicPage()
 @Component({
   selector: 'page-modal-emitted-invoice',
   templateUrl: 'modal-emitted-invoice.html',

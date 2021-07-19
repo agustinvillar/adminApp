@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController } from 'ionic-angular';
+import { IonicPage, ModalController, NavController } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 
@@ -16,6 +16,7 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
+@IonicPage()
 @Component({
   selector: 'page-adminorder',
   templateUrl: 'adminOrder.html',

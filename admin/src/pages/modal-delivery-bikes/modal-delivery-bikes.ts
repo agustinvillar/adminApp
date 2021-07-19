@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { IonicPage, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { DeliveryBike } from '../../models/deliveryBike';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -7,12 +7,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { UserProvider } from '../../providers/user/user';
 import { ModalDeliveryBikeAddPage } from '../modal-delivery-bike-add/modal-delivery-bike-add';
 
-/**
- * Generated class for the ModalDeliveryBikesPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-delivery-bikes',
   templateUrl: 'modal-delivery-bikes.html',

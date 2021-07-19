@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { ModalController, NavParams, ViewController } from "ionic-angular";
+import { IonicPage, ModalController, NavParams, ViewController } from "ionic-angular";
 import Swal from "sweetalert2";
 
 import { AdminOrder } from "../../models/adminOrder";
@@ -23,6 +23,7 @@ import {
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { UserProvider } from "../../providers/user/user";
 
+@IonicPage()
 @Component({
   selector: "page-adminorderdetail",
   templateUrl: "adminOrderDetail.html",

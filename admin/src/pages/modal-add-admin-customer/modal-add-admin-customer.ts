@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, IonicPage } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -12,6 +12,7 @@ import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
  * Ionic pages and navigation.
  */
 
+ @IonicPage()
 @Component({
   selector: 'page-modal-add-admin-customer',
   templateUrl: 'modal-add-admin-customer.html',

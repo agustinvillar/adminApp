@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { ModalController, Navbar, NavController, NavParams } from 'ionic-angular';
+import { IonicPage, ModalController, Navbar, NavController, NavParams } from 'ionic-angular';
 
 import moment from 'moment';
 import Swal from 'sweetalert2';
@@ -19,6 +19,7 @@ import { DeliveryBike } from '../../models/deliveryBike';
 import { UserProvider } from '../../providers/user/user';
 import { Subscription } from 'rxjs';
 
+@IonicPage()
 @Component({
   selector: 'page-adminorderadd',
   templateUrl: 'adminOrderAdd.html',

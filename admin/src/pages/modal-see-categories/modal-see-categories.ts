@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, ModalController, Events } from 'ionic-angular';
+import { NavController, NavParams, ViewController, ModalController, Events, IonicPage } from 'ionic-angular';
 import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../../providers/store/store';
 import { ItemProvider } from '../../providers/item/item';
@@ -7,12 +7,7 @@ import { ModalAddItemPage } from '../modal-add-item/modal-add-item';
 import { ModalPage } from '../abstracts/modal';
 import { CATEGORY_IMAGES_PATH, DEFAULT_CUSTOM_CATEGORY_IMG } from '../../providers/constants';
 
-/**
- * Generated class for the ModalAddOrderPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-see-categories',
   templateUrl: 'modal-see-categories.html',

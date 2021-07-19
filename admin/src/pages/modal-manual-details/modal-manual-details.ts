@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { AdminPaymentStatus } from '../../app/enums';
 import { AdminTableOrder } from '../../models/adminTableOrder';
 import { Store } from '../../models/store';
@@ -13,12 +13,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 
-/**
- * Generated class for the ModalManualDetailsPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-manual-details',
   templateUrl: 'modal-manual-details.html',

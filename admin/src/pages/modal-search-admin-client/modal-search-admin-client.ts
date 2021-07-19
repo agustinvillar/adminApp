@@ -1,18 +1,12 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { AdminCustomersProvider } from '../../providers/adminOrders/adminCustomers';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 
-/**
- * Generated class for the ModalSearchAdminClientPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
+@IonicPage()
 @Component({
   selector: 'page-modal-search-admin-client',
   templateUrl: 'modal-search-admin-client.html',

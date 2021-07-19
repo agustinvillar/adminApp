@@ -1,5 +1,5 @@
 import { Component } from "@angular/core";
-import { NavController, NavParams, ViewController } from "ionic-angular";
+import { IonicPage, NavController, NavParams, ViewController } from "ionic-angular";
 import { GeneralProvider } from "../../providers/API/general/general";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
@@ -8,6 +8,7 @@ import { LoadingProvider } from "../../providers/loading/loading";
 import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 
+@IonicPage()
 @Component({
   selector: 'page-modal-open-cash-register',
   templateUrl: 'modal-open-cash-register.html',

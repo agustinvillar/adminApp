@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, ModalController, IonicPage } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
@@ -12,12 +12,7 @@ import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AdminCustomer } from '../../models/adminCustomer';
 
-/**
- * Generated class for the ModalPayAdminOrderPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-pay-admin-order',
   templateUrl: 'modal-pay-admin-order.html',

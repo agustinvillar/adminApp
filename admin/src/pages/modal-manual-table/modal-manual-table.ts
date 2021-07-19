@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams, ViewController, Events, ModalController } from 'ionic-angular';
+import { NavController, NavParams, ViewController, Events, ModalController, IonicPage } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
@@ -25,13 +25,7 @@ import { jsonpCallbackContext } from '@angular/common/http/src/module';
 import { User } from '../../models/user';
 
 
-/**
- * Generated class for the ModalManualTablePage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
+@IonicPage()
 @Component({
   selector: 'page-modal-manual-table',
   templateUrl: 'modal-manual-table.html',
