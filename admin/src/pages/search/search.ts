@@ -21,6 +21,7 @@ import { UserProvider } from '../../providers/user/user';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
 
 @IonicPage()
 @Component({

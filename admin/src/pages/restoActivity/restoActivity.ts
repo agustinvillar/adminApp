@@ -1237,7 +1237,7 @@ export class RestoActivityPage {
   }
 
   goToOrders(order) {
-    this.nav.push(ADMIN_PAGES.ORDER_PAGE, { order: order });
+    this.nav.push(OrderPage, { order: order });
   }
 
   getWaiters() {
