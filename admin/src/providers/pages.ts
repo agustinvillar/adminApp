@@ -63,4 +63,6 @@ export let ADMIN_PAGES = {
   TABLES_PAGE: 'TablesPage',
   TABLE_POPOVER_PAGE: 'TablepopoverPage',
   WAITERS_PAGE: 'WaitersPage',
+
+  MODAL_MANUAL_TABLE_PAGE:'ModalManualTablePage',
 };

@@ -1,23 +1,23 @@
 import { NgModule } from '@angular/core';
 import { IonicModule } from 'ionic-angular';
 import { PipesModule } from '../pipes/pipes.module';
-import { AdminCustomerFormComponent } from './adminCustomerForm/adminCustomerForm';
+import { AdminCustomerFormComponentModule } from './adminCustomerForm/adminCustomerForm.module';
 import { AdminInvoiceFormComponent } from './adminInvoiceForm/adminInvoiceForm';
 import { AdminPaymentFormComponent } from './adminPaymentForm/adminPaymentForm';
-import { AdminSettingsComponent } from './adminSettings/adminSettings';
 import { CartComponent } from './cart/cart';
-import { CashReportsComponent } from './cashReports/cashReports';
-import { FinancialComponent } from './financial/financial';
-import { HeaderComponent } from './header/header';
-import { OnlineSettingsComponent } from './onlineSettings/onlineSettings';
+import { HeaderComponentModule } from './header/header.module';
 
 @NgModule({
-  declarations: [HeaderComponent],
-  imports: [IonicModule, PipesModule],
+  declarations: [
+    AdminInvoiceFormComponent, 
+    AdminPaymentFormComponent, 
+    CartComponent,
+  ],
+  imports: [IonicModule, PipesModule, HeaderComponentModule, AdminCustomerFormComponentModule],
   exports: [
-    HeaderComponent, 
+    HeaderComponentModule, 
     PipesModule, 
-    AdminCustomerFormComponent, 
+    AdminCustomerFormComponentModule, 
     AdminInvoiceFormComponent, 
     AdminPaymentFormComponent, 
     CartComponent,

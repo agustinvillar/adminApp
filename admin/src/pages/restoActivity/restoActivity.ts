@@ -53,7 +53,7 @@ import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments
 import { PrintProvider } from "../../providers/print/print";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 
-IonicPage()
+@IonicPage()
 @Component({
   selector: "page-restoActivity",
   templateUrl: "restoActivity.html",

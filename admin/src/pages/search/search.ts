@@ -201,7 +201,7 @@ export class SearchPage {
   }
 
   goToManualTable(order) {
-    let modal = this.modalCtrl.create(ModalManualTablePage, { tableOrder: order },
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE, { tableOrder: order },
       { cssClass: 'modal-align-left-larger' });
     modal.onDidDismiss(data => {
     });
