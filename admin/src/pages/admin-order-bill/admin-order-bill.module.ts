@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { IonicPageModule } from 'ionic-angular';
+import { SharedComponentsModule } from '../../components/shared-components.module';
 import { AdminOrderBillPage } from './admin-order-bill';
 
 @NgModule({
@@ -8,6 +9,7 @@ import { AdminOrderBillPage } from './admin-order-bill';
   ],
   imports: [
     IonicPageModule.forChild(AdminOrderBillPage),
+    SharedComponentsModule,
   ],
 })
 export class AdminOrderBillPageModule {}

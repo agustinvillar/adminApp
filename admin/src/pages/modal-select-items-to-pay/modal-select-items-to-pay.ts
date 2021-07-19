@@ -1,16 +1,11 @@
 import { Component } from '@angular/core';
-import { Events, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { WARNING_NO_SELECTED_ITEMS_TO_PAY } from '../../providers/errors';
 import { ModalPage } from '../abstracts/modal';
 
-/**
- * Generated class for the ModalSelectItemsToPayPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
+@IonicPage()
 @Component({
   selector: 'page-modal-select-items-to-pay',
   templateUrl: 'modal-select-items-to-pay.html',
