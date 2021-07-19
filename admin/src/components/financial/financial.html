@@ -1,135 +1,203 @@
 <ion-card>
-    <ion-row>
+  <ion-row>
+    <ion-col>
+      <mat-form-field (click)="picker.open()">
+        <input
+          matInput
+          [matDatepicker]="picker"
+          placeholder="Desde"
+          [(ngModel)]="this.from"
+        />
+        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+        <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+      </mat-form-field>
+    </ion-col>
 
-        <ion-col>
-            <mat-form-field (click)="picker.open()">
-                <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
-                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-                <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-            </mat-form-field>
-        </ion-col>
+    <ion-col>
+      <mat-form-field (click)="picker2.open()">
+        <input
+          matInput
+          [matDatepicker]="picker2"
+          placeholder="Hasta"
+          [(ngModel)]="this.to"
+        />
+        <mat-datepicker-toggle
+          matSuffix
+          [for]="picker2"
+        ></mat-datepicker-toggle>
+        <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+      </mat-form-field>
+    </ion-col>
 
-        <ion-col>
-            <mat-form-field (click)="picker2.open()">
-                <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
-                <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
-                <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
-            </mat-form-field>
-        </ion-col>
-
-        <ion-col>
-            <button ion-button color="primary" (click)="this.find()" [disabled]="this.waiting">Buscar</button>
-        </ion-col>
-    </ion-row>
-    <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
+    <ion-col>
+      <button
+        ion-button
+        color="primary"
+        (click)="this.find()"
+        [disabled]="this.waiting"
+      >
+        Buscar
+      </button>
+    </ion-col>
+  </ion-row>
+  <mat-progress-bar
+    mode="indeterminate"
+    *ngIf="this.waiting"
+    color="warn"
+  ></mat-progress-bar>
 </ion-card>
 
-
-<ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
-    <ion-col>
-        <img src="../assets/img/unavailabe_image.svg" />
-        <div class="error-not-found">No se han encontrado pagos.</div>
-    </ion-col>
+<ion-row
+  *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0"
+  text-center
+>
+  <ion-col>
+    <img src="../assets/img/unavailabe_image.svg" />
+    <div class="error-not-found">No se han encontrado pagos.</div>
+  </ion-col>
 </ion-row>
 
-<ion-row *ngIf="this.error && this.error.error && this.error.error.Message" text-center>
-    <ion-col>
-        <img src="../assets/img/unavailabe_image.svg" />
-        <div class="error-not-found">{{ error.error.Message }}</div>
-    </ion-col>
+<ion-row
+  *ngIf="this.error && this.error.error && this.error.error.Message"
+  text-center
+>
+  <ion-col>
+    <img src="../assets/img/unavailabe_image.svg" />
+    <div class="error-not-found">{{ error.error.Message }}</div>
+  </ion-col>
 </ion-row>
 
 <div class="table-container">
-    <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
-        [dataSource]="dataSource" matSort>
+  <mat-table
+    *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0"
+    #table
+    [dataSource]="dataSource"
+  >
+    <ng-container matColumnDef="Key">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+        <span *ngIf="isMarket">Local</span>
+        <span *ngIf="!isMarket"> Tarjeta</span>
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+        <span> {{ element.Key | upperCaseFirstPipe }} </span>
+      </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="Key">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>
-                <span *ngIf="isMarket">Local</span>
-                <span *ngIf="!isMarket"> Tarjeta</span>
-            </mat-header-cell>
-            <mat-cell *matCellDef="let element"> <span> {{ element.Key || UpperCasePipe }} </span>
-            </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="Count">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Cantidad de Pagos</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        {{element.Payments.length}}
+        <button
+          mat-button
+          color="primary"
+          (click)="this.seePayments(element.Payments, element.Key)"
+        >
+          Ver Pagos
+          <ion-icon name="ios-paper-outline"></ion-icon>
+        </button>
+      </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="Count">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad de Pagos</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{element.Payments.length}}
-                <button mat-button color="primary" (click)="this.seePayments(element.Payments, element.Key)">Ver Pagos
-                    <ion-icon name="ios-paper-outline"></ion-icon>
-                </button>
-            </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="TotalCommission">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Comisión Menoo</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        {{element.CommissionTotal}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="TotalDiscount">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Descuentos</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        -{{element.TotalDiscount}}
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="TotalResto">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Ingreso Restaurante</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        <span class="restoColumn"> {{element.TotalResto}} </span>
+      </mat-cell>
+    </ng-container>
+    <ng-container matColumnDef="Total">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Pago por cliente</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element"> {{element.TotalBilled}} </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="TotalCommission">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión Menoo</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{element.CommissionTotal}} </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="TotalDiscount">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
-            <mat-cell *matCellDef="let element"> -{{element.TotalDiscount}} </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="TotalResto">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Restaurante</mat-header-cell>
-            <mat-cell *matCellDef="let element"> <span class="restoColumn"> {{element.TotalResto}} </span>  </mat-cell>
-        </ng-container>
-        <ng-container matColumnDef="Total">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por cliente</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{element.TotalBilled}} </mat-cell>
-        </ng-container>
-
-        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-        <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
-
-    </mat-table>
+    <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+  </mat-table>
 </div>
 
 <!-- payment details -->
-<div style="margin-top: 50px;"
-    *ngIf="this.dataSourcePayments && this.dataSourcePayments.data && this.dataSourcePayments.data.length > 0">
+<div
+  style="margin-top: 50px"
+  *ngIf="this.dataSourcePayments && this.dataSourcePayments.data && this.dataSourcePayments.data.length > 0"
+>
+  <h3 *ngIf="this.cardName">{{ this.cardName }}</h3>
 
-    <h3 *ngIf="this.cardName">{{ this.cardName }}</h3>
+  <mat-table #table2 [dataSource]="dataSourcePayments">
+    <ng-container matColumnDef="Created">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
+    </ng-container>
 
-    <mat-table #table2 [dataSource]="dataSourcePayments">
+    <ng-container matColumnDef="paymentTypeInfo">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Método</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element"> {{ element.PaymentInfo }} </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="Created">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="TypeName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="paymentTypeInfo">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Método</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.PaymentInfo }} </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="CommissionTotal">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Comisión Menoo</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        {{ element.CommissionTotal }}
+      </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="TypeName">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="TotalCupon">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Descuentos</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element"> -{{ element.CuponTotal }} </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="CommissionTotal">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión Menoo</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.CommissionTotal }} </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="TotalResto">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Ingreso Restaurante</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        <span class="restoColumn"> {{element.RestoTotal}} </span></mat-cell
+      >
+    </ng-container>
 
-        <ng-container matColumnDef="TotalCupon">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Descuentos</mat-header-cell>
-            <mat-cell *matCellDef="let element"> -{{ element.CuponTotal }} </mat-cell>
-        </ng-container>
+    <ng-container matColumnDef="Total">
+      <mat-header-cell *matHeaderCellDef mat-sort-header
+        >Pago por cliente</mat-header-cell
+      >
+      <mat-cell *matCellDef="let element">
+        {{ element.TotalCurrency }}
+      </mat-cell>
+    </ng-container>
 
-        <ng-container matColumnDef="TotalResto">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Restaurante</mat-header-cell>
-            <mat-cell *matCellDef="let element">  <span class="restoColumn"> {{element.RestoTotal}} </span></mat-cell>
-        </ng-container>
-
-        <ng-container matColumnDef="Total">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por cliente</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ element.TotalCurrency }} </mat-cell>
-        </ng-container>
-
-        <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
-        <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
-
-    </mat-table>
-
+    <mat-header-row
+      *matHeaderRowDef="displayedColumnsPayments"
+    ></mat-header-row>
+    <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
+  </mat-table>
 </div>

@@ -8,7 +8,7 @@ import {
 } from "../../providers/API/model/PaymentDto";
 import { PaymentProvider } from "./../../providers/payment/payment";
 import { Component } from "@angular/core";
-import { AlertController, Events } from "ionic-angular";
+import { AlertController, Events, IonicPage } from "ionic-angular";
 import Swal from "sweetalert2";
 import { UserProvider } from "../../providers/user/user";
 import { LogProvider } from "../../providers/log/log";
@@ -26,6 +26,7 @@ import moment from "moment";
 import { CartItem } from "../../models/cart-item";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 
+@IonicPage()
 @Component({
   selector: "page-refunds",
   templateUrl: "refunds.html",
@@ -206,7 +207,7 @@ export class RefundsPage {
     }
     if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
       html += `<tr>
-      <td>Cubierto artístico:</td>
+      <td>Cubiertos artisticos x${tOpening.artisticCutleryNumber}:</td>
       <td>$ ${tOpening.artisticCutleryTotal}</td>
      </tr>`;
     }

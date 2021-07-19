@@ -1,24 +1,25 @@
-import { Table } from "./table";
-import { Extra } from "./extra";
-import { CategoryStore } from "./categoryStore";
-import { StoreFeedback } from "./storeFeedback";
-import { TableOpeningFamily } from "./tableOpeningFamily";
-import { Promotions } from "./promotions";
-import { BlacklistedCustomer } from "./blacklistedCustomer";
-import { DaySchedule } from "./daySchedule";
-import { Market } from "./market";
-import { Cities } from "./cities";
-import { OfferCupon } from "./offerCupon";
-import { Sector } from "./sector";
-import { Locality } from "./locality";
-import { PayMethod } from "./payMethod";
-import { GiftedProduct } from "./giftedProduct";
-import { CategoryPromotions } from "./categoryPromotions";
-import { Promotion } from "./promotion";
-import { CashRegisterGlobal } from "./cashRegisterGlobal";
+import { BlacklistedCustomer } from './blacklistedCustomer';
+import { CashRegisterGlobal } from './cashRegisterGlobal';
+import { CategoryStore } from './categoryStore';
+import { Cities } from './cities';
+import { DaySchedule } from './daySchedule';
+import { Extra } from './extra';
+import { GiftedProduct } from './giftedProduct';
+import { Locality } from './locality';
+import { Market } from './market';
+import { OfferCupon } from './offerCupon';
+import { PayMethod } from './payMethod';
+import { Promotion } from './promotion';
+import { Promotions } from './promotions';
+import { Sector } from './sector';
+import { StoreFeedback } from './storeFeedback';
+import { Table } from './table';
+import { TableOpeningFamily } from './tableOpeningFamily';
 
 export enum PAYMENT_PROVIDER {
-  NONE = 0, MERCADO_PAGO = 1, GEOPAY = 2
+  NONE = 0,
+  MERCADO_PAGO = 1,
+  GEOPAY = 2,
 }
 
 export class Store {
@@ -125,6 +126,7 @@ export class Store {
   ds1_claveComercio?: string;
   ds1_idApp?: string;
   ds1_claveApp?: string;
+  open24Hours?: boolean;
 
   constructor() { }
 }

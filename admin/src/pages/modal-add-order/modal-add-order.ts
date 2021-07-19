@@ -62,7 +62,6 @@ export class ModalAddOrderPage extends ModalPage {
     this.manual = this.adminTableOrder != null || this.adminTableOrder != undefined;
   }
 
-
   ionViewDidLoad() {
     if (this.tableOpening) {
       this.itemList = [];
@@ -161,15 +160,17 @@ export class ModalAddOrderPage extends ModalPage {
     Swal({
       type: 'info',
       title: 'Error',
-      html: message +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      html:
+        message +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
+        'Aceptar' +
+        '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
+    let btn3 = document.getElementById('btnGiveOptionsAccept');
+    btn3.addEventListener('click', (e: Event) => {
       Swal.close();
     });
   }
-
 }

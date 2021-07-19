@@ -1,10 +1,3 @@
-<!--
-  Generated template for the MenuCreationPage page.
-
-  See http://ionicframework.com/docs/components/#navigation for more info on
-  Ionic pages and navigation.
--->
-
 <ion-header color="primary">
   <ion-navbar color="primary">
     <ion-title>Creador de menu</ion-title>
@@ -19,50 +12,68 @@
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
   <div class="menu-content">
     <div class="menu_creation_left">
       <div class="PreLoadedMenu-creation-header">
         <h2 *ngIf="menu.title">Editando {{menu.title}}</h2>
-        <div *ngIf="menu.dateModified" style="color:red">
+        <div *ngIf="menu.dateModified" style="color: red">
           <span>Última fecha de modificación: {{menu.dateModified}}</span>
         </div>
       </div>
       <ion-grid *ngIf="menu" class="PreLoadedMenu-builder-container">
-        <ion-chip *ngIf="menu.categories && menu.categories.length >1" class="move-categories-text" outline class="btn"
-          color="secondary" item-end>
-          <ion-label>Ordene las categorias
-            moviendolas de lugar</ion-label>
+        <ion-chip
+          *ngIf="menu.categories && menu.categories.length >1"
+          class="move-categories-text"
+          outline
+          class="btn"
+          color="secondary"
+          item-end
+        >
+          <ion-label>Ordene las categorias moviendolas de lugar</ion-label>
         </ion-chip>
-        <div [dragula]='"menuSecDrag"' [dragulaModel]="menu.categories" id="cats">
+        <div
+          [dragula]='"menuSecDrag"'
+          [dragulaModel]="menu.categories"
+          id="cats"
+        >
           <div *ngFor="let sect of menu.categories, let j = index">
             <ion-card *ngIf="sect" class="PreLoadedMenu-card">
               <div>
                 <span class="card-move" (mousedown)="dragging(j)"> mover</span>
                 <div class="card-delete">
-                  <ion-icon name="trash" item-start (click)="deleteSection(sect);$event.stopPropagation()">
+                  <ion-icon
+                    name="trash"
+                    item-start
+                    (click)="deleteSection(sect);$event.stopPropagation()"
+                  >
                   </ion-icon>
                 </div>
                 <ion-card-header>
-                  <h1>
-                    {{sect.catName}}
-                  </h1>
+                  <h1>{{sect.catName}}</h1>
                   <div (click)="showContent(j)">
-                    <h6 *ngIf="!hidden[j]"> ocultar</h6>
-                    <h6 *ngIf="hidden[j]"> ver más</h6>
+                    <h6 *ngIf="!hidden[j]">ocultar</h6>
+                    <h6 *ngIf="hidden[j]">ver más</h6>
                   </div>
                 </ion-card-header>
               </div>
 
-
               <ion-row *ngIf="!hidden[j]" class="PreLoadedMenu-section-content">
-                <ion-list [dragula]='"menuDrag"' [dragulaModel]="sect.items" id="{{ j }}">
+                <ion-list
+                  [dragula]='"menuDrag"'
+                  [dragulaModel]="sect.items"
+                  id="{{ j }}"
+                >
                   <ion-item *ngIf="!sect.promotions">
-                    <ion-input type="text" name="percent" placeholder="% Descuento" [(ngModel)]="discount"
-                      (ionBlur)='discount = this.discountInput($event.value)'></ion-input>
+                    <ion-input
+                      type="text"
+                      name="percent"
+                      placeholder="% Descuento"
+                      [(ngModel)]="discount"
+                      (ionBlur)="discount = this.discountInput($event.value)"
+                    ></ion-input>
                     <ion-toggle [(ngModel)]="activated"></ion-toggle>
-                    <br>
+                    <br />
                   </ion-item>
                   <ion-item *ngIf="!sect.promotions">
                     <ion-label>TakeAway</ion-label>
@@ -76,22 +87,48 @@
                     <ion-label>Mercado</ion-label>
                     <ion-toggle [(ngModel)]="market"></ion-toggle>
                   </ion-item>
-                  <button *ngIf="!sect.promotions" pull-right ion-button color="primary" (click)="savePromotion(sect)">Guardar descuento</button>
+                  <button
+                    *ngIf="!sect.promotions"
+                    pull-right
+                    ion-button
+                    color="primary"
+                    (click)="savePromotion(sect)"
+                  >
+                    Guardar descuento
+                  </button>
                   <ion-item *ngIf="sect.promotions">
                     <span>Promoción: </span>
                     <span>{{sect.promotions.discount}}</span>
-                    <span>{{sect.promotions.activated ? 'Activa' : 'Inactiva'}}</span>
+                    <span
+                      >{{sect.promotions.activated ? 'Activa' :
+                      'Inactiva'}}</span
+                    >
                     <span *ngIf="sect.promotions.table">, Mesa</span>
                     <span *ngIf="sect.promotions.takeAway">, TakeAway</span>
                     <span *ngIf="sect.promotions.market">, Mercado</span>
-                    <button class="prom-delete-button" ion-button icon-only (click)="deletePromotion(sect)"><ion-icon class="prom-delete-icon" name="trash"></ion-icon></button>
+                    <button
+                      class="prom-delete-button"
+                      ion-button
+                      icon-only
+                      (click)="deletePromotion(sect)"
+                    >
+                      <ion-icon
+                        class="prom-delete-icon"
+                        name="trash"
+                      ></ion-icon>
+                    </button>
                   </ion-item>
-                  <br *ngIf="!sect.promotions">
-                  <br>
+                  <br *ngIf="!sect.promotions" />
+                  <br />
                   <span class="drag-here"> Arrastre los platos aquí ←</span>
                   <ion-item *ngFor="let item of sect.items;">
-                    <ion-label value="{{item.id}}">{{item.name}} <ion-icon class="delete-item" name="close"
-                        (click)="deleteItem(sect, item)">
+                    <ion-label
+                      >{{item.name}}
+                      <ion-icon
+                        class="delete-item"
+                        name="close"
+                        (click)="deleteItem(sect, item)"
+                      >
                       </ion-icon>
                     </ion-label>
                   </ion-item>
@@ -103,21 +140,37 @@
         <ion-card class="PreLoadedMenu-card">
           <div class="create-new-section">
             <ion-row>
-              <h2>Agrega una categoría </h2>
+              <h2>Agrega una categoría</h2>
             </ion-row>
             <ion-row>
               <ion-col>
                 <ion-item>
                   <ion-label>Categoría de Plato</ion-label>
-                  <ionic-selectable item-content [(ngModel)]="selectedCustomCat" modalCssClass="searchRestoModal"
-                    headerColor="primary" [hasConfirmButton]="true" confirmButtonText="OK" [items]="totalCategories"
-                    [canSearch]="true" itemTextField="name" itemValueField="id" groupValueField="group"
-                    groupTextField="group">
+                  <ionic-selectable
+                    item-content
+                    [(ngModel)]="selectedCustomCat"
+                    modalCssClass="searchRestoModal"
+                    headerColor="primary"
+                    [hasConfirmButton]="true"
+                    confirmButtonText="OK"
+                    [items]="totalCategories"
+                    [canSearch]="true"
+                    itemTextField="name"
+                    itemValueField="id"
+                    groupValueField="group"
+                    groupTextField="group"
+                  >
                   </ionic-selectable>
                 </ion-item>
               </ion-col>
               <ion-col *ngIf="this.selectedCustomCat">
-                <button ion-button clear color="primary" class="pull-right" (click)="addSection()">
+                <button
+                  ion-button
+                  clear
+                  color="primary"
+                  class="pull-right"
+                  (click)="addSection()"
+                >
                   <ion-icon name="checkmark"></ion-icon>
                 </button>
               </ion-col>
@@ -129,20 +182,36 @@
     <div class="menu_creation_right">
       <ion-item>
         <ion-label>Categoría de Plato</ion-label>
-        <ionic-selectable item-content [(ngModel)]="selectedCat" modalCssClass="searchRestoModal" headerColor="primary"
-          [hasConfirmButton]="true" confirmButtonText="OK" [items]="categoriesWithItems" [canSearch]="true"
-          itemTextField="name" itemValueField="id" groupValueField="group" groupTextField="group"
-          (onChange)="selectCat($event)">
+        <ionic-selectable
+          item-content
+          [(ngModel)]="selectedCat"
+          modalCssClass="searchRestoModal"
+          headerColor="primary"
+          [hasConfirmButton]="true"
+          confirmButtonText="OK"
+          [items]="categoriesWithItems"
+          [canSearch]="true"
+          itemTextField="name"
+          itemValueField="id"
+          groupValueField="group"
+          groupTextField="group"
+          (onChange)="selectCat($event)"
+        >
         </ionic-selectable>
       </ion-item>
       <div dragula="menuDrag" id="right" [dragulaModel]="items">
         <ion-item *ngFor="let item of items">
           <ion-label
             *ngIf="(selectedCat.isActive!=undefined && !selectedCat.isActive) || (item.isActive!=undefined && !item.isActive) "
-            pull-left style="color:red; text-decoration: line-through">{{item.name}}</ion-label>
+            pull-left
+            style="color: red; text-decoration: line-through"
+            >{{item.name}}</ion-label
+          >
           <ion-label
             *ngIf="(selectedCat.isActive==undefined || selectedCat.isActive) && (item.isActive==undefined || item.isActive) "
-            pull-left>{{item.name}}</ion-label>
+            pull-left
+            >{{item.name}}</ion-label
+          >
           <ion-label pull-right>${{item.price}}</ion-label>
         </ion-item>
       </div>

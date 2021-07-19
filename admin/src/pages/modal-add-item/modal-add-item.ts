@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavParams, ViewController, Events } from 'ionic-angular';
+import { NavParams, ViewController, Events, IonicPage } from 'ionic-angular';
 import { ItemVariable } from '../../models/itemVariable';
 import { Store } from '../../models/store';
 import { Item } from '../../models/item';
@@ -7,9 +7,14 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalPage } from '../abstracts/modal';
 import { GeneralProvider } from '../../providers/API/general/general';
+import {
+  ERROR_CANT_ADD_ORDER,
+  ERROR_CART_ADD_ITEM_STORE,
+} from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CartItem } from '../../models/cart-item';
 
+@IonicPage()
 @Component({
   selector: 'page-modal-add-item',
   templateUrl: 'modal-add-item.html',
@@ -31,13 +36,13 @@ export class ModalAddItemPage extends ModalPage {
     private commonCodeProvider: CommonCodeProvider, private storeProvider: StoreProvider,
     public generalProvider: GeneralProvider, public loadingProvider: LoadingProvider,
   ) {
-    super(viewCtrl, events)
+    super(viewCtrl, events);
   }
 
   async ionViewDidLoad() {
     this.manual = this.navParams.get("manual");
     this.item = this.navParams.get('item');
-    this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options)
+    this.itemOptions = this.commonCodeProvider.cloneArray(this.item.options);
     this.store = this.storeProvider.getCurrent();
     this.loadActiveOptionsAndQty();
     this.priceTotal = this.item.price;
@@ -64,12 +69,16 @@ export class ModalAddItemPage extends ModalPage {
   optionQuantityToSelect(option) {
     let num = 0;
     if (option.fixedQty) num = option.fixedQty;
-    if (option.selectMaxQty && option.selectMaxQty != "") num = option.selectMaxQty;
+    if (option.selectMaxQty && option.selectMaxQty != '')
+      num = option.selectMaxQty;
     return num;
   }
 
   addOption(opt, option) {
-    if (option.selectedSoFar < option.maxNumQty && (option.allowsRepetition || opt.qty < 1)) {
+    if (
+      option.selectedSoFar < option.maxNumQty &&
+      (option.allowsRepetition || opt.qty < 1)
+    ) {
       opt.qty++;
       option.selectedSoFar++;
     }
@@ -127,7 +136,7 @@ export class ModalAddItemPage extends ModalPage {
         qty: 1,
       });
     } else {
-      options.options.forEach(option => {
+      options.options.forEach((option) => {
         if (option.qty > 0) {
           this.optionsToSave.push({
             name: option.name,
@@ -143,27 +152,58 @@ export class ModalAddItemPage extends ModalPage {
   checkOptionsRestrictions(option: ItemVariable) {
     let num;
     let itemStr;
-    num = option.selectMultiple ? option.fixedQty ? option.fixedQty : option.selectMinQty ? option.selectMinQty : 1 : 1;
+    num = option.selectMultiple
+      ? option.fixedQty
+        ? option.fixedQty
+        : option.selectMinQty
+        ? option.selectMinQty
+        : 1
+      : 1;
     itemStr = num > 1 ? 'items' : 'ítem';
     let aux;
-    if ((option.active == undefined || option.active) && !option.selectedUnique) {
+    if (
+      (option.active == undefined || option.active) &&
+      !option.selectedUnique
+    ) {
       let qty = this.countSelected(option.options);
       if (!option.optionalSelect) {
         if (qty < num) {
-          throw (`Debes seleccionar al menos ${num} ${itemStr} de '` + option.title + `'`);
+          throw (
+            `Debes seleccionar al menos ${num} ${itemStr} de '` +
+            option.title +
+            `'`
+          );
         }
         aux = option.selectMinQty;
         if (option.selectMinQty && aux != '' && qty < option.selectMinQty) {
-          throw "Debes seleccionar al menos " + option.selectMinQty + " ítem/s de '" + option.title + "'";
+          throw (
+            'Debes seleccionar al menos ' +
+            option.selectMinQty +
+            " ítem/s de '" +
+            option.title +
+            "'"
+          );
         }
         aux = option.fixedQty;
         if (option.fixedQty && aux != '' && qty < option.fixedQty) {
-          throw "Debes seleccionar " + option.fixedQty + " ítem/s de '" + option.title + "'";
+          throw (
+            'Debes seleccionar ' +
+            option.fixedQty +
+            " ítem/s de '" +
+            option.title +
+            "'"
+          );
         }
       }
       aux = option.selectMaxQty;
       if (option.selectMaxQty && aux != '' && qty > option.selectMaxQty) {
-        throw "No puede seleccionar más de " + option.selectMaxQty + "' ítem/s de '" + option.title + "'";
+        throw (
+          'No puede seleccionar más de ' +
+          option.selectMaxQty +
+          "' ítem/s de '" +
+          option.title +
+          "'"
+        );
       }
     }
   }
@@ -174,7 +214,7 @@ export class ModalAddItemPage extends ModalPage {
 
     this.itemOptions.forEach(options => {
       if (options.selectMultiple) {
-        options.options.forEach(option => {
+        options.options.forEach((option) => {
           if (options.allowsRepetition) {
             if (option.qty > 0 && Number(option.price) > 0) {
               this.priceTotal += Number(option.price) * option.qty;
@@ -223,9 +263,8 @@ export class ModalAddItemPage extends ModalPage {
       this.priceTotal = Number((this.item.price - ((Number(this.store.generalPromotion.discount.replace('%', '')) * this.item.price) / 100)).toFixed(2));
   }
 
-
   getPromotionsForItemCategory(categoryId) {
-    return this.store.categoryStore.find(c => c.id == categoryId);
+    return this.store.categoryStore.find((c) => c.id == categoryId);
   }
 
   countSelected(options) {
@@ -300,11 +339,11 @@ export class ModalAddItemPage extends ModalPage {
    let priceTA = this.item.priceTA;
    itemPriceWithDiscount = subtotal;   
     if (this.optionsToSave && this.optionsToSave.length) {
-      this.optionsToSave.forEach(opt => {
-        subtotal += (Number(opt.price) * Number(opt.qty));
+      this.optionsToSave.forEach((opt) => {
+        subtotal += Number(opt.price) * Number(opt.qty);
       });
     }
-   
+
     this.cartItem = {
       id: this.item.id,
       name: this.item.name,
@@ -323,11 +362,10 @@ export class ModalAddItemPage extends ModalPage {
       categoryId: this.item.categoryId,
       promotions: this.item.promotions,
       total: subtotal,
-    }
+    };
   }
 
   isSame(x, y) {
     return x == y || JSON.stringify(x) == JSON.stringify(y);
   }
-
 }

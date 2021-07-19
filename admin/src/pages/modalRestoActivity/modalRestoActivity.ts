@@ -1,11 +1,11 @@
-import { PaymentOrderType } from "./../../app/enums";
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 import {
-  ViewController,
-  NavParams,
   AlertController,
   Events,
+  IonicPage,
   ModalController,
+  NavParams,
+  ViewController,
 } from "ionic-angular";
 import * as moment from "moment";
 import { TableOpeningFamily } from "../../models/tableOpeningFamily";
@@ -39,14 +39,15 @@ import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister"
 import { Payment } from "../../models/payment";
 import { CANCEL_ERROR_TYPE } from "../../providers/constants";
 
+@IonicPage()
 @Component({
-  selector: "page-modalRestoActivity",
-  templateUrl: "modalRestoActivity.html",
+  selector: 'page-modalRestoActivity',
+  templateUrl: 'modalRestoActivity.html',
 })
 export class ModalRestoActivityPage extends ModalPage {
   table: Table;
   tableOpeningFamily: any;
-  timeInTable = "01:25";
+  timeInTable = '01:25';
   tablesCollectionFamily: Array<TableOpeningFamily>;
   selectedTable: number;
   tables: Array<Table>;
@@ -87,14 +88,14 @@ export class ModalRestoActivityPage extends ModalPage {
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
-    this.tableOpeningFamily = navParams.get("tableOpeningFamily");
-    this.table = navParams.get("table");
-    this.fromPending = navParams.get("fromPending");
-    this.pending = navParams.get("pending");
+    this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    this.table = navParams.get('table');
+    this.fromPending = navParams.get('fromPending');
+    this.pending = navParams.get('pending');
   }
 
   async ionViewWillEnter() {
-    this.loadingProvider.present("cargando...");
+    this.loadingProvider.present('cargando...');
     this.isSuperUser = await this.userProvider.getCurrentUser().isSuperUser;
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
@@ -120,9 +121,9 @@ export class ModalRestoActivityPage extends ModalPage {
               tableOp.paymentText = res.payment.paymentType;
               if (
                 res.payment.payMethod &&
-                res.payment.payMethod != "Sin tarjeta"
+                res.payment.payMethod != 'Sin tarjeta'
               )
-                tableOp.paymentText += " - " + res.payment.payMethod;
+                tableOp.paymentText += ' - ' + res.payment.payMethod;
             }
           }
         }
@@ -147,22 +148,22 @@ export class ModalRestoActivityPage extends ModalPage {
     var rightNow = this.generalProvider.getCalculatedTime();
     var endTime = rightNow;
     if (this.tableOpeningFamily.closed) {
-      endTime = moment(this.tableOpeningFamily.closedAt, "DD-MM-YYYY HH:mm:ss");
+      endTime = moment(this.tableOpeningFamily.closedAt, 'DD-MM-YYYY HH:mm:ss');
     }
     var startedAt = moment(
       this.tableOpeningFamily.openedAt,
-      "YYYY-MM-DD HH:mm:ss"
+      'YYYY-MM-DD HH:mm:ss'
     );
     var differenceInHours = Math.floor(
-      endTime.diff(startedAt, "minutes", true) / 60
+      endTime.diff(startedAt, 'minutes', true) / 60
     );
     var differenceInMinutes = (
-      endTime.diff(startedAt, "minutes", true) % 60
+      endTime.diff(startedAt, 'minutes', true) % 60
     ).toFixed();
     if (Number(differenceInMinutes) < 10) {
-      differenceInMinutes = "0" + differenceInMinutes;
+      differenceInMinutes = '0' + differenceInMinutes;
     }
-    this.timeInTable = differenceInHours + ":" + differenceInMinutes;
+    this.timeInTable = differenceInHours + ':' + differenceInMinutes;
     this.loadingProvider.dismiss();
   }
 
@@ -256,21 +257,21 @@ export class ModalRestoActivityPage extends ModalPage {
 
   confirmDebt() {
     Swal({
-      type: "info",
-      title: "¿Desea confirmar la mesa como morosa?",
+      type: 'info',
+      title: '¿Desea confirmar la mesa como morosa?',
       html:
-        "Al confirmar morosidad se le generará una deuda al cliente." +
+        'Al confirmar morosidad se le generará una deuda al cliente.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        "Cancelar" +
-        "</button>" +
+        'Cancelar' +
+        '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
         "Confirmar" +
         "</button><br></div>",
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', (e: Event) => {
       Swal.close();
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
@@ -326,59 +327,58 @@ export class ModalRestoActivityPage extends ModalPage {
         this.dismiss();
       } else {
         Swal({
-          title: "Error",
-          html: "Debe marcar al menos un usuario de la mesa como moroso",
-          type: "error",
+          title: 'Error',
+          html: 'Debe marcar al menos un usuario de la mesa como moroso',
+          type: 'error',
           showConfirmButton: true,
         });
       }
     });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', (e: Event) => {
       Swal.close();
     });
   }
 
   deleteMovement() {
     Swal({
-      type: "info",
-      title: "¿Desea eliminar movimiento de esta mesa?",
+      type: 'info',
+      title: '¿Desea eliminar movimiento de esta mesa?',
       html:
-        "Al confirmar se eliminará dicho movimiento y no se generará ninguna deuda al cliente ni tampoco un pago en efectivo." +
+        'Al confirmar se eliminará dicho movimiento y no se generará ninguna deuda al cliente ni tampoco un pago en efectivo.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        "Cancelar" +
-        "</button>" +
+        'Cancelar' +
+        '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        "Confirmar" +
-        "</button><br>",
+        'Confirmar' +
+        '</button><br>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn1 = document.getElementById("btnGiveOptionsCancel");
-    btn1.addEventListener("click", (e: Event) => {
+    let btn1 = document.getElementById('btnGiveOptionsCancel');
+    btn1.addEventListener('click', (e: Event) => {
       Swal.close();
     });
-    let btn2 = document.getElementById("btnGiveOptionsOk");
-    btn2.addEventListener("click", async (e: Event) => {
-      try{
+    let btn2 = document.getElementById('btnGiveOptionsOk');
+    btn2.addEventListener('click', async (e: Event) => {
+      try {
         await this.checkPassword();
-        this.loadingProvider.present("eliminando...");
+        this.loadingProvider.present('eliminando...');
         this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
           Swal.close();
           this.viewCtrl.dismiss();
           this.loadingProvider.dismiss();
         });
-      }
-      catch(err){
-        if(err != CANCEL_ERROR_TYPE){
+      } catch (err) {
+        if (err != CANCEL_ERROR_TYPE) {
           this.loadingProvider.dismiss();
           return Swal({
             type: 'error',
             title: err,
-            heightAuto: false
+            heightAuto: false,
           });
         }
-          this.loadingProvider.dismiss();
+        this.loadingProvider.dismiss();
       }
     });
   }
@@ -416,21 +416,21 @@ export class ModalRestoActivityPage extends ModalPage {
 
   confirmOk() {
     Swal({
-      type: "info",
-      title: "¿Desea confirmar regularidad?",
+      type: 'info',
+      title: '¿Desea confirmar regularidad?',
       html:
-        "Si confirma regularidad no se generará deuda y la mesa será marcada como regular." +
+        'Si confirma regularidad no se generará deuda y la mesa será marcada como regular.' +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        "Cancelar" +
-        "</button>" +
+        'Cancelar' +
+        '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        "Confirmar" +
-        "</button><br></div>",
+        'Confirmar' +
+        '</button><br></div>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', (e: Event) => {
       Swal.close();
       this.tableOpeningFamily.pending = false;
       let cash = [];
@@ -453,8 +453,8 @@ export class ModalRestoActivityPage extends ModalPage {
         this.dismiss();
       }
     });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', (e: Event) => {
       Swal.close();
     });
   }
@@ -465,7 +465,7 @@ export class ModalRestoActivityPage extends ModalPage {
       .payWithCash(
         to,
         total,
-        PaymentOrderType.TABLE_OPENING,
+        Enums.PaymentOrderType.TABLE_OPENING,
         this.tableOpeningFamily
       )
       .then(async (paymentId) => {
@@ -561,11 +561,14 @@ export class ModalRestoActivityPage extends ModalPage {
       input: 'password',
       showCancelButton: true,
       cancelButtonText: 'Cancelar',
-      heightAuto: false
+      heightAuto: false,
     });
-    if(!res.dismiss){
+    if (!res.dismiss) {
       if (!res.value) throw 'Ingrese contraseña';
-      return await this.settingsProvider.checkPassword(res.value, 'discountCreation');
-    }else throw CANCEL_ERROR_TYPE
+      return await this.settingsProvider.checkPassword(
+        res.value,
+        'discountCreation'
+      );
+    } else throw CANCEL_ERROR_TYPE;
   }
 }

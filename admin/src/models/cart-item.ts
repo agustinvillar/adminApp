@@ -1,7 +1,5 @@
-import { Store } from "./store";
-import { Promotion } from "./promotion";
-import { ItemVariableDetail } from "./itemVariableDetail";
-import { CategoryPromotions } from "./categoryPromotions";
+import { CategoryPromotions } from './categoryPromotions';
+import { ItemVariableDetail } from './itemVariableDetail';
 
 export class CartItem {
   id: string;
@@ -18,12 +16,11 @@ export class CartItem {
   priceWithDiscountTA?: number;
   priceWithDiscountMarket?: number;
   subTotal: number;
-  total:number;
+  total: number;
   promotions?: CategoryPromotions;
   softId?: string;
   guestComment?: string;
   isExtra?: boolean;
 
-  constructor() {
-  }
+  constructor() {}
 }

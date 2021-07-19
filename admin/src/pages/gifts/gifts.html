@@ -4,12 +4,13 @@
   </ion-navbar>
 </ion-header>
 
-
 <ion-content padding>
   <ion-row *ngFor="let giftList of giftedProducts; index as key">
     <ion-col>
       <ion-row>
-        <p><b>Productos regalados {{ key === 0 ? 'activos' : 'inactivos' }}</b></p>
+        <p>
+          <b>Productos regalados {{ key === 0 ? 'activos' : 'inactivos' }}</b>
+        </p>
       </ion-row>
       <ion-row *ngIf="giftList.length == 0">
         <ion-col>
@@ -29,25 +30,34 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngFor="let gift of giftList" (click)="giftModal(gift);">
+            <tr *ngFor="let gift of giftList">
               <td>${{ gift.value }}</td>
               <td>{{ gift.active | booleanText }}</td>
               <td>
-                {{ gift.startDate | datePipe: 'DD/MM/YYYY' }}
-                &nbsp;-&nbsp;
-                {{ gift.validUntil | datePipe: 'DD/MM/YYYY' }}
+                {{ gift.startDate | datePipe: 'DD/MM/YYYY' }} &nbsp;-&nbsp; {{
+                gift.validUntil | datePipe: 'DD/MM/YYYY' }}
               </td>
               <td>{{ gift.quarterQuantity }}</td>
               <td (click)="$event.stopPropagation()">
-                <span *ngIf="gift.quarterSum != null && gift.quarterSum != undefined"> ${{ gift.quarterSum }}</span>
-                <span *ngIf="gift.quarterSum == null || gift.quarterSum == undefined"> calculando... </span>
-                <ion-icon (click)="getFullQuarterInfo(gift)" name="information-circle"></ion-icon>
+                <span
+                  *ngIf="gift.quarterSum != null && gift.quarterSum != undefined"
+                >
+                  ${{ gift.quarterSum }}</span
+                >
+                <span
+                  *ngIf="gift.quarterSum == null || gift.quarterSum == undefined"
+                >
+                  calculando...
+                </span>
+                <ion-icon
+                  (click)="getFullQuarterInfo(gift)"
+                  name="information-circle"
+                ></ion-icon>
               </td>
             </tr>
-
           </tbody>
         </table>
-        <hr>
+        <hr />
       </ion-row>
     </ion-col>
   </ion-row>

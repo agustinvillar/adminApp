@@ -10,10 +10,10 @@ export class User {
   storeName?: string;
   firstLogin: boolean;
   isSuperUser?: boolean;
-  userType:Enums.userType;
-  chosenSound?:string;
-  activeSound?:boolean;
-  pinMenu?:boolean;
+  userType: Enums.userType;
+  chosenSound?: string;
+  activeSound?: boolean;
+  pinMenu?: boolean;
   waiterSelectedTable?: boolean;
   marketId?: string;
   marketName?: string;

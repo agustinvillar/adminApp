@@ -7,6 +7,7 @@ import {
   Loading,
   LoadingController,
   Events,
+  IonicPage,
 } from "ionic-angular";
 import { Table } from "../../models/table";
 import moment from "moment";
@@ -39,6 +40,7 @@ import { Store } from "../../models/store";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 
+@IonicPage()
 @Component({
   selector: "page-modal-family-confirmation",
   templateUrl: "modal-family-confirmation.html",
@@ -47,7 +49,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
   table: Table;
   tableOpening: TableOpening;
   tableFamily: TableOpeningFamily;
-  timeInTable = "01:25";
+  timeInTable = '01:25';
   orderTotal: number = 0;
   loading: Loading;
   confirmationCash: CashConfirmation;
@@ -362,7 +364,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
       });
       this.loading.present();
       this.tableFamily.pending = true;
-      let flag = false;
       if (this.tableFamily && this.tableFamily.tableOpenings) {
         this.tableMovementProvider.evaluateCulteryInFamily(
           this.tableFamily,

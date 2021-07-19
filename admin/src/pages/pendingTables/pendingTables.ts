@@ -5,6 +5,7 @@ import {
   Events,
   Loading,
   LoadingController,
+  IonicPage,
 } from "ionic-angular";
 import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
@@ -28,6 +29,7 @@ import {
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
 
+@IonicPage()
 @Component({
   selector: "page-pendingTables",
   templateUrl: "pendingTables.html",
@@ -127,8 +129,8 @@ export class PendingTablesPage {
       }
       this.loadingProvider.dismiss();
     });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', (e: Event) => {
       swal.close();
     });
   }

@@ -1,26 +1,26 @@
 import { Injectable } from '@angular/core';
-import { Order } from "../../models/order";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { TableOpening } from "../../models/tableOpening";
-import moment from 'moment';
-import { Subscription, BehaviorSubject } from 'rxjs';
 import firebase from 'firebase';
-import { Store } from '../../models/store';
-import * as Enums from '../../app/enums';
-import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
-import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
-import { ErrorLog } from '../../models/errorlog';
-import { CommonCodeProvider } from '../common-code/common-code';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { Events } from 'ionic-angular';
-import { TWELVE_NUMBER } from '../constants';
+import moment from 'moment';
+import { BehaviorSubject, Subscription } from 'rxjs';
 import swal from 'sweetalert2';
-import { CartItem } from '../../models/cart-item';
-import { OrderFamily } from '../../models/orderFamily';
-import { PaymentProvider } from '../payment/payment';
+import * as Enums from '../../app/enums';
 import { orderType } from '../../app/enums';
+import { CartItem } from '../../models/cart-item';
+import { ErrorLog } from '../../models/errorlog';
+import { Order } from "../../models/order";
+import { OrderFamily } from '../../models/orderFamily';
+import { Store } from '../../models/store';
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { TWELVE_NUMBER } from '../constants';
+import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
+import { LogProvider } from '../log/log';
+import { PaymentProvider } from '../payment/payment';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { TableProvider } from '../table/table';
 const FOUR_HOURS = 4;
 
@@ -385,7 +385,7 @@ export class OrderProvider {
                 error: error,
                 date: time,
                 userId: this.store.id,
-                page: "SearchPage",
+                page: "OrderPage",
                 function: "search L130",
                 module: "adminApp"
               }
@@ -427,7 +427,7 @@ export class OrderProvider {
               error: error,
               date: time,
               userId: this.store.id,
-              page: "SearchPage",
+              page: "OrderPage",
               function: "search L130",
               module: "adminApp"
             }

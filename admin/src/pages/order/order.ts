@@ -1,47 +1,47 @@
-import { PaymentProvider } from "./../../providers/payment/payment";
-import { Component } from "@angular/core";
+import { Component } from '@angular/core';
 import {
+  Events,
+  IonicPage,
+  LoadingController,
   ModalController,
   NavParams,
-  Events,
-  LoadingController,
-} from "ionic-angular";
-import { ModalOrderPage } from "../modal-order/modal-order";
-import { OrderProvider } from "../../providers/order/order";
-import { Order } from "../../models/order";
-import { DragulaService, Group } from "ng2-dragula";
-import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
-import { NotificationBadgesProvider } from "../../providers/notificationBadges/notificationBadges";
-import * as Enums from "../../app/enums";
-import { GeneralProvider } from "../../providers/API/general/general";
-import swal from "sweetalert2";
-import { UserProvider } from "../../providers/user/user";
-import { LogProvider } from "../../providers/log/log";
-import { Subscription } from "rxjs";
-import { StoreProvider } from "../../providers/store/store";
-import { Store } from "../../models/store";
-import { CommonCodeProvider } from "../../providers/common-code/common-code";
-import moment from "moment";
-import { BookingProvider } from "../../providers/booking/booking";
-import { SettingProvider } from "../../providers/setting/setting";
-import { PushNotificationProvider } from "../../providers/pushNotifications/pushNotifications";
+} from 'ionic-angular';
+import moment from 'moment';
+import { DragulaService, Group } from 'ng2-dragula';
+import { Subscription } from 'rxjs';
+import swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
+import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { BookingProvider } from '../../providers/booking/booking';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
-  TAKEAWAY_SERV_TIME,
+  AUTO_ACCEPT_INTERVAL,
   BOOKING_ORDER_SERVE_LIMIT,
   TAKE_AWAY_SOUND_TIME,
-  AUTO_ACCEPT_INTERVAL,
-} from "../../providers/constants";
-import { SoundsProvider } from "../../providers/sounds/sounds";
-import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
-import { User } from "../../models/user";
-import { TableOpeningFamily } from "../../models/tableOpeningFamily";
-import { LoadingProvider } from "../../providers/loading/loading";
-import * as msg from "../../providers/errors";
+} from '../../providers/constants';
+import * as msg from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { OrderProvider } from '../../providers/order/order';
+import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
+import { SettingProvider } from '../../providers/setting/setting';
+import { SoundsProvider } from '../../providers/sounds/sounds';
+import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
+import { StoreProvider } from '../../providers/store/store';
+import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
+import { UserProvider } from '../../providers/user/user';
+import { PaymentProvider } from './../../providers/payment/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
+@IonicPage()
 @Component({
-  selector: "page-order",
-  templateUrl: "order.html",
+  selector: 'page-order',
+  templateUrl: 'order.html',
 })
 export class OrderPage {
   readonly orderTypes = Enums.orderType;
@@ -112,7 +112,7 @@ export class OrderPage {
     public srIntegrationProvider: SRIntegrationProvider,
     public loadingProvider: LoadingProvider
   ) {
-    this.typeOfRestaurant = this.navParams.get("restoTypeFormat");
+    this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
 
     this.store = this.storeProvider.getCurrent();
     this.orderTAListPend = new Array<Order>();
@@ -126,7 +126,7 @@ export class OrderPage {
     this.orderTAListAcept = new Array<Order>();
     this.orderTAListPron = new Array<Order>();
 
-    this.order = this.navParams.get("order");
+    this.order = this.navParams.get('order');
     this.typeOfRestaurant == Enums.typeOfRestaurant.onlyTa
       ? (this.orderType = Enums.orderType.TakeAway)
       : (this.orderType = Enums.orderType.Mesa);
@@ -172,7 +172,7 @@ export class OrderPage {
             msg.ERROR_PAYMENT_DENIED,
             Enums.cancelSource.paymentProvider
           );
-          this.events.publish("statusFinished");
+          this.events.publish('statusFinished');
         }
       }
       if (!this.statusUpdateInProgress) {
@@ -186,20 +186,20 @@ export class OrderPage {
     if (!this.statusUpdateInProgress) {
       if (this.orderType == Enums.orderType.Mesa) {
         document.documentElement.style.setProperty(
-          "--orderColumnWidth",
-          33 + "%"
+          '--orderColumnWidth',
+          33 + '%'
         );
       } else if (this.orderType == Enums.orderType.TakeAway) {
         document.documentElement.style.setProperty(
-          "--orderColumnWidth",
-          25 + "%"
+          '--orderColumnWidth',
+          25 + '%'
         );
       }
       MediaElementAudioSourceNode;
       if (this.orderType == Enums.orderType.Reserva) {
         document.documentElement.style.setProperty(
-          "--orderColumnWidth",
-          33 + "%"
+          '--orderColumnWidth',
+          33 + '%'
         );
       }
       this.emptyBookPrep = this.orderBookListPrep.length == 0;
@@ -207,7 +207,7 @@ export class OrderPage {
       this.emptyTAPron = this.orderTAListPron.length == 0;
       this.emptyTOPrep = this.orderTOListPrep.length == 0;
       this.emptyServTo = this.orderTOListServ.length == 0;
-      this.events.publish("SegmentsChangedFinished");
+      this.events.publish('SegmentsChangedFinished');
     }
   }
 
@@ -274,7 +274,7 @@ export class OrderPage {
       if (this.orderTAListPend && this.orderTAListPend.length > 0) {
         let result;
         return this.generalProvider.getServerTime().then((time) => {
-          let now = moment(time, "YYYY-MM-DD HH:mm:ss");
+          let now = moment(time, 'YYYY-MM-DD HH:mm:ss');
           this.orderTAListPend.forEach((taOrder) => {
             result = this.commonCodeProvider.checkShift(
               this.store,
@@ -302,12 +302,12 @@ export class OrderPage {
   addTimerToCancel(taOrder, time) {
     let orderAceptLimit = moment(
       moment(time)
-        .add(MINUTES_TO_CANCEL_TA_ORDER, "minutes")
-        .format("YYYY-MM-DD HH:mm")
+        .add(MINUTES_TO_CANCEL_TA_ORDER, 'minutes')
+        .format('YYYY-MM-DD HH:mm')
     );
     let diff = orderAceptLimit.diff(
       this.generalProvider.getCalculatedTime(),
-      "minutes"
+      'minutes'
     );
     if (diff >= 0) {
       taOrder.timerToCancel = diff;
@@ -320,10 +320,12 @@ export class OrderPage {
     if (this.bookingSubscription) this.bookingSubscription.unsubscribe();
     if (this.subscription) this.subscription.unsubscribe();
     if (this.movementSubscription) this.movementSubscription.unsubscribe();
-    this.events.unsubscribe("IntervalOneMinute");
+    this.events.unsubscribe('IntervalOneMinute');
   }
 
-  init() {
+  async init() {
+    await this.loadingProvider.dismiss();
+
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeBook = noti.orderBook;
     this.badgeTa = noti.orderTa;
@@ -334,15 +336,14 @@ export class OrderPage {
     this.subscription = this.dragulaService.dropModel().subscribe((value) => {
       this.resetBadge();
       loader = this.loadingCtrl.create({
-        content: "Moviendo orden ...",
+        content: 'Moviendo orden ...',
       });
       loader.present();
       this.generalProvider.getServerIncremental().then(async (inc) => {
         try {
-          let id = value.item.id;
           let userId = value.item.userId;
           if (value.target.id != value.source.id) {
-            if (value.target.id == "PrepTo" || value.target.id == "PrepBook") {
+            if (value.target.id == 'PrepTo' || value.target.id == 'PrepBook') {
               this.orderProvider
                 .updateStatus(
                   value.item,
@@ -353,10 +354,10 @@ export class OrderPage {
                 )
                 .then((res) => {
                   this.finishSucces(loader);
-                  this.events.publish("statusFinished");
+                  this.events.publish('statusFinished');
                 });
             }
-            if (value.target.id == "ServTo") {
+            if (value.target.id == 'ServTo') {
               this.orderProvider
                 .updateStatus(
                   value.item,
@@ -367,12 +368,12 @@ export class OrderPage {
                 )
                 .then((res) => {
                   this.finishSucces(loader);
-                  this.events.publish("statusFinished");
+                  this.events.publish('statusFinished');
                 });
             }
-            if (value.target.id == "CancTo") {
+            if (value.target.id == 'CancTo') {
               if (this.user.isSuperUser) await this.checkPassword();
-              if (value.source.id == "ServTo") {
+              if (value.source.id == 'ServTo') {
                 this.commonCodeProvider.cancelOrderSwal(
                   () => {
                     this.commonCodeProvider
@@ -394,17 +395,17 @@ export class OrderPage {
                                 value.item
                               );
                               this.finishSucces(loader);
-                              this.events.publish("statusFinished");
+                              this.events.publish('statusFinished');
                             });
                         } else {
                           this.revertOnSource(value, inc, userId, loader);
-                          this.events.publish("statusFinished");
+                          this.events.publish('statusFinished');
                         }
                       });
                   },
                   () => {
                     this.revertOnSource(value, inc, userId, loader);
-                    this.events.publish("statusFinished");
+                    this.events.publish('statusFinished');
                   }
                 );
               } else {
@@ -425,19 +426,19 @@ export class OrderPage {
                           value.item
                         );
                         this.finishSucces(loader);
-                        this.events.publish("statusFinished");
+                        this.events.publish('statusFinished');
                       });
                   } else {
                     this.revertOnSource(value, inc, userId, loader);
-                    this.events.publish("statusFinished");
+                    this.events.publish('statusFinished');
                   }
                 });
               }
               loader.dismiss();
             }
             if (
-              value.target.id == "CancBook" ||
-              value.target.id == "ServBook"
+              value.target.id == 'CancBook' ||
+              value.target.id == 'ServBook'
             ) {
               this.statusInProgress();
               this.bookingProvider
@@ -448,20 +449,20 @@ export class OrderPage {
                     let booking: any = book;
                     let timenow = this.generalProvider
                       .getCalculatedTime()
-                      .format("YYYY-MM-DD HH:mm:ss");
+                      .format('YYYY-MM-DD HH:mm:ss');
                     let a =
-                      moment(booking.bookingDate, "YYYY-MM-DD").format(
-                        "YYYY-MM-DD"
+                      moment(booking.bookingDate, 'YYYY-MM-DD').format(
+                        'YYYY-MM-DD'
                       ) +
-                      " " +
-                      moment(booking.bookingHour, "HH:mm:ss").format(
-                        "HH:mm:ss"
+                      ' ' +
+                      moment(booking.bookingHour, 'HH:mm:ss').format(
+                        'HH:mm:ss'
                       );
-                    let ahour = moment(a, "YYYY-MM-DD HH:mm:ss").format(
-                      "YYYY-MM-DD HH:mm:ss"
+                    let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss').format(
+                      'YYYY-MM-DD HH:mm:ss'
                     );
-                    let dif = moment(ahour).diff(timenow, "minutes");
-                    if (value.target.id == "CancBook") {
+                    let dif = moment(ahour).diff(timenow, 'minutes');
+                    if (value.target.id == 'CancBook') {
                       if (
                         dif >
                         Number(
@@ -487,7 +488,7 @@ export class OrderPage {
                                     )
                                     .then((res) => {
                                       this.finishSucces(loader);
-                                      this.events.publish("statusFinished");
+                                      this.events.publish('statusFinished');
                                     });
                                 })
                                 .catch((error) => {
@@ -497,31 +498,31 @@ export class OrderPage {
                                     userId,
                                     loader
                                   );
-                                  this.events.publish("statusFinished");
+                                  this.events.publish('statusFinished');
                                   swal(
-                                    "Error",
+                                    'Error',
                                     msg.ERROR_CANT_CANCEL_REFUND_ISSUES,
-                                    "warning"
+                                    'warning'
                                   );
                                 });
                             } else {
                               this.revertOnSource(value, inc, userId, loader);
-                              this.events.publish("statusFinished");
+                              this.events.publish('statusFinished');
                             }
                           });
                       } else {
                         swal({
-                          title: "Error",
+                          title: 'Error',
                           html:
                             msg.ERROR_CANT_CANCEL_BOOKING_UNTIL +
                             this.settingsProvider.getConstantBookingCancelLimit() +
                             msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
-                          type: "error",
+                          type: 'error',
                         });
                         this.revertOnSource(value, inc, userId, loader);
-                        this.events.publish("statusFinished");
+                        this.events.publish('statusFinished');
                       }
-                    } else if (value.target.id == "ServBook") {
+                    } else if (value.target.id == 'ServBook') {
                       if (dif <= BOOKING_ORDER_SERVE_LIMIT) {
                         this.orderProvider
                           .updateStatus(
@@ -533,26 +534,26 @@ export class OrderPage {
                           )
                           .then((res) => {
                             this.finishSucces(loader);
-                            this.events.publish("statusFinished");
+                            this.events.publish('statusFinished');
                           });
                       } else {
                         swal({
-                          title: "Error",
+                          title: 'Error',
                           html:
                             msg.ERROR_CANT_SERVE_BOOKING_UNTIL +
                             BOOKING_ORDER_SERVE_LIMIT +
                             msg.ERROR_CANT_SERVE_BOOKING_UNTIL2,
-                          type: "error",
+                          type: 'error',
                         });
                         this.revertOnSource(value, inc, userId, loader);
-                        this.events.publish("statusFinished");
+                        this.events.publish('statusFinished');
                       }
                     }
                   } catch (error) {
-                    if (error != "cancel") {
+                    if (error != 'cancel') {
                       this.revertOnSource(value, inc, userId, loader);
                       return swal({
-                        type: "error",
+                        type: 'error',
                         title: error,
                         heightAuto: false,
                       });
@@ -561,7 +562,7 @@ export class OrderPage {
                   }
                 });
             }
-            if (value.target.id == "Pron") {
+            if (value.target.id == 'Pron') {
               this.orderProvider
                 .updateStatus(
                   value.item,
@@ -572,10 +573,10 @@ export class OrderPage {
                 )
                 .then((res) => {
                   this.finishSucces(loader);
-                  this.events.publish("statusFinished");
+                  this.events.publish('statusFinished');
                 });
             }
-            if (value.target.id == "Acept") {
+            if (value.target.id == 'Acept') {
               this.orderProvider
                 .updateStatus(
                   value.item,
@@ -586,10 +587,10 @@ export class OrderPage {
                 )
                 .then((res) => {
                   this.finishSucces(loader);
-                  this.events.publish("statusFinished");
+                  this.events.publish('statusFinished');
                 });
             }
-            if (value.target.id == "CancTA") {
+            if (value.target.id == 'CancTA') {
               if (this.user.isSuperUser) await this.checkPassword();
               this.commonCodeProvider
                 .cancelSwalConfirmation()
@@ -614,21 +615,21 @@ export class OrderPage {
                               value.item
                             );
                             this.finishSucces(loader);
-                            this.events.publish("statusFinished");
+                            this.events.publish('statusFinished');
                           });
                       });
                   } else {
                     this.revertOnSource(value, inc, userId, loader);
-                    this.events.publish("statusFinished");
+                    this.events.publish('statusFinished');
                   }
                 });
             }
           }
         } catch (error) {
-          if (error != "cancel") {
+          if (error != 'cancel') {
             this.revertOnSource(value, inc, value.item.userId, loader);
             return swal({
-              type: "error",
+              type: 'error',
               title: error,
               heightAuto: false,
             });
@@ -639,33 +640,33 @@ export class OrderPage {
     });
 
     if (this.dragulaService) {
-      this.dragulaService.destroy("dragAndDropLists");
+      this.dragulaService.destroy('dragAndDropLists');
       this.dragulaGroup = null;
     }
     if (!this.dragulaGroup) {
-      this.dragulaGroup = this.dragulaService.createGroup("dragAndDropLists", {
+      this.dragulaGroup = this.dragulaService.createGroup('dragAndDropLists', {
         revertOnSpill: true,
         accepts: (el, target, source, sibling) => {
           // To avoid dragging from right to left container
           return (
             source.id != target.id &&
-            el.id != "dragTemplate2" &&
-            el.id != "dragTemplate3" &&
-            el.id != "dragTemplate4" &&
-            source.id != "CancTo" &&
-            source.id != "CancBook" &&
-            source.id != "CancTA" &&
-            (source.id != "ServTo" ||
-              (source.id == "ServTo" &&
-                target.id == "CancTo" &&
+            el.id != 'dragTemplate2' &&
+            el.id != 'dragTemplate3' &&
+            el.id != 'dragTemplate4' &&
+            source.id != 'CancTo' &&
+            source.id != 'CancBook' &&
+            source.id != 'CancTA' &&
+            (source.id != 'ServTo' ||
+              (source.id == 'ServTo' &&
+                target.id == 'CancTo' &&
                 !this.emptyServTo)) &&
-            source.id != "ServBook" &&
-            !(source.id == "Pron" && target.id == "Acept") &&
-            !(source.id == "Pron" && target.id == "CancTA") &&
-            !(source.id == "PrepTo" && this.emptyTOPrep) &&
-            !(source.id == "PrepBook" && this.emptyBookPrep) &&
-            !(source.id == "Pron" && this.emptyTAPron) &&
-            !(source.id == "Acept" && this.emptyTAAcept)
+            source.id != 'ServBook' &&
+            !(source.id == 'Pron' && target.id == 'Acept') &&
+            !(source.id == 'Pron' && target.id == 'CancTA') &&
+            !(source.id == 'PrepTo' && this.emptyTOPrep) &&
+            !(source.id == 'PrepBook' && this.emptyBookPrep) &&
+            !(source.id == 'Pron' && this.emptyTAPron) &&
+            !(source.id == 'Acept' && this.emptyTAAcept)
           );
         },
         // moves: (el, container, handle) =>{
@@ -674,16 +675,16 @@ export class OrderPage {
       });
     }
 
-    this.events.subscribe("orderTaUpdate", (res) => {
+    this.events.subscribe('orderTaUpdate', (res) => {
       this.badgeTa = res;
     });
-    this.events.subscribe("orderToUpdate", (res) => {
+    this.events.subscribe('orderToUpdate', (res) => {
       this.badgeTo = res;
     });
-    this.events.subscribe("orderBookUpdate", (res) => {
+    this.events.subscribe('orderBookUpdate', (res) => {
       this.badgeBook = res;
     });
-    this.events.subscribe("SegmentsChangedFinished", (res) => {
+    this.events.subscribe('SegmentsChangedFinished', (res) => {
       setTimeout(() => {
         this.checkHeights();
       }, 0);
@@ -693,13 +694,13 @@ export class OrderPage {
 
   statusInProgress() {
     this.statusUpdateInProgress = true;
-    this.events.subscribe("statusFinished", () => {
+    this.events.subscribe('statusFinished', () => {
       this.generateSortedOrderListsResto();
       this.generateSortedOrderListsTakeAway();
       this.generateSortedOrderListsBookings();
       clearInterval(this.interval);
       this.addTimerToTa();
-      this.events.unsubscribe("statusFinished");
+      this.events.unsubscribe('statusFinished');
       this.segmentChanged();
     });
   }
@@ -712,7 +713,7 @@ export class OrderPage {
 
   revertOnSource(value, inc, userId, loader) {
     switch (value.source.id) {
-      case "PrepTo":
+      case 'PrepTo':
         this.orderProvider.updateStatus(
           value.item,
           Enums.orderStatus.Preparando,
@@ -721,7 +722,7 @@ export class OrderPage {
           false
         );
         break;
-      case "PrepBook":
+      case 'PrepBook':
         this.orderProvider.updateStatus(
           value.item,
           Enums.orderStatus.Preparando,
@@ -730,7 +731,7 @@ export class OrderPage {
           false
         );
         break;
-      case "Acept":
+      case 'Acept':
         this.orderProvider.updateStatus(
           value.item,
           Enums.orderStatus.Aceptado,
@@ -739,7 +740,7 @@ export class OrderPage {
           false
         );
         break;
-      case "Pend":
+      case 'Pend':
         this.orderProvider.updateStatus(
           value.item,
           Enums.orderStatus.Pendiente,
@@ -758,9 +759,9 @@ export class OrderPage {
   viewOrder(order) {
     this.resetBadge();
     let modal = this.modalCtrl.create(
-      ModalOrderPage,
+      'ModalOrderPage',
       { order: order },
-      { cssClass: "modal-order" }
+      { cssClass: 'modal-order' }
     );
     modal.present();
   }
@@ -768,17 +769,17 @@ export class OrderPage {
   resetBadge() {
     switch (this.orderType) {
       case Enums.orderType.Mesa: {
-        this.notificationBadgesProvider.resetBadge("orderTo");
+        this.notificationBadgesProvider.resetBadge('orderTo');
         this.badgeTo = 0;
         break;
       }
       case Enums.orderType.TakeAway: {
-        this.notificationBadgesProvider.resetBadge("orderTa");
+        this.notificationBadgesProvider.resetBadge('orderTa');
         this.badgeTa = 0;
         break;
       }
       case Enums.orderType.Reserva: {
-        this.notificationBadgesProvider.resetBadge("orderBook");
+        this.notificationBadgesProvider.resetBadge('orderBook');
         this.badgeBook = 0;
         break;
       }
@@ -790,43 +791,43 @@ export class OrderPage {
   }
 
   checkHeights() {
-    document.documentElement.style.setProperty("--height2", 0 + "px");
-    document.documentElement.style.setProperty("--height3", 0 + "px");
-    document.documentElement.style.setProperty("--height4", 0 + "px");
-    document.documentElement.style.setProperty("--height5", 0 + "px");
-    document.documentElement.style.setProperty("--height6", 0 + "px");
+    document.documentElement.style.setProperty('--height2', 0 + 'px');
+    document.documentElement.style.setProperty('--height3', 0 + 'px');
+    document.documentElement.style.setProperty('--height4', 0 + 'px');
+    document.documentElement.style.setProperty('--height5', 0 + 'px');
+    document.documentElement.style.setProperty('--height6', 0 + 'px');
 
-    let element = document.getElementById("orderColumnNone");
+    let element = document.getElementById('orderColumnNone');
 
-    let element2 = document.getElementById("orderColumnNtwo");
+    let element2 = document.getElementById('orderColumnNtwo');
 
-    let element3 = document.getElementById("orderColumnNthree");
+    let element3 = document.getElementById('orderColumnNthree');
 
-    let element4 = document.getElementById("orderColumnNfour");
+    let element4 = document.getElementById('orderColumnNfour');
 
-    let orderHeader = document.getElementById("orderHeader");
-    let stickyMenu = document.getElementById("stickyHeader");
+    let orderHeader = document.getElementById('orderHeader');
+    let stickyMenu = document.getElementById('stickyHeader');
 
     var screeHeight =
       window.innerHeight -
-      Number(window.getComputedStyle(orderHeader).height.split("px")[0]) -
-      Number(window.getComputedStyle(stickyMenu).height.split("px")[0]);
+      Number(window.getComputedStyle(orderHeader).height.split('px')[0]) -
+      Number(window.getComputedStyle(stickyMenu).height.split('px')[0]);
 
     if (element) {
       this.col1Height = 0;
       if (this.orderType == Enums.orderType.TakeAway) {
         this.col1Height = Number(
-          window.getComputedStyle(element).height.split("px")[0]
+          window.getComputedStyle(element).height.split('px')[0]
         );
       }
       this.col2Height = Number(
-        window.getComputedStyle(element2).height.split("px")[0]
+        window.getComputedStyle(element2).height.split('px')[0]
       );
       this.col3Height = Number(
-        window.getComputedStyle(element3).height.split("px")[0]
+        window.getComputedStyle(element3).height.split('px')[0]
       );
       this.col4Height = Number(
-        window.getComputedStyle(element4).height.split("px")[0]
+        window.getComputedStyle(element4).height.split('px')[0]
       );
       let max = this.col1Height;
       if (this.col2Height > max) {
@@ -843,29 +844,29 @@ export class OrderPage {
       }
       let res: any = 0;
       if (max <= 25) {
-        res = "100vh";
-        document.documentElement.style.setProperty("--height2", res);
-        document.documentElement.style.setProperty("--height3", res);
-        document.documentElement.style.setProperty("--height4", res);
-        document.documentElement.style.setProperty("--height5", res);
-        document.documentElement.style.setProperty("--height6", res);
+        res = '100vh';
+        document.documentElement.style.setProperty('--height2', res);
+        document.documentElement.style.setProperty('--height3', res);
+        document.documentElement.style.setProperty('--height4', res);
+        document.documentElement.style.setProperty('--height5', res);
+        document.documentElement.style.setProperty('--height6', res);
       } else {
         if (this.col2Height != max) {
-          res = Number(max - this.col2Height) + "px";
+          res = Number(max - this.col2Height) + 'px';
         }
-        document.documentElement.style.setProperty("--height2", res);
+        document.documentElement.style.setProperty('--height2', res);
         res = 0;
         if (this.col3Height != max) {
-          res = Number(max - this.col3Height) + "px";
+          res = Number(max - this.col3Height) + 'px';
         }
-        document.documentElement.style.setProperty("--height3", res);
-        document.documentElement.style.setProperty("--height4", res);
+        document.documentElement.style.setProperty('--height3', res);
+        document.documentElement.style.setProperty('--height4', res);
         res = 0;
         if (this.col4Height != max) {
-          res = Number(max - this.col4Height) + "px";
+          res = Number(max - this.col4Height) + 'px';
         }
-        document.documentElement.style.setProperty("--height5", res);
-        document.documentElement.style.setProperty("--height6", res);
+        document.documentElement.style.setProperty('--height5', res);
+        document.documentElement.style.setProperty('--height6', res);
       }
     }
   }
@@ -887,14 +888,14 @@ export class OrderPage {
       });
 
       auxList.sort(function (a, b) {
-        return now.diff(moment(a.orderDate), "minutes") >
-          now.diff(moment(b.orderDate), "minutes")
+        return now.diff(moment(a.orderDate), 'minutes') >
+          now.diff(moment(b.orderDate), 'minutes')
           ? -1
           : 1;
       });
       auxList.sort(function (a, b) {
-        return now.diff(moment(a.orderDate), "minutes") <= 0 &&
-          now.diff(moment(b.orderDate), "minutes") > 0
+        return now.diff(moment(a.orderDate), 'minutes') <= 0 &&
+          now.diff(moment(b.orderDate), 'minutes') > 0
           ? -1
           : 1;
       });
@@ -1009,18 +1010,18 @@ export class OrderPage {
 
   async checkPassword() {
     const res = await swal({
-      title: "Ingrese contraseña",
-      input: "password",
+      title: 'Ingrese contraseña',
+      input: 'password',
       showCancelButton: true,
-      cancelButtonText: "Cancelar",
+      cancelButtonText: 'Cancelar',
       heightAuto: false,
     });
     if (!res.dismiss) {
-      if (!res.value) throw "Ingrese contraseña";
+      if (!res.value) throw 'Ingrese contraseña';
       return await this.settingsProvider.checkPassword(
         res.value,
-        "discountCreation"
+        'discountCreation'
       );
-    } else throw "cancel";
+    } else throw 'cancel';
   }
 }

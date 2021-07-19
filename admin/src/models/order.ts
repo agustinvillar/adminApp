@@ -1,7 +1,7 @@
-import { CartItem } from "./cart-item";
-import { Extra } from "./extra";
 import * as Enums from '../app/enums';
 import { UserAddress } from "./user";
+import { CartItem } from './cart-item';
+import { Extra } from './extra';
 
 export class Order {
   id?: string;
@@ -23,22 +23,22 @@ export class Order {
   alertShowed?: boolean;
   items?: Array<CartItem>;
   isBooking?: boolean;
-  bookingId?:string;
-  orderDate?:string;
-  orderDateSimple?:string;
+  bookingId?: string;
+  orderDate?: string;
+  orderDateSimple?: string;
   printed?: boolean = false;
   cancelMotive?: string;
   extras?: Array<Extra>;
-  cancelSource?:Enums.cancelSource;
-  paymentId?:string;
-  userName?:string;
-  closed?:boolean;
-  timerToCancel?:number;
+  cancelSource?: Enums.cancelSource;
+  paymentId?: string;
+  userName?: string;
+  closed?: boolean;
+  timerToCancel?: number;
   guestComment?: string;
   store: {
-    id: string,
-    name: string,
-    logoImage?:string
+    id: string;
+    name: string;
+    logoImage?: string;
   };
   orderDiscounts?: any;
   userPhone?: string;

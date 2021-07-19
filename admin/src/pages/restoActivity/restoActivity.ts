@@ -154,6 +154,7 @@ export class RestoActivityPage {
       duration: 3000,
       position: "middle",
     });
+
     this.selectedTable = null;
     this.subscriptions = [];
     let sub1 = this.userProvider.authenticated.subscribe((res) => {
@@ -222,7 +223,7 @@ export class RestoActivityPage {
     );
     this.subscriptions.push(sub5);
     this.initializeFeedback();
-
+    this.loading.dismiss();
     // TODO report by most sale item
   }
 
@@ -458,8 +459,8 @@ export class RestoActivityPage {
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
+    let btn3 = document.getElementById('btnGiveOptionsAccept');
+    btn3.addEventListener('click', (e: Event) => {
       Swal.close();
     });
   }
@@ -476,7 +477,7 @@ export class RestoActivityPage {
   }
 
   openClose(open) {
-    const loadCont = open ? "Ocupando la mesa" : "Liberando la mesa";
+    const loadCont = open ? 'Ocupando la mesa' : 'Liberando la mesa';
     this.loading.present(loadCont);
 
     let table = this.selectedTable;
@@ -747,8 +748,8 @@ export class RestoActivityPage {
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById("btnGiveOptionsOk");
-    btn.addEventListener("click", (e: Event) => {
+    let btn = document.getElementById('btnGiveOptionsOk');
+    btn.addEventListener('click', (e: Event) => {
       //CLOSE TABLE AND CLOSE TABLE OPENING
       this.openClose(false);
       this.srIntegrationProvider.closeTable(
@@ -758,9 +759,9 @@ export class RestoActivityPage {
       );
       Swal.close();
     });
-    let btn2 = document.getElementById("btnGiveOptionsCancel");
-    btn2.addEventListener("click", (e: Event) => {
-      this.loading.present("Moviendo mesa a pendientes");
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', (e: Event) => {
+      this.loading.present('Moviendo mesa a pendientes');
       this.sendToPending();
       this.srIntegrationProvider.closeTable(
         this.store,
@@ -1236,7 +1237,7 @@ export class RestoActivityPage {
   }
 
   goToOrders(order) {
-    this.nav.push(OrderPage, { order: order });
+    this.nav.push(ADMIN_PAGES.ORDER_PAGE, { order: order });
   }
 
   getWaiters() {

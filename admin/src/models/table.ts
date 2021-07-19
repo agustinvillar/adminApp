@@ -1,10 +1,8 @@
-import { User } from "./user";
-
 export class Table {
   id?: string;
   storeId: string;
   numberId: number;
-  numberToShow?:number;
+  numberToShow?: number;
   capacity?: number;
   isBusy?: boolean;
   qrCode?: string;
@@ -15,6 +13,5 @@ export class Table {
   notification?:boolean;
   openedManually?:boolean;
 
-  constructor() {
-  }
+  constructor() {}
 }
