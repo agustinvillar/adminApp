@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { StoreProvider } from '../../providers/store/store';
 import { Store } from '../../models/store';
 import { SettingProvider } from '../../providers/setting/setting';
@@ -7,13 +7,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import * as error from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 
-/**
- * Generated class for the PayMethodsPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
-
+@IonicPage()
 @Component({
   selector: 'page-pay-methods',
   templateUrl: 'pay-methods.html',
