@@ -13,6 +13,7 @@ import { ModalController } from 'ionic-angular';
 import { ModalSearchAdminClientPage } from '../../pages/modal-search-admin-client/modal-search-admin-client';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { RUT_LENGTH } from '../../providers/constants';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @Component({
   selector: 'adminCustomerForm',
@@ -195,7 +196,7 @@ export class AdminCustomerFormComponent {
       phone: controls.phone.value ? controls.phone.value : null,
       address: controls.address.value ? this.commonCodeProvider.normalizeString(controls.address.value) : null,
     }
-    const modal = this.modalCtrl.create(ModalSearchAdminClientPage, { data: data });
+    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_SEARCH_ADMIN_CLIENT_PAGE, { data: data });
     modal.present();
     modal.onDidDismiss((data) => {
       if (data && data.customer) {

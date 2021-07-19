@@ -23,6 +23,7 @@ import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments
 import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
 import { jsonpCallbackContext } from '@angular/common/http/src/module';
 import { User } from '../../models/user';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 
 @IonicPage()
@@ -105,7 +106,7 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   openAdminTableModal() {
-    let modal = this.modalCtrl.create(ModalAdministrateTablePage, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: false });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMINISTRATE_TABLE_PAGE, { tableFamily: this.adminTableOrder, manual: true }, { enableBackdropDismiss: false });
     modal.present();
   }
 
@@ -114,14 +115,14 @@ export class ModalManualTablePage extends ModalPage {
   }
 
   async payTable() {
-    let modal = this.modalCtrl.create(ModalAdminConfirmPaymentPage, { payment: this.adminTableOrder.payments[0], adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_CONFIRM_ORDER_PAGE, { payment: this.adminTableOrder.payments[0], adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
     modal.present();
   }
 
   printTable() {
     this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
-      let modal = this.modalCtrl.create(ModalPayAdminOrderPage, { adminOrder: this.adminTableOrder },
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_PAGE, { adminOrder: this.adminTableOrder },
         { cssClass: 'modal-align-center-larger' });
       modal.onDidDismiss(res => {
       });
@@ -147,7 +148,7 @@ export class ModalManualTablePage extends ModalPage {
 
 
   seeInvoices() {
-    let modal = this.modalCtrl.create(ModalEmittedInvoicePage, { adminOrder: this.adminTableOrder },
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_EMITTED_INVOICES_PAGE, { adminOrder: this.adminTableOrder },
       { cssClass: 'modal-align-center-larger' });
     modal.onDidDismiss(res => {
     });

@@ -15,6 +15,7 @@ import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
@@ -68,7 +69,7 @@ export class AdminOrderPage {
   }
 
   view(order: AdminOrder) {
-    const modal = this.modalCtrl.create(AdminOrderDetailPage, { order: order });
+    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_DETAIL_PAGE, { order: order });
     modal.present();
     modal.onDidDismiss(data => {
       if (data) {

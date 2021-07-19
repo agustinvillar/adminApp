@@ -11,7 +11,6 @@ import { Store } from "../../models/store";
 import { StoreProvider } from "../../providers/store/store";
 import { TableOpeningFamily } from "../../models/tableOpeningFamily";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
-import { ModalRestoActivityPage } from "../modalRestoActivity/modalRestoActivity";
 import { OrderPage } from "../order/order";
 import { UserProvider } from "../../providers/user/user";
 import moment from "moment";
@@ -28,6 +27,7 @@ import {
 } from "../../providers/errors";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { ADMIN_PAGES } from "../../providers/pages";
 
 @IonicPage()
 @Component({
@@ -75,7 +75,7 @@ export class PendingTablesPage {
   }
 
   async viewMovement(movement: TableOpeningFamily) {
-    let modal = this.modalCtrl.create(ModalRestoActivityPage, {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
       pending: movement,
       fromPending: true,
     });

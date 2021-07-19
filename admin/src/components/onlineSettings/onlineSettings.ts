@@ -40,6 +40,7 @@ import { ModalreasonsPage } from '../../pages/modalreasons/modalreasons';
 import { ModalCalendarPage } from '../../pages/modal-calendar/modal-calendar';
 import { ItemProvider } from '../../providers/item/item';
 import { ParserProvider } from '../../providers/parser/parser';
+import { ADMIN_PAGES } from '../../providers/pages';
 declare var google: any;
 
 @Component({
@@ -856,7 +857,7 @@ export class OnlineSettingsComponent {
   }
 
   openBlacklistModal() {
-    let modal = this.modalCtrl.create(BlacklistModal);
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_BLACKLIST_PAGE);
     modal.present();
   }
   adjustTime(type) {
@@ -921,7 +922,7 @@ export class OnlineSettingsComponent {
     let closeResto = this.bookingProvider.isRestoClosed(this.prevStore, this.restaurant);
     if (!this.settingsForm.controls.locality.value || this.settingsForm.controls.locality.value == '') this.restaurant.locality = null;
     if (closeResto) {
-      let modal = this.modalCtrl.create(ModalreasonsPage, { source: 'calendar' });
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_REASONS_PAGE, { source: 'calendar' });
       modal.onDidDismiss(async reasons => {
         if (reasons && reasons != "") {
           if (impactTimeTable) {

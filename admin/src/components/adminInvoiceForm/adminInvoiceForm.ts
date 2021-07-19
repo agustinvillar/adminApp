@@ -21,6 +21,7 @@ import { AdminCustomer } from '../../models/adminCustomer';
 import { DocType, InvoiceDto, RecieverDto } from '../../providers/API/model/InvoiceDto';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { PrintProvider } from '../../providers/print/print';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 
 @Component({
@@ -72,7 +73,7 @@ export class AdminInvoiceFormComponent {
   }
 
   selectItemsToPay() {
-    let modal = this.modalCtrl.create(ModalSelectItemsToPayPage, { itemList: this.itemsLeftToPay, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_SELECT_ITEMS_TO_PAY_PAGE, { itemList: this.itemsLeftToPay, itemsToPay: this.itemsToPay }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res) {
         if (res.itemsToPay) this.itemsToPay = res.itemsToPay;

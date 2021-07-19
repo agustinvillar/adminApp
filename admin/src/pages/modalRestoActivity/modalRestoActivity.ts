@@ -38,6 +38,7 @@ import {
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { Payment } from "../../models/payment";
 import { CANCEL_ERROR_TYPE } from "../../providers/constants";
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
@@ -548,7 +549,7 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   goToOrders(tableOpn) {
-    let modal = this.modalCtrl.create(ModalAddOrderPage, {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ORDER_PAGE, {
       tableOpening: tableOpn,
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });

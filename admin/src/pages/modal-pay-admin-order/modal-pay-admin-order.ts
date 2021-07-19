@@ -11,6 +11,7 @@ import { DiscountType } from '../../app/enums';
 import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AdminCustomer } from '../../models/adminCustomer';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
@@ -50,7 +51,7 @@ export class ModalPayAdminOrderPage extends ModalPage {
   }
 
   assignCustomer() {
-    let modal = this.modalCtrl.create(ModalAddAdminCustomerPage, { adminCustomer: this.adminCustomer }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ADMIN_CUSTOMER_PAGE, { adminCustomer: this.adminCustomer }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res) {
         this.adminCustomer = res.adminCustomer;
@@ -60,7 +61,7 @@ export class ModalPayAdminOrderPage extends ModalPage {
   }
 
   addDiscounts() {
-    let modal = this.modalCtrl.create(ModalDiscountsPage, { discounts: this.discounts }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_DISCOUNTS_PAGE, { discounts: this.discounts }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
       if (res && res.discounts) {
         this.discounts = this.commonProvider.cloneArray(res.discounts);

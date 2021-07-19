@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { DeliveryBike } from '../../models/deliveryBike';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { UserProvider } from '../../providers/user/user';
 import { ModalDeliveryBikeAddPage } from '../modal-delivery-bike-add/modal-delivery-bike-add';
 
@@ -31,7 +32,7 @@ export class ModalDeliveryBikesPage {
   }
 
   add() {
-    let modal = this.modalCtrl.create(ModalDeliveryBikeAddPage, {allBikes:this.bikes});
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_DELIVERY_BIKE_PAGE, {allBikes:this.bikes});
     modal.present();
   }
 

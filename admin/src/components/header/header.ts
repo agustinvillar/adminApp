@@ -86,7 +86,7 @@ export class HeaderComponent {
   }
 
   cashModal(adding) {
-    let modalMessages = this.modalCtrl.create(ModalCashActionPage, { isAdding: adding }, { cssClass: 'modal-small' })
+    let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_CASH_ACTION_PAGE, { isAdding: adding }, { cssClass: 'modal-small' })
     modalMessages.present();
   }
 

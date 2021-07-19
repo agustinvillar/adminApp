@@ -17,7 +17,6 @@ import { TableMovementsProvider } from "../../providers/tableMovements/tableMove
 import { Order } from "../../models/order";
 import { Store } from "../../models/store";
 import { TableOpening } from "../../models/tableOpening";
-import { ModalRestoActivityPage } from "../modalRestoActivity/modalRestoActivity";
 import { OrderPage } from "../order/order";
 import { Events } from "ionic-angular";
 import { TableOpeningFamily } from "../../models/tableOpeningFamily";
@@ -52,6 +51,7 @@ import { Subscription } from "rxjs";
 import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments";
 import { PrintProvider } from "../../providers/print/print";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { ADMIN_PAGES } from "../../providers/pages";
 
 @IonicPage()
 @Component({
@@ -641,7 +641,7 @@ export class RestoActivityPage {
     this.commonCodeProvider.calculateAdminOrderTotal(this.selectedMovement);
     if (this.selectedMovement.total && this.selectedMovement.total > 0) {
       let modal = this.modalCtrl.create(
-        ModalPayAdminOrderPage,
+        ADMIN_PAGES.MODAL_ADMIN_ORDER_PAGE,
         { adminOrder: this.selectedMovement },
         { cssClass: "modal-align-center-larger" }
       );
@@ -890,7 +890,7 @@ export class RestoActivityPage {
     if (this.store.automaticTableAssignment)
       selectedWaiter = await this.checkWaiterToAssign(order, this.store);
     let modal = this.modalCtrl.create(
-      ModalAdministrateTablePage,
+      ADMIN_PAGES.MODAL_ADMINISTRATE_TABLE_PAGE,
       {
         tableFamily: order,
         createNew: true,
@@ -940,7 +940,7 @@ export class RestoActivityPage {
 
   addOrder() {
     let modal = this.modalCtrl.create(
-      ModalManualTablePage,
+      ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE,
       { tableOrder: this.selectedMovement },
       { cssClass: "modal-align-left-larger" }
     );
@@ -950,7 +950,7 @@ export class RestoActivityPage {
 
   administrateTable(table, callBack?) {
     let modal = this.modalCtrl.create(
-      ModalAdministrateTablePage,
+      ADMIN_PAGES.MODAL_ADMINISTRATE_TABLE_PAGE,
       { tableFamily: table, manual: this.selectedTable.openedManually },
       { enableBackdropDismiss: false }
     );
@@ -1173,13 +1173,13 @@ export class RestoActivityPage {
     let modal;
     if (this.selectedTable.openedManually) {
       modal = this.modalCtrl.create(
-        ModalManualTablePage,
+        ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE,
         { tableOrder: this.selectedMovement },
         { cssClass: "modal-align-left-larger" }
       );
     } else {
       modal = this.modalCtrl.create(
-        ModalRestoActivityPage,
+        ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE,
         { tableOpeningFamily: this.selectedMovement },
         { cssClass: "modal-align-left" }
       );
@@ -1193,7 +1193,7 @@ export class RestoActivityPage {
           let params: any = {};
           if (this.selectedTable.openedManually) {
             params.adminTableOrder = data.adminTableOrder;
-            let modal = this.modalCtrl.create(ModalAddOrderPage, params);
+            let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ORDER_PAGE, params);
             modal.present();
           }
         }
@@ -1224,7 +1224,7 @@ export class RestoActivityPage {
   }
 
   viewLog() {
-    let modal = this.modalCtrl.create(ModalLogPage, {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_LOG_PAGE, {
       activity: this.selectedMovement.activityLog,
     });
     modal.onDidDismiss((data) => {});
@@ -1295,7 +1295,7 @@ export class RestoActivityPage {
   }
 
   showReviews() {
-    const modal = this.modalCtrl.create(ReviewsModalPage, {
+    const modal = this.modalCtrl.create(ADMIN_PAGES.REVIEWS_MODAL_PAGE, {
       feedbacks: this.store.storeFeedbacks,
     });
     return modal.present();

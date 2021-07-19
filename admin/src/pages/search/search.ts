@@ -188,7 +188,7 @@ export class SearchPage {
 
   viewManualTable(order) {
     if (order.status == this.adminOrderStatus.CLOSED) {
-      let modal = this.modalCtrl.create(ModalManualDetailsPage, { adminTableOrder: order });
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_DETAILS_PAGE, { adminTableOrder: order });
       modal.onDidDismiss(data => {
         if (data && data.goToManual) {
           this.goToManualTable(order);

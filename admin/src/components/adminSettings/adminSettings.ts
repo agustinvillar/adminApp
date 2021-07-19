@@ -5,6 +5,7 @@ import { Subscription } from "rxjs";
 import { Store } from "../../models/store";
 import { ModalDeliveryBikesPage } from "../../pages/modal-delivery-bikes/modal-delivery-bikes";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { ADMIN_PAGES } from "../../providers/pages";
 import { StoreProvider } from "../../providers/store/store";
 
 @Component({
@@ -55,7 +56,7 @@ export class AdminSettingsComponent {
   }
 
   manageBikes() {
-    let modal = this.modalCtrl.create(ModalDeliveryBikesPage);
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_DELIVERY_BIKES_PAGE);
     modal.present();
   }
 

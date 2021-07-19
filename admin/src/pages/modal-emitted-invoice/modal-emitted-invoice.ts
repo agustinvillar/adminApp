@@ -13,6 +13,7 @@ import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister'
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import * as Error from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { PrintProvider } from '../../providers/print/print';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
@@ -89,7 +90,7 @@ export class ModalEmittedInvoicePage extends ModalPage {
   }
 
   payInvoice(payment: AdminPayment) {
-    let modal = this.modalCtrl.create(ModalAdminConfirmPaymentPage, { payment: payment, adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_CONFIRM_ORDER_PAGE, { payment: payment, adminOrder: this.adminTableOrder }, { enableBackdropDismiss: true });
     modal.onDidDismiss(res => {
     });
     modal.present();

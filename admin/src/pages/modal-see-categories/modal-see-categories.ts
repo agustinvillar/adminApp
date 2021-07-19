@@ -6,6 +6,7 @@ import { ItemProvider } from '../../providers/item/item';
 import { ModalAddItemPage } from '../modal-add-item/modal-add-item';
 import { ModalPage } from '../abstracts/modal';
 import { CATEGORY_IMAGES_PATH, DEFAULT_CUSTOM_CATEGORY_IMG } from '../../providers/constants';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
@@ -76,7 +77,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
   addItem(item) {
     let params: any = { item: item, manual:this.manual };
     let cssClass = item.options && item.options.length?'modal-normal':'modal-smaller';
-    let modal = this.modalCtrl.create(ModalAddItemPage, params, { cssClass:cssClass });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ITEM_PAGE, params, { cssClass:cssClass });
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         this.viewCtrl.dismiss({ cartItem: data.cartItem })

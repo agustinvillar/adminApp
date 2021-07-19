@@ -864,7 +864,7 @@ export class MyApp {
     this.events.subscribe('NoCashRegister', async () => {
       this.events.unsubscribe('NoCashRegister');
       // this.generalProvider.getCurrency();
-      const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+      const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_OPEN_CASH_REGISTER_PAGE);
       modal.present();
     })
   }

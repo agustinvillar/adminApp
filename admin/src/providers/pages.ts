@@ -65,4 +65,26 @@ export let ADMIN_PAGES = {
   WAITERS_PAGE: 'WaitersPage',
 
   MODAL_MANUAL_TABLE_PAGE:'ModalManualTablePage',
+  MODAL_OPEN_CASH_REGISTER_PAGE:'ModalOpenCashRegisterPage',
+  MODAL_SEARCH_ADMIN_CLIENT_PAGE:'ModalSearchAdminClientPage',
+  MODAL_SELECT_ITEMS_TO_PAY_PAGE:'ModalSelectItemsToPayPage',
+  MODAL_DELIVERY_BIKES_PAGE :'ModalDeliveryBikesPage',
+  MODAL_CASH_ACTION_PAGE:'ModalCashActionPage',
+  MODAL_ADMIN_ORDER_DETAIL_PAGE:'AdminOrderDetailPage',
+  MODAL_ADMIN_ORDER_PAY_PAGE:'AdminOrderPayPage',
+  MODAL_ORDER_BILL_PAGE:'AdminOrderBillPage',
+  MODAL_ADD_DELIVERY_BIKE_PAGE:'ModalDeliveryBikeAddPage',
+  MODAL_ADMIN_CONFIRM_ORDER_PAGE:'ModalAdminConfirmPaymentPage',
+  MODAL_ADMINISTRATE_TABLE_PAGE:'ModalAdministrateTablePage',
+  MODAL_ADMIN_ORDER_PAGE:'ModalPayAdminOrderPage',
+  MODAL_EMITTED_INVOICES_PAGE:'ModalEmittedInvoicePage',
+  MODAL_ADD_ADMIN_CUSTOMER_PAGE:'ModalAddAdminCustomerPage',
+  MODAL_DISCOUNTS_PAGE:'ModalDiscountsPage',
+  MODAL_MANUAL_DETAILS_PAGE:'ModalManualDetailsPage',
+  MODAL__PAGE:
+  MODAL__PAGE:
+  MODAL__PAGE:
+  MODAL__PAGE:
+  MODAL__PAGE:
+
 };

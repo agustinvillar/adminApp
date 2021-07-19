@@ -22,6 +22,7 @@ import {
 } from "../../providers/errors";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { UserProvider } from "../../providers/user/user";
+import { ADMIN_PAGES } from "../../providers/pages";
 
 @IonicPage()
 @Component({
@@ -81,7 +82,7 @@ export class AdminOrderDetailPage {
   }
 
   pay() {
-    const modal = this.modalCtrl.create(AdminOrderPayPage, {
+    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_PAY_PAGE, {
       order: this.order,
     });
     modal.present();
@@ -137,7 +138,7 @@ export class AdminOrderDetailPage {
   }
 
   bill() {
-    const modal = this.modalCtrl.create(AdminOrderBillPage, {
+    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ORDER_BILL_PAGE, {
       order: this.order,
     });
     modal.present();

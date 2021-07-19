@@ -7,6 +7,7 @@ import { User } from '../../models/user';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { CloseCashRegisterPage } from '../close-cash-register/close-cash-register';
@@ -54,7 +55,7 @@ export class CashRegisterPage {
   }
 
   openMyCash() {
-    const modal = this.modalCtrl.create(ModalOpenCashRegisterPage);
+    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_OPEN_CASH_REGISTER_PAGE);
     modal.present();
   }
 
