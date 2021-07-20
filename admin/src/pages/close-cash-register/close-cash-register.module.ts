@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { IonicPageModule } from 'ionic-angular';
-import { CashReportsComponent } from '../../components/cashReports/cashReports';
+import { CashReportsComponentModule } from '../../components/cashReports/cashReports.module';
 import { SharedComponentsModule } from '../../components/shared-components.module';
 import { CloseCashRegisterPage } from './close-cash-register';
 
@@ -9,7 +9,7 @@ import { CloseCashRegisterPage } from './close-cash-register';
   imports: [
     IonicPageModule.forChild(CloseCashRegisterPage),
     SharedComponentsModule,
-    CashReportsComponent,
+    CashReportsComponentModule,
   ],
 })
-export class CloseCashRegisterModule {}
+export class CloseCashRegisterPageModule {}

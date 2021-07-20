@@ -8,6 +8,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
 import { ItemProvider } from '../../providers/item/item';
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @Component({
   selector: 'cart',
@@ -49,7 +50,7 @@ export class CartComponent {
 
   seeCategoriesModal() {
     this.isAddingItems.emit(true);
-    let modal = this.modalCtrl.create(ModalSeeCategoriesPage, {manual:this.manual});
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_SEE_CATEGORIES_PAGE, {manual:this.manual});
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
         data.cartItem.total = data.cartItem.subTotal * data.cartItem.quantity

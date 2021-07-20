@@ -1,4 +1,5 @@
 export let ADMIN_PAGES = {
+  ADMIN_ORDER_ADD_PAGE: 'AdminOrderAddPage',
   ADMIN_ORDERS_PAGE: 'AdminOrderPage',
   BOOKINGS_PAGE: 'BookingPage',
   CASH_REGISTER_PAGE:'CashRegisterPage',
@@ -7,6 +8,7 @@ export let ADMIN_PAGES = {
   CATEGORY_ADMIN_PAGE: 'CategoryAdminPage',
   CATEGORY_DETAIL_PAGE: 'CategoryDetailPage',
   CAT_POPOVER_PAGE: 'CategoryPopOverPage',
+  CLOSE_CASH_REGISTER_PAGE:'CloseCashRegisterPage',
   CONNECTION_LOST_PAGE: 'ConnectionLostPage',
   CUSTOM_CAT_POPOVER_PAGE: 'CustomCategoryPopOverPage',
   EXTRA_PAGE: 'ExtraPage',
@@ -56,6 +58,7 @@ export let ADMIN_PAGES = {
   MODAL_REASONS_PAGE: 'ModalreasonsPage',
   MODAL_RESTO_ACTIVITY_PAGE: 'ModalRestoActivityPage',
   MODAL_SEARCH_ADMIN_CLIENT_PAGE:'ModalSearchAdminClientPage',
+  MODAL_SEE_CATEGORIES_PAGE:'ModalSeeCategoriesPage',
   MODAL_SELECT_ITEMS_TO_PAY_PAGE:'ModalSelectItemsToPayPage',
   MODAL_TIME_PAGE: 'ModalTimePage',
   MODAL_USER_TYPE_PAGE: 'ModalusertypePage',

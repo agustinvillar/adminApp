@@ -10,8 +10,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { CloseCashRegisterPage } from '../close-cash-register/close-cash-register';
-import { ModalOpenCashRegisterPage } from '../modal-open-cash-register/modal-open-cash-register';
 
 @IonicPage()
 @Component({
@@ -72,14 +70,14 @@ export class CashRegisterPage {
   async seeData(cashRegister) {
     await this.loadingProvider.present("cargando...");
     await this.cashRegisterProvider.isClosingCashRegister(cashRegister.id, true);
-    this.navCtrl.push(CloseCashRegisterPage, { cashRegister: cashRegister, readOnly: true });
+    this.navCtrl.push(ADMIN_PAGES.CLOSE_CASH_REGISTER_PAGE, { cashRegister: cashRegister, readOnly: true });
     this.loadingProvider.dismiss();
   }
 
   async closeCash(cashRegister) {
     await this.loadingProvider.present("iniciando cierre...");
     await this.cashRegisterProvider.isClosingCashRegister(cashRegister.id, true);
-    this.navCtrl.push(CloseCashRegisterPage, { cashRegister: cashRegister });
+    this.navCtrl.push(ADMIN_PAGES.CLOSE_CASH_REGISTER_PAGE, { cashRegister: cashRegister });
     this.loadingProvider.dismiss();
   }
 
@@ -89,7 +87,7 @@ export class CashRegisterPage {
         if (!cash.closed) throw 'Cierre todas las cajas individuales antes de cerrar el día';
       }
       await this.loadingProvider.present('cerrando el día...');
-      this.navCtrl.push(CloseCashRegisterPage, { closingDay: true });
+      this.navCtrl.push(ADMIN_PAGES.CLOSE_CASH_REGISTER_PAGE, { closingDay: true });
       this.loadingProvider.dismiss();
     } catch (err) {
       this.commonProvider.showErrorMsg(err);

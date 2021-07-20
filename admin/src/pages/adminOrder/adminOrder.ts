@@ -7,7 +7,6 @@ import { AdminOrder } from '../../models/adminOrder';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -61,7 +60,7 @@ export class AdminOrderPage {
   }
 
   add() {
-    this.nav.push(AdminOrderAddPage);
+    this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE);
   }
 
   view(order: AdminOrder) {
@@ -70,7 +69,7 @@ export class AdminOrderPage {
     modal.onDidDismiss(data => {
       if (data) {
         if (data.filter) this.getOrders();
-        else if (data.edit) this.nav.push(AdminOrderAddPage, { order: order });
+        else if (data.edit) this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE, { order: order });
       }
     });
   }
