@@ -37,11 +37,11 @@ export class HeaderComponent {
     this.events.subscribe('pinUnPin', (value) => {
       this.pinMenu = value;
     });
+    this.store = this.storeProvider.getCurrent();
     setTimeout(()=>{
       let user = this.userProvider.getCurrentUser();
       this.isMarket = user.userType == userType.MARKET;
       if (!this.isMarket) {
-        this.store = this.storeProvider.getCurrent();
         this.setNotificationsBadge();
         this.getNewMessages();
       }
