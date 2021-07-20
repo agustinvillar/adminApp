@@ -27,7 +27,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { User } from "../../models/user";
 import { BookingProvider } from "../../providers/booking/booking";
 import * as moment from "moment";
-import { ModalLogPage } from "../modalLog/modalLog";
 import Swal from "sweetalert2";
 import { OrderProvider } from "../../providers/order/order";
 import { GeneralProvider } from "../../providers/API/general/general";
@@ -37,21 +36,16 @@ import { LogProvider } from "../../providers/log/log";
 import { AngularFirestore } from "angularfire2/firestore";
 import { CAN_SWITCH_TABLE } from "../../providers/constants";
 import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
-import { ModalManualTablePage } from "../modal-manual-table/modal-manual-table";
-import { AdminOrdersProvider } from "../../providers/adminOrders/adminOrders";
 import { AdminTableOrder } from "../../models/adminTableOrder";
-import { ModalAdministrateTablePage } from "../modal-administrate-table/modal-administrate-table";
-import { ModalPayAdminOrderPage } from "../modal-pay-admin-order/modal-pay-admin-order";
-import { ModalAddOrderPage } from "../modal-add-order/modal-add-order";
 import { MSG_NO_CONSUMPTION_WARNING } from "../../providers/errors";
-import { ReviewsModalPage } from "../modal-reviews/modalreviews";
 import * as Error from "../../providers/errors";
 import { GiftedProduct } from "../../models/giftedProduct";
 import { Subscription } from "rxjs";
-import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments";
 import { PrintProvider } from "../../providers/print/print";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { ADMIN_PAGES } from "../../providers/pages";
+import { AdminOrdersProvider } from "../../providers/adminOrders/adminOrders";
+import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments";
 
 @IonicPage()
 @Component({

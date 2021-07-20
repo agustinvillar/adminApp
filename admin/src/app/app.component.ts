@@ -46,13 +46,6 @@ import { SoundsProvider } from '../providers/sounds/sounds';
 import { StoreProvider } from '../providers/store/store';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { UserProvider } from '../providers/user/user';
-// import pages
-import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
-import { AdminOrderPage } from '../pages/adminOrder/adminOrder';
-import { PayMethodsPage } from '../pages/pay-methods/pay-methods';
-import { ModalOpenCashRegisterPage } from '../pages/modal-open-cash-register/modal-open-cash-register';
-import { CashRegisterPage } from '../pages/cash-register/cash-register';
 
 
 declare var html2canvas: any;
@@ -126,13 +119,13 @@ export class MyApp {
     title: 'Pedidos',
     icon: PAGE_ICON,
     count: 0,
-    component: AdminOrderPage
+    component: ADMIN_PAGES.ADMIN_ORDERS_PAGE,
   };
   public pageCashRegister = {
     title: 'Cajas',
     icon: PAGE_ICON,
     count: 0,
-    component: CashRegisterPage
+    component: ADMIN_PAGES.CASH_REGISTER_PAGE,
   }
   public pageSearch = {
     title: 'Histórico de Mesas',
@@ -222,7 +215,7 @@ export class MyApp {
     title: 'Cuentas',
     icon: PAGE_ICON,
     count: 0,
-    component: PayMethodsPage
+    component: ADMIN_PAGES.PAY_METHODS_PAGE,
   };
   public pageSubGifts = {
     title: 'Regalos',

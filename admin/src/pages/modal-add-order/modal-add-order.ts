@@ -19,15 +19,7 @@ import { Store } from '../../models/store';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { Order } from '../../models/order';
 import { AdminTableOrder } from '../../models/adminTableOrder';
-import { AdminOrderStatus } from '../../app/enums';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
-
-/**
- * Generated class for the ModalAddAdminOrderPage page.
- *
- * See https://ionicframework.com/docs/components/#navigation for more info on
- * Ionic pages and navigation.
- */
 
 @Component({
   selector: 'page-modal-add-order',

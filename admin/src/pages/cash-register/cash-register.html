@@ -76,11 +76,11 @@
         </ion-row>
       </div>
     </ion-card-header>
-    <ion-card-body>
+    <ion-card-content>
       <ion-row *ngIf="store.currentCashRegister && !allCashRegisters.length">
         No hay cajas abiertas por cajeros aún
       </ion-row>
-    </ion-card-body>
+    </ion-card-content>
   </ion-card>
   <div *ngIf="store && store.currentCashRegister">
     <ion-row *ngFor="let cashRegister of allCashRegisters">
@@ -111,7 +111,7 @@
             </ion-col>
           </ion-row>
         </ion-card-header>
-        <ion-card-body>
+        <ion-card-content>
           <div *ngIf="!cashRegister.closed">
             <button ion-button block color="primary" (click)="closeCash(cashRegister)" ion-button>
               <span *ngIf="!cashRegister.isClosing">
@@ -127,7 +127,7 @@
               Ver totales
             </button>
           </div>
-        </ion-card-body>
+        </ion-card-content>
       </ion-card>
     </ion-row>
   </div>

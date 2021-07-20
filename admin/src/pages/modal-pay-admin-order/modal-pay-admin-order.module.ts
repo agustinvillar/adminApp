@@ -10,4 +10,4 @@ import { ModalPayAdminOrderPage } from './modal-pay-admin-order';
     SharedComponentsModule,
   ],
 })
-export class ModalPayAdminOrderModule {}
+export class ModalPayAdminOrderPageModule {}

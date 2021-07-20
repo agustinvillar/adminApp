@@ -2,16 +2,12 @@ import { Component } from '@angular/core';
 import { IonicPage, ModalController, NavController } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-
 import { AdminOrderType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
-
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-
 import { AdminOrderAddPage } from '../adminOrderAdd/adminOrderAdd';
-import { AdminOrderDetailPage } from '../adminOrderDetail/AdminOrderDetail';
 import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
@@ -19,7 +15,7 @@ import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
-  selector: 'page-adminorder',
+  selector: 'page-adminOrder',
   templateUrl: 'adminOrder.html',
 })
 export class AdminOrderPage {

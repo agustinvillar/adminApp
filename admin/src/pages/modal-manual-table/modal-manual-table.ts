@@ -13,15 +13,9 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { Table } from '../../models/table';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { ModalAdministrateTablePage } from '../modal-administrate-table/modal-administrate-table';
-import { ModalPayAdminOrderPage } from '../modal-pay-admin-order/modal-pay-admin-order';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { Subscription } from 'rxjs';
-import { ModalEmittedInvoicePage } from '../modal-emitted-invoice/modal-emitted-invoice';
-import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
-import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
-import { jsonpCallbackContext } from '@angular/common/http/src/module';
 import { User } from '../../models/user';
 import { ADMIN_PAGES } from '../../providers/pages';
 
