@@ -96,7 +96,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         if (this.listenToSubscription) {
           this.tableFamily = aux;
           if (this.tableFamily) {
-            if(this.tableFamily.tableOpenings)
             this.tableOpening = this.tableFamily.tableOpenings.find((to) => {
               return to.userId == this.confirmationCash.userId && !to.closed;
             });
