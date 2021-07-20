@@ -10,7 +10,7 @@ import { Store } from '../../models/store';
 import { User } from '../../models/user';
 
 import { StoreProvider } from '../store/store';
-import { AdminOrderStatus, AdminOrderType } from '../../app/enums';
+import * as Enums from '../../app/enums';
 import { SettingProvider } from '../setting/setting';
 import { CommonCodeProvider } from '../common-code/common-code';
 
@@ -100,7 +100,7 @@ export class AdminOrdersProvider {
 
 
   async addOrder(order: AdminOrder) {
-    order.status = AdminOrderStatus.OPEN;
+    order.status = Enums.AdminOrderStatus.OPEN;
     order.openedAt = moment().format('YYYY-MM-DD HH:mm');
     order.adminUser = this.user;
     order.storeId = this.storeId;
@@ -128,8 +128,8 @@ export class AdminOrdersProvider {
   addNewItemsToTable(adminTableOrder, list) {
     adminTableOrder.items = list;
     this.commonProvider.calculateAdminOrderTotal(adminTableOrder);
-    if(list.length) adminTableOrder.status = AdminOrderStatus.OPEN;
-    else adminTableOrder.status = this.commonProvider.tableStatus(adminTableOrder);
+    if(list.length) adminTableOrder.status =  Enums.AdminOrderStatus.OPEN;
+    else adminTableOrder.status = this.tableStatus(adminTableOrder);
     return this.updateOrder(adminTableOrder)
   }
 
@@ -151,8 +151,8 @@ export class AdminOrdersProvider {
       storeId: store.id,
       storeName: store.name,
       closed: false,
-      status: AdminOrderStatus.OPEN,
-      type: AdminOrderType.TABLE,
+      status:  Enums.AdminOrderStatus.OPEN,
+      type:  Enums.AdminOrderType.TABLE,
       openedAt: time,
       orderNumber: null,
       notes: "",
@@ -192,10 +192,37 @@ export class AdminOrdersProvider {
           orderRef = this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`);
           t.update(orderRef.ref, {
             closed: true,
-            status: AdminOrderStatus.CLOSED,
+            status: Enums.AdminOrderStatus.CLOSED,
           });
         }
       });
     });
+  }
+
+  tableStatus(adminOrder) {
+    let allPaid;
+    let allNulled;
+    if (!adminOrder.items || !adminOrder.items.length) {
+      if (adminOrder.payments && adminOrder.payments.length) {
+        allPaid = true;
+        allNulled = true;
+        for (let payment of adminOrder.payments) {
+          if (
+            payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED &&
+            payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED
+          )
+            allPaid = false;
+          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED)
+            allNulled = false;
+        }
+        if (allPaid) return Enums.AdminOrderStatus.PAYED;
+        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
+        else return Enums.AdminOrderStatus.BILLED;
+      } else {
+        return Enums.AdminOrderStatus.EMPTY;
+      }
+    } else {
+      return Enums.AdminOrderStatus.OPEN;
+    }
   }
 }

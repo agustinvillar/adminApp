@@ -6,17 +6,13 @@ import { LogProvider } from "../log/log";
 import { AdminPayment } from "../../models/adminPayment";
 import { AdminOrder } from "../../models/adminOrder";
 import { CommonCodeProvider } from "../common-code/common-code";
-import {
-  AdminOrderStatus,
-  AdminOrderType,
-  AdminPaymentStatus,
-  MovementType,
-} from "../../app/enums";
+import * as Enums from "../../app/enums";
 import { ERROR_CANT_PAY_ALL_CART } from "../errors";
 import { AdminTableOrder } from "../../models/adminTableOrder";
 import { GeneralProvider } from "../API/general/general";
 import moment from "moment";
 import { ItemProvider } from "../item/item";
+import { AdminOrdersProvider } from "./adminOrders";
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -31,6 +27,7 @@ export class AdminPaymentsProvider {
     public commonProvider: CommonCodeProvider,
     private generalProvider: GeneralProvider,
     private itemProvider:ItemProvider,
+    private adminOrdersProvider:AdminOrdersProvider,
   ) {}
 
   init(storeId: string) {
@@ -78,7 +75,7 @@ export class AdminPaymentsProvider {
           paymentToSave.adminOrder = null;
           return t.update(orderRef.ref, {
             payment: paymentToSave,
-            status: AdminOrderStatus.BILLED,
+            status: Enums.AdminOrderStatus.BILLED,
           });
         })
         .then(() => {
@@ -111,7 +108,7 @@ export class AdminPaymentsProvider {
           adminOrder.payments.push(paymentToSave);
           adminOrder.items = itemsLeftToPay;
           this.commonProvider.calculateAdminOrderTotal(adminOrder);
-          let status = this.tableStatus(adminOrder);
+          let status = this.adminOrdersProvider.tableStatus(adminOrder);
           console.log(status);
           return t.update(orderRef.ref, {
             payments: adminOrder.payments,
@@ -147,10 +144,10 @@ export class AdminPaymentsProvider {
       let doc = await t.get(orderRef.ref);
       let adminOrder = doc.data() as AdminOrder;
       let payment = data.paymentData;
-      if (adminOrder.type == AdminOrderType.TABLE) {
+      if (adminOrder.type == Enums.AdminOrderType.TABLE) {
         adminOrder.payments.forEach((p) => {
           if (p.id == data.paymentData.id) {
-            p.status = AdminPaymentStatus.PAY_COMPLETED;
+            p.status = Enums.AdminPaymentStatus.PAY_COMPLETED;
             p.payMethod = data.paymentData.payMethod;
             if (data.paymentData.tip) p.tip = data.paymentData.tip;
             payment = p;
@@ -158,13 +155,13 @@ export class AdminPaymentsProvider {
         });
         await t.update(orderRef.ref, {
           payments: adminOrder.payments,
-          status: this.tableStatus(adminOrder),
+          status: this.adminOrdersProvider.tableStatus(adminOrder),
         });
       } else {
-        adminOrder.payment.status = AdminPaymentStatus.PAY_COMPLETED;
+        adminOrder.payment.status = Enums.AdminPaymentStatus.PAY_COMPLETED;
         await t.update(orderRef.ref, {
           payment: adminOrder.payment,
-          status: AdminOrderStatus.PAYED,
+          status: Enums.AdminOrderStatus.PAYED,
         });
       }
       if (data.cashRegisterId) {
@@ -183,7 +180,7 @@ export class AdminPaymentsProvider {
         await t.set(cashMovementRef, cashRegister);
       }
       return t.update(paymentRef.ref, {
-        status: AdminPaymentStatus.PAY_COMPLETED,
+        status: Enums.AdminPaymentStatus.PAY_COMPLETED,
         payMethod: data.paymentData.payMethod,
         tip: data.paymentData.tip ? data.paymentData.tip : null,
       });
@@ -233,7 +230,7 @@ export class AdminPaymentsProvider {
     let paymentRef = this.afs.doc(
       `adminPayments/${this.storeId}/payments/${data.payment.id}`
     ).ref;
-    data.payment.status = AdminPaymentStatus.INVOICE_NULLED;
+    data.payment.status = Enums.AdminPaymentStatus.INVOICE_NULLED;
     return firebase.firestore().runTransaction(async (t) => {
       const orderRef = this.afs.doc<AdminOrder>(
         "adminOrders/" + this.storeId + "/orders/" + data.adminOrderId
@@ -244,7 +241,7 @@ export class AdminPaymentsProvider {
       if (data.payment.note) data.payment.note = data.payment.note;
       if (
         data.cashRegisterId &&
-        data.payment.status == AdminPaymentStatus.PAY_COMPLETED
+        data.payment.status == Enums.AdminPaymentStatus.PAY_COMPLETED
       ) {
         const cashMovementRef = this.afs
           .collection<AdminOrder>(
@@ -263,7 +260,7 @@ export class AdminPaymentsProvider {
       }
       t.update(orderRef.ref, {
         payment: data.payment,
-        status: AdminOrderStatus.OPEN,
+        status: Enums.AdminOrderStatus.OPEN,
       });
       return t.update(paymentRef, {
         status: data.payment.status,
@@ -282,7 +279,7 @@ export class AdminPaymentsProvider {
     let paymentRef = this.afs.doc(
       `adminPayments/${this.storeId}/payments/${data.payment.id}`
     ).ref;
-    data.payment.status = AdminPaymentStatus.INVOICE_NULLED;
+    data.payment.status = Enums.AdminPaymentStatus.INVOICE_NULLED;
     return firebase.firestore().runTransaction(async (t) => {
       const orderRef = this.afs.doc<AdminOrder>(
         "adminOrders/" + this.storeId + "/orders/" + data.adminOrderId
@@ -296,12 +293,12 @@ export class AdminPaymentsProvider {
       let foundPayment = adminOrder.payments.find((p) => {
         return p.id == data.payment.id;
       });
-      if (foundPayment) foundPayment.status = AdminPaymentStatus.INVOICE_NULLED;
+      if (foundPayment) foundPayment.status = Enums.AdminPaymentStatus.INVOICE_NULLED;
       if (data.payment.note) foundPayment.note = data.payment.note;
       this.commonProvider.calculateAdminOrderTotal(adminOrder);
       if (
         data.cashRegisterId &&
-        foundPayment.status == AdminPaymentStatus.PAY_COMPLETED
+        foundPayment.status == Enums.AdminPaymentStatus.PAY_COMPLETED
       ) {
         const cashMovementRef = this.afs
           .collection<AdminOrder>(
@@ -326,7 +323,7 @@ export class AdminPaymentsProvider {
         totalDiscounts: adminOrder.totalDiscounts,
         totalCutlery: adminOrder.totalCutlery,
         totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-        status: this.tableStatus(adminOrder),
+        status: this.adminOrdersProvider.tableStatus(adminOrder),
       });
       return t.update(paymentRef, {
         status: data.payment.status,
@@ -365,7 +362,7 @@ export class AdminPaymentsProvider {
         ).ref;
         if (
           data.cashRegisterId &&
-          payment.status == AdminPaymentStatus.PAY_COMPLETED
+          payment.status == Enums.AdminPaymentStatus.PAY_COMPLETED
         ) {
           cashMovementRef = this.afs
             .collection<AdminOrder>(
@@ -382,7 +379,7 @@ export class AdminPaymentsProvider {
           );
           await t.set(cashMovementRef, cashRegister);
         }
-        payment.status = AdminPaymentStatus.INVOICE_NULLED;
+        payment.status = Enums.AdminPaymentStatus.INVOICE_NULLED;
         await t.update(paymentRef, {
           status: payment.status,
           note: payment.note ? payment.note : null,
@@ -401,37 +398,10 @@ export class AdminPaymentsProvider {
         totalDiscounts: adminOrder.totalDiscounts,
         totalCutlery: adminOrder.totalCutlery,
         totalArtisticCutlery: adminOrder.totalArtisticCutlery,
-        status: AdminOrderStatus.OPEN,
+        status: Enums.AdminOrderStatus.OPEN,
         reOpened: true,
         reOpenedDates: adminOrder.reOpenedDates,
       });
     });
-  }
-
-  tableStatus(adminOrder) {
-    let allPaid;
-    let allNulled;
-    if (!adminOrder.items || !adminOrder.items.length) {
-      if (adminOrder.payments && adminOrder.payments.length) {
-        allPaid = true;
-        allNulled = true;
-        for (let payment of adminOrder.payments) {
-          if (
-            payment.status != Enums.AdminPaymentStatus.PAY_COMPLETED &&
-            payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED
-          )
-            allPaid = false;
-          if (payment.status != Enums.AdminPaymentStatus.INVOICE_NULLED)
-            allNulled = false;
-        }
-        if (allPaid) return Enums.AdminOrderStatus.PAYED;
-        else if (allNulled) return Enums.AdminOrderStatus.OPEN;
-        else return Enums.AdminOrderStatus.BILLED;
-      } else {
-        return Enums.AdminOrderStatus.EMPTY;
-      }
-    } else {
-      return Enums.AdminOrderStatus.OPEN;
-    }
   }
 }

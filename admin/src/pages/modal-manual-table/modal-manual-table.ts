@@ -161,7 +161,7 @@ export class ModalManualTablePage extends ModalPage {
     }).catch(err => {
       this.dismiss();
       this.loadingProvider.dismiss();
-    });
+    })
   }
 
 

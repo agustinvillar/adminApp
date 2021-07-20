@@ -41,19 +41,19 @@ page-modal-see-categories {
   .category-container {
 
     .categoryExtended {
-      border: 1px color($border-color) solid;
+      border: 1px $border-color solid;
       background-color: none;
-      color: color($font-dark-color) !important;
+      color: $font-dark-color !important;
     }
 
     .categoryCollapsed {
       border: 1px #FFE7DC solid;
-      background-color: color($background-collapsed-color);
+      background-color:$background-collapsed-color;
       color: color($colors, primary);
     }
 
     .itemTitleSimplemenu {
-      border: 1px color($border-color) solid;
+      border: 1px $border-color solid;
       background-color: none;
       color: color($colors, primary);
     }
