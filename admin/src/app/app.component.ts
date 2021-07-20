@@ -126,13 +126,13 @@ export class MyApp {
     title: 'Pedidos',
     icon: PAGE_ICON,
     count: 0,
-    component: ADMIN_PAGES.ADMIN_ORDER_PAGE,
+    component: AdminOrderPage
   };
   public pageCashRegister = {
     title: 'Cajas',
     icon: PAGE_ICON,
     count: 0,
-    component: ADMIN_PAGES.CASH_REGISTER_PAGE,
+    component: CashRegisterPage
   }
   public pageSearch = {
     title: 'Histórico de Mesas',
@@ -222,7 +222,7 @@ export class MyApp {
     title: 'Cuentas',
     icon: PAGE_ICON,
     count: 0,
-    component: ADMIN_PAGES.PAY_METHODS_PAGE,
+    component: PayMethodsPage
   };
   public pageSubGifts = {
     title: 'Regalos',
