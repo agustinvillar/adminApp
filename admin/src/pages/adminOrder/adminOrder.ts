@@ -84,7 +84,6 @@ export class AdminOrderPage {
   }
 
   assignColumns(){
-    debugger;
     if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
     else this.displayedColumns = this.takeAwayColumns;
   }
