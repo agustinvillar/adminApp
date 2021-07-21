@@ -44,6 +44,7 @@ export class RefundsPage {
   store: Store;
   hasError: boolean;
   lastUpdated: string;
+  selectedIndex: number = -1;
   dataAux: PaymentDto[];
   searchTerm: string;
   orders: any;
@@ -143,6 +144,14 @@ export class RefundsPage {
         });
       });
   }
+
+  highlight(row) {
+    if(this.selectedIndex == -1 || this.selectedIndex != row.PaymentId)
+      this.selectedIndex = row.PaymentId;
+    else
+      this.selectedIndex = -1;
+  }
+
 
   createDetailToShow(tOpening, payment) {
     let items = [];
