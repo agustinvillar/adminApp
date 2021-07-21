@@ -535,6 +535,7 @@ export class TableMovementsProvider {
             if (closed) {
               family.closedAt = closedAt;
               family.closed = closed;
+              family.pending = false;
             }
             for (let to of family.tableOpenings) {
               if (to.id == tOpening.id) {

@@ -34,9 +34,14 @@
             <span *ngIf="tableOpening.payingForAll">pagó por otros
               <span *ngIf="tableOpening.paymentText">
                 - {{tableOpening.paymentText}}</span> </span>
-            <span *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí mismo
+            <span *ngIf="tableOpening.paymentId && !tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí
+              mismo
               <span *ngIf="tableOpening.paymentText">
                 - {{tableOpening.paymentText}}</span></span>
+            <span *ngIf="!tableOpening.paymentId">
+              <ion-badge color="cancelado">CON DEUDA
+              </ion-badge>
+            </span>
           </div>
         </ion-item>
         <div class="tableOpening-name-body">
@@ -225,6 +230,7 @@
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Confirmar deuda</button>
   <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()">Confirmar
     regularidad</button>
-    <button *ngIf="fromPending && isSuperUser" ion-button block outline color="primary" (click)="deleteMovement()">Eliminar movimiento</button>
+  <button *ngIf="fromPending && isSuperUser" ion-button block outline color="primary"
+    (click)="deleteMovement()">Eliminar movimiento</button>
 
 </ion-content>
