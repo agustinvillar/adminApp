@@ -169,7 +169,6 @@ export class PaymentProvider {
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          debugger;
           if (doc.exists) {
             let payment = doc.data() as Payment;
             payment.id = doc.id;
