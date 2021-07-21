@@ -83,7 +83,8 @@ export enum PaymentType {
 }
 
 export enum PaymentStatus {
-  CONFIRMED = 'Confirmed'
+  CONFIRMED = 'Confirmed', 
+  REFUNDED = 'REFUNDED',
 }
 
 export enum PaymentMethod {
