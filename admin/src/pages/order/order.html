@@ -8,7 +8,7 @@
   <div id="stickyHeader">
     <div class="menuSticky">
 
-      <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()" [value]="orderTypes.Mesa">
+      <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()">
         <ion-segment-button [value]="orderTypes.Mesa"
           *ngIf="typeOfRestaurant=='onlyTo'|| typeOfRestaurant=='allButTa'|| typeOfRestaurant=='allButBook'|| typeOfRestaurant=='all'">
           Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>

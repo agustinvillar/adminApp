@@ -76,12 +76,17 @@ export class AdminOrderPage {
 
   async getOrders() {
     this.loadingProvider.present('Cargando órdenes...');
-    if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
-    else this.displayedColumns = this.takeAwayColumns;
+    this.assignColumns();
     this.ordersToShow = this.allOrders;
     if (this.searchingOrders) await this.searchOrders();
     this.filterAdminOrders();
     this.loadingProvider.dismiss();
+  }
+
+  assignColumns(){
+    debugger;
+    if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
+    else this.displayedColumns = this.takeAwayColumns;
   }
 
   searchOrders() {
@@ -101,6 +106,7 @@ export class AdminOrderPage {
     const orders = this.ordersToShow.filter((order: AdminOrder) => {
       return order.type === this.currentSegment;
     });
+    this.assignColumns();
     this.dataSource = new MatTableDataSource(orders);
   }
 
