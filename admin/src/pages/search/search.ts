@@ -167,14 +167,10 @@ export class SearchPage {
       moment(this.dateFrom).unix(),
       moment(this.dateTo).unix()
     ).then(tables => {
+      console.log(tables);
       this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
       this.waiting = false;
-      if (this.tablesCollectionFamily.length == 0) {
-        this.hasResults = false;
-      }
-      else {
-        this.hasResults = true;
-      }
+      this.hasResults = this.tablesCollectionFamily.length > 0;
       this.loadingProvider.present('Cargando datos...');
       this.getBookingTotalWithPreOrders();
     });

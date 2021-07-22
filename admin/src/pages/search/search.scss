@@ -1,4 +1,5 @@
 $background_red_color: #d02c39;
+
 page-search {
 
   .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb {
@@ -24,7 +25,7 @@ page-search {
   }
 
   .redBackground {
-    background-color:colors($background_red_color)!important;
+    background-color: $background_red_color !important;
   }
 
   .openManual {
