@@ -1,8 +1,9 @@
-<div *ngIf="!adminMovements || !adminMovements.length || (this.error && this.error.error && this.error.error.Message)" class="empty-list">
+<div *ngIf="(adminMovements && !adminMovements.length) || (this.error && this.error.error && this.error.error.Message)"
+  class="empty-list">
   <ion-row justify-content-center align-items-center>
     <img src="assets/img/unavailabe_image.svg" />
   </ion-row>
-  <ion-row *ngIf="!adminMovements || !adminMovements.length " justify-content-center align-items-center>
+  <ion-row *ngIf="adminMovements && !adminMovements.length " justify-content-center align-items-center>
     <div class="error-not-found">No se han encontrado pagos.</div>
   </ion-row>
   <ion-row *ngIf="this.error && this.error.error && this.error.error.Message" justify-content-center align-items-center>
