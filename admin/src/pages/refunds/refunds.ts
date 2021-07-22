@@ -4,6 +4,7 @@ import { AlertController, Events, IonicPage } from 'ionic-angular';
 import moment from 'moment';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
+import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
@@ -148,7 +149,10 @@ export class RefundsPage {
     let items = [];
     let extras = [];
     this.orders.forEach((order) => {
-      if (order.status != Enums.orderStatus.Cancelado) {
+      if (
+        order.status != Enums.orderStatus.Cancelado &&
+        order.status != Enums.orderStatus.Reembolsado
+      ) {
         order.items.forEach((item) => {
           item.isMarket = order.isMarket;
           items.push(item);
@@ -265,61 +269,64 @@ export class RefundsPage {
         try {
           if (user.isSuperUser) await this.checkPassword();
           this.loading.present('Devolución en proceso ...');
-          this.paymentProvider
-            .refund(payment.PaymentId)
-            .then((response) => {
-              this.loading.dismiss();
-              this.storeProvider.updateTakeAwayStatus(
-                payment.EntityFirebaseId,
-                Enums.orderStatus.Cancelado
+          try {
+            await this.paymentProvider.refund(payment.PaymentId);
+            this.storeProvider.updateTakeAwayStatus(
+              payment.EntityFirebaseId,
+              Enums.orderStatus.Reembolsado
+            );
+            let order: Order =
+              await this.orderProvider.getOrderByTableOpeningId(
+                payment.EntityFirebaseId
               );
-              this.paymentProvider
-                .getPaymentsByStore({ from: this.from, to: this.to })
-                .then((payments) => {
-                  payments.sort(function (a, b) {
-                    if (
-                      moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
-                      moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                    ) {
-                      return 1;
-                    }
-                    if (
-                      moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
-                      moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                    ) {
-                      return -1;
-                    }
-                    return 0;
-                  });
-                  Swal({
-                    title: 'La devolución se ha generado correctamente.',
-                    type: 'success',
-                    showConfirmButton: true,
-                  });
-                  this.dataSource = new MatTableDataSource(payments);
-                })
-                .catch((error) => {
-                  throw error;
-                });
-            })
-            .catch((e) => {
-              const error: ErrorLog = {
-                error: JSON.stringify(e),
-                userId: this.store.id,
-                page: 'RefundsPage',
-                function: 'refund L148',
-                module: 'adminApp',
-              };
-              this.logProvider.addError(error);
-              this.logProvider.logErrors(error);
-              this.logProvider.sendErrorViaEmail(error);
-              this.loading.dismiss();
-              Swal({
-                title: 'No se ha generado la devolución.',
-                type: 'warning',
-                showConfirmButton: true,
-              });
+            if (order.orderType == Enums.orderType.Mesa)
+              await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(
+                order.tableOpeningFamilyId
+              );
+            const payments = await this.paymentProvider.getPaymentsByStore({
+              from: this.from,
+              to: this.to,
             });
+            payments.sort(function (a, b) {
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return 1;
+              }
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return -1;
+              }
+              return 0;
+            });
+            this.loading.dismiss();
+            Swal({
+              title: 'La devolución se ha generado correctamente.',
+              type: 'success',
+              showConfirmButton: true,
+            });
+            this.dataSource = new MatTableDataSource(payments);
+          } catch (e) {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.store.id,
+              page: 'RefundsPage',
+              function: 'refund L148',
+              module: 'adminApp',
+            };
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+            this.loading.dismiss();
+            Swal({
+              title: 'No se ha generado la devolución.',
+              type: 'warning',
+              showConfirmButton: true,
+            });
+          }
         } catch (error) {
           this.loading.dismiss();
           if (error != 'cancel') return this.showErrorMsg(error);
