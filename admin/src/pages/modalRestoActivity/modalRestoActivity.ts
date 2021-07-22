@@ -113,7 +113,6 @@ export class ModalRestoActivityPage extends ModalPage {
             let res = await this.paymentProvider
               .getPaymentItemsFirebase(tableOp.paymentId)
               .catch((err) => { console.log(err) });
-            console.log(res);
             if (res && res.payment) {
               tableOp.refunded =res.payment.status == Enums.PaymentStatus.REFUNDED;
               tableOp.paymentText = res.payment.paymentType;

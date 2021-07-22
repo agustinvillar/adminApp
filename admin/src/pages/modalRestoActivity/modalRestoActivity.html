@@ -37,8 +37,10 @@
             <span *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí mismo
               <span *ngIf="tableOpening.paymentText">
                 - {{tableOpening.paymentText}}</span></span>
-            <ion-badge *ngIf="tableOpening.refunded" color="cancelado">REEMBOLSADO
-            </ion-badge>
+            <div *ngIf="tableOpening.refunded" class="refunded">
+              <ion-badge color="cancelado"> REEMBOLSADO
+              </ion-badge>
+            </div>
           </div>
         </ion-item>
         <div class="tableOpening-name-body">
