@@ -54,14 +54,10 @@ export class CloseCashRegisterPage {
     this.cashRegister = this.navParams.get('cashRegister');
     this.closingDay = this.navParams.get('closingDay');
     this.readOnly = this.navParams.get('readOnly');
-    this.subjectSubscription = this.cashRegisterProvider.allCashSubject.subscribe(res => {
-      if (!this.closingDay) {
-        this.cashRegister = res.find(cr => { return cr.id == this.cashRegister.id });
-        if (this.cashRegister) this.generateTotalsRegister();
-
-      } else this.generateTotalsDay();
-      this.loadingProvider.dismiss();
-    })
+    if (!this.closingDay) {
+      if (this.cashRegister) this.generateTotalsRegister();
+    } else this.generateTotalsDay();
+    this.loadingProvider.dismiss();
   }
 
 
