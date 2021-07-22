@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { Events, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
 import { CashRegister } from '../../models/cashRegister';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ModalPage } from '../abstracts/modal';
 
-
+@IonicPage()
 @Component({
   selector: 'page-modal-cash-action',
   templateUrl: 'modal-cash-action.html',
