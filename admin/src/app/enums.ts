@@ -26,7 +26,8 @@ export enum orderStatus {
   Servido = 'servido',
   Cancelado = 'cancelado',
   Aceptado = 'aceptado',
-  Pronto = 'pronto'
+  Pronto = 'pronto',
+  Reembolsado = 'reembolsado'
 }
 
 export enum userType {

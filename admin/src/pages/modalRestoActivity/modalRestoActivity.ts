@@ -380,7 +380,7 @@ export class ModalRestoActivityPage extends ModalPage {
       if (
         order.status == Enums.orderStatus.Preparando ||
         order.status == Enums.orderStatus.Servido ||
-        (order.status == Enums.orderStatus.Cancelado &&
+        ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) &&
           order.cancelSource == Enums.cancelSource.system)
       ) {
         for (let it of order.items) {
