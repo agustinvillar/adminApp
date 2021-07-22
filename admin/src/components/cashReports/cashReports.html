@@ -1,18 +1,14 @@
-<ion-row
-  *ngIf="(this.dataSourceMovements && this.dataSourceMovements.data && this.dataSourceMovements.data.length == 0)&&(this.dataSourceGroup && this.dataSourceGroup.data && this.dataSourceGroup.data.length == 0)"
-  text-center>
-  <ion-col>
-    <img src="../assets/img/unavailabe_image.svg" />
+<div *ngIf="!adminMovements || !adminMovements.length || (this.error && this.error.error && this.error.error.Message)" class="empty-list">
+  <ion-row justify-content-center align-items-center>
+    <img src="assets/img/unavailabe_image.svg" />
+  </ion-row>
+  <ion-row *ngIf="!adminMovements || !adminMovements.length " justify-content-center align-items-center>
     <div class="error-not-found">No se han encontrado pagos.</div>
-  </ion-col>
-</ion-row>
-
-<ion-row *ngIf="this.error && this.error.error && this.error.error.Message" text-center>
-  <ion-col>
-    <img src="../assets/img/unavailabe_image.svg" />
+  </ion-row>
+  <ion-row *ngIf="this.error && this.error.error && this.error.error.Message" justify-content-center align-items-center>
     <div class="error-not-found">{{ error.error.Message }}</div>
-  </ion-col>
-</ion-row>
+  </ion-row>
+</div>
 
 <div class="table-container">
   <mat-table *ngIf="this.dataSourceGroup && this.dataSourceGroup.data && this.dataSourceGroup.data.length > 0" #table

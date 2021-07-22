@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { IonicPage, ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { CashRegister } from '../../models/cashRegister';
+import { CashRegisterGlobal } from '../../models/cashRegisterGlobal';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
@@ -22,6 +23,7 @@ export class CashRegisterPage {
   subscriptions: Array<Subscription> = [];
   myCashRegister: CashRegister;
   user: User;
+  historics: CashRegisterGlobal;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public loadingProvider: LoadingProvider,
     private commonProvider: CommonCodeProvider,
@@ -30,22 +32,35 @@ export class CashRegisterPage {
   }
 
   ionViewWillEnter() {
+    this.historics = this.navParams.get('historics');
     this.user = this.userProvider.getCurrentUser();
-    let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
-    let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
-      this.allCashRegisters = allCash.sort((a, b) => {
-        if (a.casheer.id == this.user.id && b.casheer.id != this.user.id) return -1
-        else {
-          if (a.closed && !b.closed) return 1;
-          else if (!a.closed && b.closed) return -1;
-          else return 0;
-        }
+    if (this.historics) {
+      let sub1 = this.cashRegisterProvider.getGlobalCashRegisters(this.historics.id).subscribe(allCash => {
+        console.log(allCash);
+        this.allCashRegisters = this.sortCashRegisters(allCash);
       })
-    });
-    let sub3 = this.cashRegisterProvider.cashSubject.subscribe(cash => {
-      this.myCashRegister = cash;
+      this.subscriptions.push(sub1);
+    } else {
+      let sub1 = this.storeProvider.storeSubject.subscribe(store => this.store = store)
+      let sub2 = this.cashRegisterProvider.allCashSubject.subscribe(allCash => {
+        this.allCashRegisters = this.sortCashRegisters(allCash);
+      });
+      let sub3 = this.cashRegisterProvider.cashSubject.subscribe(cash => {
+        this.myCashRegister = cash;
+      })
+      this.subscriptions.push(sub1, sub2, sub3);
+    }
+  }
+
+  sortCashRegisters(allCash) {
+    return allCash.sort((a, b) => {
+      if (a.casheer.id == this.user.id && b.casheer.id != this.user.id) return -1
+      else {
+        if (a.closed && !b.closed) return 1;
+        else if (!a.closed && b.closed) return -1;
+        else return 0;
+      }
     })
-    this.subscriptions.push(sub1, sub2, sub3);
   }
 
   ionViewWillLeave() {
@@ -95,4 +110,7 @@ export class CashRegisterPage {
     }
   }
 
+  seeHistorics() {
+    this.navCtrl.push(ADMIN_PAGES.CASH_HISTORICS);
+  }
 }

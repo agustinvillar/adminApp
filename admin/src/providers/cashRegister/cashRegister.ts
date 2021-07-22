@@ -10,6 +10,7 @@ import { CashMovement } from '../../models/cashMovement';
 import { MovementType, userType } from '../../app/enums';
 import { AdminPayment } from '../../models/adminPayment';
 import { Store } from '../../models/store';
+import { CashRegisterGlobal } from '../../models/cashRegisterGlobal';
 
 /*
   Generated class for the BatchesProvider provider.
@@ -26,7 +27,7 @@ export class CashRegisterProvider {
     initiated: boolean = false;
     storeId: string;
     userId: string;
-    userName:string;
+    userName: string;
     subscriptions: Array<Subscription>;
 
     constructor(public afs: AngularFirestore, private generalProvider: GeneralProvider,
@@ -105,13 +106,7 @@ export class CashRegisterProvider {
     }
 
     adminListen(cashId) {
-        this.afs.collection<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/', ref => ref.where('globalRegisterRef', '==', cashId)).snapshotChanges().map(actions => {
-            return actions.map(a => {
-                const data = a.payload.doc.data() as CashRegister;
-                const id = a.payload.doc.id;
-                return { id, ...data };
-            });
-        }).subscribe(res => {
+        this.getGlobalCashRegisters(cashId).subscribe(res => {
             this.allCurrentCashRegister = res;
             this.allCashSubject.next(res);
         })
@@ -168,6 +163,7 @@ export class CashRegisterProvider {
             const store = data.data();
             if (!store.currentCashRegister) throw { systemError: true, msg: 'no existe' }
             store.currentCashRegister.closingUser = user;
+            store.currentCashRegister.closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
             const cashRegisterRef = this.afs.doc<CashRegister>('cashRegisterGlobal/' + this.storeId + '/cashRegister/' + store.currentCashRegister.id).ref;
             await t.set(cashRegisterRef, store.currentCashRegister)
             return t.update(storeRef, {
@@ -251,6 +247,26 @@ export class CashRegisterProvider {
         })
     }
 
+    getHistorical() {
+        return this.afs.collection<CashMovement>('cashRegisterGlobal/' + this.storeId + '/cashRegister/').snapshotChanges().map(actions => {
+            return actions.map(a => {
+                const data = a.payload.doc.data() as CashRegisterGlobal;
+                const id = a.payload.doc.id;
+                return { id, ...data };
+            });
+        })
+    }
+
+    getGlobalCashRegisters(cashId) {
+        return this.afs.collection<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/', ref => ref.where('globalRegisterRef', '==', cashId)).snapshotChanges().map(actions => {
+            return actions.map(a => {
+                const data = a.payload.doc.data() as CashRegister;
+                const id = a.payload.doc.id;
+                return { id, ...data };
+            });
+        })
+    }
+
     addBasicMovement(cashRegister, total, description, isDeposit) {
         return firebase.firestore().runTransaction(async t => {
             const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
@@ -262,8 +278,8 @@ export class CashRegisterProvider {
                 date: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
                 description: description,
                 globalRegisterRef: cashRegister.globalRegisterRef,
-                casheerName:this.userName,
-                isDevolution:!isDeposit,
+                casheerName: this.userName,
+                isDevolution: !isDeposit,
             }
             return t.set(cashMovementRef, cashMovement);
         });

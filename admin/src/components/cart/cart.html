@@ -16,9 +16,9 @@
         <h6 margin-bottom>ITEMS</h6>
       </ion-row>
 
-      <div *ngFor="let item of newItemList, let i = index"  class="item">
+      <div *ngFor="let item of newItemList, let i = index" class="item">
         <div text-center [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
-          <ion-row align-end >
+          <ion-row align-end>
             <ion-col class="item-name-col">
               <span class="pull-left">
                 <span ion-text>{{ item.name }}</span>
@@ -30,7 +30,7 @@
                 </ion-chip>
               </span>
             </ion-col>
-            <ion-col class="item-add-col" >
+            <ion-col class="item-add-col">
               <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
             </ion-col>
             <ion-col class="item-qty-col">
@@ -45,7 +45,8 @@
             <div class="clear"></div>
           </ion-row>
         </div>
-        <ion-row *ngFor="let option of item.options" [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
+        <ion-row *ngFor="let option of item.options"
+          [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
           <ion-col padding-left>- {{ option.name }}</ion-col>
         </ion-row>
       </div>
@@ -63,10 +64,10 @@
 </ion-row>
 
 <ion-footer>
-  <button (click)="seeCategoriesModal()" ion-button color="white">
+  <button (click)="seeCategoriesModal()" ion-button color="primary">
     Agregar mas items
   </button>
-  <button [disabled]='!canConfirm' (click)="confirmOrder()" ion-button color="primary">
+  <button [disabled]='!canConfirm' (click)="confirmOrder()" ion-button color="secondary">
     Confirmar Orden
   </button>
 </ion-footer>

@@ -12,7 +12,7 @@
 
 <ion-content padding>
   <ion-card *ngIf="store">
-    <ion-card-header>
+    <ion-card-header *ngIf="!historics">
       <div *ngIf="!store.currentCashRegister">
         <h1>No ha iniciado el jornal</h1>
         <button ion-button block color="primary" (click)="openCash()" ion-button>
@@ -21,7 +21,7 @@
       </div>
       <div *ngIf="store.currentCashRegister" class="header-button-container">
         <ion-row>
-          <ion-col *ngIf="!myCashRegister">
+          <ion-col *ngIf="!myCashRegister" class="button-col">
             <ion-item class="cash-open-my">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -33,7 +33,7 @@
               </ion-row>
             </ion-item>
           </ion-col>
-          <ion-col *ngIf="myCashRegister && !myCashRegister.closed">
+          <ion-col *ngIf="myCashRegister && !myCashRegister.closed" class="cash-register-col">
             <div class="my-cash-register">
               <ion-row class="info-row">
                 <ion-col>
@@ -49,7 +49,7 @@
                   </ion-chip>
                 </ion-col>
               </ion-row>
-              <ion-row class="button-row">
+              <ion-row>
                 <button ion-button block color="primary" (click)="closeCash(myCashRegister)" ion-button>
                   <span *ngIf="!myCashRegister.isClosing">
                     Cerrar caja
@@ -61,7 +61,7 @@
               </ion-row>
             </div>
           </ion-col>
-          <ion-col>
+          <ion-col class="button-col">
             <ion-item class="cash-close-day">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -69,6 +69,18 @@
               <ion-row>
                 <button ion-button color="secondary" (click)="closeDay()" ion-button>
                   Cierre diario
+                </button>
+              </ion-row>
+            </ion-item>
+          </ion-col>
+          <ion-col class="button-col">
+            <ion-item class="cash-see-historics">
+              <ion-row>
+                <ion-icon name="myicon-cash-register"></ion-icon>
+              </ion-row>
+              <ion-row>
+                <button ion-button color="primary" (click)="seeHistorics()" ion-button>
+                  Ver Historico
                 </button>
               </ion-row>
             </ion-item>
@@ -82,7 +94,7 @@
       </ion-row>
     </ion-card-content>
   </ion-card>
-  <div *ngIf="store && store.currentCashRegister">
+  <div *ngIf="(store && store.currentCashRegister) || historics">
     <ion-row *ngFor="let cashRegister of allCashRegisters">
       <ion-card *ngIf="user.id != cashRegister.casheer.id || cashRegister.closed">
         <ion-card-header>
@@ -130,5 +142,13 @@
         </ion-card-content>
       </ion-card>
     </ion-row>
+    <div *ngIf="allCashRegisters && !allCashRegisters.length" class="empty-list">
+      <ion-row justify-content-center align-items-center>
+        <img src="assets/img/unavailabe_image.svg" />
+      </ion-row>
+      <ion-row justify-content-center align-items-center>
+        <span>No hay cajas para este día.</span>
+      </ion-row>
+    </div>
   </div>
 </ion-content>

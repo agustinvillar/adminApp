@@ -2,6 +2,7 @@ export let ADMIN_PAGES = {
   ADMIN_ORDER_ADD_PAGE: 'AdminOrderAddPage',
   ADMIN_ORDERS_PAGE: 'AdminOrderPage',
   BOOKINGS_PAGE: 'BookingPage',
+  CASH_HISTORICS:'CashHistoricsPage',
   CASH_REGISTER_PAGE:'CashRegisterPage',
   CATEGORIES_ADMIN_PAGE: 'CategoriesAdminPage',
   CATEGORIES_PAGE: 'CategoriesPage',

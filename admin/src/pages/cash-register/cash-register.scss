@@ -1,5 +1,9 @@
 page-cash-register {
 
+  .empty-list {
+    margin-top: 10%;
+  }
+
   .cashClosed {
     background-color: red;
   }
@@ -9,8 +13,23 @@ page-cash-register {
   }
 
   .header-button-container {
-    ion-col {
+
+    .cash-register-col {
       min-width: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .my-cash-register {
+        min-height: 100%;
+        padding: 4%;
+        min-width: 100% !important;
+      }
+
+    }
+
+    .button-col {
+      min-width: 25%;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -18,7 +37,7 @@ page-cash-register {
       .cash-close-day {
         border: 4px color($colors, secondary) solid;
         border-radius: 10px;
-        max-width: 35%;
+        max-width: 90%;
 
         ion-row {
           display: flex;
@@ -32,10 +51,27 @@ page-cash-register {
         }
       }
 
+      .cash-see-historics {
+        border: 4px color($colors, primary) solid;
+        border-radius: 10px;
+        max-width: 90%;
+
+        ion-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          ion-icon {
+            color: color($colors, primary);
+            font-size: 6rem;
+          }
+        }
+      }
+
       .cash-open-my {
         border: 4px color($colors, print) solid;
         border-radius: 10px;
-        max-width: 35%;
+        max-width: 90%;
 
         ion-row {
           display: flex;
@@ -49,19 +85,13 @@ page-cash-register {
         }
       }
 
-      .my-cash-register {
-        min-height: 100%;
-        padding: 4%;
-        min-width: 100%!important;
-      }
-
     }
   }
 
-  .chip-col{
-      float: right;
-      justify-content: right;
-      text-align: right;
+  .chip-col {
+    float: right;
+    justify-content: right;
+    text-align: right;
   }
 
 

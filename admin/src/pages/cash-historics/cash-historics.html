@@ -1,0 +1,30 @@
+
+<ion-header>
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Historico de Cajas'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-row *ngFor="let cashRegister of allCashRegisters">
+    <ion-card>
+      <ion-card-header>
+        <ion-row>
+          <ion-col pull-right>
+            <h2>
+              <span>
+                Abierta por {{cashRegister.openingUser.name}} el {{cashRegister.openedAt | datePipe: 'DD/MM/YY HH:mm'}}
+                <span *ngIf="cashRegister.closed"> Cerrada por {{cashRegister.closingUser.name}}
+                  <span *ngIf="cashRegister.closedAt"> el {{cashRegister.closedAt | datePipe: 'DD/MM/YY HH:mm'}}</span>
+                </span>
+              </span>
+            </h2>
+          </ion-col>
+          <ion-col pull-left>
+            <button ion-button block color="primary" (click)="seeCashRegister(cashRegister)" ion-button>VER CAJAS</button>
+          </ion-col>
+        </ion-row>
+      </ion-card-header>
+    </ion-card>
+  </ion-row>
+</ion-content>
