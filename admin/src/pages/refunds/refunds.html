@@ -59,6 +59,7 @@
     <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
       [dataSource]="dataSource">
 
+
       <ng-container matColumnDef="Method">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
         <mat-cell *matCellDef="let element"> {{element.MethodName}} </mat-cell>
@@ -122,8 +123,9 @@
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-      <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
-
+      <mat-row *matRowDef="let row; columns: displayedColumns;"
+      [ngClass]="{'highlighted': row.PaymentId == selectedIndex }"
+      (click)="highlight(row)"></mat-row>
     </mat-table>
   </div>
 
