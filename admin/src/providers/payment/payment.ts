@@ -163,26 +163,23 @@ export class PaymentProvider {
   }
 
   getPaymentItemsFirebase(paymentId) {
-    let payment = null;
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          if(doc.exists){
-            payment = doc.data();
+          if (doc.exists) {
+            let payment = doc.data() as Payment;
             payment.id = doc.id;
+            resolve({
+              payment: payment,
+              entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
+            });
+          } else {
+            reject(null);
           }
         })
-        if(payment){
-          resolve({
-            payment: payment,
-            entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
-          });
-        }else{
-          reject(null) 
-        }
       })
     })
   }
@@ -254,8 +251,8 @@ export class PaymentProvider {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/ConfirmPayment';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { 
-        EntityId: id, 
+      const body = {
+        EntityId: id,
         CustomerId: customerId
       };
       return this.http.post<any>(url, body, options).toPromise();
