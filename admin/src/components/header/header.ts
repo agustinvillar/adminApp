@@ -1,17 +1,16 @@
 import { Component, Input } from '@angular/core';
-import { MenuController, Events, ModalController } from 'ionic-angular';
-import { UserProvider } from '../../providers/user/user';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../../providers/store/store';
-import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
-import { MessagesProvider } from '../../providers/messages/messages';
+import { Events, MenuController, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { ModalmessagesPage } from '../../pages/modalmessages/modalmessages';
 import { userType } from '../../app/enums';
-
+import { Store } from '../../models/store';
+import { MessagesProvider } from '../../providers/messages/messages';
+import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
+import { ADMIN_PAGES } from '../../providers/pages';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 @Component({
   selector: 'header',
-  templateUrl: 'header.html'
+  templateUrl: 'header.html',
 })
 export class HeaderComponent {
   @Input() pageTitle: string;
@@ -26,21 +25,27 @@ export class HeaderComponent {
   subscriptionsArray: Array<Subscription> = [];
   isMarket: boolean;
   constructor(
-    public menu: MenuController, public userProvider: UserProvider, public events: Events,
-    public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
-    public messagesProvider: MessagesProvider, public modalCtrl: ModalController
+    public menu: MenuController,
+    public userProvider: UserProvider,
+    public events: Events,
+    public storeProvider: StoreProvider,
+    public notificationsBadgesProvider: NotificationBadgesProvider,
+    public messagesProvider: MessagesProvider,
+    public modalCtrl: ModalController
   ) {
     this.pinMenu = this.userProvider.getPinUnPin();
-    this.events.subscribe("pinUnPin", value => {
+    this.events.subscribe('pinUnPin', (value) => {
       this.pinMenu = value;
     });
-    let user = this.userProvider.getCurrentUser();
-    this.isMarket = user.userType == userType.MARKET
-    if (!this.isMarket) {
-      this.store = this.storeProvider.getCurrent();
-      this.setNotificationsBadge();
-      this.getNewMessages();
-    }
+    this.store = this.storeProvider.getCurrent();
+    setTimeout(()=>{
+      let user = this.userProvider.getCurrentUser();
+      this.isMarket = user.userType == userType.MARKET;
+      if (!this.isMarket) {
+        this.setNotificationsBadge();
+        this.getNewMessages();
+      }
+    }, 3000);
   }
 
   openMenu() {
@@ -48,19 +53,23 @@ export class HeaderComponent {
   }
 
   setNotificationsBadge() {
-    let sub = this.notificationsBadgesProvider.getAllBadges().subscribe(badges => this.allBadges = badges);
+    let sub = this.notificationsBadgesProvider
+      .getAllBadges()
+      .subscribe((badges) => (this.allBadges = badges));
     this.subscriptionsArray.push(sub);
   }
 
   getNewMessages() {
-    let sub = this.messagesProvider.getNewMessages().subscribe(m => this.messageBadge = m.length);
+    let sub = this.messagesProvider
+      .getNewMessages()
+      .subscribe((m) => (this.messageBadge = m.length));
     this.subscriptionsArray.push(sub);
   }
 
   showMessages() {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
-    let modalMessages = this.modalCtrl.create(ModalmessagesPage)
+    let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_MSGS_PAGE);
     modalMessages.present();
   }
 
@@ -69,6 +78,8 @@ export class HeaderComponent {
   }
 
   ionViewWillLeave() {
-    this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe() });
+    this.subscriptionsArray.forEach((sub) => {
+      if (sub) sub.unsubscribe();
+    });
   }
 }

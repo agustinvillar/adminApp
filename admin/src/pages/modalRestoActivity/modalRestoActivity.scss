@@ -3,6 +3,14 @@ page-modalRestoActivity {
     text-transform: capitalize
   }
 
+  .refunded{
+    text-align: center;
+    margin-top: 6px;
+    ion-badge {
+      font-size: 2rem;
+    }
+  }
+
   .noOrders {
     color: color($colors, primary);
   }

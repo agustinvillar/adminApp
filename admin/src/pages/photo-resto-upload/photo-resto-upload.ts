@@ -1,18 +1,18 @@
 import { Component, ViewChild } from '@angular/core';
-import { IonicPage, NavController, NavParams, ModalController, Events } from 'ionic-angular';
-import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
-import { FileUploader } from 'ng2-file-upload';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../../providers/store/store';
+import firebase from 'firebase';
+import { Events, IonicPage, NavController, NavParams } from 'ionic-angular';
 import { DragulaService } from 'ng2-dragula';
+import { FileUploader } from 'ng2-file-upload';
 import swal from 'sweetalert2';
-import firebase, { storage } from 'firebase';
+import { MultiFileUploadComponent } from '../../components/multi-file-upload/multi-file-upload';
+import { Store } from '../../models/store';
+import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LogProvider } from '../../providers/log/log';
+import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { ImgCropperPage } from '../img-cropper/img-cropper';
 
+@IonicPage()
 @Component({
   selector: 'page-photo-resto-upload',
   templateUrl: 'photo-resto-upload.html',
@@ -26,13 +26,22 @@ export class PhotoRestoUploadPage {
   modalEdit;
   @ViewChild(MultiFileUploadComponent) fileField: MultiFileUploadComponent;
 
-  constructor(public navCtrl: NavController, public navParams: NavParams, public storeProvider: StoreProvider,
-    private drag: DragulaService, private commonCodeProvider: CommonCodeProvider, private logProvider: LogProvider,
-    private userProvider: UserProvider, private generalProvider: GeneralProvider,
-    private modalCtrl: ModalController, public events: Events) {
-    this.store = storeProvider.getCurrent()
+  constructor(
+    public navCtrl: NavController,
+    public navParams: NavParams,
+    public storeProvider: StoreProvider,
+    private drag: DragulaService,
+    private commonCodeProvider: CommonCodeProvider,
+    private logProvider: LogProvider,
+    private userProvider: UserProvider,
+    private generalProvider: GeneralProvider,
+    public events: Events
+  ) {
+    this.store = storeProvider.getCurrent();
     this.photoArray = [];
-    if (!this.store.photos) { this.store.photos = []; }
+    if (!this.store.photos) {
+      this.store.photos = [];
+    }
     for (let photo of this.store.photos) {
       this.photoArray.push({
         photoUrl: photo,
@@ -47,20 +56,18 @@ export class PhotoRestoUploadPage {
   }
 
   onDrop(val: any): void {
-
     this.photoArray = [];
 
     val.childNodes.forEach((item) => {
       if (item.id !== undefined) {
         console.log('itemid', item.id);
         this.photoArray.push({ checked: false, photoUrl: item.id });
-
       }
     });
     this.store.photos = [];
-    this.photoArray.forEach(photo => {
+    this.photoArray.forEach((photo) => {
       console.log('photourl', photo.photoUrl);
-      this.store.photos.push(photo.photoUrl)
+      this.store.photos.push(photo.photoUrl);
     });
     this.storeProvider.updatePhotos(this.store);
   }
@@ -69,8 +76,7 @@ export class PhotoRestoUploadPage {
     photo.checked = !photo.checked;
     if (photo.checked) {
       this.counter++;
-    }
-    else {
+    } else {
       this.counter--;
     }
   }
@@ -78,8 +84,7 @@ export class PhotoRestoUploadPage {
   updateCheckCheck(photo) {
     if (photo.checked) {
       this.counter++;
-    }
-    else {
+    } else {
       this.counter--;
     }
   }
@@ -90,12 +95,14 @@ export class PhotoRestoUploadPage {
         this.storeProvider.removePhoto(this.photoArray[i].photoUrl);
         swal({
           title: 'Eliminacion con exito!',
-          type: 'success'
+          type: 'success',
         });
         this.counter--;
       }
     }
-    this.photoArray = this.photoArray.filter(photo => { return !photo.checked });
+    this.photoArray = this.photoArray.filter((photo) => {
+      return !photo.checked;
+    });
   }
 
   upload() {
@@ -112,7 +119,7 @@ export class PhotoRestoUploadPage {
           this.photoArray.push({
             photoUrl: snapshot.downloadURL,
             checked: false,
-            imgId: imgId
+            imgId: imgId,
           });
           this.storeProvider.updatePhotos(this.store);
           this.logProvider.addError({
@@ -121,21 +128,23 @@ export class PhotoRestoUploadPage {
             userMail: this.userProvider.getCurrentUser().email,
             timeStamp: new Date(),
             page: 'multi-file-upload',
-            time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+            time: this.generalProvider
+              .getCalculatedTime()
+              .format('YYYY-MM-DD HH:mm'),
           });
         });
-      }
-      else {
+      } else {
         swal({
           title: 'Eror al subir imagenes',
-          titleText: 'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
-          type: 'error'
+          titleText:
+            'Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG',
+          type: 'error',
         });
       }
     }
     swal({
       title: 'Subida con éxito!',
-      type: 'success'
+      type: 'success',
     });
     this.events.publish('images-uploaded');
   }

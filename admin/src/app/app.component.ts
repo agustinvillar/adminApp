@@ -1,70 +1,51 @@
-import { Component, ElementRef } from '@angular/core';
-import { Platform, ToastController, MenuController, ModalController, LoadingController, Modal } from 'ionic-angular';
-import { ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
-import { App } from 'ionic-angular';
-import { Events } from 'ionic-angular';
-import { Subscription } from 'rxjs';
-import { BehaviorSubject } from "rxjs/BehaviorSubject";
-import moment from 'moment';
-import Swal from 'sweetalert2'
-import { BackgroundMode } from '@ionic-native/background-mode';
-
 // import providers
-import { AngularFireAuth } from "angularfire2/auth/auth";
-import { AUTH_ERROR_NO_PERMISSION, SECONDS_TO_CLOSE_NOTIFICATION, DEPLOY_VERSION, ADMIN_PAGES, TAKE_AWAY_SOUND_TIME } from "../providers/constants";
-import { NotificationProvider } from "../providers/notification/notification";
-import { UserProvider } from "../providers/user/user";
-import { StoreProvider } from "../providers/store/store";
-import { OrderProvider } from "../providers/order/order";
-import { TableMovementsProvider } from "../providers/tableMovements/tableMovements";
-import { BookingProvider } from "../providers/booking/booking";
-import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
-import { SettingProvider } from '../providers/setting/setting';
-import { BatchesProvider } from '../providers/batches/batches';
-import { CommonCodeProvider } from '../providers/common-code/common-code';
-import { GeneralProvider } from '../providers/API/general/general';
-import { IntervalsProvider } from '../providers/intervals/intervals';
-import { PrintProvider } from '../providers/print/print';
-import { SoundsProvider } from '../providers/sounds/sounds';
-
-// import pages
-import { RefundsPage } from './../pages/refunds/refunds';
-import { SearchPage } from './../pages/search/search';
-import { HomePage } from '../pages/home/home';
-import { CategoriesPage } from '../pages/categories/categories';
-import { CategoriesAdminPage } from '../pages/categoriesAdmin/categoriesAdmin';
-import { TablesPage } from '../pages/tables/tables';
-import { OrderPage } from '../pages/order/order';
-import { BookingPage } from '../pages/booking/booking';
-import { ExtraPage } from '../pages/extra/extra';
-import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
-import { LoginPage } from "../pages/login/login";
-import { SuperLoginPage } from "../pages/superLogin/superLogin";
-import { SettingPage } from '../pages/setting/setting';
-import { WaitersPage } from '../pages/waiters/waiters';
-import { PendingTablesPage } from '../pages/pendingTables/pendingTables';
-import { SectorsPage } from '../pages/sectors/sectors';
-import { ModalFamilyConfirmationPage } from '../pages/modal-family-confirmation/modal-family-confirmation';
-import { ConnectionLostPage } from '../pages/connection-lost/connection-lost';
-import { MenuCreationPage } from '../pages/menu-creation/menu-creation';
-import { ScreenOrientation } from '@ionic-native/screen-orientation';
-import { Insomnia } from '@ionic-native/insomnia';
-
-// import models
-import { User } from "../models/user";
-import { Store } from '../models/store';
-import { TableOpeningFamily } from '../models/tableOpeningFamily';
-import { Bookings } from '../models/bookings';
-import { TakeAwayOpening } from '../models/takeAwayOpening';
-import { TableOpening } from '../models/tableOpening';
-import { Print } from '../models/print';
-
+import { AngularFireAuth } from 'angularfire2/auth/auth';
+import {
+  App,
+  Events,
+  MenuController,
+  Modal,
+  ModalController,
+  Platform
+} from 'ionic-angular';
+import moment from 'moment';
+import { Subscription } from 'rxjs';
+import { BehaviorSubject } from 'rxjs/BehaviorSubject';
+import Swal from 'sweetalert2';
 import * as Enums from '../app/enums';
-import { MarketDetailsPage } from '../pages/market-details/market-details';
-import { MarketFinancesPage } from '../pages/market-finances/market-finances';
-import { GiftsPage } from '../pages/gifts/gifts';
+import { Bookings } from '../models/bookings';
+import { Print } from '../models/print';
+import { Store } from '../models/store';
+import { TableOpening } from '../models/tableOpening';
+import { TableOpeningFamily } from '../models/tableOpeningFamily';
+import { TakeAwayOpening } from '../models/takeAwayOpening';
+// import models
+import { User } from '../models/user';
+import { GeneralProvider } from '../providers/API/general/general';
+import { BookingProvider } from '../providers/booking/booking';
+import { CommonCodeProvider } from '../providers/common-code/common-code';
+import {
+  AUTH_ERROR_NO_PERMISSION,
+  DEPLOY_VERSION,
+  PAGE_ICON,
+  SECONDS_TO_CLOSE_NOTIFICATION,
+  TAKE_AWAY_SOUND_TIME
+} from '../providers/constants';
+import { IntervalsProvider } from '../providers/intervals/intervals';
+import { LoadingProvider } from '../providers/loading/loading';
+import { NotificationProvider } from '../providers/notification/notification';
+import { NotificationBadgesProvider } from '../providers/notificationBadges/notificationBadges';
+import { OrderProvider } from '../providers/order/order';
+import { ADMIN_PAGES } from '../providers/pages';
 import { PaymentProvider } from '../providers/payment/payment';
+import { PrintProvider } from '../providers/print/print';
+import { SettingProvider } from '../providers/setting/setting';
+import { SoundsProvider } from '../providers/sounds/sounds';
+import { StoreProvider } from '../providers/store/store';
+import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
+import { UserProvider } from '../providers/user/user';
 
 declare var html2canvas: any;
 // end import pages
@@ -72,10 +53,9 @@ declare var html2canvas: any;
 @Component({
   templateUrl: 'app.html',
   queries: {
-    nav: new ViewChild('content')
-  }
+    nav: new ViewChild('content'),
+  },
 })
-
 export class MyApp {
   @ViewChild('html2canvas') html2canvas: ElementRef;
 
@@ -89,16 +69,16 @@ export class MyApp {
   mozoStore: any;
   databononac: string;
   bookNonAc: Array<Bookings>;
-  booking: Array<Bookings>
+  booking: Array<Bookings>;
   takeAway: Array<TakeAwayOpening>;
   data: string;
   databo: string;
-  submenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenus: Array<{ title: string; icon: any; count: number; component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
   tableCollection: Array<TableOpeningFamily>;
-  superUs: string = "Seleccione Resto";
+  superUs: string = 'Seleccione Resto';
   public resto: any;
   public restaurant: Store;
   public timerCount = SECONDS_TO_CLOSE_NOTIFICATION;
@@ -106,10 +86,10 @@ export class MyApp {
   public modalInProcess: boolean = false;
   private modal: Modal;
   private connected = true;
-  private pageBeforeConnectionLost;
+  public pageBeforeConnectionLost;
   private confirmationCashOpenings;
   private closedTables;
-  private paramsBeforeConnectionLost;
+  public paramsBeforeConnectionLost;
   private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
@@ -118,111 +98,111 @@ export class MyApp {
   restoLog: boolean;
   public pageActivity = {
     title: 'Actividad del Lugar',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: RestoActivityPage
+    component: ADMIN_PAGES.PLACE_ACTIVITY_PAGE,
   };
   public pageBook = {
     title: 'Reservas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: BookingPage
+    component: ADMIN_PAGES.BOOKINGS_PAGE,
   };
   public pageOrder = {
     title: 'Órdenes',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: OrderPage
+    component: ADMIN_PAGES.ORDER_PAGE,
   };
   public pageSearch = {
     title: 'Histórico de Mesas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: SearchPage
+    component: ADMIN_PAGES.SEARCH_TABLE_HIST_PAGE,
   };
   public pageFinances = {
     title: 'Finanzas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: HomePage
+    component: ADMIN_PAGES.FINANCES_PAGE,
   };
   public pageMorose = {
     title: 'Mesas Morosas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: PendingTablesPage
-  }
+    component: ADMIN_PAGES.MOROSE_PAGE,
+  };
   public pageSettings = {
     title: 'Ajustes del Lugar',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: SettingPage
+    component: ADMIN_PAGES.SETTINGS_PAGE,
   };
   public pageRefunds = {
     title: 'Pagos y reembolsos',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: RefundsPage
+    component: ADMIN_PAGES.REFUNDS_PAGE,
   };
   public pageMarketDetails = {
     title: 'Detalle de mercado',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: MarketDetailsPage,
+    component: ADMIN_PAGES.MARKET_DETAILS_PAGE,
   };
   public pageMarketFinances = {
     title: 'Finanzas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: MarketFinancesPage,
+    component: ADMIN_PAGES.MARKET_FINANCES_PAGE,
   };
   public pageSubMenu = {
     title: 'Platos',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: CategoriesPage
-  }
+    component: ADMIN_PAGES.CATEGORIES_PAGE,
+  };
   public pageSubTables = {
     title: 'Mesas',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: TablesPage
-  }
+    component: ADMIN_PAGES.TABLES_PAGE,
+  };
   public pageSubCategories = {
     title: 'Categorías',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: CategoriesAdminPage
+    component: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
   };
   public pageSubExtras = {
     title: 'Extras',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: ExtraPage
+    component: ADMIN_PAGES.EXTRA_PAGE,
   };
   public pageSubUsers = {
     title: 'Gestión de Usuarios',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: WaitersPage
+    component: ADMIN_PAGES.WAITERS_PAGE,
   };
   public pageSubSectors = {
     title: 'Sistema de Impresión',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: SectorsPage
+    component: ADMIN_PAGES.PRINT_SECTORS_PAGE,
   };
   public pageSubMenuCreator = {
     title: 'Creador de Menu',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: MenuCreationPage
+    component: ADMIN_PAGES.MENUS_PAGE,
   };
   public pageSubGifts = {
     title: 'Regalos',
-    icon: ADMIN_PAGES.PAGE_ICON,
+    icon: PAGE_ICON,
     count: 0,
-    component: GiftsPage
+    component: ADMIN_PAGES.GIFTS_PAGE,
   };
 
   public pages = [];
@@ -231,195 +211,197 @@ export class MyApp {
   private subscriptionsArray: Array<Subscription> = [];
 
   constructor(
-    platform: Platform, statusBar: StatusBar, public events: Events, public afAuth: AngularFireAuth,
-    public notificationProvider: NotificationProvider, public storeProvider: StoreProvider,
-    public orderProvider: OrderProvider, public notificationBadgesProvider: NotificationBadgesProvider,
-    public tableMovementsProvider: TableMovementsProvider, public bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider, public toastCtrl: ToastController,
-    public menu: MenuController, public batchesProvider: BatchesProvider, public userProvider: UserProvider,
-    public commonProvider: CommonCodeProvider, public modalCtrl: ModalController, public loadingCtrl: LoadingController,
-    public generalProvider: GeneralProvider, private app: App, public commonCodeProvider: CommonCodeProvider,
-    public intervalsProvider: IntervalsProvider, public printProvider: PrintProvider,
-    public soundsProvider: SoundsProvider, private screenOrientation: ScreenOrientation,
-    private insomnia: Insomnia, private paymentProvider: PaymentProvider,
-    public backgroundMode: BackgroundMode
+    public platform: Platform,
+    public statusBar: StatusBar,
+    private app: App,
+    public afAuth: AngularFireAuth,
+    public bookingProvider: BookingProvider,
+    public commonCodeProvider: CommonCodeProvider,
+    public events: Events,
+    public generalProvider: GeneralProvider,
+    public intervalsProvider: IntervalsProvider,
+    public loading: LoadingProvider,
+    public menu: MenuController,
+    public modalCtrl: ModalController,
+    public notificationBadgesProvider: NotificationBadgesProvider,
+    public notificationProvider: NotificationProvider,
+    public orderProvider: OrderProvider,
+    public paymentProvider: PaymentProvider,
+    public printProvider: PrintProvider,
+    public settingsProvider: SettingProvider,
+    public soundsProvider: SoundsProvider,
+    public storeProvider: StoreProvider,
+    public tableMovementsProvider: TableMovementsProvider,
+    public userProvider: UserProvider
   ) {
-    platform.ready().then(() => {
-      if(platform.is('android')){
-        this.screenOrientation.lock('portrait');
-        this.insomnia.keepAwake();
-        this.backgroundMode.enable();
-      }
-      this.intervalsProvider.init();
-      this.settingsProvider.getConstants().then(res => {
-        this.daysLog = res.daysRestoLog;
-      });
-      this.settingsProvider.getConstants().then(res => {
-        this.restoLog = res.restoLog;
-      });
-      this.generalProvider.getServerTime().then(res => {
-        this.generalProvider.setServerTime(res);
-        this.firstLoad = true;
-        statusBar.styleDefault();
-        this.generalProvider.setServerTime(res);
-        this.settingsProvider.getConstantsOnce();
-        // check auth on init
-        afAuth.authState.take(1).subscribe(authData => {
-          this.checkInternetConection();
-          // if user logged in
-          if (authData) {
-            userProvider.initProviders(authData);
-            this.events.subscribe("LogOut", res => {
-              Swal({
-                type: 'error',
-                title: "Error",
-                html: "El restaurante asociado a ésta cuenta ya no existe." +
-                  '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                showCancelButton: false,
-                showConfirmButton: false,
-              });
-              let btn3 = document.getElementById("btnGiveOptionsAccept");
-              btn3.addEventListener("click", (e: Event) => {
-                Swal.close();
-                this.logout();
-              });
-            });
-          } else {
-            this.nav.setRoot(LoginPage);
-          }
-        });
-        events.subscribe('superName', (storeName) => {
-          this.superUs = storeName;
-        });
-        events.subscribe('superUserLogin', () => {
-          //Once the superUser has picked a restaurant, it can now subscribe to notifications and initialize badges
-          this.userLoginSubscribeNotificationsAndBadges();
+    this.platform.ready().then(() => this.initApp());
+  }
 
-        });
-        events.subscribe('notiAllowChange', () => {
-          this.checkIfUserAllowsNotifications();
-        })
-
-        // listen for auth change
-        userProvider.authenticated.subscribe(user => {
-          this.events.subscribe("LogOut", res => {
-            Swal({
-              type: 'error',
-              title: "Error",
-              html: "El restaurante asociado a ésta cuenta ya no existe." +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn3 = document.getElementById("btnGiveOptionsAccept");
-            btn3.addEventListener("click", (e: Event) => {
-              Swal.close();
-              this.logout();
-            });
-          });
-          if (user == AUTH_ERROR_NO_PERMISSION) {
-            Swal({
-              type: 'error',
-              title: 'Error',
-              html: 'No tiene permisos para ingresar. Contacte con un administrador.' +
-                '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-              showCancelButton: false,
-              showConfirmButton: false,
-            });
-            let btn3 = document.getElementById("btnGiveOptionsAccept");
-            btn3.addEventListener("click", (e: Event) => {
-              Swal.close();
-            });
-            // logout
-            this.logout();
-          } else if (user) {
-            this.user = user;
-            this.userProvider.setCurrent(user);
-            this.deployVersion = DEPLOY_VERSION;
-            if (user.userType == Enums.userType.MARKET) {
-              this.userLoginMarket();
-            } else {
-              this.orderProvider.takeAwayOrdersSubject.subscribe(res => {
-                this.takeAwayPendingOrders = res.filter(ta => { return ta.status == Enums.orderStatus.Pendiente });
-              })
-              setInterval(() => {
-                if (this.takeAwayPendingOrders && this.takeAwayPendingOrders.length > 0) {
-                  this.soundsProvider.playPendingTaSound();
-                }
-              }, TAKE_AWAY_SOUND_TIME);
-              //DO CLEAR 
-              setInterval(() => {
-                this.checkTakeAwayHours();
-                this.checkBookingHours();
-              }, 5000 * 60);
-
-              setInterval(() => {
-                if (this.confirmationCashOpenings) {
-                  for (let cashConfirmation of this.confirmationCashOpenings) {
-                    this.soundsProvider.addSoundNotification(this.storeProvider.getCurrent().id, Enums.SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH, null, cashConfirmation.tableNumberToShow ? cashConfirmation.tableNumberToShow : cashConfirmation.tableNumber);
-                  }
-                }
-              }, 1000 * 15);
-              if (user.isSuperUser) {
-                this.isSuperUser = true;
-                this.pagesBuilder(Enums.userType.admin, true, true, true);
-                this.nav.setRoot(SuperLoginPage);
-              } else {
-                this.userLoginSubscribeNotificationsAndBadges();
-                // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
-              }
-              //subscribes normal user to notifications and initializes badges
-            }
-            this.settingsProvider.adminStatus();
-            events.subscribe('restostatus', (restostatus) => {
-              if (restostatus == false) {
-                this.logout();
-                this.user = null;
-                this.restaurant = null;
-                this.resto = null;
-                this.nav.push(LoginPage);
-                Swal({
-                  type: 'info',
-                  title: 'Problema de conexión',
-                  html: 'Error al conectarse con la base de datos. Intente más tarde.' +
-                    '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
-                  showCancelButton: false,
-                  showConfirmButton: false,
-                });
-                let btn3 = document.getElementById("btnGiveOptionsAccept");
-                btn3.addEventListener("click", (e: Event) => {
-                  Swal.close();
-                });
-              }
-            });
-          } else if (user === false) {
-            this.unSubNoti();
-            this.nav.setRoot(LoginPage);
-          }
-        });
-      }).catch(() => {
-        this.errorSwal('Error de conexión', 'Compruebe su conexión a internet y vuelva a cargar la página');
-      })
+  async initApp() {
+    this.intervalsProvider.init();
+    this.settingsProvider.getConstants().then((res) => {
+      this.daysLog = res.daysRestoLog;
+      this.restoLog = res.restoLog;
     });
+
+    try {
+      await this.loading.present('Iniciando...');
+      const res = await this.generalProvider.getServerTime();
+      this.generalProvider.setServerTime(res);
+      this.firstLoad = true;
+      this.statusBar.styleDefault();
+      this.generalProvider.setServerTime(res);
+      this.settingsProvider.getConstantsOnce();
+
+      this.events.subscribe('superName', (storeName) => {
+        this.superUs = storeName;
+      });
+      this.events.subscribe('superUserLogin', () =>
+        // Once the superUser has picked a restaurant,
+        // it can now subscribe to notifications and initialize badges
+        this.userLoginSubscribeNotificationsAndBadges()
+      );
+      this.events.subscribe('notiAllowChange', () =>
+        this.checkIfUserAllowsNotifications()
+      );
+
+      this.subscribeForceLogout();
+      await this.loading.dismiss();
+
+      // check auth on init
+      this.afAuth.authState.take(1).subscribe(async (authData) => {
+        this.checkInternetConection();
+        // if user logged in
+        if (authData) {
+          await this.loading.present('Iniciando...');
+          this.userProvider.initProviders(authData);
+        } else {
+          this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
+        }
+      });
+
+      // listen for auth change
+      this.userProvider.authenticated.subscribe(async (user) => {
+        if (user === AUTH_ERROR_NO_PERMISSION) {
+          this.errorSwal(
+            'Error',
+            'No tiene permisos para ingresar. Contacte con un administrador.'
+          );
+          await this.loading.dismiss();
+          this.logout();
+        } else if (user === false) {
+          this.unSubNoti();
+          this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
+          await this.loading.dismiss();
+        } else if (user) {
+          await this.loading.dismiss();
+          await this.loading.present('Iniciando...');
+
+          this.user = user;
+          this.userProvider.setCurrent(user);
+          this.deployVersion = DEPLOY_VERSION;
+
+          if (user.userType == Enums.userType.MARKET) {
+            this.userLoginMarket();
+          } else {
+            this.orderProvider.takeAwayOrdersSubject.subscribe((res) => {
+              this.takeAwayPendingOrders = res.filter((ta) => {
+                return ta.status == Enums.orderStatus.Pendiente;
+              });
+            });
+            setInterval(() => {
+              if (
+                this.takeAwayPendingOrders &&
+                this.takeAwayPendingOrders.length > 0
+              ) {
+                this.soundsProvider.playPendingTaSound();
+              }
+            }, TAKE_AWAY_SOUND_TIME);
+            //DO CLEAR
+            setInterval(() => {
+              this.checkTakeAwayHours();
+              this.checkBookingHours();
+            }, 5000 * 60);
+
+            setInterval(() => {
+              if (this.confirmationCashOpenings) {
+                for (let cashConfirmation of this.confirmationCashOpenings) {
+                  this.soundsProvider.addSoundNotification(
+                    this.storeProvider.getCurrent().id,
+                    Enums.SoundNotificationType
+                      .PAYMENT_CONFIRMATION_NEEDED_CASH,
+                    null,
+                    cashConfirmation.tableNumberToShow
+                      ? cashConfirmation.tableNumberToShow
+                      : cashConfirmation.tableNumber
+                  );
+                }
+              }
+            }, 1000 * 15);
+            if (user.isSuperUser) {
+              this.isSuperUser = true;
+              this.pagesBuilder(Enums.userType.admin, true, true, true);
+              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
+            } else {
+              this.userLoginSubscribeNotificationsAndBadges();
+              // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
+            }
+            //subscribes normal user to notifications and initializes badges
+          }
+
+          this.settingsProvider.adminStatus();
+
+          this.events.subscribe('restostatus', (restostatus) => {
+            if (restostatus == false) {
+              this.logout();
+              this.user = null;
+              this.restaurant = null;
+              this.resto = null;
+              this.nav.push(ADMIN_PAGES.LOGIN_PAGE);
+              this.errorSwal(
+                'Problema de conexión',
+                'Error al conectarse con la base de datos. Intente más tarde'
+              );
+            }
+          });
+        }
+      });
+    } catch (e) {
+      this.errorSwal(
+        'Error de conexión',
+        'Compruebe su conexión a internet y vuelva a cargar la página'
+      );
+    }
   }
 
   userLoginSubscribeNotificationsAndBadges() {
-    this.events.subscribe('GotStore', store => {
+    this.events.subscribe('GotStore', (store) => {
       this.restaurant = store;
-      this.pagesBuilder(this.user.userType, store.isResto, !store.disableBookings, store.isTakeAway || (store.isMarket && store.market))
+      this.pagesBuilder(
+        this.user.userType,
+        store.isResto,
+        !store.disableBookings,
+        store.isTakeAway || (store.isMarket && store.market)
+      );
       if (this.firstLoad) {
         this.setIsAlive();
-        this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav });
+        this.nav.setRoot(this.homePage.component, {
+          restoTypeFormat: this.orderPageNav,
+        });
         this.suscribeToPrinting();
+
+        this.events.subscribe('updateMyBadges', (res) => {
+          this.updateBadge(res);
+        });
+        //set unread notifications on login
+        this.updateBadge(
+          this.notificationBadgesProvider.getNotificationBadges()
+        );
+
         this.printProvider.init();
       }
       this.firstLoad = false;
-      this.events.subscribe("updateMyBadges", res => {
-        this.updateBadge(res);
-      });
-      //set unread notifications on login
-      this.updateBadge(this.notificationBadgesProvider.getNotificationBadges());
-    })
+    });
   }
 
   userLoginMarket() {
@@ -433,25 +415,30 @@ export class MyApp {
         this.checkPendingcashConfirmation();
         this.checkNewClosedTables();
       }
-      this.generalProvider.getServerTime().then(res => {
-        this.generalProvider.setServerTime(res);
-        if (!this.connected) {
-          this.nav.setRoot(this.homePage.component);
-          this.pinMenu(this.pinUpMenuState);
-        }
-        this.connected = true;
-      })
+      this.generalProvider
+        .getServerTime()
+        .then((res) => {
+          this.generalProvider.setServerTime(res);
+          if (!this.connected) {
+            this.nav.setRoot(this.homePage.component);
+            this.pinMenu(this.pinUpMenuState);
+          }
+          this.connected = true;
+        })
         .catch(() => {
           if (this.connected) {
             this.pinUpMenuState = this.userProvider.getPinUnPin();
             this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
-            this.paramsBeforeConnectionLost = this.app.getActiveNav().getActive().getNavParams();
-            this.events.publish("CloseModal");
-            this.nav.setRoot(ConnectionLostPage);
+            this.paramsBeforeConnectionLost = this.app
+              .getActiveNav()
+              .getActive()
+              .getNavParams();
+            this.events.publish('CloseModal');
+            this.nav.setRoot(ADMIN_PAGES.CONNECTION_LOST_PAGE);
             this.pinMenu(false);
           }
           this.connected = false;
-        })
+        });
     }, 30000);
   }
 
@@ -463,7 +450,7 @@ export class MyApp {
   }
 
   setAliveLogic() {
-    this.generalProvider.getServerTime().then(serverTime => {
+    this.generalProvider.getServerTime().then((serverTime) => {
       let time = moment(serverTime).toISOString();
       let formatTime = moment(serverTime).format('YYYY-MM-DD');
       let arrayAlive = [];
@@ -472,10 +459,12 @@ export class MyApp {
           if (this.daysLog) {
             if (alive.daysArray && alive.daysArray.length) {
               arrayAlive = alive.daysArray;
-              if (moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') < formatTime)
+              if (
+                moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') <
+                formatTime
+              )
                 arrayAlive.push(formatTime);
-            }
-            else {
+            } else {
               arrayAlive.push(formatTime);
             }
             this.storeProvider.setDaysArray(arrayAlive);
@@ -489,8 +478,13 @@ export class MyApp {
   checkPendingcashConfirmation() {
     let cashConfirmations = this.storeProvider.getCashConfirmations();
     if (cashConfirmations && cashConfirmations.length) {
-      this.confirmationCashOpenings = this.commonCodeProvider.cloneArray(cashConfirmations);
-      if (!this.modalInProcess && this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
+      this.confirmationCashOpenings =
+        this.commonCodeProvider.cloneArray(cashConfirmations);
+      if (
+        !this.modalInProcess &&
+        this.confirmationCashOpenings &&
+        this.confirmationCashOpenings.length > 0
+      ) {
         this.openModal();
         this.modalInProcess = true;
         if (this.modal) {
@@ -502,7 +496,6 @@ export class MyApp {
         }
       }
     }
-
   }
 
   checkNewClosedTables() {
@@ -519,11 +512,17 @@ export class MyApp {
   openModal() {
     if (this.confirmationCashOpenings.length == 0) return;
     let conf = this.confirmationCashOpenings[0];
-    let tableFamily = this.tableMovementsProvider.getFamilyById(conf.tableOpeningFamilyId)
+    let tableFamily = this.tableMovementsProvider.getFamilyById(
+      conf.tableOpeningFamilyId
+    );
     if (tableFamily) {
       if (this.user) {
         if (this.user.userType == Enums.userType.waiter) {
-          if (tableFamily && tableFamily.waiter && tableFamily.waiter.id == this.user.id) {
+          if (
+            tableFamily &&
+            tableFamily.waiter &&
+            tableFamily.waiter.id == this.user.id
+          ) {
             this.openConfirmationModal(conf);
           } else {
             this.confirmationCashOpenings.splice(0, 1);
@@ -539,17 +538,28 @@ export class MyApp {
   }
 
   openConfirmationModal(conf) {
-    if (this.tableMovementsProvider.getFamilyInitiated() && this.tableMovementsProvider.getFamilyInitiated().length > 0) {
-      this.modal = this.modalCtrl.create(ModalFamilyConfirmationPage, { toConfirm: conf });
+    if (
+      this.tableMovementsProvider.getFamilyInitiated() &&
+      this.tableMovementsProvider.getFamilyInitiated().length > 0
+    ) {
+      this.modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_CONFIRMATION_PAGE, {
+        toConfirm: conf,
+      });
       this.modal.present();
     }
   }
 
   async showClosedTableNot(closedTable) {
-    let text = 'Número de mesa: ' + this.commonCodeProvider.getTableNumberToShow(closedTable) + '<br> Usuario: ' + (closedTable.userName || 'Anónimo');
-    if (closedTable.noOrders) text += '<br> Sin consumo'
+    let text =
+      'Número de mesa: ' +
+      this.commonCodeProvider.getTableNumberToShow(closedTable) +
+      '<br> Usuario: ' +
+      (closedTable.userName || 'Anónimo');
+    if (closedTable.noOrders) text += '<br> Sin consumo';
     if (closedTable.paymentId) {
-      let res = await this.paymentProvider.getPaymentItemsFirebase(closedTable.paymentId).catch(err => { })
+      let res = await this.paymentProvider
+        .getPaymentItemsFirebase(closedTable.paymentId)
+        .catch((err) => {});
       if (res && res.payment) {
         text += ' <br>' + res.payment.paymentType;
         if (res.payment.payMethod) {
@@ -560,60 +570,75 @@ export class MyApp {
     Swal({
       title: 'Mesa Paga',
       html: text,
-      type: 'success'
-    })
+      type: 'success',
+    });
     this.storeProvider.updateClosedTable(closedTable.tableId);
   }
 
   checkTakeAwayHours() {
     this.takeAway = [];
-    this.bookingProvider.getAllFutureTakeAways(this.user.storeId, this.takeAway).then(res => {
-      let ta: any = res;
-      this.takeAway = ta;
-      let tanumber = 0;
-      this.data = '';
-      for (let i = 0; i < this.takeAway.length; i++) {
-        let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
-        let a = moment(this.takeAway[i].createdAt, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss');
-        let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
-        let dif = ahour.diff(timenow, 'hours');
-        if (dif <= 1 && dif >= 0) {
-          tanumber = tanumber + 1;
-          this.data = 'Tiene' + ' ' + tanumber + ' ' + 'take away/s cercano/s ';
+    this.bookingProvider
+      .getAllFutureTakeAways(this.user.storeId, this.takeAway)
+      .then((res) => {
+        let ta: any = res;
+        this.takeAway = ta;
+        let tanumber = 0;
+        this.data = '';
+        for (let i = 0; i < this.takeAway.length; i++) {
+          let timenow = this.generalProvider
+            .getCalculatedTime()
+            .format('YYYY-MM-DD HH:mm:ss');
+          let a = moment(
+            this.takeAway[i].createdAt,
+            'DD-MM-YYYY HH:mm:ss'
+          ).format('YYYY-MM-DD HH:mm:ss');
+          let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
+          let dif = ahour.diff(timenow, 'hours');
+          if (dif <= 1 && dif >= 0) {
+            tanumber = tanumber + 1;
+            this.data =
+              'Tiene' + ' ' + tanumber + ' ' + 'take away/s cercano/s ';
+          }
         }
-      }
-    })
+      });
   }
 
   checkBookingHours() {
     this.booking = [];
-    this.bookingProvider.getAllFutureBookings(this.user.storeId).then(res => {
+    this.bookingProvider.getAllFutureBookings(this.user.storeId).then((res) => {
       let book: any = res;
       this.booking = book;
       let bonumber = 0;
       this.databo = '';
       for (let i = 0; i < this.booking.length; i++) {
-        let timenow = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm:ss');
-        let a = moment(this.booking[i].bookingDate, 'YYYY-MM-DD HH:mm').format('YYYY-MM-DD HH:mm:ss');
+        let timenow = this.generalProvider
+          .getCalculatedTime()
+          .format('YYYY-MM-DD HH:mm:ss');
+        let a = moment(this.booking[i].bookingDate, 'YYYY-MM-DD HH:mm').format(
+          'YYYY-MM-DD HH:mm:ss'
+        );
         let ahour = moment(a, 'YYYY-MM-DD HH:mm:ss');
         let dif = ahour.diff(timenow, 'hours');
         if (dif <= 1 && dif >= 0) {
-          bonumber = bonumber + 1
+          bonumber = bonumber + 1;
           this.databo = 'Tiene ' + bonumber + ' ' + 'reserva/s cercana/s  ';
         }
       }
-    })
+    });
   }
 
   checkIfUserAllowsNotifications() {
-    this.storeProvider.get(this.user.storeId).take(1).subscribe(resto => {
-      this.resto = resto;
-      if (this.resto.allowNotifications) {
-        this.subNoti();
-      } else {
-        this.unSubNoti();
-      }
-    });
+    this.storeProvider
+      .get(this.user.storeId)
+      .take(1)
+      .subscribe((resto) => {
+        this.resto = resto;
+        if (this.resto.allowNotifications) {
+          this.subNoti();
+        } else {
+          this.unSubNoti();
+        }
+      });
   }
   toggleGroup(group) {
     if (this.isGroupShown(group)) {
@@ -628,11 +653,14 @@ export class MyApp {
 
   // returns the index of the menu page
   findIndexOfPage(pageName) {
-    return this.pages.map(function (page) { return page.component; }).indexOf(pageName);
+    return this.pages
+      .map(function (page) {
+        return page.component;
+      })
+      .indexOf(pageName);
   }
 
   //listens for changes in the providers of order,tablemovment, and booking to update notification badge
-
 
   updateBadge(x) {
     if (x) {
@@ -640,9 +668,16 @@ export class MyApp {
       let tableActivityBadges = x.tableActivity;
       let bookingsBadges = x.bookConf + x.bookCanc + x.bookAsist;
 
-      if (this.pages[this.findIndexOfPage(OrderPage)]) this.pages[this.findIndexOfPage(OrderPage)].count = orderBadges;
-      if (this.pages[this.findIndexOfPage(RestoActivityPage)]) this.pages[this.findIndexOfPage(RestoActivityPage)].count = tableActivityBadges;
-      if (this.pages[this.findIndexOfPage(BookingPage)]) this.pages[this.findIndexOfPage(BookingPage)].count = bookingsBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.ORDER_PAGE)])
+        this.pages[this.findIndexOfPage(ADMIN_PAGES.ORDER_PAGE)].count =
+          orderBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)])
+        this.pages[
+          this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)
+        ].count = tableActivityBadges;
+      if (this.pages[this.findIndexOfPage(ADMIN_PAGES.BOOKINGS_PAGE)])
+        this.pages[this.findIndexOfPage(ADMIN_PAGES.BOOKINGS_PAGE)].count =
+          bookingsBadges;
       this.allBadges = orderBadges + tableActivityBadges + bookingsBadges;
       this.notificationBadgesProvider.setAllBadges(this.allBadges);
     }
@@ -654,53 +689,60 @@ export class MyApp {
     let notiCount = 0;
     let alert;
     // subscribe to notifications
-    this.notiSubcriber = this.notificationProvider.all().subscribe(records => {
-      // Only listen for new notifcation
+    this.notiSubcriber = this.notificationProvider
+      .all()
+      .subscribe((records) => {
+        // Only listen for new notifcation
 
-      if (records.length > notiCount && !isShowing) {
-        isShowing = true;
-        // show the notifications
-        let timerCountDown = this.timerCount;
-        //DO CLEAR 
-        let interval = setInterval(() => {
-          if (timerCountDown > 0) {
-            timerCountDown--;
-          } else {
+        if (records.length > notiCount && !isShowing) {
+          isShowing = true;
+          // show the notifications
+          let timerCountDown = this.timerCount;
+          //DO CLEAR
+          let interval = setInterval(() => {
+            if (timerCountDown > 0) {
+              timerCountDown--;
+            } else {
+              clearInterval(interval);
+              alert.dismiss();
+              isShowing = false;
+            }
+          }, 1000);
+          alert = Swal({
+            type: 'info',
+            title: 'Nueva Orden!',
+            html:
+              'Hay órdenes que han sido creadas' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
+              'Ver orden' +
+              '</button>' +
+              '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' +
+              'Cerrar' +
+              '</button>',
+            showCancelButton: false,
+            showConfirmButton: false,
+            allowOutsideClick: false,
+            allowEnterKey: false,
+            allowEscapeKey: false,
+          });
+          let btn = document.getElementById('btnGiveOptionsAccept');
+          btn.addEventListener('click', (e: Event) => {
+            this.nav.setRoot(ADMIN_PAGES.ORDER_PAGE);
+            this.notificationProvider.removeAll(records);
             clearInterval(interval);
-            alert.dismiss();
             isShowing = false;
-          }
-        }, 1000);
-        alert = Swal({
-          type: 'info',
-          title: 'Nueva Orden!',
-          html: 'Hay órdenes que han sido creadas' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Ver orden' + '</button>' +
-            '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button" class="customSwalBtnGreen">' + 'Cerrar' + '</button>',
-          showCancelButton: false,
-          showConfirmButton: false,
-          allowOutsideClick: false,
-          allowEnterKey: false,
-          allowEscapeKey: false
-        });
-        let btn = document.getElementById("btnGiveOptionsAccept");
-        btn.addEventListener("click", (e: Event) => {
-          this.nav.setRoot(OrderPage)
-          this.notificationProvider.removeAll(records);
-          clearInterval(interval);
-          isShowing = false;
-          Swal.close();
-        });
-        let btn2 = document.getElementById("btnGiveOptionsCancel");
-        btn2.addEventListener("click", (e: Event) => {
-          this.notificationProvider.removeAll(records);
-          clearInterval(interval);
-          isShowing = false;
-        });
-      }
+            Swal.close();
+          });
+          let btn2 = document.getElementById('btnGiveOptionsCancel');
+          btn2.addEventListener('click', (e: Event) => {
+            this.notificationProvider.removeAll(records);
+            clearInterval(interval);
+            isShowing = false;
+          });
+        }
 
-      notiCount = records.length;
-    });
+        notiCount = records.length;
+      });
   }
 
   unSubNoti() {
@@ -712,43 +754,58 @@ export class MyApp {
   openPage(page) {
     // Reset the content nav to have just this page
     // we wouldn't want the back button to show in this scenario
-    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
+    if (
+      page == this.pages[this.findIndexOfPage(ADMIN_PAGES.PLACE_ACTIVITY_PAGE)]
+    ) {
       this.notificationBadgesProvider.resetBadge('tableActivity');
       page.count = 0;
     }
-    if (page.component.name == ADMIN_PAGES.ORDER_PAGE || page.component.name == ADMIN_PAGES.WAITERS_PAGE) {
-      this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
-    } else {
-      this.nav.setRoot(page.component);
-    }
+
+    [this.pageOrder.title, this.pageSubUsers.title].find(
+      (title) => title === page.title
+    )
+      ? this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav })
+      : this.nav.setRoot(page.component);
   }
 
   logoutBtnClick() {
     Swal({
       title: 'Salir de Menoo',
-      html: '¿Está seguro de que desea salir de Menoo?' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
-      showConfirmButton: false
+      html:
+        '¿Está seguro de que desea salir de Menoo?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' +
+        'Aceptar' +
+        '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
+        'Cancelar' +
+        '</button>',
+      showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsAccept');
     btn.addEventListener('click', () => {
       Swal.close();
       this.logout();
-    })
+    });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', () => {
       Swal.close();
     });
   }
 
+  subscribeForceLogout() {
+    this.events.subscribe('LogOut', () => {
+      this.errorSwal(
+        'Error',
+        'El restaurante asociado a ésta cuenta ya no existe.'
+      );
+      this.logout();
+    });
+  }
+
   // logout
   logout() {
-    let loader = this.loadingCtrl.create({
-      content: 'Cerrando sesión ...',
-    });
-    loader.present();
-    this.userProvider.logout().then(after => {
+    this.loading.present('Cerrando sesión ...');
+    this.userProvider.logout().then(() => {
       this.unsubscribeAll();
       window.location.reload();
     });
@@ -767,18 +824,26 @@ export class MyApp {
     Swal({
       type: 'error',
       title: title,
-      html: msg +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      html:
+        msg +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
+        'Aceptar' +
+        '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn3 = document.getElementById("btnGiveOptionsAccept");
-    btn3.addEventListener("click", (e: Event) => {
+    let btn3 = document.getElementById('btnGiveOptionsAccept');
+    btn3.addEventListener('click', () => {
       Swal.close();
     });
   }
 
-  pagesBuilder(type: Enums.userType, isResto: boolean, hasBookings: boolean, hastA: boolean) {
+  pagesBuilder(
+    type: Enums.userType,
+    isResto: boolean,
+    hasBookings: boolean,
+    hastA: boolean
+  ) {
     this.pages = [];
     this.submenus = [];
     switch (type) {
@@ -803,7 +868,7 @@ export class MyApp {
           } else if (hastA) {
             this.orderPageNav = Enums.typeOfRestaurant.allButBook;
           } else {
-            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
           this.pages.push(this.pageSearch);
         } else {
@@ -812,8 +877,7 @@ export class MyApp {
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto)
-          this.pages.push(this.pageMorose);
+        if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
@@ -836,7 +900,7 @@ export class MyApp {
           } else if (hastA) {
             this.orderPageNav = Enums.typeOfRestaurant.allButBook;
           } else {
-            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
         } else {
           this.orderPageNav = Enums.typeOfRestaurant.onlyTa;
@@ -873,7 +937,7 @@ export class MyApp {
           } else if (hastA) {
             this.orderPageNav = Enums.typeOfRestaurant.allButBook;
           } else {
-            this.orderPageNav = Enums.typeOfRestaurant.onlyTo
+            this.orderPageNav = Enums.typeOfRestaurant.onlyTo;
           }
           this.pages.push(this.pageSearch);
         } else {
@@ -882,8 +946,7 @@ export class MyApp {
         }
         this.pages.push(this.pageFinances);
         this.pages.push(this.pageRefunds);
-        if (isResto)
-          this.pages.push(this.pageMorose);
+        if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
@@ -905,7 +968,7 @@ export class MyApp {
   }
 
   suscribeToPrinting() {
-    this.events.subscribe("imageToPrint", async tickets => {
+    this.events.subscribe('imageToPrint', async (tickets) => {
       let ticketsToPrint = [];
 
       //convert html to images
@@ -914,7 +977,10 @@ export class MyApp {
         //delay 4secs to render html
         await this.commonCodeProvider.sleep(4);
         let canvas = await html2canvas(this.html2canvas.nativeElement);
-        ticketsToPrint.push({ ticket: tickets[index], image: canvas.toDataURL("image / png", 1) });
+        ticketsToPrint.push({
+          ticket: tickets[index],
+          image: canvas.toDataURL('image / png', 1),
+        });
       }
       //send to print
       this.events.publish('printTicket', ticketsToPrint);
@@ -922,8 +988,10 @@ export class MyApp {
   }
 
   unsubscribeAll() {
-    this.subscriptionsArray.forEach(sub => { if (sub) sub.unsubscribe(); });
-    this.events.unsubscribe("imageToPrint");
-    this.events.unsubscribe("updateMyBadges");
+    this.subscriptionsArray.forEach((sub) => {
+      if (sub) sub.unsubscribe();
+    });
+    this.events.unsubscribe('imageToPrint');
+    this.events.unsubscribe('updateMyBadges');
   }
 }

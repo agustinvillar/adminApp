@@ -232,6 +232,24 @@ export class ItemProvider {
     });
   }
 
+  getItemsByStore(storeId: string){
+    let item;
+    let items = [];
+    const db = firebase.firestore();
+    const collection = db.collection('items');
+    let query = collection.where('storeId', '==', storeId);
+    return new Promise((resolve, reject)=>{
+      query.get().then(snapshot => {
+        snapshot.forEach(doc=>{
+          item = doc.data();
+          item.id = doc.id;
+          items.push(item);
+        });
+        resolve(items);
+      });
+    });
+  }
+
   findByStoreOnce(storeId) {
     let items = [];
     const db = firebase.firestore();
@@ -281,7 +299,8 @@ export class ItemProvider {
       },
       options: [],
       isActive: true,
-      recommended: false
+      recommended: false,
+      takeAwayListRecomended: false,
     };
     return defaultItem;
   }

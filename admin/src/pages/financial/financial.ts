@@ -1,13 +1,11 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
+import { IonicPage } from 'ionic-angular';
 
+@IonicPage()
 @Component({
   selector: 'page-financial',
   templateUrl: 'financial.html',
 })
 export class FinancialPage {
-
-  constructor(public navCtrl: NavController, public navParams: NavParams) {
-  }
-
+  constructor() {}
 }

@@ -1,5 +1,5 @@
-import { Promotion } from "./promotion";
-import { NewCategory } from "./newCategory";
+import { NewCategory } from './newCategory';
+import { Promotion } from './promotion';
 
 export class CategoryStore {
   id?: string;
@@ -11,11 +11,11 @@ export class CategoryStore {
   promotions: Promotion;
   customCategory?: boolean;
   systemCategories?: Array<NewCategory>;
-  pendingItems?:number;
+  pendingItems?: number;
   isActive?: boolean;
   takeAway?: boolean;
   table?: boolean;
-  orderInList?:number;
-  constructor() {
-  }
+  orderInList?: number;
+  photo?: string;
+  constructor() {}
 }

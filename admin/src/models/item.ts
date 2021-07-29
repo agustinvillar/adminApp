@@ -1,14 +1,14 @@
-import { Image } from "./image";
-import { Promotion } from "./promotion";
-import { NewCategory } from "./newCategory";
-import { ItemVariable } from "./itemVariable";
-import { Sector } from "./sector";
+import { Image } from './image';
+import { ItemVariable } from './itemVariable';
+import { NewCategory } from './newCategory';
+import { Promotion } from './promotion';
+import { Sector } from './sector';
 
 export class Item {
   id?: string;
   storeId: string;
   categoryId: string;
-  category: string;
+  category: any;
   categoryFilters?: Array<NewCategory>;
   customCategory?: boolean;
   priceModifiedHour?: string;
@@ -27,10 +27,9 @@ export class Item {
   images: Array<Image>;
   promotions: Promotion;
   isActive: boolean;
-  options?:Array<ItemVariable>;
-  pendingAproval?:boolean;
+  options?: Array<ItemVariable>;
+  pendingAproval?: boolean;
   sectors?: Array<Sector>;
-  takeAwayListRecomended?:boolean;
-  constructor() {
-  }
+  takeAwayListRecomended?: boolean;
+  constructor() {}
 }

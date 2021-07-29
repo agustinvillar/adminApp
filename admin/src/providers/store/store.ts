@@ -659,11 +659,14 @@ export class StoreProvider {
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
+        if (store.services == undefined)
+          store.services = [];
+        if (store.autoTakeAway == undefined)
+          store.autoTakeAway = false;
+        if(store.notShowPriceBooking == undefined)
+          store.notShowPriceBooking = false;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
-      if (store.services == undefined) {
-        store.services = [];
-      }
       this.logProvider.addError({
         newStore: store,
         storeId: store.id,
@@ -1144,10 +1147,10 @@ export class StoreProvider {
   updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
     this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
       for (const orderSnapshot of ordersSnapshot.docs) {
-        const order = orderSnapshot.data() as Order;
-        order.status = status;
-        order.updatedAt = Date.now();
-        this.afs.collection('orders').doc(orderSnapshot.id).set(order);
+        this.afs.collection('orders').doc(orderSnapshot.id).update({
+          status: status,
+          updatedAt: Date.now()
+        });
       }
     });
   }
