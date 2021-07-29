@@ -375,16 +375,16 @@ export class StoreProvider {
 
   async addTable(table: Table) {
     this.storeId = await this.getCurrent().id;
-    let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
-        .then(doc => {
+        .then(async doc => {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
+          let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
           if(qrCodeImg)
             table.qrCode = qrCodeImg;
           store.tables.push(table);
