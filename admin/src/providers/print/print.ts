@@ -235,8 +235,8 @@ export class PrintProvider {
 
     printError(error) {
         console.log('Print error: ', error);
-        this.showErrorMsg();
-        this.retryWithDelay();
+        // this.showErrorMsg();            
+        // this.retryWithDelay();
     }
 
     retryWithDelay() {

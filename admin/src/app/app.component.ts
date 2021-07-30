@@ -11,6 +11,7 @@ import {
   Platform
 } from 'ionic-angular';
 import moment from 'moment';
+import { ScreenOrientation } from '@ionic-native/screen-orientation';
 import { Subscription } from 'rxjs';
 import { BehaviorSubject } from 'rxjs/BehaviorSubject';
 import Swal from 'sweetalert2';
@@ -228,6 +229,7 @@ export class MyApp {
     public orderProvider: OrderProvider,
     public paymentProvider: PaymentProvider,
     public printProvider: PrintProvider,
+    public screenOrientation: ScreenOrientation,
     public settingsProvider: SettingProvider,
     public soundsProvider: SoundsProvider,
     public storeProvider: StoreProvider,
@@ -239,6 +241,7 @@ export class MyApp {
 
   async initApp() {
     this.intervalsProvider.init();
+    this.screenOrientation.lock(this.screenOrientation.ORIENTATIONS.PORTRAIT);
     this.settingsProvider.getConstants().then((res) => {
       this.daysLog = res.daysRestoLog;
       this.restoLog = res.restoLog;
