@@ -95,8 +95,8 @@ export const ALPHA_NUMERIC_ALPHABET =
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export let PAGE_ICON = 'ios-home-outline';
 
-//export const API_URL = 'https://menooservices.com/';
-export const API_URL = 'https://testing.menooservices.com/';
+export const API_URL = 'https://menooservices.com/';
+// export const API_URL = 'https://testing.menooservices.com/';
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
