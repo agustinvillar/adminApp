@@ -324,7 +324,8 @@ export class MyApp {
             }, 5000 * 60);
 
             setInterval(() => {
-              if (this.confirmationCashOpenings) {
+              this.checkPendingcashConfirmation();
+              if (this.confirmationCashOpenings && this.confirmationCashOpenings.length > 0) {
                 for (let cashConfirmation of this.confirmationCashOpenings) {
                   this.soundsProvider.addSoundNotification(
                     this.storeProvider.getCurrent().id,
