@@ -189,8 +189,8 @@ export class TablesDetailPage {
   }
 
   validateConsecutiveForm() {
-    let numFrom = this.tableConsecutiveForm.controls.tableNumberFrom.value;
-    let numTo = this.tableConsecutiveForm.controls.tableNumberTo.value;
+    let numFrom = parseInt(this.tableConsecutiveForm.controls.tableNumberFrom.value);
+    let numTo = parseInt(this.tableConsecutiveForm.controls.tableNumberTo.value);
     if (this.tableConsecutiveForm.controls.tableNumberFrom.hasError('pattern'))
       throw 'Número inicial de mesa incorrecto.';
     else if (
@@ -212,8 +212,8 @@ export class TablesDetailPage {
     } else if (!this.checkTablesArray(numFrom, numTo)) {
       throw 'Algun número comprendido en el rango ya existe';
     }
-    this.tableNumberFrom = parseInt(numFrom);
-    this.tableNumberTo = parseInt(numTo);
+    this.tableNumberFrom = numFrom;
+    this.tableNumberTo = numTo;
   }
 
   validateNonConsecutiveForm() {
