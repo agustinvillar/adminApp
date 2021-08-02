@@ -125,25 +125,23 @@ export class RefundsPage {
       });
   }
 
-  showItems(paymentId) {
-    this.waiting = true;
-    this.paymentProvider
-      .getPaymentItemsFirebase(paymentId)
-      .then((res) => {
-        this.waiting = false;
-        const payment = res.payment;
-        const tOpening: any = res.entity;
-        tOpening.orders ? (this.orders = tOpening.orders) : (this.orders = []);
-        this.createDetailToShow(tOpening, payment);
-      })
-      .catch(() => {
-        this.waiting = false;
-        Swal({
-          type: 'error',
-          title: 'No se pudo cargar los datos del pago',
-          confirmButtonClass: 'swal-ok',
-        });
+  async showItems(paymentId) {
+    try {
+      this.waiting = true;
+      const res = await this.paymentProvider.getPaymentItemsFirebase(paymentId);
+      this.waiting = false;
+      const payment = res.payment;
+      const tOpening: any = res.entity;
+      tOpening.orders ? (this.orders = tOpening.orders) : (this.orders = []);
+      this.createDetailToShow(tOpening, payment);
+    } catch (err) {
+      this.waiting = false;
+      Swal({
+        type: 'error',
+        title: 'No se pudo cargar los datos del pago',
+        confirmButtonClass: 'swal-ok',
       });
+    }
   }
 
   highlight(row) {

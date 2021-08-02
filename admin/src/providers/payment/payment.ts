@@ -168,6 +168,9 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
+        if(snapshot.empty){
+          reject(null);
+        }
         snapshot.forEach(doc => {
           if (doc.exists) {
             let payment = doc.data() as Payment;
