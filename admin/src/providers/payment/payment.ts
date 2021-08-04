@@ -168,17 +168,14 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
+        if(snapshot.empty) reject(null)
         snapshot.forEach(doc => {
-          if (doc.exists) {
-            let payment = doc.data() as Payment;
-            payment.id = doc.id;
-            resolve({
-              payment: payment,
-              entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
-            });
-          } else {
-            reject(null);
-          }
+          let payment = doc.data() as Payment;
+          payment.id = doc.id;
+          resolve({
+            payment: payment,
+            entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
+          });
         })
       })
     })
