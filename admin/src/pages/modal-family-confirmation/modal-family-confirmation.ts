@@ -249,6 +249,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                       paymentId,
                       this.tableOpening.payWithPOS
                     );
+                    this.dismiss();
+                    this.loading.dismiss();
                   },
                   () => {
                     this.listenToSubscription = true;
@@ -266,6 +268,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                 paymentId,
                 this.tableOpening.payWithPOS
               );
+              this.dismiss();
+              this.loading.dismiss();
             }
           },
           (err) => {
