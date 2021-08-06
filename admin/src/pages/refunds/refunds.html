@@ -103,7 +103,7 @@
       <ng-container matColumnDef="ShowItems">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <button mat-button color="primary" (click)="showItems(element.PaymentId)">
+          <button mat-button color="primary" (click)="showItems(element)">
             <ion-icon name="cart"></ion-icon>
           </button>
           <button mat-button color="primary" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
