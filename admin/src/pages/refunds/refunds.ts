@@ -138,7 +138,6 @@ export class RefundsPage {
         this.createDetailToShow(tOpening, payment);
       })
       .catch(() => {
-        debugger;
         if (payment.Type == 1) {
           let from = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm').subtract(1, 'day').unix();
           let to = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm').unix();
@@ -147,8 +146,7 @@ export class RefundsPage {
             if (res) {
               for (let fam of res) {
                 for (let to of fam.tableOpenings) {
-                  if (to.userEmail == payment.User.Email && payment.TotalPayedByClient == to.totalPaidByClient &&
-                    payment.TotalBilled == to.totalToPayWithSurcharge) {
+                  if (to.userEmail == payment.User.Email) {
                     if (!tOpening) tOpening = to;
                     else return this.cantShowData();
                   }
