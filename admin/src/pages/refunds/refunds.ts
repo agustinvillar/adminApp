@@ -25,6 +25,7 @@ import * as Error from "../../providers/errors";
 import moment from "moment";
 import { CartItem } from "../../models/cart-item";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { Order } from "../../models/order";
 
 @IonicPage()
 @Component({
