@@ -31,18 +31,18 @@ export class CommonCodeProvider {
   interval;
   zeroMoment = this.buildDateFromMoment(moment(), ZERO_HOURS);
   midnightMoment = this.buildDateFromMoment(moment(), TWENTY_FOUR);
-  userName:string;
+  userName: string;
 
   constructor(
     public afs: AngularFirestore,
     public generalProvider: GeneralProvider,
     public events: Events,
     public loadingProvider: LoadingProvider
-  ) {}
+  ) { }
 
 
-  init(userName){
-    this.userName=userName;
+  init(userName) {
+    this.userName = userName;
   }
 
   assignWaiter(pstore: Store, tableNum) {
@@ -66,7 +66,7 @@ export class CommonCodeProvider {
         });
       })
       .then(
-        (res) => {},
+        (res) => { },
         (err) => {
           throw err;
         }
@@ -736,12 +736,10 @@ export class CommonCodeProvider {
   }
 
   orderTaken(order: Order) {
-    return (
-      order.status == Enums.orderStatus.Servido ||
-      order.status == Enums.orderStatus.Preparando ||
-      (order.status == Enums.orderStatus.Cancelado &&
-        order.cancelSource == Enums.cancelSource.system)
-    );
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando
+      || ((order.status == Enums.orderStatus.Cancelado
+      || order.status == Enums.orderStatus.Reembolsado)
+      && order.cancelSource == Enums.cancelSource.system);
   }
 
   cancelPendingOrders(orders) {
@@ -791,7 +789,7 @@ export class CommonCodeProvider {
   }
 
   sleep(duration) {
-    return new Promise((resolve) => {
+    return new Promise<void>(resolve => {
       setTimeout(() => {
         resolve(null);
       }, duration * 1000);
@@ -1232,11 +1230,11 @@ export class CommonCodeProvider {
       isDevolution: devolution ? devolution : false,
       globalRegisterRef: globalRegisterRef,
       paymentRef: paymentRef ? paymentRef : null,
-      casheerName:this.userName,
+      casheerName: this.userName,
     };
     return cashMovement;
   }
-  
+
   getCashMovementType(orderType: Enums.AdminOrderType) {
     if (orderType == Enums.AdminOrderType.DELIVERY)
       return Enums.MovementType.DELIVERY;

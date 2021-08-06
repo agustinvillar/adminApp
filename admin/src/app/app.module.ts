@@ -16,6 +16,7 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { CalendarModule } from 'ion2-calendar';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { IonicSelectableModule } from 'ionic-selectable';
 import { AdminCustomersProvider } from '../providers/adminOrders/adminCustomers';
@@ -91,6 +92,7 @@ export const firebaseConfig = {
     BrMaskerModule,
     BrowserAnimationsModule,
     BrowserModule,
+    CalendarModule,
     FormsModule,
     HttpClientModule,
     HttpClientModule,

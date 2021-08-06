@@ -381,30 +381,36 @@ export class StoreProvider {
 
   async addTable(table: Table) {
     this.storeId = await this.getCurrent().id;
-    let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
-    return firebase.firestore().runTransaction(t => {
-      return t.get(documentReference.ref)
-        .then(doc => {
-          let store = doc.data();
-          store.id = doc.id;
-          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-          table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
-          if(qrCodeImg)
-            table.qrCode = qrCodeImg;
-          store.tables.push(table);
-          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-          t.update(documentReference.ref, {
-            updatedAt: store.updatedAt,
-            tables: store.tables,
-          });
-        });
+    return firebase.firestore().runTransaction(async t => {
+      const doc = await t.get(documentReference.ref);
+      let store = doc.data();
+      store.id = doc.id;
+      store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+      table.numberId = this.checkHighestNumberId(store.tables) + 1;
+      let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
+      if (qrCodeImg)
+        table.qrCode = qrCodeImg;
+      store.tables.push(table);
+      store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+      t.update(documentReference.ref, {
+        updatedAt: store.updatedAt,
+        tables: store.tables,
+      });
     });
   }
 
+  checkHighestNumberId(tables) {
+    let highest = 0;
+    for (let table of tables) {
+      if (table.numberId > highest) highest = table.numberId;
+    }
+    return highest;
+  }
+
   async createImageFromBlob(image: Blob) {
-    return new Promise((resolve, reject)=>{
+    return new Promise((resolve, reject) => {
       let reader = new FileReader();
       reader.addEventListener('load', async () => {
         this.qrCodeImg = await reader.result;
@@ -417,7 +423,7 @@ export class StoreProvider {
   }
 
   async getImageFromService(qrUrl) {
-    return new Promise(async (resolve, reject)=>{
+    return new Promise(async (resolve, reject) => {
       let data = await this.generalProvider.getImage(qrUrl);
       let imgData = await this.createImageFromBlob(data);
       resolve(imgData);
@@ -669,7 +675,7 @@ export class StoreProvider {
           store.services = [];
         if (store.autoTakeAway == undefined)
           store.autoTakeAway = false;
-        if(store.notShowPriceBooking == undefined)
+        if (store.notShowPriceBooking == undefined)
           store.notShowPriceBooking = false;
         resolve(this.afs.doc('stores/' + store.id).update(store));
       });
@@ -802,11 +808,11 @@ export class StoreProvider {
           //   return !(category.id == cat.id || category.categoryId == cat.id) && (cat.itemCount > 0 || cat.pendingItems > 0);
           // });
           store.categoryStore = store.categoryStore.filter(cat => {
-            if(category.id == cat.id && cat.orderInList!=undefined && category.orderInList == undefined) category.orderInList = cat.orderInList;
+            if (category.id == cat.id && cat.orderInList != undefined && category.orderInList == undefined) category.orderInList = cat.orderInList;
             return !(category.id == cat.id || category.categoryId == cat.id);
           });
           store.categoryStore.push(category);
-          this.commonCodeProvider.attemptPreviousOrderArray(store.categoryStore); 
+          this.commonCodeProvider.attemptPreviousOrderArray(store.categoryStore);
           if (store.services == undefined) {
             store.services = [];
           }
@@ -1153,10 +1159,10 @@ export class StoreProvider {
   updateTakeAwayStatus(takeAwayOpeningId: string, status: Enums.orderStatus) {
     this.afs.collection<Order>('orders').ref.where('tableOpeningId', '==', takeAwayOpeningId).get().then(ordersSnapshot => {
       for (const orderSnapshot of ordersSnapshot.docs) {
-        const order = orderSnapshot.data() as Order;
-        order.status = status;
-        order.updatedAt = Date.now();
-        this.afs.collection('orders').doc(orderSnapshot.id).set(order);
+        this.afs.collection('orders').doc(orderSnapshot.id).update({
+          status: status,
+          updatedAt: Date.now()
+        });
       }
     });
   }

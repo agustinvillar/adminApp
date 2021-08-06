@@ -293,6 +293,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                   this.tableOpening.payWithPOS,
                   data
                 );
+                this.dismiss();
+                this.loading.dismiss();
               }
             },
             (err) => {

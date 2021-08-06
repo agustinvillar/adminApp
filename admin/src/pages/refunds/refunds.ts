@@ -43,6 +43,7 @@ export class RefundsPage {
   store: Store;
   hasError: boolean;
   lastUpdated: string;
+  selectedIndex: number = -1;
   dataAux: PaymentDto[];
   searchTerm: string;
   orders: any;
@@ -144,11 +145,19 @@ export class RefundsPage {
       });
   }
 
+  highlight(row) {
+    this.selectedIndex = row.PaymentId;
+  }
+
+
   createDetailToShow(tOpening, payment) {
     let items = [];
     let extras = [];
     this.orders.forEach((order) => {
-      if (order.status != Enums.orderStatus.Cancelado) {
+      if (
+        order.status != Enums.orderStatus.Cancelado &&
+        order.status != Enums.orderStatus.Reembolsado
+      ) {
         order.items.forEach((item) => {
           item.isMarket = order.isMarket;
           items.push(item);
@@ -259,14 +268,13 @@ export class RefundsPage {
     }
   }
 
-  refundFlow(payment:PaymentDto) {
-    this.commonProvider.showConfirmationSwal(
-      Error.WARNING_REFUND_QUESTION,
-      () => {
-        let sub = this.userProvider.getCurrent().subscribe(async (user) => {
+  refundFlow(payment) {
+    this.commonProvider.showConfirmationSwal(Error.WARNING_REFUND_QUESTION, () => {
+      let sub = this.userProvider.getCurrent().subscribe(async (user) => {
+        try {
+          if (user.isSuperUser) await this.checkPassword();
+          this.loading.present('Devolución en proceso ...');
           try {
-            if (user.isSuperUser) await this.checkPassword();
-            this.loading.present("Devolución en proceso ...");
             let data: any = null;
             if (this.store.moduleCashRegister && payment.MethodName == 'Efectivo') {
               let cashRegister =
@@ -283,72 +291,72 @@ export class RefundsPage {
                 throw Error.ERROR_NO_CASH_REGISTER_PAY;
               }
             }
-            this.paymentProvider
-              .refund(payment.PaymentId)
-              .then(async (response) => {
-                if (data)
-                  await this.tableMovementsProvider.createMovementRefund(data);
-                await this.loading.dismiss();
-                this.storeProvider.updateTakeAwayStatus(
-                  payment.EntityFirebaseId,
-                  Enums.orderStatus.Cancelado
-                );
-                this.paymentProvider
-                  .getPaymentsByStore({ from: this.from, to: this.to })
-                  .then((payments) => {
-                    payments.sort(function (a, b) {
-                      if (
-                        moment(a.DateCreated, "DD/MM/YYYY HH:mm") <
-                        moment(b.DateCreated, "DD/MM/YYYY HH:mm")
-                      ) {
-                        return 1;
-                      }
-                      if (
-                        moment(a.DateCreated, "DD/MM/YYYY HH:mm") >
-                        moment(b.DateCreated, "DD/MM/YYYY HH:mm")
-                      ) {
-                        return -1;
-                      }
-                      return 0;
-                    });
-                    Swal({
-                      title: "La devolución se ha generado correctamente.",
-                      type: "success",
-                      showConfirmButton: true,
-                    });
-                    this.dataSource = new MatTableDataSource(payments);
-                  })
-                  .catch((error) => {
-                    throw error;
-                  });
-              })
-              .catch((e) => {
-                console.log(e);
-                const error: ErrorLog = {
-                  error: JSON.stringify(e),
-                  userId: this.store.id,
-                  page: "RefundsPage",
-                  function: "refund L148",
-                  module: "adminApp",
-                };
-                this.logProvider.addError(error);
-                this.logProvider.logErrors(error);
-                this.logProvider.sendErrorViaEmail(error);
-                this.loading.dismiss();
-                Swal({
-                  title: "No se ha generado la devolución.",
-                  type: "warning",
-                  showConfirmButton: true,
-                });
-              });
-          } catch (error) {
+            await this.paymentProvider.refund(payment.PaymentId);
+            if (data)
+            await this.tableMovementsProvider.createMovementRefund(data);
+            this.storeProvider.updateTakeAwayStatus(
+              payment.EntityFirebaseId,
+              Enums.orderStatus.Reembolsado
+            );
+            let order: Order =
+              await this.orderProvider.getOrderByTableOpeningId(
+                payment.EntityFirebaseId
+              );
+            if (order.orderType == Enums.orderType.Mesa)
+              await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(
+                order.tableOpeningFamilyId
+              );
+            const payments = await this.paymentProvider.getPaymentsByStore({
+              from: this.from,
+              to: this.to,
+            });
+            payments.sort(function (a, b) {
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return 1;
+              }
+              if (
+                moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
+                moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
+              ) {
+                return -1;
+              }
+              return 0;
+            });
             this.loading.dismiss();
-            if (error != "cancel") return this.showErrorMsg(error);
+            Swal({
+              title: 'La devolución se ha generado correctamente.',
+              type: 'success',
+              showConfirmButton: true,
+            });
+            this.dataSource = new MatTableDataSource(payments);
+          } catch (e) {
+            const error: ErrorLog = {
+              error: JSON.stringify(e),
+              userId: this.store.id,
+              page: 'RefundsPage',
+              function: 'refund L148',
+              module: 'adminApp',
+            };
+            this.logProvider.addError(error);
+            this.logProvider.logErrors(error);
+            this.logProvider.sendErrorViaEmail(error);
+            this.loading.dismiss();
+            Swal({
+              title: 'No se ha generado la devolución.',
+              type: 'warning',
+              showConfirmButton: true,
+            });
           }
-          sub.unsubscribe();
-        });
-      }
-    );
+        } catch (error) {
+          this.loading.dismiss();
+          if (error != 'cancel') return this.showErrorMsg(error);
+        }
+        sub.unsubscribe();
+      });
+    });
   }
 
   getDiscount(tOpening: any, payment) {

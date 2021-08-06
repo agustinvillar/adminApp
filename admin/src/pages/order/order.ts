@@ -478,7 +478,7 @@ export class OrderPage {
                                 .refundByOrder(value.item.id, this.store.id)
                                 .then((res) => {
                                   this.orderProvider
-                                    .updateStatusCancel(
+                                    .updateStatusRefunded(
                                       value.item,
                                       Enums.orderStatus.Cancelado,
                                       inc,
@@ -601,7 +601,7 @@ export class OrderPage {
                       .refundByOrder(value.item.id, this.store.id)
                       .then((res) => {
                         this.orderProvider
-                          .updateStatusCancel(
+                          .updateStatusRefunded(
                             value.item,
                             Enums.orderStatus.Cancelado,
                             inc,
@@ -901,7 +901,7 @@ export class OrderPage {
       });
       this.orderTAListPron = auxList;
       this.orderTAListCanc = this.takeAwayOrders.filter((order) => {
-        return (order.status == Enums.orderStatus.Cancelado && this.orderProvider.isTaOrDelivery(order));
+        return ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) && this.orderProvider.isTaOrDelivery(order));
       });
       this.orderByTakeAwayHour(this.orderTAListCanc);
     } else {
@@ -948,7 +948,7 @@ export class OrderPage {
       });
       this.orderTOListCanc = listToFilter.filter((order) => {
         return (
-          order.status == Enums.orderStatus.Cancelado &&
+          (order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) &&
           order.orderType == Enums.orderType.Mesa
         );
       });
@@ -975,7 +975,7 @@ export class OrderPage {
       });
       this.orderBookListCanc = this.bookingOrders.filter((order) => {
         return (
-          order.status == Enums.orderStatus.Cancelado &&
+          (order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) &&
           order.orderType == Enums.orderType.Reserva
         );
       });

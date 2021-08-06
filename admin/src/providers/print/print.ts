@@ -195,7 +195,7 @@ export class PrintProvider {
                 console.log(':::: imageToPrint: ', ticketsToPrint)
 
                 this.events.subscribe("printTicket", async tickets => {
-                    console.log(':::: event printTicket ')
+                    // console.log(':::: event printTicket ')
                     this.events.unsubscribe("printTicket");
                     await this.printImages(tickets);
                     this.isPrinting = false;

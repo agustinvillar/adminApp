@@ -27,7 +27,8 @@ export enum orderStatus {
   Servido = 'servido',
   Cancelado = 'cancelado',
   Aceptado = 'aceptado',
-  Pronto = 'pronto'
+  Pronto = 'pronto',
+  Reembolsado = 'reembolsado'
 }
 
 export enum userRoles {
@@ -89,7 +90,8 @@ export enum PaymentType {
 }
 
 export enum PaymentStatus {
-  CONFIRMED = 'Confirmed'
+  CONFIRMED = 'Confirmed', 
+  REFUNDED = 'REFUNDED',
 }
 
 export enum PaymentMethod {
