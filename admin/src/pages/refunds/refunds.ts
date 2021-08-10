@@ -87,7 +87,6 @@ export class RefundsPage {
     this.paymentProvider
       .getPaymentsByStore({ from: this.from, to: this.to })
       .then((payments) => {
-        console.log(payments);
         payments.sort(function (a, b) {
           if (
             moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
