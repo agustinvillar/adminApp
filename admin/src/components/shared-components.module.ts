@@ -19,7 +19,7 @@ import { MatInputHourComponentModule } from './mat-input-hour/mat-input-hour.mod
     PipesModule, 
     AdminCustomerFormComponentModule, 
     AdminInvoiceFormComponentModule, 
-    AdminPaymentFormComponentModule,, 
+    AdminPaymentFormComponentModule, 
     CartComponent,
     MatInputHourComponentModule,
   ],
