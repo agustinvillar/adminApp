@@ -137,7 +137,10 @@ export class PaymentProvider {
         Method: to.payWithPOS ? MethodEnum.POS : MethodEnum.CASH,
         OfferCupons: JSON.stringify(offerCupons),
         DiscountAmount: offerCouponDiscount,
-        CardBin: cardBin
+        CardBin: cardBin,
+        UserId: to.userId,
+        FirebaseType: 'tableOpening',
+        FamilyId: tableFamily.id,
       };
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
       return this.http.post(url, body, options).toPromise();
@@ -168,7 +171,7 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
-        if(snapshot.empty) reject(null)
+        if (snapshot.empty) reject(null)
         snapshot.forEach(doc => {
           let payment = doc.data() as Payment;
           payment.id = doc.id;
@@ -179,55 +182,6 @@ export class PaymentProvider {
         })
       })
     })
-  }
-
-
-  async add(
-    data: {
-      user: User,
-      tableOpening: TableOpening,
-      tableOpeningFamily: TableOpeningFamily,
-      paymentId: number,
-      paidAll?: Array<Order>,
-      rut?: string
-    }
-  ) {
-    let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
-    let tableOpeningFamily;
-    if (data.paidAll) {
-      data.tableOpening.orders = data.paidAll;
-      tableOpeningFamily = data.tableOpeningFamily;
-    }
-    let topening = JSON.parse(JSON.stringify(data.tableOpening));
-
-    let pay = await this.getPaymentInfo(data.paymentId);
-
-    let payment: Payment = {
-      userId: data.tableOpening.userId,
-      user: data.user,
-      tableOpening: topening,
-      tableOpeningFamily: tableOpeningFamily || null,
-      mailSended: false,
-      status: Enums.PaymentStatus.CONFIRMED,
-      totalToPay: pay.Amount,
-      paymentDate: createdAt,
-      rut: data.rut || null,
-      type: Enums.PaymentType.TABLE_OPENING,
-      payMethod: pay.CardBrand,
-      paymentType: pay.PaymentMethod,
-      paymentId: data.paymentId,
-      surcharge: pay.Surcharge,
-      discounts: pay.Discounts.map(d => {
-        return { amount: d.Amount, name: d.Name }
-      })
-    };
-    if (pay.Card) {
-      payment.expirationMonth = pay.Card.ExpirationMonth
-      payment.expirationYear = pay.Card.ExpirationYear
-      payment.firstSixDigits = pay.Card.FirstSixDigits
-      payment.lastFourDigits = pay.Card.LastFourDigits
-    }
-    return this.afs.collection<Payment>('payments').add(payment);
   }
 
   getPaymentInfo(paymentId: number) {
