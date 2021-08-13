@@ -16,7 +16,6 @@ import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 import moment from 'moment';
 import { Reprint } from '../../models/reprint';
-import { ErrorLog } from '../../models/errorlog';
 import { CommonCodeProvider } from '../common-code/common-code';
 
 declare var JSPM: any;
@@ -181,13 +180,9 @@ export class PrintProvider {
     }
 
     async reprint(orderId) {
-        let rePrint = {
-            orderId: orderId
-        }
         try {
-            await this.afs.collection<Reprint>('rePrint').add(rePrint)
-        }
-        catch (e) {
+            await this.afs.collection<Reprint>('rePrint').add({ orderId: orderId });
+        } catch (e) {
             throw (e);
         }
     }
