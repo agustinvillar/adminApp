@@ -263,12 +263,12 @@ export class PrintProvider {
     markAsPrinted(ticket) {
         ticket.printed = true;
         ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     markAsExpired(ticket) {
         ticket.expired = true;
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     updateTicket(ticket) {
