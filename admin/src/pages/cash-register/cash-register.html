@@ -61,7 +61,7 @@
               </ion-row>
             </div>
           </ion-col>
-          <ion-col class="button-col">
+          <ion-col class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
             <ion-item class="cash-close-day">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -73,7 +73,19 @@
               </ion-row>
             </ion-item>
           </ion-col>
-          <ion-col class="button-col">
+          <ion-col *ngIf="store.moduleDelivery" class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
+            <ion-item class="cash-close-day">
+              <ion-row>
+                <ion-icon name="myicon-cash-register"></ion-icon>
+              </ion-row>
+              <ion-row>
+                <button ion-button color="secondary" (click)="seeDeliveryCash()" ion-button>
+                  Cajas delivery
+                </button>
+              </ion-row>
+            </ion-item>
+          </ion-col>
+          <ion-col class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
             <ion-item class="cash-see-historics">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>

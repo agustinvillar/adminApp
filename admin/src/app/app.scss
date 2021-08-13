@@ -573,6 +573,12 @@ ion-modal ion-backdrop {
   }
 }
 
+.modal-medium {
+  .modal-wrapper {
+    height: 50%;
+  }
+}
+
 .modal-align-left {
   .modal-wrapper {
     left: 5%;

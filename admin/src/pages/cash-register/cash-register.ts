@@ -113,4 +113,9 @@ export class CashRegisterPage {
   seeHistorics() {
     this.navCtrl.push(ADMIN_PAGES.CASH_HISTORICS);
   }
+
+
+  seeDeliveryCash() {
+    this.navCtrl.push(ADMIN_PAGES.CASH_HISTORICS, { delivery: true });
+  }
 }

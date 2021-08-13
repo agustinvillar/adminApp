@@ -1,11 +1,29 @@
-
 <ion-header>
   <ion-navbar color="primary">
-    <header [pageTitle]="'Historico de Cajas'"></header>
+    <header [pageTitle]="title"></header>
   </ion-navbar>
 </ion-header>
 
 <ion-content padding>
+  <ion-row *ngFor="let deli of deliveriesWithMovements">
+    <ion-card>
+      <ion-card-header>
+        <ion-row>
+          <ion-col pull-right>
+            <h2>
+              <span>
+                {{deli.delivery.name}} - {{deli.delivery.bike}} -
+                {{deli.delivery.identification}}
+              </span>
+            </h2>
+          </ion-col>
+          <ion-col pull-left>
+            <button ion-button block color="primary" (click)="seeDeliveryMovements(deli)" ion-button>VER MOVIMIENTOS</button>
+          </ion-col>
+        </ion-row>
+      </ion-card-header>
+    </ion-card>
+  </ion-row>
   <ion-row *ngFor="let cashRegister of allCashRegisters">
     <ion-card>
       <ion-card-header>
@@ -21,7 +39,8 @@
             </h2>
           </ion-col>
           <ion-col pull-left>
-            <button ion-button block color="primary" (click)="seeCashRegister(cashRegister)" ion-button>VER CAJAS</button>
+            <button ion-button block color="primary" (click)="seeCashRegister(cashRegister)" ion-button>VER
+              CAJAS</button>
           </ion-col>
         </ion-row>
       </ion-card-header>

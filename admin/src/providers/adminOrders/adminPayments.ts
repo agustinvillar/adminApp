@@ -175,7 +175,9 @@ export class AdminPaymentsProvider {
           payment,
           data.userId,
           this.commonProvider.getCashMovementType(adminOrder.type),
-          data.globalRegisterRef
+          data.globalRegisterRef,
+          null,
+          data.adminOrderData.delivery
         );
         await t.set(cashMovementRef, cashRegister);
       }
@@ -193,7 +195,8 @@ export class AdminPaymentsProvider {
     userId,
     type,
     globalRegisterRef,
-    isDevolution?
+    isDevolution?,
+    delivery?
   ) {
     let time = moment(payment.paymentDate);
     let date = moment(payment.paymentDate).format("YYYY-MM-DD HH:mm");
@@ -216,7 +219,9 @@ export class AdminPaymentsProvider {
       globalRegisterRef,
       payment.payMethod,
       payment,
-      isDevolution
+      isDevolution,
+      null,
+      delivery,
     );
   }
 

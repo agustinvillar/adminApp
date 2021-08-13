@@ -18,6 +18,7 @@ import Swal, { SweetAlertResult } from "sweetalert2";
 import { LoadingProvider } from "../loading/loading";
 import { AdminTableOrder } from "../../models/adminTableOrder";
 import { CartItem } from "../../models/cart-item";
+import { CashMovement } from "../../models/cashMovement";
 
 @Injectable()
 export class CommonCodeProvider {
@@ -1212,9 +1213,10 @@ export class CommonCodeProvider {
     method?,
     movement?,
     devolution?,
-    paymentRef?
+    paymentRef?,
+    delivery?,
   ) {
-    let cashMovement = {
+    let cashMovement:any = {
       movement: movement ? movement : null,
       amount: total,
       movementType: type,
@@ -1232,6 +1234,9 @@ export class CommonCodeProvider {
       paymentRef: paymentRef ? paymentRef : null,
       casheerName: this.userName,
     };
+    if(type == Enums.MovementType.DELIVERY){
+      cashMovement.delivery = delivery
+    }
     return cashMovement;
   }
 

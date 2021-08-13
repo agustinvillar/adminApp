@@ -267,10 +267,10 @@ export class CashRegisterProvider {
         })
     }
 
-    addBasicMovement(cashRegister, total, description, isDeposit) {
+    addBasicMovement(cashRegister, total, description, isDeposit, delivery?) {
         return firebase.firestore().runTransaction(async t => {
             const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
-            let cashMovement = {
+            let cashMovement:CashMovement = {
                 amount: total,
                 movementType: isDeposit ? MovementType.DEPOSIT : MovementType.WITHDRAWAL,
                 cashRegisterId: cashRegister.id,
@@ -281,6 +281,7 @@ export class CashRegisterProvider {
                 casheerName: this.userName,
                 isDevolution: !isDeposit,
             }
+            if(delivery) cashMovement.delivery = delivery;
             return t.set(cashMovementRef, cashMovement);
         });
     }

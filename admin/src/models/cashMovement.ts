@@ -1,6 +1,7 @@
 import { AdminPayment } from "./adminPayment";
 import * as Enums from '../app/enums';
 import { PayMethod } from "./payMethod";
+import { DeliveryBike } from "./deliveryBike";
 
 export class CashMovement {
     id?: string;
@@ -20,6 +21,7 @@ export class CashMovement {
     timeOfDay?: number;
     isDevolution?: boolean;
     description?: string;
+    delivery?:DeliveryBike;
 
     constructor() {
     }
