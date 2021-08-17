@@ -208,13 +208,9 @@ export class PrintProvider {
     }
 
     async reprint(orderId) {
-        let rePrint = {
-            orderId: orderId
-        }
         try {
-            await this.afs.collection<Reprint>('rePrint').add(rePrint)
-        }
-        catch (e) {
+            await this.afs.collection<Reprint>('rePrint').add({ orderId: orderId });
+        } catch (e) {
             throw (e);
         }
     }
@@ -295,12 +291,12 @@ export class PrintProvider {
     markAsPrinted(ticket) {
         ticket.printed = true;
         ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     markAsExpired(ticket) {
         ticket.expired = true;
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     updateTicket(ticket) {
