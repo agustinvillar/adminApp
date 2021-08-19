@@ -154,9 +154,14 @@ export class AdminOrderPage {
   }
 
   filterAdminOrders() {
-    const orders = this.ordersToShow.filter((order: AdminOrder) => {
-      return order.type === this.currentSegment;
-    });
+    const orders = this.ordersToShow
+      .filter((order: AdminOrder) => {
+        return order.type === this.currentSegment;
+      })
+      .sort(
+        (a, b) => +(a.orderDate < b.orderDate) || -(a.orderDate > b.orderDate)
+      );
+
     if (this.currentSegment == AdminOrderType.DELIVERY) {
       for (let order of this.ordersToShow) {
         if (order.delivery && this.allBikes) {
