@@ -1,23 +1,19 @@
 import { Component, ViewChild } from '@angular/core';
-import { IonicPage, ModalController, Navbar, NavController, NavParams } from 'ionic-angular';
-
+import { IonicPage, Navbar, NavController, NavParams } from 'ionic-angular';
 import moment from 'moment';
+import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
-
+import { AdminOrderType } from '../../app/enums';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { AdminOrder } from '../../models/adminOrder';
-import { Store } from '../../models/store';
 import { CartItem } from '../../models/cart-item';
-
-import { AdminOrderType } from '../../app/enums';
-
+import { DeliveryBike } from '../../models/deliveryBike';
+import { Store } from '../../models/store';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
-import { DeliveryBike } from '../../models/deliveryBike';
 import { UserProvider } from '../../providers/user/user';
-import { Subscription } from 'rxjs';
 
 @IonicPage()
 @Component({
@@ -45,15 +41,20 @@ export class AdminOrderAddPage {
   subscription: Subscription;
 
   constructor(
-    private navParams: NavParams, public nav: NavController, private modalCtrl: ModalController,
-    private storeProvider: StoreProvider, private adminOrdersProvider: AdminOrdersProvider,
-    private logProvider: LogProvider, private loadingProvider: LoadingProvider,
-    private userProvider: UserProvider,
+    private navParams: NavParams,
+    public nav: NavController,
+    private storeProvider: StoreProvider,
+    private adminOrdersProvider: AdminOrdersProvider,
+    private logProvider: LogProvider,
+    private loadingProvider: LoadingProvider,
+    private userProvider: UserProvider
   ) {
     this.store = this.storeProvider.getCurrent();
-    this.subscription = this.userProvider.getDeliveryBikes().subscribe(res => {
-      this.bikes = res;
-    })
+    this.subscription = this.userProvider
+      .getDeliveryBikes()
+      .subscribe((res) => {
+        this.bikes = res;
+      });
     this.initDates();
     this.order = this.navParams.get('order');
     if (this.order) this.initOrderData();
@@ -68,7 +69,7 @@ export class AdminOrderAddPage {
       text: 'Si regresa los cambios no se guardarán.',
       showCancelButton: true,
       confirmButtonText: 'Confirmar',
-      cancelButtonText: 'Cancelar'
+      cancelButtonText: 'Cancelar',
     });
     Swal.close();
     return swal.value ? true : false;
@@ -88,12 +89,14 @@ export class AdminOrderAddPage {
     const date = new Date(this.order.orderDate);
     this.date = date;
 
-    const hour = ("0" + date.getHours()).slice(-2);
-    const minutes = ("0" + date.getMinutes()).slice(-2);
+    const hour = ('0' + date.getHours()).slice(-2);
+    const minutes = ('0' + date.getMinutes()).slice(-2);
     this.hour = `${hour}:${minutes}`;
 
     this.adminCustomer = this.order.adminCustomer;
-    this.type = this.order.type as AdminOrderType.TAKE_AWAY | AdminOrderType.DELIVERY;
+    this.type = this.order.type as
+      | AdminOrderType.TAKE_AWAY
+      | AdminOrderType.DELIVERY;
     this.items = this.order.items;
   }
 
@@ -102,7 +105,7 @@ export class AdminOrderAddPage {
     const date = moment(this.date).format('YYYY-MM-DD');
     if (this.delivery) this.order.delivery = this.delivery;
     this.order.orderDate = `${date} ${this.hour}`;
-    this.order.adminCustomer = this.adminCustomer;
+    this.order.adminCustomer = this.adminCustomer || null;
     this.order.type = this.type;
     this.order.items = this.items;
     this.order.subTotal = this.total;
@@ -122,17 +125,18 @@ export class AdminOrderAddPage {
   }
 
   validateOrder() {
-    if (!this.adminCustomer) throw { msg: 'Ingrese un cliente', dontLog: true };
+    if (this.type === this.adminOrderTypes.DELIVERY && !this.adminCustomer) {
+      throw { msg: 'Ingrese un cliente', dontLog: true };
+    }
     if (!this.type) throw { msg: 'Ingrese el tipo de orden', dontLog: true };
     if (!this.date) throw { msg: 'Ingrese la fecha', dontLog: true };
     if (!this.hour) throw { msg: 'Ingrese la hora', dontLog: true };
-    if (!this.items.length) throw { msg: 'La orden no tiene productos', dontLog: true };
+    if (!this.items.length) {
+      throw { msg: 'La orden no tiene productos', dontLog: true };
+    }
   }
 
-  cartConfirmed(data: {
-    items: CartItem[],
-    total: number
-  }) {
+  cartConfirmed(data: { items: CartItem[]; total: number }) {
     this.items = data.items;
     this.total = data.total;
     this.submit();
@@ -147,12 +151,15 @@ export class AdminOrderAddPage {
       this.setOrderData();
 
       this.loadingProvider.present('Guardando orden...');
-      if (this.store.currentCashRegister) this.order.cashRegisterGlobal = this.store.currentCashRegister.id;
-      this.order.id ?
-        await this.adminOrdersProvider.updateOrder(this.order) :
-        await this.adminOrdersProvider.addOrder(this.order);
-      this.loadingProvider.dismiss();
+      if (this.store.currentCashRegister) {
+        this.order.cashRegisterGlobal = this.store.currentCashRegister.id;
+      }
 
+      this.order.id
+        ? await this.adminOrdersProvider.updateOrder(this.order)
+        : await this.adminOrdersProvider.addOrder(this.order);
+
+      this.loadingProvider.dismiss();
       Swal({ type: 'success', title: '¡Orden guardada!' });
       this.orderChanges = false;
       this.nav.pop();
@@ -161,7 +168,7 @@ export class AdminOrderAddPage {
       this.tryAgain = true;
       if (e.dontLog) return this.errorSwal(e.msg);
       this.errorSwal(e);
-      this.logProvider.logAdminError("AdminOrderAddPage", "submit S762", e);
+      this.logProvider.logAdminError('AdminOrderAddPage', 'submit S762', e);
     }
   }
 
@@ -169,7 +176,7 @@ export class AdminOrderAddPage {
     return Swal({
       type: 'error',
       title: 'Error',
-      text: error
+      text: error,
     });
   }
 

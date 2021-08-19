@@ -1,21 +1,26 @@
 import { Component } from '@angular/core';
-import { IonicPage, ModalController, NavController } from 'ionic-angular';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
 import { MatTableDataSource } from '@angular/material';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { AdminOrderType, orderType } from '../../app/enums';
+import { IonicPage, ModalController, NavController } from 'ionic-angular';
+import { Subscription } from 'rxjs';
+import Swal from 'sweetalert2';
+import { AdminOrderType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
+import { DeliveryBike } from '../../models/deliveryBike';
+import { Store } from '../../models/store';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-import Swal from 'sweetalert2';
-import { Subscription } from 'rxjs';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ADMIN_PAGES } from '../../providers/pages';
-import { DeliveryBike } from '../../models/deliveryBike';
-import { UserProvider } from '../../providers/user/user';
-import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { StoreProvider } from '../../providers/store/store';
-import { Store } from '../../models/store';
+import { UserProvider } from '../../providers/user/user';
 
 @IonicPage()
 @Component({
@@ -31,10 +36,23 @@ export class AdminOrderPage {
   ordersToShow: AdminOrder[];
   searchingOrders: boolean = false;
   deliveryColumns = [
-    'orderNumber', 'date', 'hour', 'delivery', 'phone', 'address', 'status', 'total'
+    'orderNumber',
+    'date',
+    'hour',
+    'delivery',
+    'phone',
+    'address',
+    'status',
+    'total',
   ];
   takeAwayColumns = [
-    'orderNumber', 'date', 'hour', 'phone', 'address', 'status', 'total'
+    'orderNumber',
+    'date',
+    'hour',
+    'phone',
+    'address',
+    'status',
+    'total',
   ];
   dataSource: MatTableDataSource<AdminOrder>;
   displayedColumns: string[] = this.takeAwayColumns;
@@ -45,31 +63,44 @@ export class AdminOrderPage {
   store: Store;
 
   constructor(
-    public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
-    private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
-    private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider,
-    private userProvider: UserProvider, private adminPaymentProvider: AdminPaymentsProvider,
-    private storeProvider: StoreProvider,
+    public formBuilder: FormBuilder,
+    public nav: NavController,
+    public modalCtrl: ModalController,
+    private adminOrdersProvider: AdminOrdersProvider,
+    public loadingProvider: LoadingProvider,
+    private logProvider: LogProvider,
+    private commonCodeProvider: CommonCodeProvider,
+    private userProvider: UserProvider,
+    private adminPaymentProvider: AdminPaymentsProvider,
+    private storeProvider: StoreProvider
   ) {
     const alphaNumericRegEx = this.commonCodeProvider.alphaNumericRegEx();
     this.adminForm = formBuilder.group({
-      address: new FormControl(this.address, Validators.compose([Validators.pattern(alphaNumericRegEx)])),
-      phone: new FormControl(this.phone, Validators.compose([Validators.pattern('^[0-9]+$')]))
+      address: new FormControl(
+        this.address,
+        Validators.compose([Validators.pattern(alphaNumericRegEx)])
+      ),
+      phone: new FormControl(
+        this.phone,
+        Validators.compose([Validators.pattern('^[0-9]+$')])
+      ),
     });
     this.store = this.storeProvider.getCurrent();
     this.adminOrdersProvider.initOrderListeners();
   }
 
   ionViewWillEnter() {
-    const sub = this.adminOrdersProvider.adminOrdersSubject.subscribe(async orders => {
-      this.allOrders = orders;
-      this.allOrders.length ? this.getOrders() : this.ordersToShow = [];
-    });
-    let sub2 = this.userProvider.getDeliveryBikes().subscribe(res => {
+    const ordersSub = this.adminOrdersProvider.adminOrdersSubject.subscribe(
+      async (orders) => {
+        this.allOrders = orders;
+        this.allOrders.length ? this.getOrders() : (this.ordersToShow = []);
+      }
+    );
+    const bikesSub = this.userProvider.getDeliveryBikes().subscribe((res) => {
       this.allBikes = res;
       this.filterAdminOrders();
-    })
-    this.subscriptions = [sub, sub2];
+    });
+    this.subscriptions = [ordersSub, bikesSub];
   }
 
   add() {
@@ -77,12 +108,16 @@ export class AdminOrderPage {
   }
 
   view(order: AdminOrder) {
-    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_DETAIL_PAGE, { order: order });
+    const modal = this.modalCtrl.create(
+      ADMIN_PAGES.MODAL_ADMIN_ORDER_DETAIL_PAGE,
+      { order: order }
+    );
     modal.present();
-    modal.onDidDismiss(data => {
+    modal.onDidDismiss((data) => {
       if (data) {
         if (data.filter) this.getOrders();
-        else if (data.edit) this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE, { order: order });
+        else if (data.edit)
+          this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE, { order: order });
       }
     });
   }
@@ -97,8 +132,10 @@ export class AdminOrderPage {
   }
 
   assignColumns() {
-    if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
-    else this.displayedColumns = this.takeAwayColumns;
+    this.displayedColumns =
+      this.currentSegment == this.segments.DELIVERY
+        ? this.deliveryColumns
+        : this.takeAwayColumns;
   }
 
   searchOrders() {
@@ -109,7 +146,9 @@ export class AdminOrderPage {
     }
     if (this.address) {
       this.ordersToShow = this.ordersToShow.filter((order: AdminOrder) =>
-        order.adminCustomer.address.includes(this.commonCodeProvider.normalizeString(this.address))
+        order.adminCustomer.address.includes(
+          this.commonCodeProvider.normalizeString(this.address)
+        )
       );
     }
   }
@@ -121,9 +160,9 @@ export class AdminOrderPage {
     if (this.currentSegment == AdminOrderType.DELIVERY) {
       for (let order of this.ordersToShow) {
         if (order.delivery && this.allBikes) {
-          order.delivery = this.allBikes.find(b => {
+          order.delivery = this.allBikes.find((b) => {
             return b.identification == order.delivery.identification;
-          })
+          });
         }
       }
     }
@@ -151,7 +190,7 @@ export class AdminOrderPage {
     } catch (e) {
       if (e.dontLog) return this.errorSwal(e.msg);
       this.errorSwal(e);
-      this.logProvider.logAdminError("AdminOrderPage", "search S241", e);
+      this.logProvider.logAdminError('AdminOrderPage', 'search S241', e);
     }
     this.loadingProvider.dismiss();
   }
@@ -160,12 +199,12 @@ export class AdminOrderPage {
     return Swal({
       type: 'error',
       title: 'Error',
-      text: error
+      text: error,
     });
   }
 
   ionViewWillLeave() {
-    this.subscriptions.forEach(sub => sub.unsubscribe());
+    this.subscriptions.forEach((sub) => sub.unsubscribe());
   }
 
   stopPropagation(event) {
@@ -176,7 +215,10 @@ export class AdminOrderPage {
     this.loadingProvider.present('asignando delivery...');
     try {
       if (element.payment) {
-        await this.adminPaymentProvider.transactionCreateDeliveryDebt(element.payment, element.delivery)
+        await this.adminPaymentProvider.transactionCreateDeliveryDebt(
+          element.payment,
+          element.delivery
+        );
       }
       await this.adminOrdersProvider.updateDelivery(element);
     } catch (err) {
@@ -185,5 +227,4 @@ export class AdminOrderPage {
       await this.loadingProvider.dismiss();
     }
   }
-
 }
