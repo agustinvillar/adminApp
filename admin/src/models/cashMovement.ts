@@ -7,7 +7,6 @@ export class CashMovement {
     id?: string;
     movement?: any;
     amount?: number;
-    amountToShow?:number;
     movementType?: Enums.MovementType;
     paymentMethod?: PayMethod;
     cashRegisterId?: string;
