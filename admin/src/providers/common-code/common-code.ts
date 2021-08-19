@@ -739,8 +739,8 @@ export class CommonCodeProvider {
   orderTaken(order: Order) {
     return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando
       || ((order.status == Enums.orderStatus.Cancelado
-      || order.status == Enums.orderStatus.Reembolsado)
-      && order.cancelSource == Enums.cancelSource.system);
+        || order.status == Enums.orderStatus.Reembolsado)
+        && order.cancelSource == Enums.cancelSource.system);
   }
 
   cancelPendingOrders(orders) {
@@ -1215,8 +1215,9 @@ export class CommonCodeProvider {
     devolution?,
     paymentRef?,
     delivery?,
+    servicePerson?,
   ) {
-    let cashMovement:any = {
+    let cashMovement: any = {
       movement: movement ? movement : null,
       amount: total,
       movementType: type,
@@ -1234,8 +1235,10 @@ export class CommonCodeProvider {
       paymentRef: paymentRef ? paymentRef : null,
       casheerName: this.userName,
     };
-    if(type == Enums.MovementType.DELIVERY){
+    if (delivery) {
       cashMovement.delivery = delivery
+    } else if (servicePerson) {
+      cashMovement.servicePerson = servicePerson
     }
     return cashMovement;
   }

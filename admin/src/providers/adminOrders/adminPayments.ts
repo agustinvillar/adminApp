@@ -13,6 +13,9 @@ import { GeneralProvider } from "../API/general/general";
 import moment from "moment";
 import { ItemProvider } from "../item/item";
 import { AdminOrdersProvider } from "./adminOrders";
+import { CashMovement } from "../../models/cashMovement";
+import { CashRegisterGlobal } from "../../models/cashRegisterGlobal";
+import { StoreProvider } from "../store/store";
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -26,9 +29,10 @@ export class AdminPaymentsProvider {
     public logProvider: LogProvider,
     public commonProvider: CommonCodeProvider,
     private generalProvider: GeneralProvider,
-    private itemProvider:ItemProvider,
-    private adminOrdersProvider:AdminOrdersProvider,
-  ) {}
+    private itemProvider: ItemProvider,
+    private adminOrdersProvider: AdminOrdersProvider,
+    private storeProvider: StoreProvider,
+  ) { }
 
   init(storeId: string) {
     this.storeId = storeId;
@@ -109,7 +113,6 @@ export class AdminPaymentsProvider {
           adminOrder.items = itemsLeftToPay;
           this.commonProvider.calculateAdminOrderTotal(adminOrder);
           let status = this.adminOrdersProvider.tableStatus(adminOrder);
-          console.log(status);
           return t.update(orderRef.ref, {
             payments: adminOrder.payments,
             items: adminOrder.items,
@@ -162,6 +165,7 @@ export class AdminPaymentsProvider {
         await t.update(orderRef.ref, {
           payment: adminOrder.payment,
           status: Enums.AdminOrderStatus.PAYED,
+          cashRegisterGlobal: data.globalRegisterRef ? data.globalRegisterRef : null,
         });
       }
       if (data.cashRegisterId) {
@@ -170,16 +174,31 @@ export class AdminPaymentsProvider {
             "cashMovement/" + this.storeId + "/cashMovement/"
           )
           .ref.doc();
-        let cashRegister = this.createAdminPaymentMovement(
+        let tableOrder: AdminTableOrder = null;
+        if (data.adminOrderData.type == Enums.AdminOrderType.TABLE) {
+          tableOrder = data.adminOrderData;
+        }
+        let cashRegister: CashMovement = this.createAdminPaymentMovement(
           data.cashRegisterId,
           payment,
           data.userId,
           this.commonProvider.getCashMovementType(adminOrder.type),
           data.globalRegisterRef,
           null,
-          data.adminOrderData.delivery
+          data.adminOrderData.delivery,
+          tableOrder.servicePerson,
         );
         await t.set(cashMovementRef, cashRegister);
+        if (data.adminOrderData.delivery || (tableOrder && tableOrder.servicePerson)) {
+          const cashMovementRef2 = this.afs
+            .collection<AdminOrder>(
+              "cashMovement/" + this.storeId + "/cashMovement/"
+            )
+            .ref.doc();
+          cashRegister.movementType = Enums.MovementType.WITHDRAWAL;
+          cashRegister.isDevolution = true;
+          await t.set(cashMovementRef2, cashRegister)
+        }
       }
       return t.update(paymentRef.ref, {
         status: Enums.AdminPaymentStatus.PAY_COMPLETED,
@@ -189,6 +208,59 @@ export class AdminPaymentsProvider {
     });
   }
 
+
+  async transactionCreateDeliveryDebt(payment: AdminPayment, delivery) {
+    let movementWithDrawal: any = await this.getMovementByPaymentId(payment.id, Enums.MovementType.WITHDRAWAL)
+    let movementDelivery: any = await this.getMovementByPaymentId(payment.id, Enums.MovementType.DELIVERY);
+    let store = this.storeProvider.getCurrent();
+    if (!store.currentCashRegister) throw 'No hay caja abierta para realizar el cambio de deuda';
+    else if (movementWithDrawal && movementWithDrawal.globalRegisterRef && store.currentCashRegister.id != movementWithDrawal.globalRegisterRef) throw 'La jornada en la que se realizo el pago ya se concreto'
+    return firebase.firestore().runTransaction(async (t) => {
+      let movementRef;
+      let movementDeliveryRef = this.afs.doc(
+        `cashMovement/${this.storeId}/cashMovement/` + movementDelivery.id
+      );
+      await t.update(movementDeliveryRef.ref, {
+        delivery: delivery
+      })
+      if (movementWithDrawal) {
+        movementRef = this.afs.doc(
+          `cashMovement/${this.storeId}/cashMovement/` + movementWithDrawal.id
+        );
+        return t.update(movementRef.ref, {
+          delivery: delivery
+        })
+      } else {
+        movementRef = this.afs.collection(
+          `cashMovement/${this.storeId}/cashMovement/`).ref.doc();
+        movementDelivery.movementType = Enums.MovementType.WITHDRAWAL;
+        movementDelivery.isDevolution = true;
+        movementDelivery.delivery = delivery;
+        return t.set(movementRef.ref, movementDelivery)
+      }
+    });
+  }
+
+  getMovementByPaymentId(paymentId, type) {
+    const db = firebase.firestore();
+    const collection = db.collection('cashMovement/' + this.storeId + '/cashMovement/');
+    let query = collection.where('movement.id', '==', paymentId).where('movementType', '==', type);
+    return new Promise((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (snapshot.empty) {
+          resolve(null);
+        } else {
+          snapshot.forEach(doc => {
+            let movement = doc.data() as CashMovement;
+            movement.id = doc.id;
+            resolve(movement);
+          });
+        }
+      });
+    });
+
+  }
+
   createAdminPaymentMovement(
     cashRegisterId,
     payment: AdminPayment,
@@ -196,10 +268,11 @@ export class AdminPaymentsProvider {
     type,
     globalRegisterRef,
     isDevolution?,
-    delivery?
+    delivery?,
+    servicePerson?,
   ) {
-    let time = moment(payment.paymentDate);
-    let date = moment(payment.paymentDate).format("YYYY-MM-DD HH:mm");
+    let time = this.generalProvider.getCalculatedTime();
+    let date = this.generalProvider.getCalculatedTime().format("YYYY-MM-DD HH:mm");
     let year = time.year();
     let month = time.month();
     let day = time.date();
@@ -222,6 +295,7 @@ export class AdminPaymentsProvider {
       isDevolution,
       null,
       delivery,
+      servicePerson,
     );
   }
 

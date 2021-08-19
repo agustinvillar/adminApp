@@ -30,6 +30,7 @@ export class AdminOrder {
   totalDiscounts?: number;
   isDeleted?: boolean;
   delivery?:DeliveryBike;
+  cashRegisterGlobal?:string;
 
   constructor() { }
 }

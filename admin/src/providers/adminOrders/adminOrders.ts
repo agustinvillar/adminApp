@@ -125,6 +125,12 @@ export class AdminOrdersProvider {
     return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update(order)
   }
 
+  updateDelivery(order: AdminOrder) {
+    return this.afs.doc(`adminOrders/${this.storeId}/orders/${order.id}`).update({
+      delivery:order.delivery
+    })
+  }
+
   addNewItemsToTable(adminTableOrder, list) {
     adminTableOrder.items = list;
     this.commonProvider.calculateAdminOrderTotal(adminTableOrder);

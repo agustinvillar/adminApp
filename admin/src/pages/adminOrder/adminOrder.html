@@ -62,9 +62,17 @@
       <ng-container *ngIf="currentSegment == segments.DELIVERY" matColumnDef="delivery">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Moto</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <span *ngIf="element.delivery"> {{element.delivery.name}} - {{element.delivery.bike}} -
-            {{element.delivery.identification}}</span>
-          <span *ngIf="!element.delivery">---</span>
+          <mat-form-field (click)="stopPropagation($event)">
+            <mat-select
+              [disabled]="!element.cashRegisterGlobal || !store.currentCashRegister || element.cashRegisterGlobal !=store.currentCashRegister.id"
+              style="min-width: 200px;" placeholder="" [(ngModel)]="element.delivery" (click)="stopPropagation($event)"
+              (selectionChange)="saveDelivery(element)">
+              <mat-option *ngFor="let bike of allBikes " [value]="bike">
+                {{bike.name}} - {{bike.bike}} -
+                {{bike.identification}}
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
         </mat-cell>
       </ng-container>
       <ng-container matColumnDef="phone">

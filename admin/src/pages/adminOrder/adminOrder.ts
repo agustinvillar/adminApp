@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { IonicPage, ModalController, NavController } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { AdminOrderType } from '../../app/enums';
+import { AdminOrderType, orderType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -11,6 +11,11 @@ import Swal from 'sweetalert2';
 import { Subscription } from 'rxjs';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ADMIN_PAGES } from '../../providers/pages';
+import { DeliveryBike } from '../../models/deliveryBike';
+import { UserProvider } from '../../providers/user/user';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { StoreProvider } from '../../providers/store/store';
+import { Store } from '../../models/store';
 
 @IonicPage()
 @Component({
@@ -36,18 +41,22 @@ export class AdminOrderPage {
 
   address: string = '';
   phone: string = '';
+  allBikes: Array<DeliveryBike>;
+  store: Store;
 
   constructor(
     public formBuilder: FormBuilder, public nav: NavController, public modalCtrl: ModalController,
     private adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
-    private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider
+    private logProvider: LogProvider, private commonCodeProvider: CommonCodeProvider,
+    private userProvider: UserProvider, private adminPaymentProvider: AdminPaymentsProvider,
+    private storeProvider: StoreProvider,
   ) {
     const alphaNumericRegEx = this.commonCodeProvider.alphaNumericRegEx();
     this.adminForm = formBuilder.group({
       address: new FormControl(this.address, Validators.compose([Validators.pattern(alphaNumericRegEx)])),
       phone: new FormControl(this.phone, Validators.compose([Validators.pattern('^[0-9]+$')]))
     });
-
+    this.store = this.storeProvider.getCurrent();
     this.adminOrdersProvider.initOrderListeners();
   }
 
@@ -56,7 +65,11 @@ export class AdminOrderPage {
       this.allOrders = orders;
       this.allOrders.length ? this.getOrders() : this.ordersToShow = [];
     });
-    this.subscriptions.push(sub);
+    let sub2 = this.userProvider.getDeliveryBikes().subscribe(res => {
+      this.allBikes = res;
+      this.filterAdminOrders();
+    })
+    this.subscriptions = [sub, sub2];
   }
 
   add() {
@@ -83,7 +96,7 @@ export class AdminOrderPage {
     this.loadingProvider.dismiss();
   }
 
-  assignColumns(){
+  assignColumns() {
     if (this.currentSegment == this.segments.DELIVERY) this.displayedColumns = this.deliveryColumns
     else this.displayedColumns = this.takeAwayColumns;
   }
@@ -105,6 +118,15 @@ export class AdminOrderPage {
     const orders = this.ordersToShow.filter((order: AdminOrder) => {
       return order.type === this.currentSegment;
     });
+    if (this.currentSegment == AdminOrderType.DELIVERY) {
+      for (let order of this.ordersToShow) {
+        if (order.delivery && this.allBikes) {
+          order.delivery = this.allBikes.find(b => {
+            return b.identification == order.delivery.identification;
+          })
+        }
+      }
+    }
     this.assignColumns();
     this.dataSource = new MatTableDataSource(orders);
   }
@@ -145,4 +167,23 @@ export class AdminOrderPage {
   ionViewWillLeave() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
   }
+
+  stopPropagation(event) {
+    event.stopPropagation();
+  }
+
+  async saveDelivery(element: AdminOrder) {
+    this.loadingProvider.present('asignando delivery...');
+    try {
+      if (element.payment) {
+        await this.adminPaymentProvider.transactionCreateDeliveryDebt(element.payment, element.delivery)
+      }
+      await this.adminOrdersProvider.updateDelivery(element);
+    } catch (err) {
+      this.commonCodeProvider.showErrorMsg(err);
+    } finally {
+      await this.loadingProvider.dismiss();
+    }
+  }
+
 }

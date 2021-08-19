@@ -147,6 +147,7 @@ export class AdminOrderAddPage {
       this.setOrderData();
 
       this.loadingProvider.present('Guardando orden...');
+      if (this.store.currentCashRegister) this.order.cashRegisterGlobal = this.store.currentCashRegister.id;
       this.order.id ?
         await this.adminOrdersProvider.updateOrder(this.order) :
         await this.adminOrdersProvider.addOrder(this.order);

@@ -5,25 +5,56 @@
 </ion-header>
 
 <ion-content padding>
-  <ion-row *ngFor="let deli of deliveriesWithMovements">
-    <ion-card>
-      <ion-card-header>
-        <ion-row>
-          <ion-col pull-right>
-            <h2>
-              <span>
-                {{deli.delivery.name}} - {{deli.delivery.bike}} -
-                {{deli.delivery.identification}}
-              </span>
-            </h2>
-          </ion-col>
-          <ion-col pull-left>
-            <button ion-button block color="primary" (click)="seeDeliveryMovements(deli)" ion-button>VER MOVIMIENTOS</button>
-          </ion-col>
-        </ion-row>
-      </ion-card-header>
-    </ion-card>
-  </ion-row>
+  <ion-segment [(ngModel)]="currentSegment">
+    <ion-segment-button value="{{ segments.waiter }}">{{ segments.waiter }}</ion-segment-button>
+    <ion-segment-button value="{{ segments.delivery }}">{{ segments.delivery }}</ion-segment-button>
+  </ion-segment>
+  <div *ngIf="!allCashRegisters">
+    <div *ngIf="currentSegment == segments.delivery">
+      <ion-row *ngFor="let deli of deliveriesWithMovements">
+        <ion-card>
+          <ion-card-header>
+            <ion-row>
+              <ion-col pull-right>
+                <h2>
+                  <span>
+                    {{deli.delivery.name}} - {{deli.delivery.bike}} -
+                    {{deli.delivery.identification}}
+                  </span>
+                </h2>
+              </ion-col>
+              <ion-col pull-left>
+                <button ion-button block color="primary" (click)="seeDeliveryMovements(deli)" ion-button>VER
+                  MOVIMIENTOS</button>
+              </ion-col>
+            </ion-row>
+          </ion-card-header>
+        </ion-card>
+      </ion-row>
+    </div>
+    <div *ngIf="currentSegment == segments.waiter">
+      <ion-row *ngFor="let waiter of waitersWithMovements">
+        <ion-card>
+          <ion-card-header>
+            <ion-row>
+              <ion-col pull-right>
+                <h2>
+                  <span>
+                    {{waiter.servicePerson.name}}
+                  </span>
+                </h2>
+              </ion-col>
+              <ion-col pull-left>
+                <button ion-button block color="primary" (click)="seeWaiterMovements(waiter)" ion-button>VER
+                  MOVIMIENTOS</button>
+              </ion-col>
+            </ion-row>
+          </ion-card-header>
+        </ion-card>
+      </ion-row>
+    </div>
+  </div>
+
   <ion-row *ngFor="let cashRegister of allCashRegisters">
     <ion-card>
       <ion-card-header>

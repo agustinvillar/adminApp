@@ -43,11 +43,21 @@
       <ion-label> Delivery (opcional) </ion-label>
     </ion-col>
     <ion-col>
-      <ionic-selectable item-content [(ngModel)]="selectedBike"
-      [items]="bikes" [hasConfirmButton]="true" [canSearch]="true" confirmButtonText="OK"
-      modalCssClass="searchRestoModal" headerColor="primary" itemTextField="name" itemValueField="identification"
-      [hasVirtualScroll]="true">
-    </ionic-selectable>
+      <ionic-selectable item-content [(ngModel)]="selectedBike" [items]="bikes" [hasConfirmButton]="true"
+        [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal" headerColor="primary"
+        itemTextField="name" itemValueField="identification" [hasVirtualScroll]="true">
+      </ionic-selectable>
+    </ion-col>
+  </ion-row>
+  <ion-row>
+    <ion-col>
+      <ion-label> Cajero (opcional) </ion-label>
+    </ion-col>
+    <ion-col>
+      <ionic-selectable item-content [(ngModel)]="selectedWaiter" [items]="waiters" [hasConfirmButton]="true"
+        [canSearch]="true" confirmButtonText="OK" modalCssClass="searchRestoModal" headerColor="primary"
+        itemTextField="name" itemValueField="id" [hasVirtualScroll]="true">
+      </ionic-selectable>
     </ion-col>
   </ion-row>
   <ion-row>

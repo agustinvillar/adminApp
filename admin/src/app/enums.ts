@@ -37,6 +37,7 @@ export enum userRoles {
 
 export enum userType {
   cahseer = 'Cajero',
+  delivery = 'Delivery',
   waiter = 'Mozo',
   admin = 'admin',
   backoffice = 'backoffice',
