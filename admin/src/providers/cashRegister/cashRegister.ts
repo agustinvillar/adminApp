@@ -268,7 +268,6 @@ export class CashRegisterProvider {
 
     addBasicMovement(cashRegister, total, description, isDeposit, payMethod, delivery?, waiter?) {
         return firebase.firestore().runTransaction(async t => {
-            debugger;
             const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
             let cashMovement: CashMovement = {
                 amount: total,

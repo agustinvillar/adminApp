@@ -197,7 +197,6 @@ export class CloseCashRegisterPage {
   }
 
   async closeCash() {
-    debugger;
     await this.loadingProvider.present("cerrando caja...");
     await this.cashRegisterProvider.transactionCloseCashRegister(this.cashRegister).catch(err => {
       this.loadingProvider.dismiss();

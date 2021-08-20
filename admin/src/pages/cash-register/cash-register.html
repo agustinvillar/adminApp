@@ -14,9 +14,9 @@
   <ion-card *ngIf="store">
     <ion-card-header *ngIf="!historics">
       <div *ngIf="!store.currentCashRegister">
-        <h1>No ha iniciado el jornal</h1>
+        <h1>No ha iniciado el turno</h1>
         <button ion-button block color="primary" (click)="openCash()" ion-button>
-          Abrir Jornal
+          Abrir el día
         </button>
       </div>
       <div *ngIf="store.currentCashRegister" class="header-button-container">

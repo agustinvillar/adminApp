@@ -23,6 +23,11 @@
         Mozo: {{adminOrder.waiter.name}}
       </div>
     </ion-col>
+    <ion-col>
+      <div *ngIf="total">
+        Total: ${{total}}
+      </div>
+    </ion-col>
   </ion-row>
 </ion-item>
 
@@ -34,6 +39,17 @@
     </ion-col>
     <ion-col class="col-right">
       <ion-input type="number" [(ngModel)]="tip" placeholder="ingrese propina..."></ion-input>
+    </ion-col>
+  </ion-row>
+  <ion-row *ngIf="isAdminTable">
+    <ion-col class="col-left">
+      <ion-label>Paga: </ion-label>
+    </ion-col>
+    <ion-col class="col-right">
+      <ion-input type="number" [(ngModel)]="payAmount" (keyup)="calculateReturn()" placeholder="ingrese monto..."></ion-input>
+    </ion-col>
+    <ion-col class="col-right">
+      <ion-label>Cambio: ${{returnAmount}}</ion-label>
     </ion-col>
   </ion-row>
   <ion-row radio-group [(ngModel)]="payMethod">
