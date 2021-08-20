@@ -175,7 +175,6 @@ export class AdminInvoiceFormComponent {
         })
       })
     } catch (err) {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }
@@ -191,7 +190,6 @@ export class AdminInvoiceFormComponent {
         this.loadingProvider.dismiss();
       })
     } catch (err) {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }

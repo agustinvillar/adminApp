@@ -21,7 +21,7 @@
       </div>
       <div *ngIf="store.currentCashRegister" class="header-button-container">
         <ion-row>
-          <ion-col *ngIf="!myCashRegister" class="button-col">
+          <ion-col *ngIf="!myCashRegister && isAdmin" class="button-col">
             <ion-item class="cash-open-my">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -50,7 +50,7 @@
                 </ion-col>
               </ion-row>
               <ion-row>
-                <button ion-button block color="primary" (click)="closeCash(myCashRegister)" ion-button>
+                <button  *ngIf="isAdmin" ion-button block color="primary" (click)="closeCash(myCashRegister)" ion-button>
                   <span *ngIf="!myCashRegister.isClosing">
                     Cerrar caja
                   </span>
@@ -64,7 +64,7 @@
               </ion-row>
             </div>
           </ion-col>
-          <ion-col class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
+          <ion-col  *ngIf="isAdmin" class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
             <ion-item class="cash-close-day">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -88,7 +88,7 @@
               </ion-row>
             </ion-item>
           </ion-col>
-          <ion-col class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
+          <ion-col  *ngIf="isAdmin" class="button-col" [ngClass]="{deliveryCol: store.moduleDelivery}">
             <ion-item class="cash-see-historics">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -109,7 +109,7 @@
       </ion-row>
     </ion-card-content>
   </ion-card>
-  <div *ngIf="(store && store.currentCashRegister) || historics">
+  <div *ngIf="(store && store.currentCashRegister && isAdmin) || historics">
     <ion-row *ngFor="let cashRegister of allCashRegisters">
       <ion-card *ngIf="user.id != cashRegister.casheer.id || cashRegister.closed">
         <ion-card-header>

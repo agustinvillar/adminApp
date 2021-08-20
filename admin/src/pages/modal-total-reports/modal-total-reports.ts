@@ -39,6 +39,7 @@ export class ModalTotalReportsPage {
           let payMethod = movement.paymentMethod.cash ? 'Efectivo' : movement.paymentMethod.acquirer + ' - ' + movement.paymentMethod.method + ' - ' + movement.paymentMethod.cardName;
           this.payMethods.push({
             payMethod: payMethod,
+            id: movement.paymentMethod.id,
             totalPayment: this.checkIfPayment(movement, false) ? movement.amount : 0,
             totalPaymentDevolution: this.checkIfPayment(movement, true) ? movement.amount : 0,
             totalDeposit: this.checkIfManual(movement, false) ? movement.amount : 0,
@@ -47,7 +48,6 @@ export class ModalTotalReportsPage {
         }
       }
     }
-    console.log(this.payMethods);
   }
 
   checkIfPayment(movement, devolution) {

@@ -56,9 +56,21 @@
           <span> Ingresos: ${{depositTotal}}</span>
         </ion-row>
       </ion-col>
-      <button ion-button block color="primary" (click)="seeReports()" ion-button>
-        Ver detalle
-      </button>
+      <ion-col>
+        <ion-row>
+          <button ion-button block color="primary" (click)="seeReports()" ion-button>
+            Ver detalle por cuentas
+          </button>
+        </ion-row>
+        <ion-row class="warning">
+          <h2> Deuda de subcajas: ${{totalToReturn}}</h2>
+        </ion-row>
+        <ion-row>
+          <button ion-button block color="primary" (click)="seeDeliveryCash()" ion-button>
+            Ver subcajas
+          </button>
+        </ion-row>
+      </ion-col>
     </ion-row>
 
 

@@ -65,14 +65,12 @@ export class ModalCashActionPage extends ModalPage {
       if (!this.total) throw 'Ingrese un valor';
       await this.loadingProvider.present("Agregando movimiento...");
       await this.cashRegisterProvider.addBasicMovement(this.cashRegister, Number(this.total), this.description, this.isAdding, this.selectedMethod, this.selectedBike, this.selectedWaiter).catch(err => {
-        console.log(err);
         this.commonProvider.showErrorMsg('Ha ocurrido un error');
         this.loadingProvider.dismiss();
       })
       await this.loadingProvider.dismiss();
       this.dismiss();
     } catch (err) {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg(err);
     }

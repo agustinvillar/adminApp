@@ -61,7 +61,6 @@ export class ModalDeliveryBikeAddPage {
       this.dismiss();
       this.loadingProvider.dismiss();
     } catch (err) {
-      console.log(err);
       let msg;
       if (err.internal) msg = err.msg;
       else msg = 'Hubo un problema';

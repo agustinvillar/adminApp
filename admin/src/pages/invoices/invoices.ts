@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
-import { MatTableDataSource } from '@angular/material';
+import { Component, ViewChild } from '@angular/core';
+import { MatPaginator, MatTableDataSource } from '@angular/material';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import moment from 'moment';
+import { AdminPayment } from '../../models/adminPayment';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { Store } from './../../models/store';
 import { LoadingProvider } from './../../providers/loading/loading';
@@ -23,19 +26,44 @@ export class InvoicesPage {
     'Haber',
     'Balance',
   ];
+  displayedColumnsAdmin: string[] = [
+    'Date',
+    'Serie',
+    'Client',
+    'RUT',
+    'Method',
+    'Status',
+    'Total',
+  ];
   dataSource: MatTableDataSource<any>;
+  adminDataSource: MatTableDataSource<any>;
   accountStates: any[];
   payments: any[];
   page: number;
   areInfo: boolean;
+  segments: any = { MENOO: 'MENOO', ADMIN: 'GESTION' };
+  currentSegment: any = this.segments.MENOO;
+  allAdminInvoices: Array<AdminPayment>;
+  pageSize: number = 25;
+  length: number;
 
+  @ViewChild(MatPaginator) paginator2: MatPaginator;
   constructor(
     public navCtrl: NavController,
     public navParams: NavParams,
     private storeProvider: StoreProvider,
     private paymentProvider: PaymentProvider,
-    private loader: LoadingProvider
+    private loader: LoadingProvider,
+    private adminPaymentsProvider: AdminPaymentsProvider,
+    private commonProvider: CommonCodeProvider,
   ) {
+
+    this.adminPaymentsProvider.getAllInvoices().then(res => {
+      this.allAdminInvoices = res;
+      this.areInfo = Boolean(this.allAdminInvoices.length);
+      this.length = Math.round(this.allAdminInvoices.length / this.pageSize);
+      this.paginate();
+    })
     this.page = 1;
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
@@ -56,6 +84,21 @@ export class InvoicesPage {
           });
       }
     });
+
+  }
+
+
+  paginate() {
+    let multiply = 1;
+    if (this.page > 1) multiply = this.page * this.pageSize;
+    let newArray = this.commonProvider.cloneArray(this.allAdminInvoices);
+    let paginatedArray = newArray.slice(multiply, multiply + this.pageSize);
+    this.adminDataSource = new MatTableDataSource(paginatedArray);
+    
+  }
+
+  changeSegments() {
+    this.page = 1;
   }
 
   seeDetail(invoice): void {
@@ -85,6 +128,13 @@ export class InvoicesPage {
       currency: 'USD',
     });
     return currencyFormat.format(total);
+  }
+
+  nextPageAdmin() {
+    this.loader.present('Cargando...');
+    this.page++;
+    this.paginate();
+    this.loader.dismiss();
   }
 
   nextPage() {

@@ -199,7 +199,6 @@ export class CashRegisterProvider {
     transactionCloseCashRegister(cashRegister: CashRegister) {
         return firebase.firestore().runTransaction(async t => {
             let servtime = await this.generalProvider.getServerTime();
-            let time = moment(servtime);
             const cashRegisterRef = this.afs.doc<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/' + cashRegister.id).ref;
             return t.update(cashRegisterRef, {
                 closed: true,

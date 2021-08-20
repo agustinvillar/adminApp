@@ -259,7 +259,28 @@ export class AdminPaymentsProvider {
         }
       });
     });
+  }
 
+  getAllInvoices() {
+    let allInvoices = [];
+    let invoice;
+    const db = firebase.firestore();
+    const collection = db.collection('adminPayments/' + this.storeId + '/payments/');
+    const query = collection.orderBy('paymentDate', 'asc');
+    return new Promise<Array<AdminPayment>>((resolve, reject) => {
+      query.get().then(snapshot => {
+        if (snapshot.empty) {
+          resolve(null);
+        } else {
+          snapshot.forEach(doc => {
+            invoice = doc.data() as AdminPayment;
+            invoice.id = doc.id;
+            allInvoices.push(invoice);
+          });
+          resolve(allInvoices);
+        }
+      });
+    });
   }
 
   createAdminPaymentMovement(

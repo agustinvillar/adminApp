@@ -41,7 +41,6 @@ export class ModalOpenCashRegisterPage {
       this.loadingProvider.dismiss();
       this.dismiss();
     }).catch(err => {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("No se pudo abrir la caja");
     })

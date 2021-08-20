@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { IonicPage, ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
+import { userType } from '../../app/enums';
 import { CashRegister } from '../../models/cashRegister';
 import { CashRegisterGlobal } from '../../models/cashRegisterGlobal';
 import { Store } from '../../models/store';
@@ -24,6 +25,7 @@ export class CashRegisterPage {
   myCashRegister: CashRegister;
   user: User;
   historics: CashRegisterGlobal;
+  isAdmin:boolean;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, public loadingProvider: LoadingProvider,
     private commonProvider: CommonCodeProvider,
@@ -34,9 +36,9 @@ export class CashRegisterPage {
   ionViewWillEnter() {
     this.historics = this.navParams.get('historics');
     this.user = this.userProvider.getCurrentUser();
+    this.isAdmin =( this.user.userType == userType.admin || this.user.userType == userType.backoffice);
     if (this.historics) {
       let sub1 = this.cashRegisterProvider.getGlobalCashRegisters(this.historics.id).subscribe(allCash => {
-        console.log(allCash);
         this.allCashRegisters = this.sortCashRegisters(allCash);
       })
       this.subscriptions.push(sub1);
@@ -98,7 +100,6 @@ export class CashRegisterPage {
 
   async seeMovements(myCashRegister) {
     await this.loadingProvider.present("cargando...");
-    await this.cashRegisterProvider.isClosingCashRegister(myCashRegister.id, true);
     this.navCtrl.push(ADMIN_PAGES.CLOSE_CASH_REGISTER_PAGE, { cashRegister: myCashRegister, readOnly: true });
     this.loadingProvider.dismiss();
   }

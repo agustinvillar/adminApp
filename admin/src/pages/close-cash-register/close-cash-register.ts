@@ -32,6 +32,7 @@ export class CloseCashRegisterPage {
   withDrawalTotal: number = 0;
   depositTotal: number = 0;
   total: number = 0;
+  totalToReturn: number = 0;
 
   deliveryTotal: number = 0;
   taTotal: number = 0;
@@ -71,6 +72,7 @@ export class CloseCashRegisterPage {
     this.taTotal = 0;
     this.tableTotal = 0;
     this.total = 0;
+    this.totalToReturn = 0;
     this.allPayMethodTotals = this.commonProvider.cloneArray(this.store.payMethods);
     this.tableMovements = [];
     this.takeAwayMovements = [];
@@ -96,7 +98,20 @@ export class CloseCashRegisterPage {
 
   generateTotals() {
     for (let movement of this.allCashRegisterMovements) {
-      if (movement.paymentMethod) {
+      if (movement.movementType == MovementType.DEPOSIT) {
+        this.depositTotal += movement.amount
+        this.cashRegisterTotal += movement.amount;
+        this.total += movement.amount;
+        if (movement.servicePerson || movement.delivery)
+          this.totalToReturn += movement.amount;
+      }
+      else if (movement.movementType == MovementType.WITHDRAWAL) {
+        this.cashRegisterTotal -= movement.amount;
+        this.withDrawalTotal -= movement.amount;
+        this.total -= movement.amount;
+        if (movement.servicePerson || movement.delivery)
+          this.totalToReturn -= movement.amount;
+      } else {
         this.evaluateTypeAndInsert(movement);
         if (movement.paymentMethod.cash) {
           if (movement.isDevolution) {
@@ -109,17 +124,6 @@ export class CloseCashRegisterPage {
           }
         } else {
           this.searchAndInsert(movement)
-        }
-      } else {
-        if (movement.movementType == MovementType.DEPOSIT) {
-          this.depositTotal += movement.amount
-          this.cashRegisterTotal += movement.amount;
-          this.total += movement.amount;
-        }
-        else if (movement.movementType == MovementType.WITHDRAWAL) {
-          this.cashRegisterTotal -= movement.amount;
-          this.withDrawalTotal -= movement.amount;
-          this.total -= movement.amount;
         }
       }
     }
@@ -193,6 +197,7 @@ export class CloseCashRegisterPage {
   }
 
   async closeCash() {
+    debugger;
     await this.loadingProvider.present("cerrando caja...");
     await this.cashRegisterProvider.transactionCloseCashRegister(this.cashRegister).catch(err => {
       this.loadingProvider.dismiss();
@@ -213,7 +218,13 @@ export class CloseCashRegisterPage {
       this.commonProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();
     }
+  }
 
+
+
+
+  seeDeliveryCash() {
+    this.navCtrl.push(ADMIN_PAGES.CASH_HISTORICS, { delivery: true });
   }
 
 }
