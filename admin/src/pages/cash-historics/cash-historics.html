@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content padding>
-  <ion-segment [(ngModel)]="currentSegment" *ngIf="deliveriesWithMovements && deliveriesWithMovements.length && waitersWithMovements && waitersWithMovements.length">
+  <ion-segment [(ngModel)]="currentSegment" *ngIf="!allCashRegisters && deliveriesWithMovements && deliveriesWithMovements.length && waitersWithMovements && waitersWithMovements.length">
     <ion-segment-button value="{{ segments.waiter }}">{{ segments.waiter }}</ion-segment-button>
     <ion-segment-button value="{{ segments.delivery }}">{{ segments.delivery }}</ion-segment-button>
   </ion-segment>

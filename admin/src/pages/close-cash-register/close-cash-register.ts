@@ -100,13 +100,11 @@ export class CloseCashRegisterPage {
     for (let movement of this.allCashRegisterMovements) {
       if (movement.movementType == MovementType.DEPOSIT) {
         this.depositTotal += movement.amount
-        this.cashRegisterTotal += movement.amount;
         this.total += movement.amount;
         if (movement.servicePerson || movement.delivery)
           this.totalToReturn += movement.amount;
       }
       else if (movement.movementType == MovementType.WITHDRAWAL) {
-        this.cashRegisterTotal -= movement.amount;
         this.withDrawalTotal -= movement.amount;
         this.total -= movement.amount;
         if (movement.servicePerson || movement.delivery)
