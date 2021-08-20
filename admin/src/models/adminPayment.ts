@@ -27,6 +27,7 @@ export class AdminPayment {
   invoice?: Invoice;
   note?:Invoice;
   isTicket?:boolean;
+  deliveryFee?:number;
 
   constructor() {
   }

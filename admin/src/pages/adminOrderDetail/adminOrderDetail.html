@@ -75,7 +75,14 @@
     </ion-col>
   </ion-row>
   <hr>
-
+  <ion-row *ngIf="order.deliveryFee">
+    <ion-col>
+      <b>Costo de envío: </b>
+    </ion-col>
+    <ion-col>
+      <b>${{order.deliveryFee}}</b>
+    </ion-col>
+  </ion-row>
   <ion-row>
     <ion-col>
       <b>Items: </b>

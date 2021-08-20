@@ -70,6 +70,15 @@
             '+subTotal:'calculando...'}} </ion-label>
         </ion-col>
       </ion-row>
+      <ion-row *ngIf="adminOrder.type == type.DELIVERY">
+        <ion-col class="admin-label-col">
+          <ion-label class="manual-opening-input-label">Costo de envío:</ion-label>
+        </ion-col>
+        <ion-col class="admin-input-col">
+          <ion-input type="text" [(ngModel)]="deliveryFee" (keyup)="deliveryFeeIonChange()" placeholder="Cantidad">
+          </ion-input>
+        </ion-col>
+      </ion-row>
     </ion-col>
 
     <ion-col>

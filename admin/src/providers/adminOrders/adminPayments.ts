@@ -79,6 +79,7 @@ export class AdminPaymentsProvider {
           paymentToSave.adminOrder = null;
           return t.update(orderRef.ref, {
             payment: paymentToSave,
+            deliveryFee: paymentToSave.deliveryFee ? paymentToSave.deliveryFee : 0,
             status: Enums.AdminOrderStatus.BILLED,
           });
         })

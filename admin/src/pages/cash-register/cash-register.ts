@@ -96,6 +96,13 @@ export class CashRegisterPage {
     this.loadingProvider.dismiss();
   }
 
+  async seeMovements(myCashRegister) {
+    await this.loadingProvider.present("cargando...");
+    await this.cashRegisterProvider.isClosingCashRegister(myCashRegister.id, true);
+    this.navCtrl.push(ADMIN_PAGES.CLOSE_CASH_REGISTER_PAGE, { cashRegister: myCashRegister, readOnly: true });
+    this.loadingProvider.dismiss();
+  }
+
   async closeDay() {
     try {
       for (let cash of this.allCashRegisters) {

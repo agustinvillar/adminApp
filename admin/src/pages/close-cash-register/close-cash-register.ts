@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import { IonicPage, ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { MovementType } from '../../app/enums';
 import { CashMovement } from '../../models/cashMovement';
@@ -9,6 +9,7 @@ import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister'
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_LEAVE_WITHOUT_CLOSE_CASH } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -48,7 +49,7 @@ export class CloseCashRegisterPage {
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private cashRegisterProvider: CashRegisterProvider, private storeProvider: StoreProvider,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private userProvider: UserProvider) {
+    private userProvider: UserProvider, private modalCtrl: ModalController) {
     this.loadingProvider.present("cargando...");
     this.store = this.storeProvider.getCurrent();
     this.cashRegister = this.navParams.get('cashRegister');
@@ -159,6 +160,12 @@ export class CloseCashRegisterPage {
         }
       }
     }
+  }
+
+  seeReports() {
+    this.modalCtrl.create(ADMIN_PAGES.MODAL_TOTAL_REPORTS, {
+      movements: this.allCashRegisterMovements,
+    }).present();
   }
 
   viewMovements() {

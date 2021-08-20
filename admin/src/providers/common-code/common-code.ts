@@ -983,7 +983,7 @@ export class CommonCodeProvider {
     };
   }
 
-  calculateAdminOrderTotal(adminOrder) {
+  calculateAdminOrderTotal(adminOrder, deliveryFee?) {
     let subTotal = 0;
     let discount = 0;
     let cutleryTotal = 0;
@@ -993,6 +993,7 @@ export class CommonCodeProvider {
         subTotal += item.total;
       }
     }
+    if (deliveryFee) subTotal += deliveryFee;
     if (subTotal < 0) subTotal = 0;
     if (adminOrder.discounts) {
       discount += this.getDiscountTotal(adminOrder.discounts, subTotal);
