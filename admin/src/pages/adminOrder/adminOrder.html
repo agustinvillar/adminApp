@@ -154,8 +154,9 @@
   </div>
 
   <ion-fab right bottom>
-    <button ion-fab color="primary" (click)="add()">
+    <button ion-button color="primary" (click)="add()">
       <ion-icon name="add"></ion-icon>
+      <span> {{ currentSegment }}</span>
     </button>
   </ion-fab>
 </ion-content>

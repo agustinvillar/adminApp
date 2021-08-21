@@ -104,7 +104,9 @@ export class AdminOrderPage {
   }
 
   add() {
-    this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE);
+    this.nav.push(ADMIN_PAGES.ADMIN_ORDER_ADD_PAGE, {
+      type: this.currentSegment,
+    });
   }
 
   view(order: AdminOrder) {

@@ -56,6 +56,8 @@ export class AdminOrderAddPage {
         this.bikes = res;
       });
     this.initDates();
+
+    this.type = this.navParams.get('type');
     this.order = this.navParams.get('order');
     if (this.order) this.initOrderData();
   }
@@ -116,10 +118,12 @@ export class AdminOrderAddPage {
     this.adminCustomer = adminCustomer;
     this.setChanges();
   }
+
   setHour(hour: string) {
     this.hour = hour;
     this.setChanges();
   }
+
   setChanges() {
     this.orderChanges = true;
   }
@@ -141,6 +145,7 @@ export class AdminOrderAddPage {
     this.total = data.total;
     this.submit();
   }
+
   cartModified(cartChanges: boolean) {
     if (cartChanges) this.setChanges();
   }
