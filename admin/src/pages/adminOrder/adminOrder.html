@@ -10,13 +10,13 @@
       <ion-col padding-left>
         <mat-form-field>
           <mat-label>Teléfono</mat-label>
-          <input matInput type="number" formControlName="phone">
+          <input matInput type="number" formControlName="phone" />
         </mat-form-field>
       </ion-col>
       <ion-col padding-left>
         <mat-form-field>
           <mat-label>Dirección</mat-label>
-          <input matInput formControlName="address">
+          <input matInput formControlName="address" />
         </mat-form-field>
       </ion-col>
       <ion-col class="padding-material" padding-left>
@@ -27,17 +27,24 @@
       </ion-col>
     </ion-row>
   </form>
-  <hr>
+  <hr />
 
   <div class="menuSticky">
     <ion-segment [(ngModel)]="currentSegment" (ionChange)="filterAdminOrders()">
-      <ion-segment-button value="{{ segments.TAKE_AWAY }}">{{ segments.TAKE_AWAY }}</ion-segment-button>
-      <ion-segment-button value="{{ segments.DELIVERY }}">{{ segments.DELIVERY }}</ion-segment-button>
+      <ion-segment-button value="{{ segments.TAKE_AWAY }}">
+        {{ segments.TAKE_AWAY }}
+      </ion-segment-button>
+      <ion-segment-button value="{{ segments.DELIVERY }}">
+        {{ segments.DELIVERY }}
+      </ion-segment-button>
     </ion-segment>
   </div>
 
-  <ion-row *ngIf="!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0" text-center
-    class="error-container">
+  <ion-row
+    *ngIf="!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0"
+    text-center
+    class="error-container"
+  >
     <ion-col>
       <img src="../assets/img/unavailabe_image.svg" />
       <div class="error-not-found">No se han encontrado pedidos.</div>
@@ -45,63 +52,111 @@
   </ion-row>
 
   <div class="table-container" padding>
-    <mat-table #table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0"
-      [dataSource]="dataSource" matSort>
+    <mat-table
+      #table
+      *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0"
+      [dataSource]="dataSource"
+      matSort
+    >
       <ng-container matColumnDef="orderNumber">
-        <mat-header-cell *matHeaderCellDef mat-sort-header># ORDEN</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.orderNumber }} </mat-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          # ORDEN
+        </mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.orderNumber }}
+        </mat-cell>
       </ng-container>
       <ng-container matColumnDef="date">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>FECHA</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'DD/MM/YYYY' }} </mat-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          FECHA
+        </mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.orderDate | datePipe: 'DD/MM/YYYY' }}
+        </mat-cell>
       </ng-container>
       <ng-container matColumnDef="hour">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>HORA</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.orderDate | datePipe: 'HH:mm' }} </mat-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          HORA
+        </mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          {{ element.orderDate | datePipe: 'HH:mm' }}
+        </mat-cell>
       </ng-container>
-      <ng-container *ngIf="currentSegment == segments.DELIVERY" matColumnDef="delivery">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>Moto</mat-header-cell>
+      <ng-container
+        *ngIf="currentSegment == segments.DELIVERY"
+        matColumnDef="delivery"
+      >
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          Moto
+        </mat-header-cell>
         <mat-cell *matCellDef="let element">
           <mat-form-field (click)="stopPropagation($event)">
             <mat-select
               [disabled]="!element.cashRegisterGlobal || !store.currentCashRegister || element.cashRegisterGlobal !=store.currentCashRegister.id"
-              style="min-width: 200px;" placeholder="" [(ngModel)]="element.delivery" (click)="stopPropagation($event)"
-              (selectionChange)="saveDelivery(element)">
+              style="min-width: 200px"
+              placeholder=""
+              [(ngModel)]="element.delivery"
+              (click)="stopPropagation($event)"
+              (selectionChange)="saveDelivery(element)"
+            >
               <mat-option *ngFor="let bike of allBikes " [value]="bike">
-                {{bike.name}} - {{bike.bike}} -
-                {{bike.identification}}
+                {{bike.name}} - {{bike.bike}} - {{bike.identification}}
               </mat-option>
             </mat-select>
           </mat-form-field>
         </mat-cell>
       </ng-container>
       <ng-container matColumnDef="phone">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>TELÉFONO</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.adminCustomer.phone }} </mat-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          TELÉFONO
+        </mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <span *ngIf="element.adminCustomer">
+            {{ element.adminCustomer.phone }}
+          </span>
+          <span *ngIf="!element.adminCustomer"> - </span>
+        </mat-cell>
       </ng-container>
       <ng-container matColumnDef="address">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>DIRECCIÓN</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.adminCustomer.address }} </mat-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          DIRECCIÓN
+        </mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <span *ngIf="element.adminCustomer">
+            {{ element.adminCustomer.address }}
+          </span>
+          <span *ngIf="!element.adminCustomer"> - </span>
+        </mat-cell>
       </ng-container>
       <ng-container matColumnDef="status">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>ESTADO</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          ESTADO
+        </mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <ion-badge color="{{ element.status }}">{{ element.status }}</ion-badge>
+          <ion-badge color="{{ element.status }}">
+            {{ element.status }}
+          </ion-badge>
         </mat-cell>
       </ng-container>
       <ng-container matColumnDef="total">
-        <mat-header-cell *matHeaderCellDef mat-sort-header>TOTAL</mat-header-cell>
+        <mat-header-cell *matHeaderCellDef mat-sort-header>
+          TOTAL
+        </mat-header-cell>
         <mat-cell *matCellDef="let element"> ${{ element.total }} </mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-      <mat-row *matRowDef="let row; columns: displayedColumns;" (click)="view(row)"></mat-row>
+      <mat-row
+        *matRowDef="let row; columns: displayedColumns;"
+        (click)="view(row)"
+      ></mat-row>
     </mat-table>
   </div>
 
   <ion-fab right bottom>
-    <button ion-fab color="primary" (click)="add()">
+    <button ion-button color="primary" (click)="add()">
       <ion-icon name="add"></ion-icon>
+      <span> {{ currentSegment }}</span>
     </button>
   </ion-fab>
 </ion-content>

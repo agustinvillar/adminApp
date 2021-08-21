@@ -1,33 +1,33 @@
-import { Component } from "@angular/core";
-import { IonicPage, ModalController, NavParams, ViewController } from "ionic-angular";
-import Swal from "sweetalert2";
-
-import { AdminOrder } from "../../models/adminOrder";
-import { Store } from "../../models/store";
-
-import { AdminOrderStatus, DiscountType } from "../../app/enums";
-import { AdminOrderPayPage } from "../adminOrderPay/adminOrderPay";
-
-import { AdminOrdersProvider } from "../../providers/adminOrders/adminOrders";
-import { LoadingProvider } from "../../providers/loading/loading";
-import { LogProvider } from "../../providers/log/log";
-import { StoreProvider } from "../../providers/store/store";
-import { AdminOrderBillPage } from "../admin-order-bill/admin-order-bill";
-import { PrintProvider } from "../../providers/print/print";
-import { InvoiceProvider } from "../../providers/API/invoice/invoice";
-import { AdminPaymentsProvider } from "../../providers/adminOrders/adminPayments";
+import { Component } from '@angular/core';
+import {
+  IonicPage,
+  ModalController,
+  NavParams,
+  ViewController,
+} from 'ionic-angular';
+import Swal from 'sweetalert2';
+import { AdminOrderStatus, DiscountType } from '../../app/enums';
+import { AdminOrder } from '../../models/adminOrder';
+import { Store } from '../../models/store';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
+import { InvoiceProvider } from '../../providers/API/invoice/invoice';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import {
   ERROR_CASH_REGISTER_IS_CLOSING,
   ERROR_NO_CASH_REGISTER_PAY,
-} from "../../providers/errors";
-import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
-import { UserProvider } from "../../providers/user/user";
-import { ADMIN_PAGES } from "../../providers/pages";
+} from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { LogProvider } from '../../providers/log/log';
+import { ADMIN_PAGES } from '../../providers/pages';
+import { PrintProvider } from '../../providers/print/print';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 
 @IonicPage()
 @Component({
-  selector: "page-adminorderdetail",
-  templateUrl: "adminOrderDetail.html",
+  selector: 'page-adminorderdetail',
+  templateUrl: 'adminOrderDetail.html',
 })
 export class AdminOrderDetailPage {
   discountTypes = DiscountType;
@@ -52,7 +52,7 @@ export class AdminOrderDetailPage {
     private cashRegisterProvider: CashRegisterProvider,
     private userProvider: UserProvider
   ) {
-    this.order = this.navParams.get("order");
+    this.order = this.navParams.get('order');
     this.store = this.storeProvider.getCurrent();
   }
 
@@ -62,29 +62,32 @@ export class AdminOrderDetailPage {
 
   async delete() {
     const swal = await Swal({
-      type: "warning",
-      title: "¿Desea eliminar el pedido?",
+      type: 'warning',
+      title: '¿Desea eliminar el pedido?',
       showCancelButton: true,
-      confirmButtonText: "Eliminar",
-      cancelButtonText: "Cancelar",
+      confirmButtonText: 'Eliminar',
+      cancelButtonText: 'Cancelar',
     });
     if (!swal.value) return;
 
     try {
-      await this.loadingProvider.present("Eliminando...");
+      await this.loadingProvider.present('Eliminando...');
       await this.adminOrdersProvider.deleteOrder(this.order.id);
       this.viewCtrl.dismiss({ filter: true });
       this.loadingProvider.dismiss();
     } catch (e) {
       this.errorSwal(e);
-      this.logProvider.logAdminError("AdminOrderDetailPage", "delete D441", e);
+      this.logProvider.logAdminError('AdminOrderDetailPage', 'delete D441', e);
     }
   }
 
   pay() {
-    const modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_PAY_PAGE, {
-      order: this.order,
-    });
+    const modal = this.modalCtrl.create(
+      ADMIN_PAGES.MODAL_ADMIN_ORDER_PAY_PAGE,
+      {
+        order: this.order,
+      }
+    );
     modal.present();
     modal.onDidDismiss((data) => {
       if (data && data.closeModal) this.dismiss();
@@ -93,15 +96,15 @@ export class AdminOrderDetailPage {
 
   async reopen() {
     const swal = await Swal({
-      type: "warning",
-      title: "¿Desea reabrir el pedido?",
+      type: 'warning',
+      title: '¿Desea reabrir el pedido?',
       showCancelButton: true,
-      confirmButtonText: "Reabrir",
-      cancelButtonText: "Cancelar",
+      confirmButtonText: 'Reabrir',
+      cancelButtonText: 'Cancelar',
     });
     if (!swal.value) return;
     try {
-      await this.loadingProvider.present("Reabriendo pedido...");
+      await this.loadingProvider.present('Reabriendo pedido...');
       let response = await this.invoiceProvider.nullInvoice(this.order.payment);
       this.order.payment.note = response;
       let data: any = {
@@ -123,7 +126,7 @@ export class AdminOrderDetailPage {
       this.order.status = this.status.OPEN;
     } catch (e) {
       this.errorSwal(e);
-      this.logProvider.logAdminError("AdminOrderDetailPage", "reopen R443", e);
+      this.logProvider.logAdminError('AdminOrderDetailPage', 'reopen R443', e);
     }
     this.loadingProvider.dismiss();
   }
@@ -149,8 +152,8 @@ export class AdminOrderDetailPage {
 
   errorSwal(error: string) {
     Swal({
-      type: "error",
-      title: "Error",
+      type: 'error',
+      title: 'Error',
       text: error,
     });
     this.loadingProvider.dismiss();

@@ -680,3 +680,12 @@ ion-icon {
     mask-image: url(../assets/icon/ico_caja2.svg);
   }
 }
+
+.color-disabled {
+  color: color($colors, light-gray) !important;
+}
+.mat-form-field-disabled {
+  label, .mat-select-arrow {
+    color: color($colors, light-gray) !important;
+  }
+}
