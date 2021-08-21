@@ -1,21 +1,19 @@
 import { Injectable } from "@angular/core";
 import { AngularFirestore } from "angularfire2/firestore";
 import firebase from "firebase";
-import { BehaviorSubject, Subscription } from "rxjs";
-import { LogProvider } from "../log/log";
-import { AdminPayment } from "../../models/adminPayment";
-import { AdminOrder } from "../../models/adminOrder";
-import { CommonCodeProvider } from "../common-code/common-code";
-import * as Enums from "../../app/enums";
-import { ERROR_CANT_PAY_ALL_CART } from "../errors";
-import { AdminTableOrder } from "../../models/adminTableOrder";
-import { GeneralProvider } from "../API/general/general";
 import moment from "moment";
-import { ItemProvider } from "../item/item";
-import { AdminOrdersProvider } from "./adminOrders";
+import { BehaviorSubject, Subscription } from "rxjs";
+import * as Enums from "../../app/enums";
+import { AdminOrder } from "../../models/adminOrder";
+import { AdminPayment } from "../../models/adminPayment";
+import { AdminTableOrder } from "../../models/adminTableOrder";
 import { CashMovement } from "../../models/cashMovement";
-import { CashRegisterGlobal } from "../../models/cashRegisterGlobal";
+import { GeneralProvider } from "../API/general/general";
+import { CommonCodeProvider } from "../common-code/common-code";
+import { ItemProvider } from "../item/item";
+import { LogProvider } from "../log/log";
 import { StoreProvider } from "../store/store";
+import { AdminOrdersProvider } from "./adminOrders";
 
 @Injectable()
 export class AdminPaymentsProvider {
@@ -187,7 +185,7 @@ export class AdminPaymentsProvider {
           data.globalRegisterRef,
           null,
           data.adminOrderData.delivery,
-          tableOrder.servicePerson,
+          tableOrder?tableOrder.servicePerson:null,
         );
         await t.set(cashMovementRef, cashRegister);
         if (data.adminOrderData.delivery || (tableOrder && tableOrder.servicePerson)) {

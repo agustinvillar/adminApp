@@ -1,17 +1,17 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { StoreProvider } from '../../providers/store/store';
-import { AdminOrder } from '../../models/adminOrder';
-import { Store } from '../../models/store';
-import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
-import { AdminPayment } from '../../models/adminPayment';
-import { LoadingProvider } from '../../providers/loading/loading';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
 import { Events, ModalController } from 'ionic-angular';
 import * as Enums from '../../app/enums';
+import { AdminOrder } from '../../models/adminOrder';
+import { AdminPayment } from '../../models/adminPayment';
+import { Store } from '../../models/store';
+import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
-import { UserProvider } from '../../providers/user/user';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import * as Error from '../../providers/errors';
+import { LoadingProvider } from '../../providers/loading/loading';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 
 
 @Component({
@@ -87,6 +87,7 @@ export class AdminPaymentFormComponent {
         }
       }
       await this.adminPaymentsProvider.transactionSetPaidStatus(data).catch(err => {
+        console.log(err)
         throw 'No se pudo crear el pago';
       });
       this.loadingProvider.dismiss();
