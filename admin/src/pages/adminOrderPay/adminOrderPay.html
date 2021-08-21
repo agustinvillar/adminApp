@@ -1,0 +1,16 @@
+<ion-header>
+  <ion-navbar color="white">            
+    <ion-title *ngIf="order" text-center>{{ order.type }} - #{{ order.orderNumber }}</ion-title>
+
+    <ion-buttons end>
+      <button (click)="dismiss()" color="white" ion-button icon-only>
+        <ion-icon name="md-close" color="dark"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>  
+  <adminPaymentForm *ngIf="order && payment" [adminOrder]="order" [payment]="payment"  (paymentConfirmed)="paymentConfirmed($event)"></adminPaymentForm>
+</ion-content>

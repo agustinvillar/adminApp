@@ -80,16 +80,26 @@
       </ion-card>
     </ion-col>
   </ion-row>
+  <ion-segment [(ngModel)]="selectedTableType" (click)="search()" color="primary">
+    <ion-segment-button [value]="tableType.manual">
+      <ion-label>Mesas manuales</ion-label>
+    </ion-segment-button>
+    <ion-segment-button [value]="tableType.online">
+      <ion-label text-wrap>Mesas Online</ion-label>
+    </ion-segment-button>
+  </ion-segment>
 
   <ion-row>
     <ion-item>
       <ion-label>Ocultar mesas sin consumos</ion-label>
       <ion-toggle [(ngModel)]="notShowNoConsumption"></ion-toggle>
     </ion-item>
-    <ion-col>
+    <ion-col *ngIf="selectedTableType == tableType.online">
       <div class="card white-bg" margin-top>
         <ion-list *ngFor="let movement of tablesCollectionFamily">
-          <ion-item *ngIf="movement.closed && ((notShowNoConsumption && ((movement.totalToPayWithPropina && movement.totalToPayWithPropina>0)||(movement.totalPaidByClient && movement.totalPaidByClient>0)) )|| !notShowNoConsumption)" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+          <ion-item
+            *ngIf="movement.closed && ((notShowNoConsumption && ((movement.totalToPayWithPropina && movement.totalToPayWithPropina>0)||(movement.totalPaidByClient && movement.totalPaidByClient>0)) )|| !notShowNoConsumption)"
+            class="redBackground" (click)="viewMovement(movement)">
             <div>
               <div class="pull-left">
                 <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
@@ -100,10 +110,13 @@
                 </span>
               </div>
               <div class="pull-right" text-right>
-                <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
+                <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined"
+                  class="pull-right price" ion-text color="white">
                   SubT $ {{(movement.totalToPayWithSurcharge - movement.propina).toFixed(2)}}
                 </span>
-                <span *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay" class="pull-right price" ion-text color="white">
+                <span
+                  *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay"
+                  class="pull-right price" ion-text color="white">
                   SubT $ {{movement.totalToPay.toFixed(2)}}
                 </span>
                 <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
@@ -117,11 +130,44 @@
               </div>
               <br>
               <br>
-              <span *ngIf="movement.totalPaidByClient!= null  && movement.totalPaidByClient!= undefined " class="pull-right price" ion-text color="white">
+              <span *ngIf="movement.totalPaidByClient!= null  && movement.totalPaidByClient!= undefined "
+                class="pull-right price" ion-text color="white">
                 Total $ {{movement.totalPaidByClient.toFixed(2)}}
               </span>
-              <span *ngIf="(movement.totalPaidByClient== null || movement.totalPaidByClient== undefined) && movement.totalToPayWithPropina" class="pull-right price" ion-text color="white">
+              <span
+                *ngIf="(movement.totalPaidByClient== null || movement.totalPaidByClient== undefined) && movement.totalToPayWithPropina"
+                class="pull-right price" ion-text color="white">
                 Total $ {{movement.totalToPayWithPropina.toFixed(2)}}
+              </span>
+            </div>
+          </ion-item>
+        </ion-list>
+      </div>
+    </ion-col>
+    <ion-col *ngIf="selectedTableType == tableType.manual">
+      <div class="card white-bg" margin-top>
+        <ion-list *ngFor="let order of manualTableCollection">
+          <ion-item *ngIf="((notShowNoConsumption && order.total) || !notShowNoConsumption)"
+            [ngClass]="{redBackground: order.status == adminOrderStatus.CLOSED, openManual: order.status != adminOrderStatus.CLOSED}"
+            (click)="viewManualTable(order)">
+            <div>
+              <div class="pull-left">
+                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ order.tableNumberToShow }}
+                  &bull;
+                </h3>
+                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                  Se abrió {{ order.openedAt }}
+                </span>
+              </div>
+              <div class="pull-right" text-right>
+                <span class="pull-right price" ion-text color="white">
+                  SubT $ {{order.subTotal}}
+                </span>
+              </div>
+              <br>
+              <br>
+              <span class="pull-right price" ion-text color="white">
+                Total $ {{order.total}}
               </span>
             </div>
           </ion-item>

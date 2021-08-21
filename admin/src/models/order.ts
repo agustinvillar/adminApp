@@ -1,4 +1,5 @@
 import * as Enums from '../app/enums';
+import { UserAddress } from "./user";
 import { CartItem } from './cart-item';
 import { Extra } from './extra';
 
@@ -7,17 +8,18 @@ export class Order {
   storeId?: string;
   userId?: string;
   total?: number;
-  address?: string;
+  address?: string | UserAddress;
   status?: Enums.orderStatus;
   orderNumber?: string;
   madeAt?: string;
   createdAt?: number;
-  orderType?: string;
+  orderType?: Enums.orderType;
   updatedAt?: number;
   tableOpeningFamilyId?: string;
   tableOpeningId?: string;
   estimatedTimeTA?: string;
-  takeAwayHour?: string;
+  takeAwayHour?:string;
+  deliveryHour?: string;
   alertShowed?: boolean;
   items?: Array<CartItem>;
   isBooking?: boolean;

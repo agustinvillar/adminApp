@@ -1,0 +1,88 @@
+adminInvoiceForm {
+  display: flex;
+  flex-direction: column;
+
+  .buttons-col {
+    flex-grow: 0.3;
+  }
+
+  .information-header {
+    font-size: 1.3rem !important;
+  }
+
+
+
+  .form-body {
+
+    ion-row {
+      ion-col {
+        margin-bottom: 2px;
+      }
+
+      .col-left {
+        margin-left: 1%;
+        max-width: 40% !important;
+      }
+
+      .col-right {
+        margin-left: 5%;
+        max-width: 50% !important;
+        border-bottom: 1px orangered solid;
+
+        ion-select {
+          min-width: 70%;
+        }
+      }
+    }
+
+    .payment-button {
+      flex: 1;
+      height: 6rem;
+      padding-top: 2%;
+      padding-left: 3%;
+      padding-right: 3%;
+      text-align: center;
+      min-width: 100%;
+
+      button {
+        min-width: 100%;
+      }
+    }
+  }
+
+  .cutlery-row {
+
+    ion-row {
+
+      .admin-add-col {
+        min-width: 35px;
+        max-width: 10%;
+        img {
+          min-width: 35px;
+        }
+        @media (max-width: 600px) {
+          min-width: 10px;
+          img {
+            min-width: 25px;
+          }
+        }
+      }
+
+      .admin-label-col {
+        min-width: 60%;
+        max-width: 60%;
+      }
+
+      .admin-input-col {
+        min-width: 15%;
+        max-width: 15%;
+        text-align: center;
+
+        input {
+          text-align: center;
+        }
+      }
+    }
+  }
+
+}

@@ -1,31 +1,38 @@
-import { Component } from '@angular/core';
+import { Component } from "@angular/core";
 import {
+  NavController,
+  ModalController,
   Events,
-  IonicPage,
   Loading,
   LoadingController,
-  ModalController,
-  NavController,
-} from 'ionic-angular';
-import moment from 'moment';
-import swal from 'sweetalert2';
-import { PaymentOrderType } from '../../app/enums';
-import { Store } from '../../models/store';
-import { TableOpening } from '../../models/tableOpening';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { BookingProvider } from '../../providers/booking/booking';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { ADMIN_PAGES } from '../../providers/pages';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { StoreProvider } from '../../providers/store/store';
-import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { UserProvider } from '../../providers/user/user';
+  IonicPage,
+} from "ionic-angular";
+import { Store } from "../../models/store";
+import { StoreProvider } from "../../providers/store/store";
+import { TableOpeningFamily } from "../../models/tableOpeningFamily";
+import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { OrderPage } from "../order/order";
+import { UserProvider } from "../../providers/user/user";
+import moment from "moment";
+import swal from "sweetalert2";
+import { TableOpening } from "../../models/tableOpening";
+import { PaymentOrderType } from "../../app/enums";
+import { PaymentProvider } from "../../providers/payment/payment";
+import { BookingProvider } from "../../providers/booking/booking";
+import { LoadingProvider } from "../../providers/loading/loading";
+import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
+import {
+  ERROR_CASH_REGISTER_IS_CLOSING,
+  ERROR_NO_CASH_REGISTER_PAY,
+} from "../../providers/errors";
+import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { ADMIN_PAGES } from "../../providers/pages";
 
 @IonicPage()
 @Component({
-  selector: 'page-pendingTables',
-  templateUrl: 'pendingTables.html',
+  selector: "page-pendingTables",
+  templateUrl: "pendingTables.html",
 })
 export class PendingTablesPage {
   public store: Store;
@@ -44,11 +51,13 @@ export class PendingTablesPage {
     private paymentProvider: PaymentProvider,
     private bookingProvider: BookingProvider,
     private loadingProvider: LoadingProvider,
-    public srIntegrationProvider: SRIntegrationProvider
+    public srIntegrationProvider: SRIntegrationProvider,
+    private cashRegisterProvider: CashRegisterProvider,
+    private commonProvider: CommonCodeProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
-      content: 'Cargando mesas ...',
+      content: "Cargando mesas ...",
     });
     this.loading.present();
     this.filterTheCorrectPendings();
@@ -73,7 +82,7 @@ export class PendingTablesPage {
     modal.onDidDismiss((data) => {
       if (data != null) {
         if (data.goToOrders == true) {
-          this.navCtrl.setRoot(ADMIN_PAGES.ORDER_PAGE, { order: data.order });
+          this.navCtrl.setRoot(OrderPage, { order: data.order });
         }
       }
     });
@@ -82,22 +91,22 @@ export class PendingTablesPage {
 
   confirmAllOk() {
     swal({
-      type: 'info',
-      title: '¿Desea confirmar regularidad en todas las mesas?',
+      type: "info",
+      title: "¿Desea confirmar regularidad en todas las mesas?",
       html:
-        'Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares.' +
+        "Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares." +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
+        "Cancelar" +
+        "</button>" +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br></div>',
+        "Confirmar" +
+        "</button><br></div>",
       showCancelButton: false,
       showConfirmButton: false,
     });
-    let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', () => {
-      this.loadingProvider.present('confirmando...');
+    let btn = document.getElementById("btnGiveOptionsOk");
+    btn.addEventListener("click", () => {
+      this.loadingProvider.present("confirmando...");
       swal.close();
       for (let pend of this.pendingTables) {
         pend.family.pending = false;
@@ -162,31 +171,48 @@ export class PendingTablesPage {
     return this.paymentProvider
       .payWithCash(to, total, PaymentOrderType.TABLE_OPENING, pend.family)
       .then(async (paymentId) => {
-        const tableFamily =
-          await this.tableMovementsProvider.transactionCloseTableOpeningCash(
-            pend.family,
+        try {
+          let data: any = {
+            family: pend.family,
+            tOpening: to,
+            paymentId: paymentId,
+            closed: true,
+            isPOs: to.payWithPOS,
+          };
+          if (this.store.moduleCashRegister) {
+            let cashRegister =
+              this.cashRegisterProvider.getCurrentCashRegister();
+            if (cashRegister && this.store.currentCashRegister) {
+              if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
+              data.cashRegisterId = cashRegister.id;
+              data.userId = this.userProvider.getCurrentUser().id;
+              data.globalRegisterRef = this.store.currentCashRegister.id;
+            } else {
+              throw ERROR_NO_CASH_REGISTER_PAY;
+            }
+          }
+          const tableFamily =
+            await this.tableMovementsProvider.transactionCloseTableOpeningCash(
+              data
+            );
+          await this.srIntegrationProvider.checkSoftRestPayment(
+            this.store,
             to,
-            paymentId,
-            true,
-            to.payWithPOS
+            tableFamily
           );
-        await this.srIntegrationProvider.checkSoftRestPayment(
-          this.store,
-          to,
-          tableFamily
-        );
-        await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
-          paymentId,
-          pend.family.id,
-          to.id
-        );
-        let customer = await this.userProvider.getCustomerOnce(to.userId);
-        await this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: pend.family,
-          paymentId: Number(paymentId),
-        });
+          await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
+            { paymentId: paymentId, familyId: pend.family.id, toId: to.id }
+          );
+          let customer = await this.userProvider.getCustomerOnce(to.userId);
+          await this.paymentProvider.add({
+            user: customer,
+            tableOpening: to,
+            tableOpeningFamily: pend.family,
+            paymentId: Number(paymentId),
+          });
+        } catch (err) {
+          this.commonProvider.showErrorMsg(err);
+        }
       });
   }
 }

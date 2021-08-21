@@ -1,0 +1,98 @@
+<!--
+  Generated template for the CloseCashRegisterPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header>
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Cerrar Caja'"></header>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content padding>
+  <ion-card>
+    <ion-row>
+      <span *ngIf="!readOnly && !closingDay && cashRegister && cashRegister.isClosing" class='warning'>La caja se
+        encuentra en estado de cierre, el
+        cajero no podra realizar mas movimientos a menos que se cancele el cierre, o se finalice el mismo y se abra una
+        nueva caja.</span>
+    </ion-row>
+    <ion-row class="totals">
+      <ion-col>
+        <ion-row>
+          <h1>Efectivo: ${{cashRegisterTotal}} </h1>
+        </ion-row>
+        <ion-row>
+          <h1>
+            Total absoluto: ${{total}}
+          </h1>
+        </ion-row>
+        <ion-row *ngFor="let card of allPayMethodTotals">
+          <div *ngIf="!card.cash">
+            <span> {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}:
+              ${{card.total?card.total:0}}</span>
+          </div>
+        </ion-row>
+        <ion-row>
+          <span> Monto en devoluciones: ${{devolutionTotal}}</span>
+        </ion-row>
+      </ion-col>
+      <ion-col>
+        <ion-row>
+          <span> Mesas: ${{tableTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Take Away: ${{taTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Delivery: ${{deliveryTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Retiros: ${{withDrawalTotal}}</span>
+        </ion-row>
+        <ion-row>
+          <span> Ingresos: ${{depositTotal}}</span>
+        </ion-row>
+      </ion-col>
+      <ion-col>
+        <ion-row>
+          <button ion-button block color="primary" (click)="seeReports()" ion-button>
+            Ver detalle por cuentas
+          </button>
+        </ion-row>
+        <ion-row class="warning">
+          <h2> Deuda de subcajas: ${{totalToReturn}}</h2>
+        </ion-row>
+        <ion-row>
+          <button ion-button block color="primary" (click)="seeDeliveryCash()" ion-button>
+            Ver subcajas
+          </button>
+        </ion-row>
+      </ion-col>
+    </ion-row>
+
+
+
+  </ion-card>
+  <button ion-button block color="primary" (click)="viewMovements()" ion-button>
+    Ver todos los movimientos
+  </button>
+  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="cancelClosing()" ion-button>
+    Cancelar Cierre
+  </button>
+  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="closeCash()" ion-button>
+    Cerrar Caja
+  </button>
+  <button *ngIf="closingDay" ion-button block color="primary" (click)="closeDay()" ion-button>
+    Cerrar dia
+  </button>
+
+
+  <div>
+    <cashReports [adminMovements]="reportMovements" [casheer]="closingDay"></cashReports>
+  </div>
+
+
+</ion-content>

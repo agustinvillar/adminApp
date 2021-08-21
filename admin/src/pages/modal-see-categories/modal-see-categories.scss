@@ -1,0 +1,124 @@
+$border-color: #E0E0E0;
+$font-dark-color:#575757;
+$background-collapsed-color:#FFEEE7;
+
+page-modal-see-categories {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  .catName {
+    font-style: bold;
+    padding: 3%;
+  }
+
+  .item-container {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+
+
+    .itemName {
+      font-size: 1.6rem;
+      min-width: 48%;
+      max-width: 48%;
+      margin-left: 1% !important;
+      border-bottom: 1px solid lightgray;
+
+      ion-label {
+        word-wrap: break-word;
+        white-space: initial;
+      }
+    }
+  }
+
+  ion-item {
+    cursor: pointer;
+  }
+
+  .category-container {
+
+    .categoryExtended {
+      border: 1px $border-color solid;
+      background-color: none;
+      color: $font-dark-color !important;
+    }
+
+    .categoryCollapsed {
+      border: 1px #FFE7DC solid;
+      background-color:$background-collapsed-color;
+      color: color($colors, primary);
+    }
+
+    .itemTitleSimplemenu {
+      border: 1px $border-color solid;
+      background-color: none;
+      color: color($colors, primary);
+    }
+
+    .genericTitle {
+      border-radius: 10px;
+      margin-bottom: 4px;
+      min-height: 7rem !important;
+      vertical-align: middle;
+
+      ion-row {
+        min-height: inherit !important;
+        vertical-align: middle;
+      }
+
+      .category-arrow {
+        max-width: 7%;
+        margin-left: 5%;
+        padding-top: 7%;
+        padding-bottom: 5%;
+      }
+
+      .categoryArrowResize {
+        padding-top: 6% !important;
+      }
+
+      .category-name {
+        max-width: 75%;
+        overflow-wrap: break-word;
+        max-height: 88%;
+        padding-top: 7%;
+        padding-bottom: 5%;
+        font-size: 2rem;
+        font-weight: 500;
+        padding-left: 5%;
+      }
+
+      .categoryFirstResize {
+        font-size: 1.6rem;
+      }
+
+      .categorySecondResize {
+        font-size: 1.4rem;
+      }
+
+      .categoryThirdResize {
+        font-size: 1.2rem;
+      }
+
+      .categoryNameFullWidth {
+        max-width: 100% !important;
+      }
+
+      .background-category {
+        border-radius: 10px;
+        background-size: 145% !important;
+        background-repeat: no-repeat;
+        background-position-x: 10%;
+        background-position-y: 90%;
+        max-height: 100%;
+        min-width: 27%;
+        max-width: 25%;
+      }
+    }
+
+  }
+
+}

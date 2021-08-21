@@ -209,10 +209,10 @@ export class StoreProvider {
     const db = firebase.firestore();
     const collection = db.collection('grantedGifts');
     let query = collection.where('tableFamilyId', '==', famId)
-    return new Promise((resolve) => {
+    return new Promise<GrantedGift>((resolve) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
-          gift = doc.data();
+          gift = doc.data() as GrantedGift
           gift.id = doc.id;
         });
         resolve(gift);
@@ -236,13 +236,19 @@ export class StoreProvider {
     });
   }
 
+  updatePayMethods(array){
+    return this.afs.doc('stores/' + this.storeId).update({
+      payMethods: array,
+    });
+  }
+
   getStore(id) {
     let store;
     const db = firebase.firestore();
     const doc = db.collection('stores').doc(id);
-    return new Promise((resolve, reject) => {
+    return new Promise<Store>((resolve, reject) => {
       doc.get().then(doc => {
-        store = doc.data();
+        store = doc.data() as Store;
         store.id = doc.id;
         resolve(store);
       });
