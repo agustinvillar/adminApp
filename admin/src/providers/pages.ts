@@ -63,6 +63,7 @@ export let ADMIN_PAGES = {
   MODAL_SEE_CATEGORIES_PAGE:'ModalSeeCategoriesPage',
   MODAL_SELECT_ITEMS_TO_PAY_PAGE:'ModalSelectItemsToPayPage',
   MODAL_TIME_PAGE: 'ModalTimePage',
+  MODAL_TOTAL_REPORTS: 'ModalTotalReportsPage',
   MODAL_USER_TYPE_PAGE: 'ModalusertypePage',
   MODAL_VIEW_QR_PAGE: 'ModalViewQRPage',
   MODAL_WAITER_ADD_SHIFT_PAGE: 'ModalWaiterAddShiftPage',

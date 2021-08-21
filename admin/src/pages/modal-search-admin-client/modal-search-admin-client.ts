@@ -74,7 +74,6 @@ export class ModalSearchAdminClientPage {
       await this.loadingProvider.present('Buscando...');
       this.searchInCustomers();
     } catch (e) {
-      console.log(e);
       if (e.msg) this.commonProvider.showErrorMsg(e.msg);
     }
     this.loadingProvider.dismiss();

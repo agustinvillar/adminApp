@@ -82,7 +82,6 @@ export class ModalEmittedInvoicePage extends ModalPage {
       await this.adminPaymentProvider.nullTableInvoice(data);
       this.printProvider.startJspmWSAndPrintInvoice(response.UrlPdf);
     } catch (err) {
-      console.log(err);
       this.commonProvider.showErrorMsg("No se pudo anular la factura, motivo:" + err ? err.msg ? err.msg : err : "");
     }
 

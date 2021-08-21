@@ -59,7 +59,6 @@ export class ModalManualDetailsPage extends ModalPage {
       this.adminPaymentProvider.nullAllTableInvoice(data);
       this.goToManual();
     } catch (err) {
-      console.log(err);
       this.commonProvider.showErrorMsg("No se pudo reabrir la mesa");
     }
     this.loadingProvider.dismiss();

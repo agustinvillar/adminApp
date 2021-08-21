@@ -52,6 +52,9 @@ export class AdminInvoiceFormComponent {
   artistiCutleryTotal: number;
   cutleryNumText = error.cutleryNumText;
   artisticCutleryNumText = error.artisticCutleryNumText;
+  type = Enums.AdminOrderType;
+  deliveryFee: any = 0;
+  prevDeliveryFee: any = 0;
 
 
 
@@ -112,7 +115,7 @@ export class AdminInvoiceFormComponent {
         this.artistiCutleryTotal = result.artisticTotal;
       }
     } else {
-      this.commonProvider.calculateAdminOrderTotal(this.adminOrder);
+      this.commonProvider.calculateAdminOrderTotal(this.adminOrder, Number(this.deliveryFee));
       this.total = this.adminOrder.total;
       this.subTotal = this.adminOrder.subTotal;
       if (this.discounts) this.discountTotal = this.adminOrder.totalDiscounts;
@@ -172,14 +175,13 @@ export class AdminInvoiceFormComponent {
         })
       })
     } catch (err) {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }
   }
 
   async orderPayment(controls) {
-    try{
+    try {
       let payment = this.createPayment(controls);
       payment.invoice = await this.createInvoice(payment);
       this.adminPaymentsProvider.transactionCreatePayment(payment).then(res => {
@@ -188,7 +190,6 @@ export class AdminInvoiceFormComponent {
         this.loadingProvider.dismiss();
       })
     } catch (err) {
-      console.log(err);
       this.loadingProvider.dismiss();
       this.commonProvider.showErrorMsg("Error al procesar la factura: " + err.msg ? err.msg : "");
     }
@@ -215,6 +216,7 @@ export class AdminInvoiceFormComponent {
         payment.discounts = this.adminOrder.discounts;
         payment.totalDiscounts = this.discountTotal;
       }
+      if(this.adminOrder.type == Enums.AdminOrderType.DELIVERY) payment.deliveryFee = this.deliveryFee;
       payment.items = this.adminOrder.items;
     }
     payment.status = Enums.AdminPaymentStatus.INVOICE_ISSUED;
@@ -316,6 +318,12 @@ export class AdminInvoiceFormComponent {
   artisticIonChange() {
     if (isNaN(this.artisticCutleryNum) || this.artisticCutleryNum < 0) this.artisticCutleryNum = this.prevArtisticCutleryNum;
     else if (this.artisticCutleryNum && this.artisticCutleryNum != "") this.prevArtisticCutleryNum = this.artisticCutleryNum;
+    this.calculateTotals();
+  }
+
+  deliveryFeeIonChange() {
+    if (isNaN(this.deliveryFee) || this.deliveryFee < 0) this.deliveryFee = this.prevDeliveryFee;
+    else if (this.deliveryFee && this.deliveryFee != "") this.prevDeliveryFee = this.deliveryFee;
     this.calculateTotals();
   }
 

@@ -936,6 +936,7 @@ export class MyApp {
         }
         this.pages.push(this.pageOrder);
         if (this.commonCodeProvider.hasAdminModule(this.restaurant, Enums.AdminModulesIds.GESTION) &&this.restaurant &&  this.restaurant.moduleManualOrders) this.pages.push(this.pageAdminOrder);
+        if (this.restaurant && this.restaurant.moduleCashRegister) this.pages.push(this.pageCashRegister);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         break;

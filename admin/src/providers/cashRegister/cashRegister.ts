@@ -199,7 +199,6 @@ export class CashRegisterProvider {
     transactionCloseCashRegister(cashRegister: CashRegister) {
         return firebase.firestore().runTransaction(async t => {
             let servtime = await this.generalProvider.getServerTime();
-            let time = moment(servtime);
             const cashRegisterRef = this.afs.doc<CashRegister>('cashRegister/' + this.storeId + '/cashRegister/' + cashRegister.id).ref;
             return t.update(cashRegisterRef, {
                 closed: true,
@@ -267,7 +266,7 @@ export class CashRegisterProvider {
         })
     }
 
-    addBasicMovement(cashRegister, total, description, isDeposit, delivery?, waiter?) {
+    addBasicMovement(cashRegister, total, description, isDeposit, payMethod, delivery?, waiter?) {
         return firebase.firestore().runTransaction(async t => {
             const cashMovementRef = this.afs.collection<CashMovement>('cashMovement/' + this.storeId + '/cashMovement/').ref.doc();
             let cashMovement: CashMovement = {
@@ -280,6 +279,7 @@ export class CashRegisterProvider {
                 globalRegisterRef: cashRegister.globalRegisterRef,
                 casheerName: this.userName,
                 isDevolution: !isDeposit,
+                paymentMethod: payMethod,
             }
             if (delivery) cashMovement.delivery = delivery;
             if (waiter) cashMovement.servicePerson = waiter;

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import { IonicPage, ModalController, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { MovementType } from '../../app/enums';
 import { CashMovement } from '../../models/cashMovement';
@@ -9,6 +9,7 @@ import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister'
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_LEAVE_WITHOUT_CLOSE_CASH } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 
@@ -31,6 +32,7 @@ export class CloseCashRegisterPage {
   withDrawalTotal: number = 0;
   depositTotal: number = 0;
   total: number = 0;
+  totalToReturn: number = 0;
 
   deliveryTotal: number = 0;
   taTotal: number = 0;
@@ -48,7 +50,7 @@ export class CloseCashRegisterPage {
   constructor(public navCtrl: NavController, public navParams: NavParams,
     private cashRegisterProvider: CashRegisterProvider, private storeProvider: StoreProvider,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
-    private userProvider: UserProvider) {
+    private userProvider: UserProvider, private modalCtrl: ModalController) {
     this.loadingProvider.present("cargando...");
     this.store = this.storeProvider.getCurrent();
     this.cashRegister = this.navParams.get('cashRegister');
@@ -70,6 +72,7 @@ export class CloseCashRegisterPage {
     this.taTotal = 0;
     this.tableTotal = 0;
     this.total = 0;
+    this.totalToReturn = 0;
     this.allPayMethodTotals = this.commonProvider.cloneArray(this.store.payMethods);
     this.tableMovements = [];
     this.takeAwayMovements = [];
@@ -95,7 +98,18 @@ export class CloseCashRegisterPage {
 
   generateTotals() {
     for (let movement of this.allCashRegisterMovements) {
-      if (movement.paymentMethod) {
+      if (movement.movementType == MovementType.DEPOSIT) {
+        this.depositTotal += movement.amount
+        this.total += movement.amount;
+        if (movement.servicePerson || movement.delivery)
+          this.totalToReturn += movement.amount;
+      }
+      else if (movement.movementType == MovementType.WITHDRAWAL) {
+        this.withDrawalTotal -= movement.amount;
+        this.total -= movement.amount;
+        if (movement.servicePerson || movement.delivery)
+          this.totalToReturn -= movement.amount;
+      } else {
         this.evaluateTypeAndInsert(movement);
         if (movement.paymentMethod.cash) {
           if (movement.isDevolution) {
@@ -108,17 +122,6 @@ export class CloseCashRegisterPage {
           }
         } else {
           this.searchAndInsert(movement)
-        }
-      } else {
-        if (movement.movementType == MovementType.DEPOSIT) {
-          this.depositTotal += movement.amount
-          this.cashRegisterTotal += movement.amount;
-          this.total += movement.amount;
-        }
-        else if (movement.movementType == MovementType.WITHDRAWAL) {
-          this.cashRegisterTotal -= movement.amount;
-          this.withDrawalTotal -= movement.amount;
-          this.total -= movement.amount;
         }
       }
     }
@@ -159,6 +162,12 @@ export class CloseCashRegisterPage {
         }
       }
     }
+  }
+
+  seeReports() {
+    this.modalCtrl.create(ADMIN_PAGES.MODAL_TOTAL_REPORTS, {
+      movements: this.allCashRegisterMovements,
+    }).present();
   }
 
   viewMovements() {
@@ -206,7 +215,13 @@ export class CloseCashRegisterPage {
       this.commonProvider.showErrorMsg(err);
       this.loadingProvider.dismiss();
     }
+  }
 
+
+
+
+  seeDeliveryCash() {
+    this.navCtrl.push(ADMIN_PAGES.CASH_HISTORICS, { delivery: true });
   }
 
 }
