@@ -2,8 +2,10 @@ import { Component } from '@angular/core';
 import { ActionSheetController, IonicPage, NavController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
+import { PrintSettings, Store } from "../../models/store";
 import { Sector } from '../../models/sector';
-import { Store } from '../../models/store';
+import { SectorsDetailPage } from '../sectorsDetail/sectorsDetail';
+import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
@@ -16,14 +18,14 @@ import { StoreProvider } from '../../providers/store/store';
 export class SectorsPage {
   store: Store;
   sectors: Sector[] = [];
+  settings: PrintSettings;
 
   constructor(
-    public nav: NavController,
-    public actionSheetCtrl: ActionSheetController,
-    public storeProvider: StoreProvider,
-    public loadingProvider: LoadingProvider
-  ) {}
-
+    public nav: NavController, public actionSheetCtrl: ActionSheetController,
+    public storeProvider: StoreProvider, public loadingProvider: LoadingProvider,
+    public commonCodeProvider: CommonCodeProvider
+  ) { }
+  
   ionViewWillEnter(): void {
     this.getSectors();
   }
@@ -37,6 +39,13 @@ export class SectorsPage {
       if (a.name < b.name) return -1;
       return 0;
     });
+    
+    this.initPrintSettings();
+  }
+
+  initPrintSettings(): void {
+    this.settings = !this.store.printSettings ? {} : this.commonCodeProvider.cloneObject(this.store.printSettings);
+    if (!this.settings.unifiedTicketSectorId) this.settings.unifiedTicketSectorId = "";
   }
 
   view(sector: Sector): void {
@@ -45,6 +54,17 @@ export class SectorsPage {
 
   add(): void {
     this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE);
+  }
+
+  async submit(): Promise<void> {
+    await this.loadingProvider.present('Actualizando ajustes ...');
+    try {
+      await this.storeProvider.updateStorePrintSettings(this.store, this.settings);
+      Swal({ title: 'Ajustes de impresión actualizados!', type: 'success' });
+    } catch (e) {
+      Swal({ title: '¡Error! Vuelva a intentarlo', type: 'error' });
+    }
+    this.loadingProvider.dismiss();
   }
 
   showOptions(sector: Sector): void {
