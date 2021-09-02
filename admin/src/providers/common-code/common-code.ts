@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import moment from 'moment';
-import { Store } from '../../models/store';
 import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
-import { GeneralProvider } from '../API/general/general';
 import { Events } from 'ionic-angular';
-import { INTERVAL_MINUTES, ZERO_HOURS, TWENTY_FOUR, RESIZED_IMG_FOLDER } from './../../providers/constants';
-import { Order } from '../../models/order';
-import * as Enums from '../../app/enums';
-import { firebaseConfig } from '../../app/app.module';
+import moment from 'moment';
 import Swal, { SweetAlertResult } from 'sweetalert2';
+import { firebaseConfig } from '../../app/app.module';
+import * as Enums from '../../app/enums';
+import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { GeneralProvider } from '../API/general/general';
 import { LoadingProvider } from '../loading/loading';
+import { INTERVAL_MINUTES, RESIZED_IMG_FOLDER, TWENTY_FOUR, ZERO_HOURS } from './../../providers/constants';
 
 @Injectable()
 export class CommonCodeProvider {
@@ -305,7 +305,6 @@ export class CommonCodeProvider {
 
   validateBookingHours(restaurant: Store) {
     let day;
-    let tomorrowPos;
     let tomorrow;
     let tomorrowBookMin;
     let enteredOnce = false;
@@ -362,7 +361,7 @@ export class CommonCodeProvider {
             if (!restaurant.stay) {
               throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
             }
-            let diff = valueMin.diff(valueMax, 'minutes');
+
             if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
               throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
             }

@@ -1,12 +1,11 @@
-import { API_URL } from './../../constants';
-import { Injectable } from '@angular/core';
-import moment from 'moment';
-import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { JsonWebToken } from '../../../models/jwt';
+import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage';
-import { Observable } from 'rxjs';
-
+import { Events } from 'ionic-angular';
+import moment from 'moment';
+import { JsonWebToken } from '../../../models/jwt';
+import { API_URL } from './../../constants';
+ 
 
 @Injectable()
 export class GeneralProvider {

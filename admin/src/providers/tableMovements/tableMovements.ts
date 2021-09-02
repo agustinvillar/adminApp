@@ -1,19 +1,19 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { TableOpening } from "../../models/tableOpening";
-import { OrderProvider } from "../../providers/order/order";
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import moment from 'moment';
-import { Store } from '../../models/store';
-import { StoreProvider } from '../store/store';
 import firebase from 'firebase';
-import { GeneralProvider } from '../API/general/general';
+import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
-import { SoundsProvider } from '../sounds/sounds';
-import { CommonCodeProvider } from '../common-code/common-code';
-import { CashConfirmation } from '../../models/cashConfirmation';
 import * as Enums from '../../app/enums';
+import { CashConfirmation } from '../../models/cashConfirmation';
 import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { TableOpening } from "../../models/tableOpening";
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { OrderProvider } from "../../providers/order/order";
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { SoundsProvider } from '../sounds/sounds';
+import { StoreProvider } from '../store/store';
 
 
 
@@ -35,7 +35,6 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let now = this.generalProvider.getCalculatedTime();
     this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
       ref => ref.where('storeId', '==', this.storeId)
         .where('closed', '==', false)).valueChanges().subscribe(res => {
