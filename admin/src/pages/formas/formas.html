@@ -37,31 +37,29 @@
               </h1>
             </ion-col>
           </ion-row>
-          <ion-row *ngFor="let Datos of Datos">
+          <ion-row *ngFor="let item of Datos">
             <ion-col>
               <h2>
-                {{Datos.Condimentos.Nombre}}
+                {{item.CondimentoNombre}}
               </h2>
             </ion-col>
             <ion-col>
               <h2>
-                {{Datos.Medidas.Nombre}}
+                {{item.MedidaNombre}}
               </h2>
             </ion-col>
             <ion-col>
               <h2>
-                {{Datos.Totalidad}}
+                {{item.Totalidad}}
               </h2>
             </ion-col>
 
             <ion-col>
               <div>
-                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)" name="ios-eye">
+                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(item)" name="ios-eye">
                 </ion-icon>
-                <ion-icon style="font-size: 30px;" color="primary" (click)="Eliminar(Datos.FormaVentaId)"
+                <ion-icon style="font-size: 30px;" color="primary" (click)="Eliminar(item.FormaVentaId)"
                   name="ios-trash"></ion-icon>
-                <!-- <ion-icon style="font-size: 30px;" color="primary" (click)="Eliminar(Datos.CondimentoId)"
-                  name="ios-trash"></ion-icon> -->
               </div>
             </ion-col>
           </ion-row>
