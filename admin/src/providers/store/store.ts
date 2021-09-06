@@ -351,6 +351,7 @@ export class StoreProvider {
     return this.currentStore.categoryStore;
   }
 
+
   getCustomCategoryById(categoryId: string) {
     let category: CategoryStore;
     category = this.currentStore.categoryStore.find(c => c.id == categoryId)

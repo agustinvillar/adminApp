@@ -51,6 +51,7 @@ export let ADMIN_PAGES = {
   PRINT_SECTORS_PAGE: 'SectorsPage',
   PROMOS_PAGE: 'PromotionsPage',
   REFUNDS_PAGE: 'RefundsPage',
+  CONDIMENTOS_PAGE: 'CondimentosPage',
   REGISTER_PAGE: 'RegisterPage',
   REPORTS_PAGE: 'ReportsPage',
   RESET_PASSWORD_PAGE: 'ResetpasswordPage',
@@ -63,4 +64,7 @@ export let ADMIN_PAGES = {
   TABLES_PAGE: 'TablesPage',
   TABLE_POPOVER_PAGE: 'TablepopoverPage',
   WAITERS_PAGE: 'WaitersPage',
+  MEDIDAS_PAGE: 'MedidasPage',
+  FORMAS_PAGE: 'FormasPage',
+  CARGA_CONDIMENTOS_PAGE:'CargaCondimentosPage',
 };

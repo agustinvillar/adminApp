@@ -22,7 +22,9 @@ import { TableOpening } from '../models/tableOpening';
 import { TableOpeningFamily } from '../models/tableOpeningFamily';
 import { TakeAwayOpening } from '../models/takeAwayOpening';
 // import models
-import { User } from '../models/user';
+import { User } from "../models/user";
+import { RestoActivityPage } from '../pages/restoActivity/restoActivity';
+// import models
 import { GeneralProvider } from '../providers/API/general/general';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
@@ -47,6 +49,7 @@ import { StoreProvider } from '../providers/store/store';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { UserProvider } from '../providers/user/user';
 
+
 declare var html2canvas: any;
 // end import pages
 
@@ -65,6 +68,7 @@ export class MyApp {
   public deployVersion: string;
   name: string = 'Administración';
   shownGroup = null;
+  shownGroupStock = null;
   allBadges: number;
   mozoStore: any;
   databononac: string;
@@ -73,7 +77,8 @@ export class MyApp {
   takeAway: Array<TakeAwayOpening>;
   data: string;
   databo: string;
-  submenus: Array<{ title: string; icon: any; count: number; component: any }>;
+  submenus: Array<{ title: string, icon: any, count: number, component: any }>;
+  submenusStock: Array<{ title: string, icon: any, count: number, component: any }>;
   authenticated = new BehaviorSubject(null);
   public notiSubcriber: any;
   public user: User;
@@ -173,6 +178,31 @@ export class MyApp {
     icon: PAGE_ICON,
     count: 0,
     component: ADMIN_PAGES.CATEGORIES_ADMIN_PAGE,
+  };
+  public pageCondimentos = {
+    title: 'Ingredientes',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.CONDIMENTOS_PAGE
+  };
+  public pageMedidas = {
+    title: 'Medidas',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.MEDIDAS_PAGE
+  };
+  public pageFormas = {
+    title: 'Configuración de Compras',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.FORMAS_PAGE
+  };
+
+  public pageCargaCondimentos = {
+    title: 'Ingreso de Compras',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.CARGA_CONDIMENTOS_PAGE
   };
   public pageSubExtras = {
     title: 'Extras',
@@ -341,7 +371,7 @@ export class MyApp {
             if (user.isSuperUser) {
               this.isSuperUser = true;
               this.pagesBuilder(Enums.userType.admin, true, true, true);
-              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
+              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)
             } else {
               this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
@@ -647,6 +677,20 @@ export class MyApp {
       this.shownGroup = group;
     }
   }
+
+
+  toggleGroupStock(group) {
+    if (this.isGroupShownStock(group)) {
+      this.shownGroupStock = null;
+    } else {
+      this.shownGroupStock = group;
+    }
+  }
+
+  isGroupShownStock(group) {
+    return this.shownGroupStock === group;
+  }
+
   isGroupShown(group) {
     return this.shownGroup === group;
   }
@@ -768,6 +812,24 @@ export class MyApp {
       : this.nav.setRoot(page.component);
   }
 
+  openPageStock(page) {
+    // Reset the content nav to have just this page
+    // we wouldn't want the back button to show in this scenario
+    if (page == this.pages[this.findIndexOfPage(RestoActivityPage)]) {
+      this.notificationBadgesProvider.resetBadge('tableActivity');
+      page.count = 0;
+    }
+    if (page.component.name == ADMIN_PAGES.ORDER_PAGE || page.component.name == ADMIN_PAGES.WAITERS_PAGE) {
+      this.nav.setRoot(page.component, { restoTypeFormat: this.orderPageNav });
+    } else {
+      this.nav.setRoot(page.component);
+    }
+    this.toggleGroupStock(undefined);
+  }
+
+
+  // logout
+
   logoutBtnClick() {
     Swal({
       title: 'Salir de Menoo',
@@ -846,6 +908,7 @@ export class MyApp {
   ) {
     this.pages = [];
     this.submenus = [];
+    this.submenusStock = [];
     switch (type) {
       case Enums.userType.MARKET:
         this.pages.push(this.pageMarketDetails);
@@ -880,6 +943,10 @@ export class MyApp {
         if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);
@@ -907,6 +974,10 @@ export class MyApp {
         }
         this.pages.push(this.pageOrder);
         this.submenus.push(this.pageSubCategories);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         break;
       case Enums.userType.waiter:
@@ -949,6 +1020,10 @@ export class MyApp {
         if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
+        this.submenusStock.push(this.pageCondimentos);
+        this.submenusStock.push(this.pageMedidas);
+        this.submenusStock.push(this.pageFormas);
+        this.submenusStock.push(this.pageCargaCondimentos);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);

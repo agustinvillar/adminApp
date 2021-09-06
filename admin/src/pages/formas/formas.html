@@ -1,0 +1,78 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Configuración de Compras'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+        Configuración de Compras
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-grid>
+          <ion-row className="ion-align-items-end">
+            <ion-col>
+              <h1>
+                Ingredientes
+              </h1>
+            </ion-col>
+            <ion-col>
+              <h1>
+                Medida
+              </h1>
+            </ion-col>
+            <ion-col>
+              <h1>
+                Totalidad
+              </h1>
+            </ion-col>
+            <ion-col class="text-center">
+              <h1>
+                Acciones
+              </h1>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngFor="let item of Datos">
+            <ion-col>
+              <h2>
+                {{item.CondimentoNombre}}
+              </h2>
+            </ion-col>
+            <ion-col>
+              <h2>
+                {{item.MedidaNombre}}
+              </h2>
+            </ion-col>
+            <ion-col>
+              <h2>
+                {{item.Totalidad}}
+              </h2>
+            </ion-col>
+
+            <ion-col>
+              <div>
+                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(item)" name="ios-eye">
+                </ion-icon>
+                <ion-icon style="font-size: 30px;" color="primary" (click)="Eliminar(item.FormaVentaId)"
+                  name="ios-trash"></ion-icon>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-list>
+
+    </ion-card-content>
+  </ion-card>
+
+
+  <ion-fab right bottom>
+    <button ion-fab color="primary" (click)="addCat()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
+</ion-content>

@@ -21,10 +21,11 @@ export class ExtraProvider {
       return actions.map(a => {
         const data = a.payload.doc.data() as Extra;
         const id = a.payload.doc.id;
-        return {id, ...data};
+        return { id, ...data };
       });
     });
   }
+
 
 
 

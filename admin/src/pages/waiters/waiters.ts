@@ -57,7 +57,7 @@ export class WaitersPage {
   }
 
   segmentChanged() {
-    console.log(this.users);
+
     if (this.userTypeList == Enums.userType.waiter) {
       this.filteredUsers = this.users.filter((us) => {
         return us.userType == Enums.userType.waiter;
