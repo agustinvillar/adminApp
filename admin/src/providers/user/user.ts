@@ -495,7 +495,6 @@ export class UserProvider {
       // returning the transaction function
       return t.get(documentReference.ref)
         .then(doc => {
-          const user = doc.data();
 
           t.update(documentReference.ref, {
             morose: true,
