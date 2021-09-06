@@ -419,6 +419,26 @@ export class TableMovementsProvider {
     });
   }
 
+  updateCancelTableOpeningFamilyStatus(tFId){
+    return firebase.firestore().runTransaction(t=>{
+      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tFId);
+      return t.get(tFReference.ref)
+      .then(async doc=>{
+        let tableFamily: any = doc.data();
+        for (let i = 0; i < tableFamily.tableOpenings.length; i++) {
+          const tableOpening = tableFamily.tableOpenings[i];
+          for (let n = 0; n < tableOpening.orders.length; n++) {
+            const order = tableOpening.orders[n];
+            order.status = Enums.orderStatus.Reembolsado;
+          }
+        }
+        t.update(tFReference.ref, {
+          tableOpenings: tableFamily.tableOpenings
+        });
+      });
+    });
+  }
+
   //TRANSACTIONS 
 
   changeTableTransaction(date, store: Store, tableNumChange, tableNumOriginal, famId, incremental) {
@@ -473,8 +493,8 @@ export class TableMovementsProvider {
             })
             if (tableOp && tableOp.paymentId) to.paymentId = tableOp.paymentId;
           }
-          return this.calculateTotalToPayFamily(tableOpeningFamily).then(res => {
-            return t.update(tFReference.ref, {
+          return this.calculateTotalToPayFamily(tableOpeningFamily).then(async res => {
+            await t.update(tFReference.ref, {
               closedAt: closedAt,
               closed: true,
               tableOpenings: tableOpeningFamily.tableOpenings,
@@ -484,6 +504,14 @@ export class TableMovementsProvider {
               totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
               propina: tableOpeningFamily.totalToPayWithPropina - tableOpeningFamily.totalToPay,
             });
+            let printRef = this.afs.collection('printEvent').ref.doc();
+            await t.set(printRef, {
+              event: Enums.PrintEvents.TABLE_CLOSED,
+              entityId: tableOpeningFamily.id,
+              entityIdArray: null,
+              read: false,
+            })
+            return t;
           })
         });
     });
@@ -531,7 +559,7 @@ export class TableMovementsProvider {
             return to.id != tOpening.id;
           });
           family.tableOpenings.push(tOpening);
-          return this.calculateTotalToPayFamily(family).then(res => {
+          return this.calculateTotalToPayFamily(family).then(async res => {
             if (closed) {
               family.closedAt = closedAt;
               family.closed = closed;
@@ -554,7 +582,14 @@ export class TableMovementsProvider {
               }
             }
             let data = JSON.parse(JSON.stringify(family));
-            t.update(documentReference.ref, data);
+            await t.update(documentReference.ref, data);
+            let printRef = this.afs.collection('printEvent').ref.doc();
+            await t.set(printRef, {
+              event: Enums.PrintEvents.TABLE_CLOSED,
+              entityId: family.id,
+              entityIdArray: null,
+              read: false,
+            })
             return family;
           });
         });

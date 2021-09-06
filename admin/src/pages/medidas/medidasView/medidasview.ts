@@ -1,16 +1,10 @@
 import { Component } from '@angular/core';
-import { NavParams } from 'ionic-angular';
-import {
-    FormGroup,
-    FormBuilder
-} from '@angular/forms';
-import { ICondimentos } from '../../../service/condimentos/condimentos.interface';
-import { ToastController } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
-import { MedidasPage } from '../medidas';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NavController, NavParams, ToastController } from 'ionic-angular';
 import { StoreProvider } from '../../../providers/store/store';
 import { IMedidas } from '../../../service/medidas/medidas.interface';
 import { MedidasService } from '../../../service/medidas/medidas.service';
+import { MedidasPage } from '../medidas';
 @Component({
     selector: 'page-medidasview',
     templateUrl: 'medidasview.html',

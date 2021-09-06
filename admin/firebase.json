@@ -1,7 +1,10 @@
 {
   "hosting": {
     //"target": "admin",
+    //"target": "testadminprod",
+    //"target": "testadminintegrations",
     "target": "testadmin", 
+
     "public": "www",
     "ignore": [
       "firebase.json",

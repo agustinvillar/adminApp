@@ -26,7 +26,8 @@ export enum orderStatus {
   Servido = 'servido',
   Cancelado = 'cancelado',
   Aceptado = 'aceptado',
-  Pronto = 'pronto'
+  Pronto = 'pronto',
+  Reembolsado = 'reembolsado'
 }
 
 export enum userType {
@@ -83,7 +84,8 @@ export enum PaymentType {
 }
 
 export enum PaymentStatus {
-  CONFIRMED = 'Confirmed'
+  CONFIRMED = 'Confirmed', 
+  REFUNDED = 'REFUNDED',
 }
 
 export enum PaymentMethod {
@@ -146,4 +148,15 @@ export enum AuditActions {
   ADD = 'Add',
   DELETE = 'delete',
   MOVE_CATEGORY = "moveCategory",
+}
+
+export enum PrintEvents {
+  TABLE_OPENED = 'TABLE_OPENED',
+  TABLE_CLOSED = "TABLE_CLOSED",
+  NEW_TABLE_ORDER = "NEW_TABLE_ORDER",
+  NEW_BOOKING = "NEW_BOOKING",
+  CANCELED_BOOKING = "CANCELED_BOOKING",
+  NEW_TAKE_AWAY = "NEW_TAKE_AWAY",
+  ORDER_CANCELLED = "ORDER_CANCELLED",
+  REQUEST_PAYMENT = "REQUEST_PAYMENT",
 }

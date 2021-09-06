@@ -16,7 +16,6 @@ import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 import moment from 'moment';
 import { Reprint } from '../../models/reprint';
-import { ErrorLog } from '../../models/errorlog';
 import { CommonCodeProvider } from '../common-code/common-code';
 
 declare var JSPM: any;
@@ -168,7 +167,7 @@ export class PrintProvider {
                 console.log(':::: imageToPrint: ', ticketsToPrint)
 
                 this.events.subscribe("printTicket", async tickets => {
-                    console.log(':::: event printTicket ')
+                    // console.log(':::: event printTicket ')
                     this.events.unsubscribe("printTicket");
                     await this.printImages(tickets);
                     this.isPrinting = false;
@@ -181,13 +180,9 @@ export class PrintProvider {
     }
 
     async reprint(orderId) {
-        let rePrint = {
-            orderId: orderId
-        }
         try {
-            await this.afs.collection<Reprint>('rePrint').add(rePrint)
-        }
-        catch (e) {
+            await this.afs.collection<Reprint>('rePrint').add({ orderId: orderId });
+        } catch (e) {
             throw (e);
         }
     }
@@ -263,12 +258,12 @@ export class PrintProvider {
     markAsPrinted(ticket) {
         ticket.printed = true;
         ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     markAsExpired(ticket) {
         ticket.expired = true;
-        this.updateTicket(ticket);
+        return this.updateTicket(ticket);
     }
 
     updateTicket(ticket) {

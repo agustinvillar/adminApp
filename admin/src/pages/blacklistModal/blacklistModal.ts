@@ -1,17 +1,27 @@
 import { Component } from '@angular/core';
-import { ViewController, LoadingController, Loading } from 'ionic-angular';
+import {
+  FormBuilder,
+  FormControl,
+  FormGroup,
+  Validators,
+} from '@angular/forms';
+import {
+  Events,
+  IonicPage,
+  Loading,
+  LoadingController,
+  ViewController,
+} from 'ionic-angular';
+import Swal from 'sweetalert2';
+import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { Store } from '../../models/store';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { LogProvider } from '../../providers/log/log';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-import Swal from 'sweetalert2';
-import { FormGroup, FormControl, Validators, FormBuilder } from '@angular/forms';
-import { Events } from 'ionic-angular';
-import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
 import { ModalPage } from '../abstracts/modal';
-import { LogProvider } from '../../providers/log/log';
-import moment from 'moment';
-import { GeneralProvider } from '../../providers/API/general/general';
 
+@IonicPage()
 @Component({
   selector: 'blacklist-modal',
   templateUrl: 'blacklistModal.html',
@@ -24,39 +34,44 @@ export class BlacklistModal extends ModalPage {
   newCustomerForm: FormGroup;
 
   constructor(
-    public viewCtrl: ViewController, public storeProvider: StoreProvider,
-    public userProvider: UserProvider, public formBuilder: FormBuilder, public events: Events,
-    public loadingCtrl: LoadingController, public logProvider:LogProvider, public generalProvider:GeneralProvider
+    public viewCtrl: ViewController,
+    public storeProvider: StoreProvider,
+    public userProvider: UserProvider,
+    public formBuilder: FormBuilder,
+    public events: Events,
+    public loadingCtrl: LoadingController,
+    public logProvider: LogProvider,
+    public generalProvider: GeneralProvider
   ) {
-    super(viewCtrl, events)
+    super(viewCtrl, events);
     this.store = this.storeProvider.getCurrent();
-    events.subscribe('StoreUpdated', store => {
+    events.subscribe('StoreUpdated', (store) => {
       this.store = store;
     });
 
     this.newCustomerForm = formBuilder.group({
       newPhone: new FormControl(
         this.newPhone,
-        Validators.compose(
-          [
-            Validators.required,
-            Validators.minLength(7),
-            Validators.maxLength(9),
-            Validators.pattern('^[0-9]+$')
-          ]
-        )
+        Validators.compose([
+          Validators.required,
+          Validators.minLength(7),
+          Validators.maxLength(9),
+          Validators.pattern('^[0-9]+$'),
+        ])
       ),
       newEmail: new FormControl(
         this.newEmail,
-        Validators.pattern(/^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/)
-      )
+        Validators.pattern(
+          /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/
+        )
+      ),
     });
   }
 
   showLoader() {
     this.loading = this.loadingCtrl.create({
-      content: 'Cargando..'
-    })
+      content: 'Cargando..',
+    });
     this.loading.present();
   }
   hideLoader() {
@@ -64,15 +79,19 @@ export class BlacklistModal extends ModalPage {
   }
 
   initBlacklistStore() {
-    if (!this.store.blacklist) { this.store.blacklist = new Array<BlacklistedCustomer>(); }
+    if (!this.store.blacklist) {
+      this.store.blacklist = new Array<BlacklistedCustomer>();
+    }
   }
   initBlacklistCustomer(customer) {
-    if (!customer.blacklistedInStores) { customer.blacklistedInStores = new Array<String>(); }
+    if (!customer.blacklistedInStores) {
+      customer.blacklistedInStores = new Array<String>();
+    }
   }
 
   validateForm() {
     let controls = this.newCustomerForm.controls;
-    this.store.blacklist.forEach(customer => {
+    this.store.blacklist.forEach((customer) => {
       if (customer.phone == controls.newPhone.value)
         throw 'Teléfono ya ingresado';
       if (controls.newEmail.value && customer.email == controls.newEmail.value)
@@ -82,11 +101,8 @@ export class BlacklistModal extends ModalPage {
     if (this.newCustomerForm.valid) {
       this.newPhone = controls.newPhone.value;
       this.newEmail = controls.newEmail.value;
-    }
-    else if (!controls.newPhone.valid)
-      throw 'Teléfono inválido';
-    else if (!controls.newEmail.valid)
-      throw 'Email inválido';
+    } else if (!controls.newPhone.valid) throw 'Teléfono inválido';
+    else if (!controls.newEmail.valid) throw 'Email inválido';
   }
 
   async addCustomer() {
@@ -103,15 +119,20 @@ export class BlacklistModal extends ModalPage {
 
   async updateBlacklists() {
     try {
-      //update customers   
-      const customers = await this.userProvider.getCustomerByPhoneOrEmail(this.newPhone, this.newEmail);
+      //update customers
+      const customers = await this.userProvider.getCustomerByPhoneOrEmail(
+        this.newPhone,
+        this.newEmail
+      );
       if (customers.length > 0) {
         var updatePromises = [];
-        customers.forEach(customer => {
+        customers.forEach((customer) => {
           this.initBlacklistCustomer(customer);
           if (customer.blacklistedInStores.indexOf(this.store.id) === -1) {
             customer.blacklistedInStores.push(this.store.id);
-            updatePromises.push(this.userProvider.updateCustomerBlacklist(customer));
+            updatePromises.push(
+              this.userProvider.updateCustomerBlacklist(customer)
+            );
           }
         });
         await Promise.all(updatePromises);
@@ -122,19 +143,21 @@ export class BlacklistModal extends ModalPage {
       let blacklist = Object.assign([], this.store.blacklist);
       blacklist.push({
         phone: this.newPhone,
-        email: this.newEmail
+        email: this.newEmail,
       });
       await this.storeProvider.updateBlacklist(blacklist);
       this.logProvider.addError({
-        newStore:this.store,
-        storeId:this.store.id,
-        userMail:this.userProvider.getCurrentUser().email,
-        timeStamp:new Date(),
-        page:'blackListModal 132',
-        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        newStore: this.store,
+        storeId: this.store.id,
+        userMail: this.userProvider.getCurrentUser().email,
+        timeStamp: new Date(),
+        page: 'blackListModal 132',
+        time: this.generalProvider
+          .getCalculatedTime()
+          .format('YYYY-MM-DD HH:mm'),
       });
     } catch (error) {
-      throw (error);
+      throw error;
     }
   }
 
@@ -142,18 +165,23 @@ export class BlacklistModal extends ModalPage {
     Swal({
       type: 'info',
       title: 'Alerta',
-      html: '¿Seguro que quieres quitar al cliente de la lista?' +
-        '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>' +
-        '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' + 'Cancelar' + '</button>',
+      html:
+        '¿Seguro que quieres quitar al cliente de la lista?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnAccept" type="button" role="button"" class="customSwalBtnRed">' +
+        'Aceptar' +
+        '</button>' +
+        '<br><div class="swalButtonContainer"><button id="btnCancel" type="button" role="button"" class="customSwalBtnGreen">' +
+        'Cancelar' +
+        '</button>',
       showCancelButton: false,
       allowOutsideClick: false,
-      showConfirmButton: false
+      showConfirmButton: false,
     });
-    document.getElementById("btnAccept").addEventListener("click", () => {
+    document.getElementById('btnAccept').addEventListener('click', () => {
       this.deleteCustomer(phone, email);
       Swal.close();
     });
-    document.getElementById("btnCancel").addEventListener("click", () => {
+    document.getElementById('btnCancel').addEventListener('click', () => {
       Swal.close();
     });
   }
@@ -162,33 +190,42 @@ export class BlacklistModal extends ModalPage {
     try {
       this.showLoader();
       //update customers
-      const customers = await this.userProvider.getCustomerByPhoneOrEmail(phone, email);
+      const customers = await this.userProvider.getCustomerByPhoneOrEmail(
+        phone,
+        email
+      );
       if (customers.length > 0) {
         var updatePromises = [];
-        customers.forEach(customer => {
+        customers.forEach((customer) => {
           this.initBlacklistCustomer(customer);
           if (customer.blacklistedInStores.indexOf(this.store.id) !== -1) {
-            customer.blacklistedInStores = customer.blacklistedInStores.filter(storeId => {
-              return storeId !== this.store.id
-            });
-            updatePromises.push(this.userProvider.updateCustomerBlacklist(customer));
+            customer.blacklistedInStores = customer.blacklistedInStores.filter(
+              (storeId) => {
+                return storeId !== this.store.id;
+              }
+            );
+            updatePromises.push(
+              this.userProvider.updateCustomerBlacklist(customer)
+            );
           }
         });
         await Promise.all(updatePromises);
       }
 
       //update store
-      let blacklist = this.store.blacklist.filter(blacklistCustomer => {
+      let blacklist = this.store.blacklist.filter((blacklistCustomer) => {
         return blacklistCustomer.phone !== phone;
       });
       await this.storeProvider.updateBlacklist(blacklist);
       this.logProvider.addError({
-        newStore:this.store,
-        storeId:this.store.id,
-        userMail:this.userProvider.getCurrentUser().email,
-        timeStamp:new Date(),
-        page:'blackListModal 188',
-        time:this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+        newStore: this.store,
+        storeId: this.store.id,
+        userMail: this.userProvider.getCurrentUser().email,
+        timeStamp: new Date(),
+        page: 'blackListModal 188',
+        time: this.generalProvider
+          .getCalculatedTime()
+          .format('YYYY-MM-DD HH:mm'),
       });
       this.hideLoader();
     } catch (error) {
@@ -202,7 +239,7 @@ export class BlacklistModal extends ModalPage {
       type: 'success',
       title: 'Cliente bloqueado exitosamente.',
       showConfirmButton: false,
-      timer: 1200
+      timer: 1200,
     });
   }
 
@@ -211,12 +248,15 @@ export class BlacklistModal extends ModalPage {
     Swal({
       type: 'info',
       title: 'Error',
-      html: errorMsg +
-        '<br><br><div class="swalButtonContainer"><button id="btnAcceptError" type="button" role="button"" class="customSwalBtnRed">' + 'Aceptar' + '</button>',
+      html:
+        errorMsg +
+        '<br><br><div class="swalButtonContainer"><button id="btnAcceptError" type="button" role="button"" class="customSwalBtnRed">' +
+        'Aceptar' +
+        '</button>',
       showCancelButton: false,
       showConfirmButton: false,
     });
-    document.getElementById("btnAcceptError").addEventListener("click", () => {
+    document.getElementById('btnAcceptError').addEventListener('click', () => {
       Swal.close();
     });
   }

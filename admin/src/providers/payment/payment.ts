@@ -163,32 +163,26 @@ export class PaymentProvider {
   }
 
   getPaymentItemsFirebase(paymentId) {
-    let payment = null;
     const db = firebase.firestore();
     const collection = db.collection('payments');
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
+        if(snapshot.empty) reject(null)
         snapshot.forEach(doc => {
-          if(doc.exists){
-            payment = doc.data();
-            payment.id = doc.id;
-          }
-        })
-        if(payment){
+          let payment = doc.data() as Payment;
+          payment.id = doc.id;
           resolve({
             payment: payment,
             entity: payment.type == Enums.PaymentType.TABLE_OPENING ? payment.tableOpening : payment.taOpening
           });
-        }else{
-          reject(null) 
-        }
+        })
       })
     })
   }
 
 
-  add(
+  async add(
     data: {
       user: User,
       tableOpening: TableOpening,
@@ -206,37 +200,34 @@ export class PaymentProvider {
     }
     let topening = JSON.parse(JSON.stringify(data.tableOpening));
 
-    return this.getPaymentItemsFirebase(data.paymentId).then(() => {
-    }, () => {
-      return this.getPaymentInfo(data.paymentId).then(pay => {
-        let payment: Payment = {
-          userId: data.tableOpening.userId,
-          user: data.user,
-          tableOpening: topening,
-          tableOpeningFamily: tableOpeningFamily || null,
-          mailSended: false,
-          status: Enums.PaymentStatus.CONFIRMED,
-          totalToPay: pay.Amount,
-          paymentDate: createdAt,
-          rut: data.rut || null,
-          type: Enums.PaymentType.TABLE_OPENING,
-          payMethod: pay.CardBrand,
-          paymentType: pay.PaymentMethod,
-          paymentId: data.paymentId,
-          surcharge: pay.Surcharge,
-          discounts: pay.Discounts.map(d => {
-            return { amount: d.Amount, name: d.Name }
-          })
-        };
-        if (pay.Card) {
-          payment.expirationMonth = pay.Card.ExpirationMonth
-          payment.expirationYear = pay.Card.ExpirationYear
-          payment.firstSixDigits = pay.Card.FirstSixDigits
-          payment.lastFourDigits = pay.Card.LastFourDigits
-        }
-        return this.afs.collection<Payment>('payments').add(payment).catch(err => { throw err; });
-      });
-    });
+    let pay = await this.getPaymentInfo(data.paymentId);
+
+    let payment: Payment = {
+      userId: data.tableOpening.userId,
+      user: data.user,
+      tableOpening: topening,
+      tableOpeningFamily: tableOpeningFamily || null,
+      mailSended: false,
+      status: Enums.PaymentStatus.CONFIRMED,
+      totalToPay: pay.Amount,
+      paymentDate: createdAt,
+      rut: data.rut || null,
+      type: Enums.PaymentType.TABLE_OPENING,
+      payMethod: pay.CardBrand,
+      paymentType: pay.PaymentMethod,
+      paymentId: data.paymentId,
+      surcharge: pay.Surcharge,
+      discounts: pay.Discounts.map(d => {
+        return { amount: d.Amount, name: d.Name }
+      })
+    };
+    if (pay.Card) {
+      payment.expirationMonth = pay.Card.ExpirationMonth
+      payment.expirationYear = pay.Card.ExpirationYear
+      payment.firstSixDigits = pay.Card.FirstSixDigits
+      payment.lastFourDigits = pay.Card.LastFourDigits
+    }
+    return this.afs.collection<Payment>('payments').add(payment);
   }
 
   getPaymentInfo(paymentId: number) {
@@ -254,8 +245,8 @@ export class PaymentProvider {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/GeoPay/ConfirmPayment';
       const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
-      const body = { 
-        EntityId: id, 
+      const body = {
+        EntityId: id,
         CustomerId: customerId
       };
       return this.http.post<any>(url, body, options).toPromise();

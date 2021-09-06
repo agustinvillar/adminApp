@@ -1,19 +1,30 @@
 import { Component } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
-import { StoreProvider } from '../../providers/store/store';
+import { IonicPage, NavController, NavParams } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { Store } from '../../models/store';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import Swal from 'sweetalert2';
+import { StoreProvider } from '../../providers/store/store';
 
+@IonicPage()
 @Component({
   selector: 'page-payments-invoice',
   templateUrl: 'payments-invoice.html',
 })
 export class PaymentsInvoicePage {
   store: Store;
-  displayedColumns: string[] = ['DateCreated', 'TotalAmount', 'Tip', 'Surcharge', 'Tipo',
-    'CardBrand', 'FeePercent', 'FeeAmount', 'AmountToBill', 'Balance'];
+  displayedColumns: string[] = [
+    'DateCreated',
+    'TotalAmount',
+    'Tip',
+    'Surcharge',
+    'Tipo',
+    'CardBrand',
+    'FeePercent',
+    'FeeAmount',
+    'AmountToBill',
+    'Balance',
+  ];
   dataSource: MatTableDataSource<any>;
   accountStates: any[];
   areInfo: boolean;
@@ -30,10 +41,14 @@ export class PaymentsInvoicePage {
   private readonly POS = 'POS';
 
   constructor(
-    public navCtrl: NavController, public navParams: NavParams, private storeProvider: StoreProvider,
+    public navCtrl: NavController,
+    public navParams: NavParams,
+    private storeProvider: StoreProvider,
     private commonCodeProvider: CommonCodeProvider
   ) {
-    const payments = this.commonCodeProvider.cloneObject(this.navParams.get('payments')) as any[];
+    const payments = this.commonCodeProvider.cloneObject(
+      this.navParams.get('payments')
+    ) as any[];
     this.areInfo = payments && (payments as any[]).length > 0;
     for (const p of payments) {
       p.FeeAmount += p.FeeAmountIva;
@@ -54,7 +69,7 @@ export class PaymentsInvoicePage {
       this.totalBalance += Number(p.Balance);
     }
     payments.push({
-      DateCreated: "Totales",
+      DateCreated: 'Totales',
       TotalAmount: this.totalAmount.toFixed(2),
       Tip: this.totalPropina.toFixed(2),
       Surcharge: this.totalSurcharge.toFixed(2),
@@ -64,7 +79,7 @@ export class PaymentsInvoicePage {
       FeeAmount: this.totalFee.toFixed(2),
       AmountToBill: this.totalBill.toFixed(2),
       Balance: this.totalBalance.toFixed(2),
-    })
+    });
     this.dataSource = new MatTableDataSource(payments);
     this.storeProvider.storeSubject.subscribe((store) => {
       if (store) {
@@ -74,7 +89,10 @@ export class PaymentsInvoicePage {
   }
 
   formatCurrency(total: number) {
-    const currencyFormat = Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', });
+    const currencyFormat = Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD',
+    });
     return currencyFormat.format(total);
   }
   isFooter(element): boolean {
@@ -86,6 +104,6 @@ export class PaymentsInvoicePage {
       html += `<li>${discount.Name} - $${discount.Amount}</li>`;
     }
     html += '</ul>';
-    Swal({ html: html, heightAuto: false, confirmButtonColor : '#f14c13' });
+    Swal({ html: html, heightAuto: false, confirmButtonColor: '#f14c13' });
   }
 }

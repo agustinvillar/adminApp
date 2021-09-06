@@ -138,7 +138,7 @@ export class UserProvider {
             isSuperUser: false,
             userType: type
           });
-          return resolve();
+          return resolve(null);
         }).catch(e => {
           swal({
             type: 'error',
@@ -147,7 +147,7 @@ export class UserProvider {
             title: 'Registro Incorrecto'
           });
           this.loading.dismiss();
-          return resolve();
+          return resolve(null);
         });
       }).catch(e => {
         swal({
@@ -157,7 +157,7 @@ export class UserProvider {
           title: 'Registro Incorrecto'
         });
         this.loading.dismiss();
-        return resolve();
+        return resolve(null);
       });;
     });
   }

@@ -1,16 +1,11 @@
 import { Component } from '@angular/core';
+import { LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalController, NavParams } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
-import { PopoverController } from 'ionic-angular';
-import { ToastController, LoadingController } from 'ionic-angular';
-// import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import Swal from 'sweetalert2'
-import { ICondimentos } from '../../service/condimentos/condimentos.interface';
+import { IMedidas } from '../../service/medidas/medidas.interface';
 import { MedidasService } from '../../service/medidas/medidas.service';
 import { MedidascreatePage } from './medidasCreate/medidascreate';
 import { MedidasviewPage } from './medidasView/medidasview';
-import { IMedidas } from '../../service/medidas/medidas.interface';
 export interface PeriodicElement {
   name: string;
   position: number;
@@ -36,8 +31,7 @@ export class MedidasPage {
     public nav: NavController,
     public popoverCtrl: PopoverController,
     private toastr: ToastController,
-    public loadingCtrl: LoadingController,
-    // public commonProvider: CommonCodeProvider
+    public loadingCtrl: LoadingController
   ) {
     this.idStore = this.storeProvider.getCurrent().id;
     this.getAll();

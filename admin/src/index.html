@@ -1,118 +1,134 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8">
-  <title>Menoo</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="format-detection" content="telephone=no">
-  <meta name="msapplication-tap-highlight" content="no">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Menoo</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
 
-  <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico">
-  <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="build/animate.css">
-  <link rel="stylesheet" href="assets/css/indigo-pink.css">
-  <meta name="theme-color" content="#4e8ef7">
+    <link rel="icon" type="image/x-icon" href="assets/icon/favicon.ico" />
+    <link rel="manifest" href="manifest.json" />
+    <!-- <link rel="stylesheet" href="build/animate.css" /> -->
+    <link rel="stylesheet" href="assets/css/indigo-pink.css" />
+    <meta name="theme-color" content="#4e8ef7" />
 
-  <script src="https://cdn.polyfill.io/v2/polyfill.min.js?features=Intl.~locale.en"></script>
+    <script src="https://cdn.polyfill.io/v2/polyfill.min.js?features=Intl.~locale.en"></script>
 
-  <script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.1.3/Chart.bundle.min.js"></script>
+    <script
+      type="text/javascript"
+      src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.1.3/Chart.bundle.min.js"
+    ></script>
 
-  <!-- cordova.js required for cordova apps -->
-  <script src="cordova.js"></script>
-  <script type="text/javascript" src="assets/js/deflate.js"></script>
-  <script type="text/javascript" src="assets/js/zip.js"></script>
-  <script type="text/javascript" src="assets/js/zip-ext.js"></script>
-  <script type="text/javascript" src="assets/js/JSPrintManager.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/bluebird/3.3.5/bluebird.min.js"></script>
-  <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
-  <script src="https://github.com/niklasvh/html2canvas/releases/download/v1.0.0-rc.5/html2canvas.min.js"></script>
-  <script type="text/javascript">
-    (function(d, m){
-      var kommunicateSettings = {"appId":"27273abc08727d1ac5850d038f4d6599e","popupWidget":true,"automaticChatOpenOnNavigation":true, 
-    "askUserDetails": ["name"],  
-    "labels": {
-      'input.message': 'Escribe tu mensaje ...',
-      'conversations.title': 'Conversaciones',
-      'start.new': 'Comenzar nueva conversación',
-      'empty.messages': 'Aún no hay mensajes!',
-      'no.more.messages': 'No hay mas mensajes!',
-      'empty.conversations': 'Aún no tiene conversaciones!',
-      'no.more.conversations': 'No hay mas conversaciones!',
-      'search.placeholder': 'Buscar ...',
-      'location.placeholder': 'Ingrese una úbicacion',
-      'members.title': 'Miembros',
-      'typing': 'escribiendo ...',
-      'is.typing': 'está escribiendo ...',
-      'online': 'En línea',
-      'offline': 'Desconectado',
-      'clear.messages': 'Limpiar mensajes',
-      'delete': 'Borrar',
-      'reply': 'Responder',
-      'location.share.title': 'Compartir ubicación',
-      'my.location': 'Mi ubicación',
-      'send': 'Enviar',
-      'send.message': 'Enviar mensaje',
-      'smiley': 'Elegir emoji',
-      'close': 'Cerrar',
-      'edit': 'Editar',
-      'save': 'Guardar',
-      'file.attachment': 'Subir adjunto',
-      'file.attach.title': 'Archivo adjunto',
-      'last.seen': 'Última vez',
-      'last.seen.on': 'Última vez hace',
-      'time.format.AM': 'AM',
-      'time.format.PM': 'PM',
-      'hour': ' hora',
-      'min': ' minuto',
-      'yesterday': 'ayer',
-      'hours': ' horas',
-      'mins': ' minutos',
-      'ago': 'hace',
-      'admin': 'Admin',
-      'user': 'Usuario',
-      'member': 'Miembro',
-      'you': 'Tú',
-      'away': 'Ausente',
-      'closed.conversation.message': 'Esta conversación ha sido marcada como resuelta. Si tienes cualquier otra consulta, escribe de nuevo aquí o inicia una nueva conversación.',
-      'search.faq': 'Buscar en FAQs ...',
-      'looking.for.something.else': '¿Buscando algo más?',
-      'no-faq-found': 'Estamos aquí para ayudarte.',
-      'talk.to.agent': 'Hablar con soporte',
-      'how.to.reachout': '¿Cómo podemos contactarte?',
-      'email.error.alert': 'Parece que ingresaste un email no válido.',
-      'conversation.rated': 'Califica ésta conversación.',
-      'lead.collection':{
-        'email': 'Email',
-        'name': 'Nombre',
-        'contactNumber': 'Número de contacto',
-        'heading': 'Antes de comenzar, necesitamos algunos detalles para poder atenderlo de manera adecuada.',
-        'submit': 'Comenzar conversación.',
-      },
-      'csat.rating': {
-        'CONVERSATION_RATED': 'Has puntuado la conversación',
-        'RATE_CONVERSATION': 'Puntua la conversación',
-        'CONVERSATION_REVIEW_PLACEHOLDER': 'Añadir comentario ...',
-        'OTHER_QUERIES': '¿Tiénes alguna otra consulta?',
-        'RESTART_CONVERSATION': 'Reiniciar la conversación.',
-    },
-      'page.title.on.new.message': 'Nuevo mensaje de ',
-        'emoji.hover.text': {
-          'poor': 'Mala',
-          'great': 'Buena',
-          'average': 'Promedio'
-      },
-      'rich.message': {
-          'notification.preview' : 'Mensaje'
-      }
-      }
-  };
-      var s = document.createElement("script"); s.type = "text/javascript"; s.async = true;
-      s.src = "https://widget.kommunicate.io/v2/kommunicate.app";
-      var h = document.getElementsByTagName("head")[0]; h.appendChild(s);
-      window.kommunicate = m; m._globals = kommunicateSettings;
-    })(document, window.kommunicate || {});
-</script>
-  <!-- un-comment this code to enable service worker
+    <!-- cordova.js required for cordova apps -->
+    <script src="cordova.js"></script>
+    <script
+      type="text/javascript"
+      src="https://cdn.jsdelivr.net/gh/gildas-lormeau/zip.js/dist/zip-full.min.js"
+    ></script>
+    <script type="text/javascript" src="assets/js/JSPrintManager.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bluebird/3.3.5/bluebird.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js"></script>
+    <script src="https://github.com/niklasvh/html2canvas/releases/download/v1.0.0-rc.5/html2canvas.min.js"></script>
+    <script type="text/javascript">
+      (function (d, m) {
+        var kommunicateSettings = {
+          appId: '27273abc08727d1ac5850d038f4d6599e',
+          popupWidget: true,
+          automaticChatOpenOnNavigation: true,
+          askUserDetails: ['name'],
+          labels: {
+            'input.message': 'Escribe tu mensaje ...',
+            'conversations.title': 'Conversaciones',
+            'start.new': 'Comenzar nueva conversación',
+            'empty.messages': 'Aún no hay mensajes!',
+            'no.more.messages': 'No hay mas mensajes!',
+            'empty.conversations': 'Aún no tiene conversaciones!',
+            'no.more.conversations': 'No hay mas conversaciones!',
+            'search.placeholder': 'Buscar ...',
+            'location.placeholder': 'Ingrese una úbicacion',
+            'members.title': 'Miembros',
+            typing: 'escribiendo ...',
+            'is.typing': 'está escribiendo ...',
+            online: 'En línea',
+            offline: 'Desconectado',
+            'clear.messages': 'Limpiar mensajes',
+            delete: 'Borrar',
+            reply: 'Responder',
+            'location.share.title': 'Compartir ubicación',
+            'my.location': 'Mi ubicación',
+            send: 'Enviar',
+            'send.message': 'Enviar mensaje',
+            smiley: 'Elegir emoji',
+            close: 'Cerrar',
+            edit: 'Editar',
+            save: 'Guardar',
+            'file.attachment': 'Subir adjunto',
+            'file.attach.title': 'Archivo adjunto',
+            'last.seen': 'Última vez',
+            'last.seen.on': 'Última vez hace',
+            'time.format.AM': 'AM',
+            'time.format.PM': 'PM',
+            hour: ' hora',
+            min: ' minuto',
+            yesterday: 'ayer',
+            hours: ' horas',
+            mins: ' minutos',
+            ago: 'hace',
+            admin: 'Admin',
+            user: 'Usuario',
+            member: 'Miembro',
+            you: 'Tú',
+            away: 'Ausente',
+            'closed.conversation.message':
+              'Esta conversación ha sido marcada como resuelta. Si tienes cualquier otra consulta, escribe de nuevo aquí o inicia una nueva conversación.',
+            'search.faq': 'Buscar en FAQs ...',
+            'looking.for.something.else': '¿Buscando algo más?',
+            'no-faq-found': 'Estamos aquí para ayudarte.',
+            'talk.to.agent': 'Hablar con soporte',
+            'how.to.reachout': '¿Cómo podemos contactarte?',
+            'email.error.alert': 'Parece que ingresaste un email no válido.',
+            'conversation.rated': 'Califica ésta conversación.',
+            'lead.collection': {
+              email: 'Email',
+              name: 'Nombre',
+              contactNumber: 'Número de contacto',
+              heading:
+                'Antes de comenzar, necesitamos algunos detalles para poder atenderlo de manera adecuada.',
+              submit: 'Comenzar conversación.',
+            },
+            'csat.rating': {
+              CONVERSATION_RATED: 'Has puntuado la conversación',
+              RATE_CONVERSATION: 'Puntua la conversación',
+              CONVERSATION_REVIEW_PLACEHOLDER: 'Añadir comentario ...',
+              OTHER_QUERIES: '¿Tiénes alguna otra consulta?',
+              RESTART_CONVERSATION: 'Reiniciar la conversación.',
+            },
+            'page.title.on.new.message': 'Nuevo mensaje de ',
+            'emoji.hover.text': {
+              poor: 'Mala',
+              great: 'Buena',
+              average: 'Promedio',
+            },
+            'rich.message': {
+              'notification.preview': 'Mensaje',
+            },
+          },
+        };
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.async = true;
+        s.src = 'https://widget.kommunicate.io/v2/kommunicate.app';
+        var h = document.getElementsByTagName('head')[0];
+        h.appendChild(s);
+        window.kommunicate = m;
+        m._globals = kommunicateSettings;
+      })(document, window.kommunicate || {});
+    </script>
+    <!-- un-comment this code to enable service worker
   <script>
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('service-worker.js')
@@ -121,23 +137,20 @@
     }
   </script>-->
 
-  <link href="build/main.css" rel="stylesheet">
+    <link href="build/main.css" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Ionic's root component and where the app will load -->
+    <ion-app></ion-app>
 
-</head>
-<body>
+    <!-- The polyfills js is generated during the build process -->
+    <script src="build/polyfills.js"></script>
 
-  <!-- Ionic's root component and where the app will load -->
-  <ion-app></ion-app>
-
-  <!-- The polyfills js is generated during the build process -->
-  <script src="build/polyfills.js"></script>
-
-  <!-- The vendor js is generated during the build process
+    <!-- The vendor js is generated during the build process
        It contains all of the dependencies in node_modules -->
-  <script src="build/vendor.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBrs7jc93z66ryaBfvcFbkow5zkZDfUVvk&v=3.exp&libraries=places"></script>
-  <!-- The bundle js is generated during the build process -->
-  <script src="build/main.js"></script>
-
-</body>
+    <script src="build/vendor.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyBrs7jc93z66ryaBfvcFbkow5zkZDfUVvk&v=3.exp&libraries=places"></script>
+    <!-- The bundle js is generated during the build process -->
+    <script src="build/main.js"></script>
+  </body>
 </html>
