@@ -1,10 +1,14 @@
 import { HttpClientModule } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HttpModule } from '@angular/http';
+import { MatInputModule } from '@angular/material';
 import { MatNativeDateModule, MAT_DATE_LOCALE } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
+import { Calendar } from '@ionic-native/calendar/ngx';
 import { Geolocation } from '@ionic-native/geolocation';
 import { NativeGeocoder } from '@ionic-native/native-geocoder';
 import { SplashScreen } from '@ionic-native/splash-screen';
@@ -56,7 +60,16 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { TaxProvider } from '../providers/tax/tax';
 import { ToastProvider } from '../providers/toast/toast';
 import { UserProvider } from '../providers/user/user';
+import { CargaCondimentosService } from '../service/cargacondimentos/cargacondimentos.service';
+import { CargaDetallesService } from '../service/cargadetalles/cargadetalles.service';
+import { CondimentosService } from '../service/condimentos/condimentos.service';
+import { FormasService } from '../service/formas/formas.service';
+import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
+import { MedidasService } from '../service/medidas/medidas.service';
 import { MyApp } from './app.component';
+
+
+
 
 // export const firebaseConfig = {
 //   apiKey: 'AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo',
@@ -85,11 +98,16 @@ export const firebaseConfig = {
     AngularFireModule.initializeApp(firebaseConfig),
     AngularFirestoreModule, // imports firebase/firestore, only needed for database features
     BrMaskerModule,
+    FormsModule,
+    ReactiveFormsModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatNativeDateModule,
     BrowserAnimationsModule,
     BrowserModule,
     CalendarModule,
     FormsModule,
-    HttpClientModule,
     HttpClientModule,
     HttpModule,
     IonicModule.forRoot(MyApp),
@@ -108,6 +126,17 @@ export const firebaseConfig = {
     AuditProvider,
     BatchesProvider,
     BookingProvider,
+    CondimentosService,
+    MedidasService,
+    FormasService,
+    CargaCondimentosService,
+    CargaDetallesService,
+    ItemsCondimentosService,
+    StatusBar,
+    SplashScreen,
+    UserProvider,
+    Calendar,
+    ItemProvider,
     CategoryProvider,
     CommonCodeProvider,
     CustomCategoryProvider,

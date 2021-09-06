@@ -2,21 +2,20 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
+import { Reprint } from '../../models/reprint';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
-import { PRINT_ERROR } from '../errors';
-
 import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { PRINT_ERROR } from '../errors';
 import { ItemProvider } from '../item/item';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
-import moment from 'moment';
-import { Reprint } from '../../models/reprint';
-import { CommonCodeProvider } from '../common-code/common-code';
+
+
 
 declare var JSPM: any;
 
@@ -46,7 +45,6 @@ export class PrintProvider {
     ) { }
 
     init() {
-        console.log(':::: INIT PRINT', moment().format('YYYY-MM-DD HH:mm:ss'))
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
 
