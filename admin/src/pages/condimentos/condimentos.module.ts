@@ -8,4 +8,4 @@ import { CondimentosPage } from './condimentos';
   imports: [IonicPageModule.forChild(CondimentosPage), SharedComponentsModule],
   exports:[CondimentosPage]
 })
-export class MenuCreationPageModule {}
+export class CondimentoPageModule {}

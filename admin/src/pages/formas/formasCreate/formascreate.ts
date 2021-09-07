@@ -1,16 +1,13 @@
 import { Component } from '@angular/core';
-import {
-    FormGroup,
-    FormBuilder
-} from '@angular/forms';;
-import { ToastController } from 'ionic-angular';
-import { FormasPage } from '../formas';
-import { NavController } from 'ionic-angular';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NavController, ToastController } from 'ionic-angular';
 import { StoreProvider } from '../../../providers/store/store';
+import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { Formas, IFormas } from '../../../service/formas/formas.interface';
 import { FormasService } from '../../../service/formas/formas.service';
 import { MedidasService } from '../../../service/medidas/medidas.service';
-import { CondimentosService } from '../../../service/condimentos/condimentos.service';
+import { FormasPage } from '../formas';
+
 @Component({
     selector: 'page-formascreate',
     templateUrl: 'formascreate.html',
@@ -79,7 +76,6 @@ export class FormascreatePage {
 
         for (let i = 0; i < this.mForma.value.MedidasId.length; i++) {
             const TCDocumentonuevo = this.mForma.value.MedidasId[i].split('*');
-            const Nombre: string = TCDocumentonuevo[1];
             const id: string = TCDocumentonuevo[0];
             this.mMedidasSingle.push(id)
         }
@@ -88,16 +84,12 @@ export class FormascreatePage {
         if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidasId === "" && this.mForma.value.MedidaMinimaId === "") {
             this.CondimentoValidator = true;
             this.MedidaValidator = true;
-            // this.UniMinvalidator = true;
         } if (this.mForma.value.MedidasId === "") {
             this.MedidaValidator = true;
             return;
         } if (this.mForma.value.CondimentoId === "") {
             this.CondimentoValidator = true;
             return;
-            //} if (this.mForma.value.MedidaMinimaId === "") {
-            //   this.UniMinvalidator = true;
-            //  return;
         } else {
             this.UniMinvalidator = false;
             this.CondimentoValidator = false;

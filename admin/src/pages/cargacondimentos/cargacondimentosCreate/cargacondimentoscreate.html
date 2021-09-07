@@ -44,17 +44,13 @@
 
                         </ion-col>
                         <ion-col>
-                            <ion-button ion-button no-margin color="primary" (click)="addOption()">
+                            <button ion-button no-margin color="primary" (click)="addOption()">
                                 <ion-icon name="add" color="white"></ion-icon>
-                            </ion-button>
-
+                            </button>
                         </ion-col>
                     </ion-row>
                 </ion-grid>
             </form>
-
-
-
 
             <ion-item *ngFor="let customExtra of customExtrasTA, let i = index">
                 <ion-grid no-padding>

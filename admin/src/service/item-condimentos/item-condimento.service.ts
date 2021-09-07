@@ -1,15 +1,13 @@
 
-import { API_URL } from '../../providers/constants';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import moment from 'moment';
+import { AngularFirestore } from "angularfire2/firestore";
 import { Events } from 'ionic-angular';
-import { JsonWebToken } from '../../models/jwt';
-import { IItemsCondimentos } from './item-condimento.interface';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import moment from 'moment';
 import { Item } from "../../models/item";
-import { DEFAULT_ITEM_THUMB } from "../../providers/constants";
+import { JsonWebToken } from '../../models/jwt';
+import { API_URL, DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { StoreProvider } from '../../providers/store/store';
 
 @Injectable()
@@ -75,16 +73,13 @@ export class ItemsCondimentosService {
         });
     }
 
-
     New(Datos: any) {
-        const Datos2 = JSON.stringify(Datos)
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'PostProductoCategoria'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             return this.httpClient.post<any>(url, Datos, options).toPromise();
         });
     }
-
 
     AllxIdDetallesItems(ItemId: string, BOpcion: number) {
         return this.getJsonWebToken().then(token => {
@@ -124,7 +119,6 @@ export class ItemsCondimentosService {
         });
     }
 
-
     getJsonWebToken() {
         return new Promise<string>((resolve, reject) => {
             this.storage.ready().then(() => {
@@ -154,10 +148,10 @@ export class ItemsCondimentosService {
             });
         });
     }
+
     getCalculatedTime() {
         return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss');
     }
-
 
     findByCategory(catId) {
         return this.afs.collection<Item>('items', ref => ref.where('categoryId', '==', catId)

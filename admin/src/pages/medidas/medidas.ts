@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
+import { IonicPage, LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
 import { IMedidas } from '../../service/medidas/medidas.interface';
@@ -14,7 +14,7 @@ export interface PeriodicElement {
 }
 
 
-
+@IonicPage()
 @Component({
   selector: 'page-medidas',
   templateUrl: 'medidas.html',

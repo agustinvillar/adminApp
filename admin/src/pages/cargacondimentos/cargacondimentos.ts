@@ -1,14 +1,11 @@
 import { Component } from '@angular/core';
+import { IonicPage, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalController } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
-import { PopoverController } from 'ionic-angular';
-import { ToastController } from 'ionic-angular';
+import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
 import { CargaCondimentosService } from '../../service/cargacondimentos/cargacondimentos.service';
 import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
 import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
-import Swal from 'sweetalert2'
-import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
 
 export interface PeriodicElement {
   name: string;
@@ -16,7 +13,7 @@ export interface PeriodicElement {
   weight: number;
   symbol: string;
 }
-
+@IonicPage()
 @Component({
   selector: 'page-cargacondimentos',
   templateUrl: 'cargacondimentos.html',
@@ -38,11 +35,9 @@ export class CargaCondimentosPage {
     this.getAll();
   }
 
-
   addCat() {
     this.nav.push(CargaCondimentoscreatePage);
   }
-
 
   viewCat(Datos: any) {
     this.nav.push(CargaCondimentosviewPage, { Datos: Datos });
@@ -56,8 +51,6 @@ export class CargaCondimentosPage {
     });
   }
 
-
-  // eliminar
   Eliminar(CargaCondimentoId: string) {
     Swal({
       title: 'Eliminar',
@@ -82,9 +75,6 @@ export class CargaCondimentosPage {
     })
   }
 
-
-
-  // confirmar
   Confirmar(CargaCondimentoId: string) {
     Swal({
       title: 'Confirmar',
@@ -128,7 +118,6 @@ export class CargaCondimentosPage {
     toast.present();
   }
 
-
   presentToastDelete() {
     let toast = this.toastr.create({
       message: 'Condimento Eliminado Exitosamente',
@@ -147,11 +136,9 @@ export class CargaCondimentosPage {
       duration: 3000,
       position: 'top'
     });
-
     toast.onDidDismiss(() => {
       console.log('Dismissed toast');
     });
-
     toast.present();
   }
 

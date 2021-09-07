@@ -1,15 +1,11 @@
 import { Component } from '@angular/core';
-import {
-    FormGroup,
-    FormBuilder,
-    Validators
-} from '@angular/forms';;
-import { ToastController } from 'ionic-angular';
-import { MedidasPage } from '../medidas';
-import { NavController } from 'ionic-angular';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NavController, ToastController } from 'ionic-angular';
 import { StoreProvider } from '../../../providers/store/store';
 import { IMedidas, Medidas } from '../../../service/medidas/medidas.interface';
 import { MedidasService } from '../../../service/medidas/medidas.service';
+import { MedidasPage } from '../medidas';
+;
 @Component({
     selector: 'page-condimentoscreate',
     templateUrl: 'medidascreate.html',
@@ -42,7 +38,6 @@ export class MedidascreatePage {
             Nombre: [""],
             Descripcion: [""],
         });
-
     }
 
     onSubmit() {
@@ -64,8 +59,6 @@ export class MedidascreatePage {
         }
     }
 
-
-
     guardar() {
         this.mMedidasSelect.StoreIdAux = this.idStore;
         this.service.New(this.mMedidasSelect).then(data => {
@@ -82,29 +75,22 @@ export class MedidascreatePage {
             duration: 3000,
             position: 'top'
         });
-
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
+
     presentToastError() {
         let toast = this.toastr.create({
             message: 'Error en Medida',
             duration: 3000,
             position: 'top'
         });
-
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
-
-
-
-
 
 }

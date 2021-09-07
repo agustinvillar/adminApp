@@ -1,15 +1,12 @@
 import { Component } from '@angular/core';
-import {
-    FormGroup,
-    FormBuilder,
-    Validators
-} from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { IonicPage, NavController, ToastController } from 'ionic-angular';
+import { StoreProvider } from '../../../providers/store/store';
 import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { ToastController } from 'ionic-angular';
 import { CondimentosPage } from '../condimentos';
-import { NavController } from 'ionic-angular';
-import { StoreProvider } from '../../../providers/store/store';
+
+@IonicPage()
 @Component({
     selector: 'page-condimentoscreate',
     templateUrl: 'condimentoscreate.html',
@@ -27,7 +24,6 @@ export class CondimentoscreatePage {
         private toastr: ToastController,
         public nav: NavController,
         public storeProvider: StoreProvider,
-
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
         this.mCondimentosSelect = Condimentos.empy();
@@ -35,15 +31,11 @@ export class CondimentoscreatePage {
         this.nombrevalidator = false;
     }
 
-
-
-
     generarFormulario() {
         return this.formBuilder.group({
             Nombre: [""],
             Descripcion: [""],
         });
-
     }
 
     onSubmit() {
@@ -64,8 +56,6 @@ export class CondimentoscreatePage {
             this.guardar();
         }
     }
-
-
 
     guardar() {
         this.mCondimentosSelect.StoreIdAux = this.idStore;
@@ -90,22 +80,17 @@ export class CondimentoscreatePage {
 
         toast.present();
     }
+
     presentToastError() {
         let toast = this.toastr.create({
             message: 'Error en Condimentos',
             duration: 3000,
             position: 'top'
         });
-
         toast.onDidDismiss(() => {
             console.log('Dismissed toast');
         });
-
         toast.present();
     }
-
-
-
-
 
 }

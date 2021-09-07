@@ -1,13 +1,11 @@
 
-import { API_URL } from './../../providers/constants';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Storage } from '@ionic/storage';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import moment from 'moment';
 import { Events } from 'ionic-angular';
+import moment from 'moment';
 import { JsonWebToken } from '../../models/jwt';
-import { ICargaDetalles } from './cargadetalles.interface';
-import { ICargaCondimentos } from '../cargacondimentos/cargacondimentos.interface';
+import { API_URL } from './../../providers/constants';
 
 @Injectable()
 export class CargaDetallesService {
@@ -19,11 +17,7 @@ export class CargaDetallesService {
         private httpClient: HttpClient,
         private storage: Storage,
         public events: Events
-
-    ) {
-
-
-    }
+    ) {}
 
     AllxIdCarga(idCarga: string) {
         console.log('llega', idCarga)
@@ -36,8 +30,6 @@ export class CargaDetallesService {
         })
     }
 
-
-
     AllPage(idStore: string) {
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'GetDetalles/' + 5
@@ -48,7 +40,6 @@ export class CargaDetallesService {
         })
     }
 
-
     New(Datos: any) {
         return this.getJsonWebToken().then(token => {
             const body = JSON.stringify(Datos);
@@ -57,7 +48,6 @@ export class CargaDetallesService {
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }
-
 
     New2(Datos: any) {
         const Datos2 = JSON.stringify(Datos);
@@ -78,9 +68,6 @@ export class CargaDetallesService {
         });
     }
 
-
-
-
     Delete(DetalleCargaCondimentoId: string) {
         return this.getJsonWebToken().then(token => {
             const url = API_URL + this.mService + 'DeleteDetalleCarga/' + DetalleCargaCondimentoId
@@ -90,8 +77,6 @@ export class CargaDetallesService {
             return this.httpClient.delete(url, options).toPromise();
         })
     }
-
-
 
     getJsonWebToken() {
         return new Promise<string>((resolve, reject) => {
@@ -125,8 +110,5 @@ export class CargaDetallesService {
     getCalculatedTime() {
         return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss');
     }
-
-
-
 
 }

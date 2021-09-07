@@ -1,15 +1,18 @@
 import { Component } from '@angular/core';
-import { CondimentosService } from '../../service/condimentos/condimentos.service';
+import {
+  IonicPage,
+  LoadingController,
+  ModalController,
+  NavController,
+  PopoverController,
+  ToastController
+} from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';
-import { ModalController, NavParams, IonicPage } from 'ionic-angular';
-import { CondimentoscreatePage } from './condimentosCreate/condimentoscreate';
-import { NavController } from 'ionic-angular';
-import { CondimentosviewPage } from './condimentosView/condimentosview';
-import { PopoverController } from 'ionic-angular';
-import { ToastController, LoadingController } from 'ionic-angular';
-// import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import Swal from 'sweetalert2'
 import { ICondimentos } from '../../service/condimentos/condimentos.interface';
+import { CondimentosService } from '../../service/condimentos/condimentos.service';
+import { CondimentoscreatePage } from './condimentosCreate/condimentoscreate';
+import { CondimentosviewPage } from './condimentosView/condimentosview';
 export interface PeriodicElement {
   name: string;
   position: number;
@@ -17,8 +20,7 @@ export interface PeriodicElement {
   symbol: string;
 }
 
-@IonicPage() 
-
+@IonicPage()
 @Component({
   selector: 'page-condimentos',
   templateUrl: 'condimentos.html',
@@ -35,8 +37,7 @@ export class CondimentosPage {
     public nav: NavController,
     public popoverCtrl: PopoverController,
     private toastr: ToastController,
-    public loadingCtrl: LoadingController,
-    // public commonProvider: CommonCodeProvider
+    public loadingCtrl: LoadingController
   ) {
     this.idStore = this.storeProvider.getCurrent().id;
     this.getAll();
@@ -60,8 +61,6 @@ export class CondimentosPage {
     });
   }
 
-
-  // eliminar
   Eliminar(CondimentoId: string) {
     Swal({
       title: 'Eliminar',

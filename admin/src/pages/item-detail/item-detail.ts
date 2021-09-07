@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from "@angular/forms";
 import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
-import { DomController, Events, Navbar, NavController, NavParams, ToastController } from 'ionic-angular';
+import { DomController, Events, IonicPage, Navbar, NavController, NavParams, ToastController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
@@ -32,7 +32,7 @@ import { IItemsCondimentos } from '../../service/item-condimentos/item-condiment
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { AdicionalextraPage } from '../adicionalextra/adicionalextra';
 import { LoadingProvider } from './../../providers/loading/loading';
-
+@IonicPage()
 @Component({
   selector: 'page-item-detail',
   templateUrl: 'item-detail.html',

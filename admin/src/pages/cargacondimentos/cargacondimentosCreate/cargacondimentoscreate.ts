@@ -1,18 +1,14 @@
 import { Component } from '@angular/core';
-import {
-    FormGroup,
-    FormBuilder
-} from '@angular/forms';
-import { ToastController } from 'ionic-angular';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { Events, NavController, ToastController } from 'ionic-angular';
+import * as Enums from '../../../app/enums';
+import { StoreProvider } from '../../../providers/store/store';
 import { CargaCondimentos, ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
-import { CargaCondimentosPage } from '../cargacondimentos';
-import { StoreProvider } from '../../../providers/store/store';
-import * as Enums from '../../../app/enums';
-import { Events } from 'ionic-angular';
 import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
-import { NavController } from 'ionic-angular';
 import { FormasService } from '../../../service/formas/formas.service';
+import { CargaCondimentosPage } from '../cargacondimentos';
+
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',
@@ -37,8 +33,7 @@ export class CargaCondimentoscreatePage {
         public storeProvider: StoreProvider,
         private serviceCoFormas: FormasService,
         public events: Events,
-        public nav: NavController,
-
+        public nav: NavController
     ) {
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
@@ -50,9 +45,6 @@ export class CargaCondimentoscreatePage {
         this.mForma = this.generarFormulario();
         this.mMedidascondimentos = [];
     }
-
-
-
 
     generarFormulario() {
         return this.formBuilder.group({
@@ -104,9 +96,6 @@ export class CargaCondimentoscreatePage {
         });
     }
 
-
-
-
     guardar2() {
         this.mCargaCondimentosSelect.StoreId = this.idStore
         const body = {
@@ -136,7 +125,6 @@ export class CargaCondimentoscreatePage {
         toast.present();
     }
 
-
     presentToastAgregarDetalle() {
         let toast = this.toastr.create({
             message: 'Debe Agregar Condimentos',
@@ -150,7 +138,6 @@ export class CargaCondimentoscreatePage {
 
         toast.present();
     }
-
 
     presentToastAgregarDetalleDatos() {
         let toast = this.toastr.create({
@@ -176,6 +163,7 @@ export class CargaCondimentoscreatePage {
         });
         toast.present();
     }
+
     addOption() {
         let option = {
             FormaVentaId: undefined,

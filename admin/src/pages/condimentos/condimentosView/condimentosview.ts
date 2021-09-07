@@ -1,14 +1,11 @@
 import { Component } from '@angular/core';
-import { NavParams } from 'ionic-angular';
-import {
-    FormGroup,
-    FormBuilder
-} from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angular';
 import { ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { ToastController } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
 import { CondimentosPage } from '../condimentos';
+
+@IonicPage()
 @Component({
     selector: 'page-condimentosview',
     templateUrl: 'condimentosview.html',

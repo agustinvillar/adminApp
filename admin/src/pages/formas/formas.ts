@@ -1,15 +1,12 @@
 import { Component } from '@angular/core';
-import { StoreProvider } from '../../providers/store/store';
-import { ModalController, NavParams } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
-import { PopoverController } from 'ionic-angular';
-import { ToastController, LoadingController } from 'ionic-angular';
+import { IonicPage, LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
 // import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import Swal from 'sweetalert2'
-import { FormasviewPage } from './formasView/formasview';
-import { FormascreatePage } from './formasCreate/formascreate';
-import { FormasService } from '../../service/formas/formas.service';
+import Swal from 'sweetalert2';
+import { StoreProvider } from '../../providers/store/store';
 import { IFormas } from '../../service/formas/formas.interface';
+import { FormasService } from '../../service/formas/formas.service';
+import { FormascreatePage } from './formasCreate/formascreate';
+import { FormasviewPage } from './formasView/formasview';
 export interface PeriodicElement {
   name: string;
   position: number;
@@ -18,7 +15,7 @@ export interface PeriodicElement {
 }
 
 
-
+@IonicPage()
 @Component({
   selector: 'page-formas',
   templateUrl: 'formas.html',

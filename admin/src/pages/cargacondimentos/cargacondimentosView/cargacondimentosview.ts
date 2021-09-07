@@ -1,20 +1,13 @@
 import { Component } from '@angular/core';
-import { NavParams } from 'ionic-angular';
-import {
-    FormGroup,
-    FormBuilder
-} from '@angular/forms';
-import { ToastController } from 'ionic-angular';
-import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
-import { CargaCondimentosService } from '../../../service/cargacondimentos/cargacondimentos.service';
-import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
-import { CondimentosService } from '../../../service/condimentos/condimentos.service';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NavController, NavParams, ToastController } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import { StoreProvider } from '../../../providers/store/store';
+import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetalles, ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
-import Swal from 'sweetalert2'
-import { CargaCondimentosPage } from '../cargacondimentos';
-import { NavController } from 'ionic-angular';
+import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
 import { FormasService } from '../../../service/formas/formas.service';
+import { CargaCondimentosPage } from '../cargacondimentos';
 @Component({
     selector: 'page-cargacondimentosview',
     templateUrl: 'cargacondimentosview.html',
@@ -39,7 +32,6 @@ export class CargaCondimentosviewPage {
         private formBuilder: FormBuilder,
         private serviceDetalleCarga: CargaDetallesService,
         private toastr: ToastController,
-        private serviceCondimentos: CondimentosService,
         public storeProvider: StoreProvider,
         public nav: NavController,
         private serviceCoFormas: FormasService,

@@ -1,18 +1,13 @@
 import { Component } from '@angular/core';
-import { NavParams } from 'ionic-angular';
-import {
-    FormGroup,
-    FormBuilder,
-    Validators
-} from '@angular/forms';
-import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { ToastController } from 'ionic-angular';
-import { NavController } from 'ionic-angular';
-import { FormasPage } from '../formas';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { NavController, NavParams, ToastController } from 'ionic-angular';
 import { StoreProvider } from '../../../providers/store/store';
+import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { IFormas } from '../../../service/formas/formas.interface';
-import { MedidasService } from '../../../service/medidas/medidas.service';
 import { FormasService } from '../../../service/formas/formas.service';
+import { MedidasService } from '../../../service/medidas/medidas.service';
+import { FormasPage } from '../formas';
+
 @Component({
     selector: 'page-formasview',
     templateUrl: 'formasview.html',
@@ -56,17 +51,13 @@ export class FormasviewPage {
     getAllFormasVenta(CondimentoId) {
         this.service.FormaVentByIdxCondimento(CondimentoId).then(data => {
             this.mFormasVentas = data;
-        }).catch(error => {
-
-        });
+        })
     }
 
     getAllMedidas() {
-        this.serviceMedidas.AllPage(this.idStore).then(data => {
-            this.mMedidas = data;
-        }).catch(error => {
-
-        });
+      this.serviceMedidas.AllPage(this.idStore).then(data => {
+        this.mMedidas = data;
+      });
     }
 
     getxCondimentos() {
