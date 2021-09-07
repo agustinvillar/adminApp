@@ -1,11 +1,11 @@
 import { NgModule } from '@angular/core';
 import { IonicPageModule } from 'ionic-angular';
 import { SharedComponentsModule } from '../../components/shared-components.module';
-import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
+import { CargaCondimentosPage } from './cargacondimentos';
 
 @NgModule({
-  declarations: [CargaCondimentoscreatePage],
-  imports: [IonicPageModule.forChild(CargaCondimentoscreatePage), SharedComponentsModule],
-  exports:[CargaCondimentoscreatePage]
+  declarations: [CargaCondimentosPage],
+  imports: [IonicPageModule.forChild(CargaCondimentosPage), SharedComponentsModule],
+  exports: [CargaCondimentosPage]
 })
 export class CargaCondimentoPageModule {}

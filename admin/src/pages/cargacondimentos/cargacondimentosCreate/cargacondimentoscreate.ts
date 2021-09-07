@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Events, NavController, ToastController } from 'ionic-angular';
+import { Events, IonicPage, NavController, ToastController } from 'ionic-angular';
 import * as Enums from '../../../app/enums';
 import { StoreProvider } from '../../../providers/store/store';
 import { CargaCondimentos, ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
@@ -9,6 +9,7 @@ import { CargaDetallesService } from '../../../service/cargadetalles/cargadetall
 import { FormasService } from '../../../service/formas/formas.service';
 import { CargaCondimentosPage } from '../cargacondimentos';
 
+@IonicPage()
 @Component({
     selector: 'page-cargacondimentoscreate',
     templateUrl: 'cargacondimentoscreate.html',

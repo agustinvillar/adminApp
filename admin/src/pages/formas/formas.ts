@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { IonicPage, LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
 // import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { IFormas } from '../../service/formas/formas.interface';
 import { FormasService } from '../../service/formas/formas.service';
@@ -41,12 +42,12 @@ export class FormasPage {
 
 
   addCat() {
-    this.nav.push(FormascreatePage);
+    this.nav.push(ADMIN_PAGES.FORMAS_PAGE_CREATE);
   }
 
 
   viewCat(Datos: any) {
-    this.nav.push(FormasviewPage, { Datos: Datos });
+    this.nav.push(ADMIN_PAGES.FORMAS_PAGE_VIEW, { Datos: Datos });
   }
 
   getAll() {

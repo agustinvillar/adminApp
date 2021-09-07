@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { NavController, NavParams, ToastController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { IFormas } from '../../../service/formas/formas.interface';
 import { FormasService } from '../../../service/formas/formas.service';
 import { MedidasService } from '../../../service/medidas/medidas.service';
-import { FormasPage } from '../formas';
 
+@IonicPage()
 @Component({
     selector: 'page-formasview',
     templateUrl: 'formasview.html',
@@ -130,7 +131,7 @@ export class FormasviewPage {
     actualizar() {
         this.mFormasSelect.StoreIdAux = this.idStore;
         this.service.Update(this.mFormasSelect).then(data => {
-            this.nav.push(FormasPage);
+            this.nav.push(ADMIN_PAGES.FORMAS_PAGE);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

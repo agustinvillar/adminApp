@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { CondimentosPage } from '../condimentos';
 
 @IonicPage()
 @Component({
@@ -74,7 +74,7 @@ export class CondimentosviewPage {
         this.mCondimentosSelect.StoreId = 26;
         this.mCondimentosSelect.CreatedAt = '2021-02-24';
         this.service.Update(this.mCondimentosSelect).then(data => {
-            this.nav.push(CondimentosPage);
+          this.nav.push(ADMIN_PAGES.CONDIMENTOS_PAGE_VIEW);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

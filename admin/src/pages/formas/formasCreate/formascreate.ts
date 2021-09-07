@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { NavController, ToastController } from 'ionic-angular';
+import { IonicPage, NavController, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
 import { Formas, IFormas } from '../../../service/formas/formas.interface';
@@ -8,6 +9,7 @@ import { FormasService } from '../../../service/formas/formas.service';
 import { MedidasService } from '../../../service/medidas/medidas.service';
 import { FormasPage } from '../formas';
 
+@IonicPage()
 @Component({
     selector: 'page-formascreate',
     templateUrl: 'formascreate.html',
@@ -122,7 +124,7 @@ export class FormascreatePage {
     guardar() {
         this.mFormasSelect.StoreIdAux = this.idStore;
         this.service.New(this.mFormasSelect).then(data => {
-            this.nav.push(FormasPage);
+            this.nav.push(ADMIN_PAGES.FORMAS_PAGE);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

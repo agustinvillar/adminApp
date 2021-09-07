@@ -1,11 +1,11 @@
 import { Component } from '@angular/core';
 import { IonicPage, LoadingController, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { IMedidas } from '../../service/medidas/medidas.interface';
 import { MedidasService } from '../../service/medidas/medidas.service';
-import { MedidascreatePage } from './medidasCreate/medidascreate';
-import { MedidasviewPage } from './medidasView/medidasview';
+
 export interface PeriodicElement {
   name: string;
   position: number;
@@ -39,12 +39,12 @@ export class MedidasPage {
 
 
   addCat() {
-    this.nav.push(MedidascreatePage);
+    this.nav.push(ADMIN_PAGES.MEDIDAS_PAGE_CREATE);
   }
 
 
   viewCat(Datos: any) {
-    this.nav.push(MedidasviewPage, { Datos: Datos });
+    this.nav.push(ADMIN_PAGES.MEDIDAS_PAGE_VIEW, { Datos: Datos });
   }
 
   getAll() {

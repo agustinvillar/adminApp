@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { Condimentos, ICondimentos } from '../../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../../service/condimentos/condimentos.service';
-import { CondimentosPage } from '../condimentos';
 
 @IonicPage()
 @Component({
@@ -60,7 +60,7 @@ export class CondimentoscreatePage {
     guardar() {
         this.mCondimentosSelect.StoreIdAux = this.idStore;
         this.service.New(this.mCondimentosSelect).then(data => {
-            this.nav.push(CondimentosPage);
+          this.nav.push(ADMIN_PAGES.CONDIMENTOS_PAGE);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

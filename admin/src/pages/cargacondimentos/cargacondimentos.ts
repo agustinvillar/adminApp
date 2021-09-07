@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
 import { IonicPage, ModalController, NavController, PopoverController, ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ICargaCondimentos } from '../../service/cargacondimentos/cargacondimentos.interface';
 import { CargaCondimentosService } from '../../service/cargacondimentos/cargacondimentos.service';
-import { CargaCondimentoscreatePage } from './cargacondimentosCreate/cargacondimentoscreate';
-import { CargaCondimentosviewPage } from './cargacondimentosView/cargacondimentosview';
 
 export interface PeriodicElement {
   name: string;
@@ -13,6 +12,7 @@ export interface PeriodicElement {
   weight: number;
   symbol: string;
 }
+
 @IonicPage()
 @Component({
   selector: 'page-cargacondimentos',
@@ -36,11 +36,11 @@ export class CargaCondimentosPage {
   }
 
   addCat() {
-    this.nav.push(CargaCondimentoscreatePage);
+    this.nav.push(ADMIN_PAGES.CARGA_CONDIMENTOS_CREATE);
   }
 
   viewCat(Datos: any) {
-    this.nav.push(CargaCondimentosviewPage, { Datos: Datos });
+    this.nav.push(ADMIN_PAGES.CARGA_CONDIMENTOS_VIEW, { Datos: Datos });
   }
 
   getAll() {

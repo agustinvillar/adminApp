@@ -41,16 +41,16 @@
                         <ion-col>
                             <button *ngIf="!this.EstadoCarga" style="align-content: center;" ion-button
                                 style="margin: 5px">
-                                <i class="fa fa-save"></i>
+                                <em class="fa fa-save"></em>
                                 <span> Guardar </span>
                             </button>
                         </ion-col>
 
                         <ion-col>
-                            <ion-button *ngIf="!this.EstadoCarga" ion-button no-margin color="primary"
+                            <button *ngIf="!this.EstadoCarga" ion-button no-margin color="primary"
                                 (click)="addOption()">
                                 <ion-icon name="add" color="white"></ion-icon>
-                            </ion-button>
+                            </button>
                         </ion-col>
                     </ion-row>
                 </ion-grid>
@@ -85,12 +85,6 @@
                     </ion-row>
                 </ion-grid>
             </ion-item>
-
-
         </ion-card-content>
     </ion-card>
-
-
-
-
 </ion-content>

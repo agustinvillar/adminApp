@@ -8,11 +8,11 @@ import {
   ToastController
 } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ICondimentos } from '../../service/condimentos/condimentos.interface';
 import { CondimentosService } from '../../service/condimentos/condimentos.service';
-import { CondimentoscreatePage } from './condimentosCreate/condimentoscreate';
-import { CondimentosviewPage } from './condimentosView/condimentosview';
+
 export interface PeriodicElement {
   name: string;
   position: number;
@@ -45,12 +45,12 @@ export class CondimentosPage {
 
 
   addCat() {
-    this.nav.push(CondimentoscreatePage);
+    this.nav.push(ADMIN_PAGES.COMDIMENTOS_PAGE_CREATE);
   }
 
 
   viewCat(Datos: any) {
-    this.nav.push(CondimentosviewPage, { Datos: Datos });
+    this.nav.push(ADMIN_PAGES.CONDIMENTOS_PAGE_VIEW, { Datos: Datos });
   }
 
   getAll() {

@@ -1,11 +1,12 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { NavController, ToastController } from 'ionic-angular';
+import { IonicPage, NavController, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { IMedidas, Medidas } from '../../../service/medidas/medidas.interface';
 import { MedidasService } from '../../../service/medidas/medidas.service';
-import { MedidasPage } from '../medidas';
-;
+
+@IonicPage()
 @Component({
     selector: 'page-condimentoscreate',
     templateUrl: 'medidascreate.html',
@@ -62,7 +63,7 @@ export class MedidascreatePage {
     guardar() {
         this.mMedidasSelect.StoreIdAux = this.idStore;
         this.service.New(this.mMedidasSelect).then(data => {
-            this.nav.push(MedidasPage);
+            this.nav.push(ADMIN_PAGES.MEDIDAS_PAGE);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

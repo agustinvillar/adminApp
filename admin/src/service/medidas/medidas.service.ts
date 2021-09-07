@@ -43,7 +43,6 @@ export class MedidasService {
             const url = API_URL + this.mService + 'PostMedida'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            console.log('JsonMedidas', body)
             return this.httpClient.post<any>(url, body, options).toPromise();
         });
     }

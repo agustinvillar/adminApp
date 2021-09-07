@@ -1,13 +1,15 @@
 import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { NavController, NavParams, ToastController } from 'ionic-angular';
+import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angular';
 import Swal from 'sweetalert2';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { ICargaCondimentos } from '../../../service/cargacondimentos/cargacondimentos.interface';
 import { ICargaDetalles, ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
 import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
 import { FormasService } from '../../../service/formas/formas.service';
-import { CargaCondimentosPage } from '../cargacondimentos';
+
+@IonicPage()
 @Component({
     selector: 'page-cargacondimentosview',
     templateUrl: 'cargacondimentosview.html',
@@ -64,13 +66,10 @@ export class CargaCondimentosviewPage {
                 Descripcion: this.DatosDetalleCarga[0].CargaCondimento.Descripcion,
                 Estado: 'Activo'
             });
-
         }).catch(error => {
             this.presentToastError();
         });
-
     }
-
 
     generarFormulario() {
         return this.formBuilder.group({
@@ -158,7 +157,7 @@ export class CargaCondimentosviewPage {
             DetalleCargaCondimentos: this.DatosDetalleCarga
         };
         this.serviceDetalleCarga.Update(body).then(data => {
-            this.nav.push(CargaCondimentosPage);
+            this.nav.push(ADMIN_PAGES.CARGA_CONDIMENTOS_VIEW);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();
