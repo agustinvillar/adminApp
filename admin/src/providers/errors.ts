@@ -8,7 +8,7 @@ export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contá
 export const INVALID_NAME = 'Nombre no es válido';
 export const INVALID_DESCRIPTION = 'Descripción no es válida';
 export const INVALID_PRICE = 'Precio es incorrecto';
-export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
+export const INVALID_TA_PRICE = 'Precio de pedido es incorrecto';
 export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
 export const INVALID_SOFTID = 'Ingrese un identificador de software';
@@ -45,7 +45,7 @@ export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la m
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
 
 export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada.';
-export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
+export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Pedidos del día si desea cancelarlos. ';
 
 export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
 export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. ¿Seguro que desea borrarlo?'
@@ -57,10 +57,29 @@ export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
 export const ERROR_PICK_IMAGE = 'Por favor elija una imagen para poder guardar'
 
+export const ERROR_TRANSACTION_TABLE_BUSY = "La mesa ya fue abierta por otra persona";
+export const ERROR_CHOOSE_TABLE_NUMBER = "Elija una mesa por favor";
+export const SELECT_WAITER = "Asigne un mozo a la mesa";
+export const WARNING_LEAVE_TABLE_CREATION = 'Desea salir sin abrir la mesa?'
+export const ERROR_GRANTED_GIFT_INVALID_QTY= 'La cantidad de regalos otorgados no debe ser mayor a la cantidad de comensales';
+
+export const ERROR_SELECT_ACQUIRER = 'Seleccione un sello';
+export const ERROR_SELECT_METHOD = 'Seleccione un método';
+
+export const MSG_NO_CONSUMPTION_WARNING = 'No tiene ningun consumo para pagar, si prosigue se cerrará la mesa';
+
+export const pplQtyText = 'Cantidad de personas';
+export const cutleryNumText = 'Cantidad de cubiertos';
+export const artisticCutleryNumText = 'Cantidad de cubiertos artísticos';
+export const chooseTableText = 'Elija la mesa';
+export const giftNumText = "Cantidad de regalos otorgados";
+
 export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
 export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'
 
-export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
+export const WARNING_NO_SELECTED_ITEMS_TO_PAY = 'No ha agregado ítems a la lista, desea salir?'
+export const ERROR_CANT_PAY_ALL_CART = 'Alguno de los ítems ya fue pago por otro usuario, por favor vuela a seleccionar';
+export const ERROR_PERMISSION_CANCEL_PREORDER ='No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
 export const INVALID_CVV = "Token no válido o expirado.";
 
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
@@ -92,3 +111,8 @@ export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora
 export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
 export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
 export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';
+
+export const ERROR_NO_CASH_REGISTER_DEVOLUTION = 'No hay una caja abierta para poder realizar la devolución';
+export const ERROR_NO_CASH_REGISTER_PAY = 'No hay una caja abierta para poder realizar el pago';
+export const ERROR_CASH_REGISTER_IS_CLOSING ='La caja se encuentra en proceso de cierre, no es posible realizar devoluciones al momento';
+export const MSG_LEAVE_WITHOUT_CLOSE_CASH ='Desea salir y dejar el cierre de la caja pendiente?';

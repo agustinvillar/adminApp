@@ -77,7 +77,7 @@
 }
 
 .text-sm {
-  font-size: 0.7em;
+  font-size: 0.85em;
 }
 
 .bold {
@@ -130,19 +130,33 @@
   display: inline-block;
 }
 
+<<<<<<< HEAD
 .green-nav {
   background-color: #75b749;
+=======
+
+.green-nav {
+  background-color: #75B749;
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
   width: 100%;
   height: 60%;
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 .toolbar-title {
   color: white;
 }
 
 .yellow-nav {
+<<<<<<< HEAD
   background-color: #ef9701;
+=======
+  background-color: #EF9701;
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
   width: 100%;
@@ -166,6 +180,7 @@
   bottom: 0;
   width: 100%;
 }
+
 .align-top {
   position: absolute;
   top: 0;
@@ -187,6 +202,7 @@
   border-width: thin;
   background: transparent;
 }
+<<<<<<< HEAD
 .alert-ios .alert-radio-label {
   white-space: pre-line;
 }
@@ -196,6 +212,21 @@
 .alert-wp .alert-radio-label {
   white-space: pre-line;
 }
+=======
+
+.alert-ios .alert-radio-label {
+  white-space: pre-line;
+}
+
+.alert-md .alert-radio-label {
+  white-space: pre-line;
+}
+
+.alert-wp .alert-radio-label {
+  white-space: pre-line;
+}
+
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 // badge style
 ion-badge {
   &.square {
@@ -488,26 +519,32 @@ ion-modal ion-backdrop {
   background-color: transparent;
   opacity: 100%;
 }
+
 .swal2-popup {
   .swal2-content {
     font-family: "Open sans", sans-serif;
   }
+
   .swal2-header {
     font-family: "Open sans", sans-serif;
   }
+
   .swal2-actions {
     font-family: "Open sans", sans-serif;
     background-color: color($colors, white);
+
     .swal2-styled.swal2-confirm {
       background: none;
       background-color: color($colors, primary);
       margin: 0;
       padding: 1em 2em;
     }
+
     .swal2-styled.swal2-cancel {
       margin-left: 1rem;
       padding: 1em 2em;
     }
+
     .swal2-styled:focus {
       box-shadow: none;
     }
@@ -526,7 +563,11 @@ ion-modal ion-backdrop {
 }
 
 .error-not-found {
+<<<<<<< HEAD
   font-family: "Open sans", sans-serif;
+=======
+  font-family: 'Open sans', sans-serif;
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   font-size: 18px;
   color: orangered;
   text-align: center;
@@ -536,11 +577,63 @@ ion-modal ion-backdrop {
   overflow: hidden;
   height: 0;
 }
+
+.modal-wrapper {
+  @media (max-width: 600px) {
+    min-width: 100% !important;
+    min-height: 100% !important;
+  }
+}
+
+.modal-normal {}
+
+.modal-smaller {
+  .modal-wrapper {
+    height: 30%;
+  }
+}
+
+.modal-small {
+  .modal-wrapper {
+    height: 35%;
+  }
+}
+
+.modal-medium {
+  .modal-wrapper {
+    height: 59%;
+  }
+}
+
 .modal-align-left {
   .modal-wrapper {
     left: 5%;
   }
 }
+<<<<<<< HEAD
+=======
+
+.modal-align-left-larger {
+
+  .modal-wrapper {
+    top: 5%;
+    height: 90%;
+    width: 60%;
+    left: 5%;
+
+  }
+}
+
+.modal-align-center-larger {
+
+  .modal-wrapper {
+    top: 5%;
+    height: 90%;
+    width: 60%;
+    left: 20%;
+  }
+}
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 
 ion-fab {
   position: absolute;
@@ -551,24 +644,33 @@ ion-fab {
 .print-div {
   .logoImg {
     text-align: center;
+
     img {
       width: 25%;
       height: 25%;
     }
+
     margin-bottom: 5%;
   }
+
   .title {
     text-align: center;
     font-size: 90px;
   }
+
   .content {
     font-size: 75px;
     margin-left: 5%;
     margin-right: 5%;
   }
+<<<<<<< HEAD
+=======
+
+>>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   .top {
     margin-top: 5%;
   }
+
   .center {
     text-align: center !important;
   }
@@ -584,5 +686,38 @@ ion-fab {
     margin-top: 10% !important;
     width: 30% !important;
     height: 30% !important;
+  }
+}
+
+.menuSticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background-color: white;
+  margin-top: 0%;
+}
+
+ion-icon {
+  &[class*="myicon-"] {
+    mask-size: contain;
+    mask-position: 50% 50%;
+    mask-repeat: no-repeat;
+    background: currentColor;
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  // custom icons
+  &[class*="myicon-cash-register"] {
+    mask-image: url(../assets/icon/ico_caja2.svg);
+  }
+}
+
+.color-disabled {
+  color: color($colors, light-gray) !important;
+}
+.mat-form-field-disabled {
+  label, .mat-select-arrow {
+    color: color($colors, light-gray) !important;
   }
 }

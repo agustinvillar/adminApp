@@ -2,7 +2,7 @@ import { Order } from "./order";
 import { OfferCupon } from "./offerCupon";
 import { Extra } from "./extra";
 
-export class TakeAwayOpening {
+export interface TakeAwayOpening {
   id?: string;
   userId: string;
   storeId: string;

@@ -2,6 +2,9 @@ import { Component, Input } from '@angular/core';
 import { Events, MenuController, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
+import { ModalCashActionPage } from '../../pages/modal-cash-action/modal-cash-action';
+import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
+
 import { Store } from '../../models/store';
 import { MessagesProvider } from '../../providers/messages/messages';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
@@ -24,26 +27,29 @@ export class HeaderComponent {
   store: Store;
   subscriptionsArray: Array<Subscription> = [];
   isMarket: boolean;
+  cashIcon: boolean = false;
   constructor(
-    public menu: MenuController,
-    public userProvider: UserProvider,
-    public events: Events,
-    public storeProvider: StoreProvider,
-    public notificationsBadgesProvider: NotificationBadgesProvider,
-    public messagesProvider: MessagesProvider,
-    public modalCtrl: ModalController
+    public menu: MenuController, public userProvider: UserProvider, public events: Events,
+    public storeProvider: StoreProvider, public notificationsBadgesProvider: NotificationBadgesProvider,
+    public messagesProvider: MessagesProvider, public modalCtrl: ModalController,
+    private cashRegisterProvider: CashRegisterProvider,
   ) {
     this.pinMenu = this.userProvider.getPinUnPin();
     this.events.subscribe('pinUnPin', (value) => {
       this.pinMenu = value;
     });
-    this.store = this.storeProvider.getCurrent();
-    setTimeout(()=>{
+    setTimeout(() => {
       let user = this.userProvider.getCurrentUser();
       this.isMarket = user.userType == userType.MARKET;
       if (!this.isMarket) {
+        this.store = this.storeProvider.getCurrent();
         this.setNotificationsBadge();
         this.getNewMessages();
+        this.cashIcon = this.cashRegisterProvider.getCurrentCashRegister() && this.store.moduleCashRegister;
+        let cashSub = this.cashRegisterProvider.cashSubject.subscribe(res => {
+          this.cashIcon = res && this.store.moduleCashRegister;
+        });
+        this.subscriptionsArray.push(cashSub);
       }
     }, 3000);
   }
@@ -70,6 +76,19 @@ export class HeaderComponent {
     this.messagesProvider.readAll();
     this.messageBadge = 0;
     let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_MSGS_PAGE);
+    modalMessages.present();
+  }
+
+  cashAdd() {
+    this.cashModal(true);
+  }
+
+  cashRemove() {
+    this.cashModal(false);
+  }
+
+  cashModal(adding) {
+    let modalMessages = this.modalCtrl.create(ADMIN_PAGES.MODAL_CASH_ACTION_PAGE, { isAdding: adding }, { cssClass: 'modal-medium' })
     modalMessages.present();
   }
 

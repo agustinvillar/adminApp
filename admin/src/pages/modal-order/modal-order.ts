@@ -35,6 +35,7 @@ import { ModalPage } from '../abstracts/modal';
   templateUrl: 'modal-order.html',
 })
 export class ModalOrderPage extends ModalPage {
+  readonly orderTypes = Enums.orderType;
   order: Order;
   takeAwayOpening: Array<TakeAwayOpening>;
   tableOpening: Array<TableOpening>;

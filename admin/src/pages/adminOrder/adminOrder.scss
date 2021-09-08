@@ -1,0 +1,43 @@
+page-adminorder {
+  .mat-form-field {
+    width: 100%;
+  }
+  .padding-material {
+    padding-bottom: 1.25em;
+  }
+
+  .error-container {
+    margin-top: 6rem;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    .mat-table.mat-table {
+      min-width: 100%;
+
+      .mat-header-row {
+        .mat-header-cell {
+          color: color($colors, medium-dark);
+          font-weight: 600;
+          font-size: 1.2rem;
+        }
+      }
+      .mat-row {
+        cursor: pointer;
+      }
+      .mat-row:hover {
+        background-color: color($colors, light);
+      }
+    }
+  }
+
+  ion-fab {
+    .button {
+      height: 4rem;
+      border-radius: 40px;
+      ion-icon {
+        margin-right: 1rem;
+      }
+    }
+  }
+}
