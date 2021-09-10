@@ -21,6 +21,7 @@ export class CartItem {
   softId?: string;
   guestComment?: string;
   isExtra?: boolean;
+  comment?: string;
 
   constructor() {}
 }

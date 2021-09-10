@@ -1023,6 +1023,11 @@ export class RestoActivityPage {
           let mov = this.adminOrders.filter(
             (m) => m.tableNumberId == this.selectedTable.numberId && !m.closed
           );
+          /* console.log(mov[0].comment) */
+          localStorage.setItem("CommentTable", mov[0].comment);
+
+
+
           mov.sort(function (a, b) {
             if (a.openedAt < b.openedAt) {
               return 1;

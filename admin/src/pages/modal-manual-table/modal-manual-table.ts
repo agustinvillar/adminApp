@@ -40,6 +40,7 @@ export class ModalManualTablePage extends ModalPage {
   addingItems: boolean = false;
   orderStatus = AdminOrderStatus;
   canBillAndClose:boolean;
+  comment: string;
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
@@ -165,10 +166,12 @@ export class ModalManualTablePage extends ModalPage {
 
   setNewList(data: {
     items: CartItem[],
-    total: number
+    total: number,
+    comment: string
   }) {
     this.wasModified = false;
     this.newList = data.items;
+    this.comment = data.comment;
     this.addToAdminOrder();
   }
 
@@ -179,10 +182,16 @@ export class ModalManualTablePage extends ModalPage {
     this.discountTotal = this.adminTableOrder.totalDiscounts ? this.adminTableOrder.totalDiscounts : null;
   }
 
+  updateComment() {
+    this.adminTableOrder.comment = this.comment;
+  }
+
   addToAdminOrder() {
     this.loadingProvider.present('guardando orden...')
+    this.adminTableOrder.comment = this.comment;
     this.adminOrderProvider.addNewItemsToTable(this.adminTableOrder, this.newList).then(res => {
       this.updateTotals();
+      this.updateComment();
       this.loadingProvider.dismiss();
     })
   }

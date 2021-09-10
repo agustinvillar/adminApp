@@ -89,6 +89,10 @@
       </ion-row>
     </div>
 
+    <ion-item class="comment">
+      <ion-textarea [(ngModel)]="comment" rows="6" cols="20" placeholder="Deja un comentario de ser necesario..."></ion-textarea>
+    </ion-item>
+
   </div>
   <div class="footer">
     <button ion-button block color="primary" (click)="addItem()">

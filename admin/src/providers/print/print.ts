@@ -14,16 +14,11 @@ import { ItemProvider } from '../item/item';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
-<<<<<<< HEAD
 
 
-=======
 import moment from 'moment';
-import { Reprint } from '../../models/reprint';
 import { ErrorLog } from '../../models/errorlog';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { CommonCodeProvider } from '../common-code/common-code';
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 
 declare var JSPM: any;
 

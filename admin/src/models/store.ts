@@ -118,15 +118,12 @@ export class Store {
   adminModules?: Array<AdminModule>;
   automaticTableAssignment?: boolean;
   ds1_idComercio?: string;
-<<<<<<< HEAD
   printSettings?: PrintSettings;
-=======
   currentCashRegister?: CashRegisterGlobal;
   moduleCashRegister?: boolean;
   moduleDelivery?: boolean;
   moduleManualOrders?: boolean;
   moduleManualTables?: boolean;
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   ds1_claveComercio?: string;
   ds1_idApp?: string;
   ds1_claveApp?: string;
@@ -135,11 +132,9 @@ export class Store {
   constructor() { }
 }
 
-<<<<<<< HEAD
 export type PrintSettings = {
   unifiedTicketSectorId?: string;
 }
-=======
 export class AdminModule {
   id: string;
   name: string;
@@ -147,4 +142,3 @@ export class AdminModule {
   constructor() { }
 }
 
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25

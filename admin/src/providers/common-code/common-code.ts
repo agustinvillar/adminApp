@@ -1,18 +1,4 @@
-<<<<<<< HEAD
-import { Injectable } from '@angular/core';
-import { AngularFirestore } from 'angularfire2/firestore';
-import firebase from 'firebase';
-import { Events } from 'ionic-angular';
-import moment from 'moment';
-import Swal, { SweetAlertResult } from 'sweetalert2';
-import { firebaseConfig } from '../../app/app.module';
-import * as Enums from '../../app/enums';
-import { Order } from '../../models/order';
-import { Store } from '../../models/store';
-import { GeneralProvider } from '../API/general/general';
-import { LoadingProvider } from '../loading/loading';
-import { INTERVAL_MINUTES, RESIZED_IMG_FOLDER, TWENTY_FOUR, ZERO_HOURS } from './../../providers/constants';
-=======
+
 import { Injectable } from "@angular/core";
 import moment from "moment";
 import { Store } from "../../models/store";
@@ -34,7 +20,6 @@ import { LoadingProvider } from "../loading/loading";
 import { AdminTableOrder } from "../../models/adminTableOrder";
 import { CartItem } from "../../models/cart-item";
 import { CashMovement } from "../../models/cashMovement";
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 
 @Injectable()
 export class CommonCodeProvider {
@@ -564,19 +549,9 @@ export class CommonCodeProvider {
             if (!restaurant.stay) {
               throw "Debe marcar una estadía promedio en mesa antes de poder definir horarios";
             }
-<<<<<<< HEAD
 
             if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
               throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
-=======
-            let diff = valueMin.diff(valueMax, "minutes");
-            if (valueMax.diff(valueMin, "minutes") < restaurant.stay) {
-              throw (
-                "La diferencia entre los horarios para el " +
-                day.name +
-                " tiene que ser mayor a la estadía promedio en mesa"
-              );
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
             }
             if (
               day.bookingMinTime > day.bookingMaxTime &&

@@ -536,44 +536,6 @@ export class OrderProvider {
       let orderRef;
       let orders: Order[] = [];
       const now = moment(data.incremental.Date);
-<<<<<<< HEAD
-      let orderRef = this.afs.collection<Order>("orders").ref.doc();
-      const order = {
-        userId: data.tableOpening.userId,
-        address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
-        tableOpeningFamilyId: data.tableOpeningFamilyId,
-        tableOpeningId: data.tableOpening.id,
-        items: [data.item],
-        takeAwayHour: "Resto",
-        orderType: orderType.Mesa,
-        bookingId: "0",
-        guestComment: "",
-        madeAt: now.format("YYYY-MM-DD HH:mm"),
-        userName: data.tableOpening.userName,
-        updatedAt: data.incremental.Date,
-        orderDate: now.format("YYYY-MM-DD HH:mm"),
-        orderNumber: data.orderNum,
-        status: Enums.orderStatus.Preparando,
-        total: data.item.total,
-        store: {
-          id: data.store.id,
-          name: data.store.name,
-          logoImage: data.store.logoImage || "",
-        }
-      };
-      await this.afs.collection<Order>('orders').add(order);
-      this.updateTableOrders(order);
-      await firebase
-      .firestore()
-      .collection("printEvent")
-      .add({
-        event: Enums.PrintEvents.NEW_TABLE_ORDER,
-        entityId: null,
-        entityIdArray: [orderRef.id],
-        read: false,
-      });
-      return Promise.resolve(order);
-=======
       for (let i of data.items) {
         orderRef = this.afs.collection<Order>('orders').ref.doc();
         let order = {
@@ -606,7 +568,6 @@ export class OrderProvider {
       await batch.commit();
       return Promise.resolve(orders);
 
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),

@@ -63,6 +63,11 @@
   </ion-col>
 </ion-row>
 
+<ion-item class="comment">
+  <p>{{newComment}}</p>
+  <ion-textarea [(ngModel)]="newComment" (ionChange)="textareachange()" rows="6" cols="20" placeholder="Deja un comentario de ser necesario..."> {{this.newComment}}</ion-textarea>
+</ion-item>
+
 <ion-footer>
   <button (click)="seeCategoriesModal()" ion-button color="primary">
     Agregar mas items

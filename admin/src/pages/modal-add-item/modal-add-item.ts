@@ -29,6 +29,7 @@ export class ModalAddItemPage extends ModalPage {
   optionsToSave: Array<any>;
   priceTotal: number;
   manual: boolean;
+  comment: string;
 
 
   constructor(
@@ -362,6 +363,7 @@ export class ModalAddItemPage extends ModalPage {
       categoryId: this.item.categoryId,
       promotions: this.item.promotions,
       total: subtotal,
+      comment: this.comment
     };
   }
 

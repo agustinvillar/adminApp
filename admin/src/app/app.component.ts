@@ -388,13 +388,8 @@ export class MyApp {
             }, 1000 * 15);
             if (user.isSuperUser) {
               this.isSuperUser = true;
-<<<<<<< HEAD
-              this.pagesBuilder(Enums.userType.admin, true, true, true);
-              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)
-=======
               this.pagesBuilder({ type: Enums.userType.admin, isSuperUser: true });
               this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
             } else {
               this.checkCashRegister();
               this.userLoginSubscribeNotificationsAndBadges();
@@ -939,12 +934,9 @@ export class MyApp {
 
     this.pages = [];
     this.submenus = [];
-<<<<<<< HEAD
     this.submenusStock = [];
-    switch (type) {
-=======
+    /* switch (type) { */
     switch (data.type) {
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
       case Enums.userType.MARKET:
         this.pages.push(this.pageMarketDetails);
         this.pages.push(this.pageMarketFinances);
@@ -1059,14 +1051,7 @@ export class MyApp {
         this.pages.push(this.pageRefunds);
         this.pages.push(this.pageSettings);
         this.submenus.push(this.pageSubCategories);
-<<<<<<< HEAD
-        this.submenusStock.push(this.pageCondimentos);
-        this.submenusStock.push(this.pageMedidas);
-        this.submenusStock.push(this.pageFormas);
-        this.submenusStock.push(this.pageCargaCondimentos);
-=======
         this.submenus.push(this.pageSubPayMethod);
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubGifts);
         this.submenus.push(this.pageSubUsers);

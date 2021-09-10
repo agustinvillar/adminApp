@@ -3,13 +3,8 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
-<<<<<<< HEAD
-import { MOROSE_PENALTY } from "../constants";
-import { BOOKING_ORDER_CANCEL_LIMIT, TAKEAWAY_CANCEL_LIMIT } from "../constants";
-=======
 import { ADMIN_ORDER_NUMBER_START, MOROSE_PENALTY } from "../constants";
 import { BOOKING_ORDER_CANCEL_LIMIT, CANCEL_ERROR_TYPE, TAKEAWAY_CANCEL_LIMIT } from "../constants";
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
 import { MoodInPlace } from '../../models/moodInPlace';

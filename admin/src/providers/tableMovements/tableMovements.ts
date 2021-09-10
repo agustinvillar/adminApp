@@ -1,23 +1,6 @@
-<<<<<<< HEAD
-import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import firebase from 'firebase';
-import moment from 'moment';
-import { BehaviorSubject } from 'rxjs';
-import * as Enums from '../../app/enums';
-import { CashConfirmation } from '../../models/cashConfirmation';
-import { Order } from '../../models/order';
-import { Store } from '../../models/store';
-import { TableOpening } from "../../models/tableOpening";
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { OrderProvider } from "../../providers/order/order";
-import { GeneralProvider } from '../API/general/general';
-import { CommonCodeProvider } from '../common-code/common-code';
-import { SoundsProvider } from '../sounds/sounds';
-import { StoreProvider } from '../store/store';
 
 
-=======
+
 import { Injectable } from "@angular/core";
 import {
   AngularFirestore,
@@ -40,7 +23,6 @@ import { Order } from "../../models/order";
 import { AdminOrder } from "../../models/adminOrder";
 import { Payment } from "../../models/payment";
 import { CashMovement } from "../../models/cashMovement";
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
 
 @Injectable()
 export class TableMovementsProvider {
@@ -63,15 +45,6 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-<<<<<<< HEAD
-    this.afs.collection<TableOpeningFamily>('tableOpeningFamily',
-      ref => ref.where('storeId', '==', this.storeId)
-        .where('closed', '==', false)).valueChanges().subscribe(res => {
-          this.tableOpeningFamilyArray = res;
-          this.tableSubject.next(this.tableOpeningFamilyArray);
-          this.firstLoad = false;
-        });
-=======
     let now = this.generalProvider.getCalculatedTime();
     this.afs
       .collection<TableOpeningFamily>("tableOpeningFamily", (ref) =>
@@ -83,7 +56,6 @@ export class TableMovementsProvider {
         this.tableSubject.next(this.tableOpeningFamilyArray);
         this.firstLoad = false;
       });
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   }
 
   all() {
@@ -682,25 +654,6 @@ export class TableMovementsProvider {
 
   closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
     // running the transaction
-<<<<<<< HEAD
-    return firebase.firestore().runTransaction(t => {
-      const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
-      return t.get(tFReference.ref)
-        .then(doc => {
-          let tableFamily: any = doc.data();
-          let tableOp
-          let closedAt = this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm');
-          for (let to of tableOpeningFamily.tableOpenings) {
-            to.closed = true;
-            to.closedAt = closedAt;
-            tableOp = tableFamily.tableOpenings.find(top => {
-              return top.id == to.id;
-            })
-            if (tableOp && tableOp.paymentId) to.paymentId = tableOp.paymentId;
-          }
-          return this.calculateTotalToPayFamily(tableOpeningFamily).then(async res => {
-            await t.update(tFReference.ref, {
-=======
     return firebase.firestore().runTransaction((t) => {
       const tFReference = this.afs.doc<TableOpeningFamily>(
         "tableOpeningFamily/" + tableOpeningFamily.id
@@ -722,7 +675,6 @@ export class TableMovementsProvider {
         return this.calculateTotalToPayFamily(tableOpeningFamily).then(
           (res) => {
             return t.update(tFReference.ref, {
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
               closedAt: closedAt,
               closed: true,
               tableOpenings: tableOpeningFamily.tableOpenings,
@@ -737,22 +689,9 @@ export class TableMovementsProvider {
                 tableOpeningFamily.totalToPayWithPropina -
                 tableOpeningFamily.totalToPay,
             });
-<<<<<<< HEAD
-            let printRef = this.afs.collection('printEvent').ref.doc();
-            await t.set(printRef, {
-              event: Enums.PrintEvents.TABLE_CLOSED,
-              entityId: tableOpeningFamily.id,
-              entityIdArray: null,
-              read: false,
-            })
-            return t;
-          })
-        });
-=======
           }
         );
       });
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
     });
   }
 
@@ -791,62 +730,6 @@ export class TableMovementsProvider {
     userId?: string;
   }) {
     // running the transaction
-<<<<<<< HEAD
-    return firebase.firestore().runTransaction(t => {
-      const documentReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + family.id);
-      return t.get(documentReference.ref)
-        .then(doc1 => {
-          let mom = this.generalProvider.getCalculatedTime();
-          let closedAt = mom.format("DD-MM-YYYY HH:mm");
-          let name;
-          let family: any = doc1.data();
-          let changeHost = family.hostUserId == tOpening.userId;
-          name = tOpening.userName ? this.commonCodeProvider.capitalize(tOpening.userName) : ' un usuario';
-          family.activityLog.push({
-            date: Date.now(),
-            message: mom.format('HH:mm') + ' ' + name + ' ha cerrado su mesa.',
-            type: "paidLeft"
-          });
-          family.tableOpenings = family.tableOpenings.filter(to => {
-            return to.id != tOpening.id;
-          });
-          family.tableOpenings.push(tOpening);
-          return this.calculateTotalToPayFamily(family).then(async res => {
-            if (closed) {
-              family.closedAt = closedAt;
-              family.closed = closed;
-            }
-            for (let to of family.tableOpenings) {
-              if (to.id == tOpening.id) {
-                to.closed = true;
-                to.closedAt = closedAt;
-                to.confirmationCash = false;
-                to.cashPaymentConfirmed = true;
-                to.payMethod = isPOs ? Enums.PaymentMethod.POS : Enums.PaymentMethod.EFECTIVO;
-                to.paymentId = paymentId;
-              }
-              if (tOpening.payingForAll && !to.closed && to.paidByOther) {
-                to.closed = true;
-                to.closedAt = closedAt;
-                to.paymentId = paymentId;
-              } else if (!closed && to.id != tOpening.id && !to.closed && changeHost) {
-                family.hostUserId = to.userId;
-              }
-            }
-            let data = JSON.parse(JSON.stringify(family));
-            await t.update(documentReference.ref, data);
-            let printRef = this.afs.collection('printEvent').ref.doc();
-            await t.set(printRef, {
-              event: Enums.PrintEvents.TABLE_CLOSED,
-              entityId: family.id,
-              entityIdArray: null,
-              read: false,
-            })
-            return family;
-          });
-        });
-    })
-=======
     return firebase.firestore().runTransaction(async (t) => {
       const documentReference = this.afs.doc<TableOpeningFamily>(
         "tableOpeningFamily/" + data.family.id
@@ -979,7 +862,6 @@ export class TableMovementsProvider {
       isDevolution,
       paymentId
     );
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
   }
 
   transactionRejectCash(tableOpening, tableOpeningFamily, confirmationCash) {

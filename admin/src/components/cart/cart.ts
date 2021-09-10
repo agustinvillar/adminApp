@@ -18,13 +18,18 @@ export class CartComponent {
   @Input() itemList: Array<CartItem> = [];
   @Input() tryAgain: boolean = false;
   @Input() manual: boolean = false;
+  @Input() comment: string;
   newItemList: Array<any> = new Array<CartItem>();
+  newComment = localStorage.getItem("CommentTable");
+  ;
   total: number = 0;
   canConfirm: boolean;
+  /* comment: string; */
 
   @Output() cartData = new EventEmitter<{
     items: CartItem[],
-    total: number
+    total: number,
+    comment: string
   }>();
   @Output() wasModified = new EventEmitter<boolean>();
   @Output() isAddingItems = new EventEmitter<boolean>();
@@ -38,6 +43,8 @@ export class CartComponent {
   }
 
   ngOnChanges() {
+    localStorage.clear();
+
     if (this.itemList) {
       this.newItemList = this.commonProvider.cloneArray(this.itemList);
       this.calculateTotal();
@@ -120,7 +127,8 @@ export class CartComponent {
     })
     this.cartData.emit({
       items: this.newItemList,
-      total: this.total
+      total: this.total,
+      comment: this.newComment
     });
   }
 
@@ -140,6 +148,10 @@ export class CartComponent {
       confirmButtonText: 'Quitar'
     });
     return swal.value;
+  }
+
+  textareachange(){
+    this.canConfirm = true;
   }
 
 }

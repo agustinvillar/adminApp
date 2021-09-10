@@ -14,6 +14,7 @@ export class AdminTableOrder extends AdminOrder {
     totalCutlery?: number;
     totalArtisticCutlery?: number;
     reOpen?: boolean;
+    comment?: string;
     reOpenedDates?: Array<string>;
 
     constructor() {

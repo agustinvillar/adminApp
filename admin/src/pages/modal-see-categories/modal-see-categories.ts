@@ -18,6 +18,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
   itemsInCategories: Array<any>;
   path = CATEGORY_IMAGES_PATH;
   manual:boolean;
+  searchText = '';
 
   constructor(public viewCtrl: ViewController, public events: Events, public navCtrl: NavController, public navParams: NavParams,
     public storeProvider: StoreProvider, public itemProvider: ItemProvider,
@@ -76,7 +77,7 @@ export class ModalSeeCategoriesPage extends ModalPage {
 
   addItem(item) {
     let params: any = { item: item, manual:this.manual };
-    let cssClass = item.options && item.options.length?'modal-normal':'modal-smaller';
+    let cssClass = item.options && item.options.length?'modal-normal':'modal-normal';
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ITEM_PAGE, params, { cssClass:cssClass });
     modal.onDidDismiss((data) => {
       if (data && data.cartItem) {
@@ -84,6 +85,11 @@ export class ModalSeeCategoriesPage extends ModalPage {
       }
     });
     modal.present();
+  }
+
+  searchItem(event){
+    
+    this.searchText = event.value;
   }
 
 }

@@ -210,7 +210,6 @@ export enum AuditActions {
   MOVE_CATEGORY = "moveCategory",
 }
 
-<<<<<<< HEAD
 export enum PrintEvents {
   TABLE_OPENED = 'TABLE_OPENED',
   TABLE_CLOSED = "TABLE_CLOSED",
@@ -221,5 +220,3 @@ export enum PrintEvents {
   ORDER_CANCELLED = "ORDER_CANCELLED",
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
 }
-=======
->>>>>>> a6a20211c35a7b11adcc3db8c65be6ee395cfa25
