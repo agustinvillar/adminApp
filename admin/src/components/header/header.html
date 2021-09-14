@@ -29,15 +29,14 @@
       </mat-menu>
       <button *ngIf="!submitAction && !isMarket && cashIcon" href="#" [matMenuTriggerFor]="inicio" class="cash-button" ion-button
         icon-only>
-        <ion-icon name="myicon-cash-register"></ion-icon>
+        <img src="assets/icons/caja.svg" color="white">
       </button>
 
       <span class="ion-item-span-new">Mensajes</span>
       <button *ngIf="!submitAction && !isMarket" (click)="showMessages()" class="mail-button" ion-button icon-only
         tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
-        <ion-icon name="mail">
+        <img src="assets/icons/mensajes.svg" color="white">
           <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-        </ion-icon>
       </button>
 
       <button *ngIf="submitAction" ion-button (click)="submit()" [disabled]="submitDisabled">

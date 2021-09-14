@@ -4,12 +4,12 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content *ngIf="store" padding>
+<ion-content class="ion-content-general-new" *ngIf="store" padding>
   <div class="ion-content-new">
-    <div *ngIf="store && tablesCollectionFamily" class="square-container">
-      <div [attr.id]="i" class="square" (click)="selectTable(table); viewMovement();"
+    <div *ngIf="store && tablesCollectionFamily" class="square-container ion-section-center">
+      <div [attr.id]="i" class="square ion-card-selected" (click)="selectTable(table); viewMovement();"
         *ngFor="let table of storeTables, let i = index">
-        <div class="content" [ngClass]="{
+        <div class="content ion-card-content-new" [ngClass]="{
           BusyNoMovementManual: table.isBusy && table.openedManually,
           BusyNoMovement: table.isBusy && !table.hasMovement && !table.openedManually, 
           BusyHasMovement: table.isBusy && table.hasMovement && !table.openedManually,
@@ -26,7 +26,7 @@
         </div>
       </div>
     </div>
-    <div class="menuRight">
+    <div class="ion-menu-right">
       <div *ngIf="!selectedTable">
         <!-- <ion-row class="outlineColorBox">
           <ion-col class="contentColorBox">
@@ -108,18 +108,14 @@
 
 
         <!-- ACTIVIDAD DEL DIA -->
-        <ion-grid *ngIf="hasActivity == true && !selectedTable">
+        <div class="lateral-content-new" *ngIf="hasActivity == true && !selectedTable">
 
-          <ion-row>
-            <ion-col>
-              <h4>ACTIVIDAD DEL DÍA</h4>
-            </ion-col>
-          </ion-row>
+              <h4>Actividad del día</h4>
 
           <div class="ion-cards-new">
             <div class="ion-card-new">
               <ion-item class="ion-card-item-new">
-                <ion-icon name="ios-restaurant-outline" color="primary" class="customIcon"></ion-icon>
+                <img src="assets/icons/lateral-items.svg">
                 <span class="counter">{{ this.billingInfo.CountTableOpening }}</span>
                 Consumos <br> en mesas
               </ion-item>
@@ -127,7 +123,7 @@
 
             <div class="ion-card-new">
               <ion-item class="ion-card-item-new">
-                <ion-icon name="ios-car-outline" color="primary" class="customIcon"></ion-icon>
+                <img src="assets/icons/lateral-box.svg">
                 <span class="counter">{{ this.billingInfo.CountTakeAway }}</span>
                 Take Away<br> realizados
               </ion-item>
@@ -135,7 +131,7 @@
 
             <div class="ion-card-new">
               <ion-item class="ion-card-item-new">
-                <ion-icon name="ios-book-outline" color="primary" class="customIcon"></ion-icon>
+                <img src="assets/icons/lateral-calendar.svg">
                 <span class="counter">{{ this.billingInfo.CountBooking }}</span>
                 Reservas<br> realizadas
               </ion-item>
@@ -187,7 +183,7 @@
                 </ion-item>
               </ion-card>
             </ion-col> -->
-        </ion-grid>
+        </div>
         <!-- FIN ACTIVIDAD DEL DIA -->
 
 
@@ -303,52 +299,56 @@
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Pago en efectivo</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalCash }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Pago POS</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalPOS }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Pago online</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalOnline }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Consumo en mesa</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalTableOpenings }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Take Away</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalTakeAway }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Servicios</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalTips }}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-total-new">
           <span>Total diario</span> <span>
-            <ion-icon name="logo-usd" color="primary"></ion-icon>
+            $ 
             {{ this.billingInfo.TotalDay }}
           </span>
         </ion-item>
+      </ion-row>
+
+      <ion-row class="calification-new">
+        <p class="calification-item-new"><img src="assets/icons/star.svg"> <span>5.00 </span> Calificación promedio <img src="assets/icons/arrow-down.svg"></p>
       </ion-row>
     </div>
   </div>

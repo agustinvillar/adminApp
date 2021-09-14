@@ -1,49 +1,57 @@
 <ion-split-pane [when]="user && user.pinMenu">
-  <ion-menu side="start" name="menu" [content]="content" *ngIf="user" swipeEnabled="false">
-    <ion-navbar class="ion-navbar-new" color="primary">
+  <ion-menu class="ion-navbar" side="start" name="menu" [content]="content" *ngIf="user" swipeEnabled="false">
+    <ion-navbar class="ion-navbar-new">
 
       <ion-title class="ion-navbar-title-new" *ngIf="user && !user.activeSound && user.pinMenu">Sistema de Gestión
-        <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover"
-          arrow>
-          <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
-        </button>
-        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
-          arrow>
-          <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
-        </button>
+        <div>
+          <!-- <button ion-button class="borderlessButton menuIcons" tooltip="Ocultar menu" positionV="bottom" event="hover"
+            arrow>
+            <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+          </button> -->
+          <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
+            arrow>
+            <img src="assets/icons/voz.svg" color="white" name="volume-off" (click)="turnSound(true)">
+          </button>
+        </div>
       </ion-title>
 
       <ion-title class="ion-navbar-title-new" *ngIf="user && user.activeSound && user.pinMenu">Sistema de Gestión
-        <button ion-button class="borderlessButton menuIcons" class="borderlessButton menuIcons" tooltip="Ocultar menu"
-          positionV="bottom" event="hover" arrow>
-          <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
-        </button>
-        <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
-          event="hover" arrow>
-          <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
-        </button>
+        <div>
+          <!-- <button ion-button class="borderlessButton menuIcons" class="borderlessButton menuIcons" tooltip="Ocultar menu"
+            positionV="bottom" event="hover" arrow>
+            <ion-icon color="white" name="arrow-back" (click)="pinMenu(false)"></ion-icon>
+          </button> -->
+          <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
+            event="hover" arrow>
+            <img src="assets/icons/voz.svg" color="white" name="volume-up" (click)="turnSound(false)">
+          </button>
+        </div>
       </ion-title>
 
       <ion-title class="ion-navbar-title-new" *ngIf="user && !user.activeSound && !user.pinMenu">Sistema de Gestión
-        <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
-          arrow>
-          <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
-        </button>
-        <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
-          arrow>
-          <ion-icon color="white" name="volume-off" (click)="turnSound(true)"></ion-icon>
-        </button>
+        <div>
+          <!-- <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
+            arrow>
+            <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"> </ion-icon>
+          </button> -->
+          <button ion-button class="borderlessButton menuIcons" tooltip="Activar sonido" positionV="bottom" event="hover"
+            arrow>
+            <img src="assets/icons/voz.svg" color="white" name="volume-off" (click)="turnSound(true)">
+          </button>
+        </div>
       </ion-title>
 
       <ion-title class="ion-navbar-title-new" *ngIf="user && user.activeSound && !user.pinMenu">Sistema de Gestión
-        <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
-          arrow>
-          <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
-        </button>
-        <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
-          event="hover" arrow>
-          <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
-        </button>
+       <div>
+          <button ion-button class="borderlessButton menuIcons" tooltip="Anclar menu" positionV="bottom" event="hover"
+            arrow>
+            <ion-icon color="white" name="arrow-forward" (click)="pinMenu(true)"></ion-icon>
+          </button>
+          <button ion-button class="borderlessButton menuIcons" tooltip="Desactivar sonido" positionV="bottom"
+            event="hover" arrow>
+            <ion-icon color="white" name="volume-up" (click)="turnSound(false)"></ion-icon>
+          </button>
+       </div>
       </ion-title>
 
       <div class="ion-sub-text-new">
@@ -60,10 +68,11 @@
     </ion-navbar>
     <!-- User profile -->
     
-    <ion-content class="menu-left" style="margin-top:60%; height: 80%;">
+    <ion-content class="menu-left" style="margin-top:70%; height: 70%;">
 
       <ion-list class="ion-item-new">
         <button class="ion-item-list-new" ion-item menuClose *ngFor="let page of pages" (click)="openPage(page)">
+          <img src="assets/icons/{{page.component}}.svg" color="white">
           {{ page.title }}
           <ion-badge danger item-right *ngIf="page.count>0">{{ page.count }}</ion-badge>
         </button>
@@ -73,8 +82,8 @@
         <div *ngIf="submenus && submenus.length>0 ">
           <ion-item class="ion-item-new" text-wrap (click)="toggleGroup(i)" [ngClass]="{active: isGroupShown(i)}">
             <ion-row >
-              <ion-col class="ion-item-list-drop-new" >Administración<ion-icon
-                  style="float: right;" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
+              <ion-col class="ion-item-list-drop-new" ><span class="sub-span"><img src="assets/icons/admin.svg" color="white">Administración</span>
+                <img src="assets/icons/arrow.svg" color="white" [name]="isGroupShown(i) ?'arrow-dropup' : 'arrow-dropdown'">
               </ion-col>
               <ion-col col-1 *ngIf="sublevel"></ion-col>
             </ion-row>
@@ -93,8 +102,8 @@
         <div *ngIf="submenusStock && submenusStock.length>0 ">
           <ion-item class="ion-item-new" (click)="toggleGroupStock(i)" [ngClass]="{active: isGroupShown(i)}">
             <ion-row>
-              <ion-col class="ion-item-list-drop-new">Stock<ion-icon style="float: right;"
-                  [name]="isGroupShownStock(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
+              <ion-col class="ion-item-list-drop-new"><span class="sub-span"><img src="assets/icons/admin.svg" color="white">Stock</span>
+                <img src="assets/icons/arrow.svg" color="white" [name]="isGroupShownStock(i) ?'arrow-dropup' : 'arrow-dropdown'">
               </ion-col>
               <ion-col col-1 *ngIf="sublevel"></ion-col>
             </ion-row>
@@ -110,7 +119,7 @@
       </ion-list>
 
       <button class="ion-item-list-new" ion-item menuClose (click)="logoutBtnClick()">
-
+        <img src="assets/icons/exit.svg" color="white">
         <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
         Salir
       </button>
