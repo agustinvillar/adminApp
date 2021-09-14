@@ -9,15 +9,17 @@
     </ion-buttons>
   </ion-col>
 
-  <ion-col class="page-title" [attr.col-8]="!pinMenu && showMenuButton ? '' : null"
-    [attr.col-10]="pinMenu || !showMenuButton ? '' : null">
+  <ion-col class="ion-header-title-new" [attr.col-5]="!pinMenu && showMenuButton ? '' : null"
+    [attr.col-7]="pinMenu || !showMenuButton ? '' : null">
     <ion-title text-left>{{ pageTitle }}</ion-title>
   </ion-col>
 
-  <ion-col col-2>
+  <ion-col class="ion-header-icons-new" col-5>
 
     <ion-buttons end>
+      <span class="ion-item-span-new">Ver caja</span>
       <mat-menu #inicio="matMenu" style="top: 51px;">
+        
         <button mat-menu-item (click)="cashAdd()">
           <ion-icon name="md-add"></ion-icon> Ingreso
         </button>
@@ -30,6 +32,7 @@
         <ion-icon name="myicon-cash-register"></ion-icon>
       </button>
 
+      <span class="ion-item-span-new">Mensajes</span>
       <button *ngIf="!submitAction && !isMarket" (click)="showMessages()" class="mail-button" ion-button icon-only
         tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
         <ion-icon name="mail">
