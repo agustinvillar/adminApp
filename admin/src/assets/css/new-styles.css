@@ -28,7 +28,6 @@
   list-style: none;
   box-sizing: border-box;
   text-decoration: none;
-  font-size: 16px;
   color: var(--blue-dark);
 }
 
@@ -50,7 +49,7 @@ ion-split-pane{
 /* ---------- Menu Lateral --------- */
 /* --------------------------------- */
 .split-pane-md.split-pane-visible > .split-pane-side{
-  min-width: 21.875rem !important;
+  min-width: 350px !important;
   max-width: 400px !important;
   border-right: none;
   border-left: 0;
