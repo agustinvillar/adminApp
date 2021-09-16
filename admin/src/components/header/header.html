@@ -1,7 +1,7 @@
 <ion-row>
   <ion-col col-2 *ngIf="!pinMenu && showMenuButton">
     <ion-buttons left>
-      <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+      <button ion-button icon-only class="ion-bars-new" (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
         <ion-icon name="menu">
           <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
         </ion-icon>
@@ -16,7 +16,7 @@
 
   <ion-col class="ion-header-icons-new" col-5>
 
-    <ion-buttons end>
+    <ion-buttons class="ion-buttons-new" end>
       <span class="ion-item-span-new">Ver caja</span>
       <mat-menu #inicio="matMenu" style="top: 51px;">
         
