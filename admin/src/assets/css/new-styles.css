@@ -43,6 +43,14 @@ body{
   padding: 0 !important;
 }
 
+.item-block{
+  min-height: auto !important;
+}
+
+button:hover{
+  opacity: 0.9 !important;
+}
+
 
 /* --------------------------------- */
 /* ---------- Menu Lateral --------- */
@@ -112,6 +120,7 @@ body{
 
 .item-inner{
   border: none !important;
+  padding: 0 !important;
 }
 
 .item-inner .label-md{
@@ -154,8 +163,8 @@ body{
   background-color: var(--blue-regular);
   border: none !important;
   padding-left: 25px;
-  margin-bottom: 5px;
-  height: 33px;
+  margin-bottom: 10px;
+  height: 35px;
 }
 
 .ion-item-list-new .label{
@@ -181,12 +190,12 @@ body{
   font-style: normal;
   font-weight: normal;
   font-size: 14px;
-  line-height: 33px;
+  line-height: 35px;
   padding-left: 28px !important;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 10px;
 }
 
 .ion-item-list-drop-new ion-icon{
@@ -296,6 +305,7 @@ body{
 
 .ion-header-new .toolbar-md{
   padding: 0 35px;
+  min-height: auto !important;
 }
 
 .ion-header-new .toolbar-background{
@@ -324,6 +334,7 @@ body{
   font-size: 14px;
   line-height: 27px;
   color: var(--blue-light);
+  margin-right: 18px;
 }
 
 .ion-header-icons-new .cash-button{
@@ -332,6 +343,7 @@ body{
   padding-right: 18px;
   margin-right: 18px;
   border-right: 1px solid var(--blue-light);
+  text-transform: none;
 }
 
 .button-inner img{
@@ -341,6 +353,7 @@ body{
 .ion-header-icons-new .mail-button{
   height: 20px;
   margin-left: 18px;
+  text-transform: none;
 }
 
 
@@ -393,12 +406,17 @@ body{
   font-size: 30px !important;
   border-radius: 5px !important;
   border: 1px dashed var(--blue-dark) !important;
+  cursor: pointer;
 }
 
 page-restoActivity .content .BusyNoMovementManual{
   background-color: var(--blue-light) !important;
   color: var(--white) !important;
   border: none !important;
+}
+
+.ion-card-content-new:hover{
+  opacity: 0.8;
 }
 
 
@@ -412,7 +430,7 @@ page-restoActivity .content .BusyNoMovementManual{
   max-width: 394px !important;
   height: fit-content;
   border-left: 1px solid rgba(100, 97, 255, 0.22);
-  padding: 30px 34px 100px 34px !important;
+  padding: 30px 34px 200px 34px !important;
 }
 
 .lateral-content-new h4{
@@ -543,7 +561,7 @@ page-restoActivity .content .BusyNoMovementManual{
   padding: 0 !important;
   box-shadow: 2px 2px 10px #D3DAFF;
   background-color: var(--white);
-  padding: 0px 22px !important;
+  padding: 12px 22px !important;
 }
 
 .calification-new .item-md{
@@ -575,4 +593,72 @@ page-restoActivity .content .BusyNoMovementManual{
   font-weight: bold;
   font-size: 12px;
   margin-right: 14px;
+}
+
+.clasification-subitem-new{
+  font-size: 13px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  line-height: 20px !important;
+  margin: 10px;
+}
+
+.strong-calification{
+  font-weight: bold;
+}
+
+.calification-button{
+  width: 100%;
+  border-radius: 5px;
+  background-color: var(--blue-light);
+  color: var(--white);
+  font-size: 13px;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.ion-menu-top-new{
+  margin-bottom: 20px;
+}
+
+.ion-button-top-new{
+  background-color: var(--blue-light);
+  width: 100%;
+  color: var(--white);
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 4px;
+}
+
+.ion-button-top-outline-new{
+  background-color: transparent;
+  width: 100%;
+  color: var(--blue-light);
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 9px;
+  margin-bottom: 4px;
+  border: 1px solid var(--blue-light);
+}
+
+.ion-text-menu-new{
+  font-style: normal;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 26px;
+  color: var(--blue-dark);
+  text-align: left !important;
+  margin-bottom: 12px;
+  margin-top: 12px;
+}
+
+.ion-menu-top-item-new{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--blue-dark);
+  font-size: 14px;
 }

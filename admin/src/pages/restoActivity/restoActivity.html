@@ -27,8 +27,8 @@
       </div>
     </div>
     <div class="ion-menu-right">
-      <div *ngIf="!selectedTable">
-        <!-- <ion-row class="outlineColorBox">
+    <!--   <div *ngIf="!selectedTable">
+        <ion-row class="outlineColorBox">
           <ion-col class="contentColorBox">
             <div class="foo notBusy"></div>
             <span class="info-label">Libre</span>
@@ -41,39 +41,34 @@
             <div class="foo withWaiter"></div>
             <span class="info-label">Abierta</span>
           </ion-col>
-        </ion-row> -->
-      </div>
+        </ion-row>
+      </div> -->
       <div *ngIf="!searchingData">
-        <div class="menuRightTop" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
-
-          <div class="menuRightTopContent">
-            <div class="detailsLeft" text-left>
-              <p>Apertura de mesa</p>
-              <!--             <p >Cantidad de Personas</p> -->
-              <p>Tiempo en mesa</p>
-              <p *ngIf="selectedMovement && selectedMovement.waiter">
-                Mozo</p>
-            </div>
-            <div class="detailsRight" text-right>
-              <p class="text-1xPrimary">{{ selectedMovement.openedAt }}</p>
-              <!--             <p class="text-1xPrimary">{{ tableOpeningFamily.guestQuantity }}</p> -->
-              <p class="text-1xPrimary">{{ timeInTable }} hrs</p>
-              <p class="text-1xPrimary" *ngIf="selectedMovement && selectedMovement.waiter">
-                {{ selectedMovement.waiter.name }}</p>
-            </div>
+        <div class="ion-menu-top-new" *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
+          <div class="ion-menu-top-item-new">
+            <p>Apertura de mesa</p>
+            <strong>{{ selectedMovement.openedAt }}</strong>
+          </div>
+          <div class="ion-menu-top-item-new">
+            <p>Tiempo en mesa</p>
+            <strong>{{ timeInTable }} hrs</strong>
+          </div>
+          <div class="ion-menu-top-item-new">
+            <p *ngIf="selectedMovement && selectedMovement.waiter">Mozo</p>
+            <strong *ngIf="selectedMovement && selectedMovement.waiter">{{ selectedMovement.waiter.name }}</strong>
           </div>
         </div>
         <hr *ngIf="selectedTable && selectedMovement && selectedTable.hasMovement">
-        <div class="menuRightTop" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
-          <div class="menuRightTopContent" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
-            <button ion-button block outline color="primary" (click)="openClose(false)">Marcar como libre</button>
+        <div class="ion-menu-top-new" *ngIf="selectedTable && (!selectedMovement || !selectedTable.hasMovement)">
+          <div class="ion-content-button-new" *ngIf="selectedTable.isBusy && !selectedTable.openedManually">
+            <button class="ion-button-top-outline-new" (click)="openClose(false)">Marcar como libre</button>
           </div>
-          <div class="menuRightTopContent" *ngIf="!selectedTable.isBusy">
-            <button ion-button block outline color="primary" (click)="openClose(true)">Marcar como ocupada</button>
+          <div class="ion-content-button-new" *ngIf="!selectedTable.isBusy">
+            <button class="ion-button-top-outline-new" (click)="openClose(true)">Marcar como ocupada</button>
           </div>
-          <div class="menuRightTopContent"
+          <div class="ion-content-button-new"
             *ngIf="!selectedTable.isBusy && (!store.softIntegrated || !store.softName || !store.softId) && hasTableModule">
-            <button ion-button block outline color="primary" (click)="manualOpen()">Abrir Mesa</button>
+            <button class="ion-button-top-outline-new" (click)="manualOpen()">Abrir Mesa</button>
           </div>
         </div>
         <div class="menuRightTop" *ngIf="!selectedTable && hasActivity == false">
@@ -141,7 +136,7 @@
         <!-- FIN ACTIVIDAD DEL DIA -->
 
 
-        <div class="menuRightMid" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
+        <div class="ion-menu-top-new" *ngIf="selectedMovement && selectedTable && selectedTable.hasMovement">
           <div class="menuRightLog" *ngIf="selectedMovement.activityLog && selectedMovement.activityLog.length>0">
             <div>
               <div *ngFor="let activity of selectedMovement.activityLog.slice().reverse(); let i = index"
@@ -161,10 +156,8 @@
             </div>
           </div>
 
-          <div class="menuRightLog" *ngIf="!selectedMovement.activityLog || selectedMovement.activityLog.length==0 ">
-            <ion-item>
-              <span ion-text color="primary">No hay actividad aún</span>
-            </ion-item>
+          <div *ngIf="!selectedMovement.activityLog || selectedMovement.activityLog.length==0 ">
+            <p  class="ion-text-menu-new">No hay actividad aún</p>
           </div>
 
           <div class="menuRightLog"
@@ -182,13 +175,11 @@
           </div>
           <button
             *ngIf="!selectedMovement.closed && (store.cutlery || store.artisticCutleryFlag || store.mandatoryGuestQty || store.mandatoryWaiter)"
-            class="right-menu-buttons" ion-button block outline color="primary"
-            (click)="administrateTable(selectedMovement)">
+            class="ion-button-top-outline-new" (click)="administrateTable(selectedMovement)">
             Administrar mesa
           </button>
           <div *ngIf="waiters && waiters.length > 0">
-            <button class="right-menu-buttons" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'"
-              ion-button block outline color="primary" (click)="assignTable()">Asignar mozo</button>
+            <button class="ion-button-top-outline-new" *ngIf="!selectedMovement.closed && user && user.type != 'Mozo'" (click)="assignTable()">Asignar mozo</button>
             <div [hidden]="true">
               <ion-label>Elegir mozo</ion-label>
               <ion-select class="pull-right text-1xPrimary" [selectOptions]="selectOptions" [(ngModel)]="selectedWaiter"
@@ -201,31 +192,29 @@
           </div>
           <!-- <button *ngIf="!selectedMovement.closed" ion-button block outline color="primary">Generar Factura</button>
                   <button *ngIf="selectedMovement.closed" ion-button block outline color="primary">Reimprimir Factura</button> -->
-          <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" ion-button block outline color="primary"
-            (click)="viewMovement()" class="right-menu-buttons">
+          <button *ngIf="(selectedOrderArray && selectedOrderArray.length>0)" 
+            (click)="viewMovement()" class="ion-button-top-outline-new">
             Ver órdenes
           </button>
-          <button *ngIf="selectedTable.openedManually" class="right-menu-buttons" (click)="addOrder()" ion-button block
-            outline color="primary">
+          <button *ngIf="selectedTable.openedManually" class="ion-button-top-outline-new" (click)="addOrder()">
             Agregar orden
           </button>
           <button
             *ngIf="!selectedMovement.closed && (!selectedTable.openedManually || selectedMovement.status == orderStatus.PAYED)"
-            class="right-menu-buttons" ion-button block color="primary" (click)="closeTable()">
+            class="ion-button-top-new"(click)="closeTable()">
             Cerrar mesa
           </button>
           <button
             *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status == orderStatus.OPEN "
-            class="right-menu-buttons" ion-button block color="primary" (click)="printTable()">
+            class="ion-button-top-new" (click)="printTable()">
             Facturar mesa
           </button>
           <button
             *ngIf="canBillAndClose && selectedTable.openedManually && selectedMovement.status ==  orderStatus.BILLED && selectedTable.payments && selectedTable.payments.length==1"
-            class="right-menu-buttons" ion-button block color="primary" (click)="payTable()">
+            class="ion-button-top-new" (click)="payTable()">
             Pagar mesa
           </button>
-          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="right-menu-buttons" (click)="hide()"
-            ion-button block outline color="primary">
+          <button *ngIf="canSwitchTables && !selectedMovement.closed" class="ion-button-top-outline-new" (click)="hide()">
             Cambiar usuario de mesa
           </button>
           <div id="hidethis" style="display: none">
@@ -236,7 +225,7 @@
               </ion-select>
             </ion-item>
             <ion-item>
-              <button ion-button block outline color="primary" (click)="changeTable()">Guardar mesa</button>
+              <button class="ion-button-top-outline-new" (click)="changeTable()">Guardar mesa</button>
             </ion-item>
           </div>
 
@@ -309,37 +298,27 @@
           <p class="calification-item-new"><img src="assets/icons/star.svg"> <span>{{ store.rating }} </span> Calificación promedio <img src="assets/icons/arrow-down.svg"></p>
         </ion-item>
         <ion-item text-center *ngIf="showFeedback">
-          <ion-card-content>
-            <ion-item>
-              <ion-col class="icon-col">Promedio en Comida: </ion-col>
-              <ion-col class="icon-col">
-                <span>{{ foodAverage }}</span>
-              </ion-col>
-            </ion-item>
-            <ion-item>
-              <ion-col class="icon-col">Promedio en Servicio: </ion-col>
-              <ion-col class="icon-col">
-                <span>{{ serviceAverage }}</span>
-              </ion-col>
-            </ion-item>
-            <ion-item>
-              <ion-col class="icon-col">Promedio en Precio: </ion-col>
-              <ion-col class="icon-col">
-                <span>{{ priceAverage }}</span>
-              </ion-col>
-            </ion-item>
-            <ion-item>
-              <ion-col class="icon-col">Promedio en Higiene: </ion-col>
-              <ion-col class="icon-col">
-                <span>{{ hygieneAverage }}</span>
-              </ion-col>
-            </ion-item>
+            <div class="clasification-subitem-new strong-calification">
+              <p>Promedio en Comida:</p>
+              <span>{{ foodAverage }}</span>
+            </div>
+            <div class="clasification-subitem-new">
+              <p>Promedio en Servicio:</p>
+              <span>{{ serviceAverage }}</span>
+            </div>
+            <div class="clasification-subitem-new strong-calification">
+              <p>Promedio en Precio:</p>
+              <span>{{ priceAverage }}</span>
+            </div>
+            <div class="clasification-subitem-new">
+              <p>Promedio en Higiene:</p>
+              <span>{{ hygieneAverage }}</span>
+            </div>
             <ion-item>
               <ion-col class="icon-col">
-                <button ion-button block color="primary" (click)="showReviews()">Ver detalle</button>
+                <button class="calification-button" (click)="showReviews()">Ver detalle</button>
               </ion-col>
             </ion-item>
-          </ion-card-content>
         </ion-item>
       </ion-row>
     </div>
