@@ -431,6 +431,7 @@ page-restoActivity .content .BusyNoMovementManual{
 
 page-restoActivity .selected{
   zoom: 0.9;
+  box-shadow: 2px 2px 10px #D3DAFF !important;
 }
 
 
