@@ -40,7 +40,7 @@ export class ModalManualTablePage extends ModalPage {
   addingItems: boolean = false;
   orderStatus = AdminOrderStatus;
   canBillAndClose:boolean;
-  comment: string;
+  comment: string = '';
 
 
   constructor(public navCtrl: NavController, public navParams: NavParams,

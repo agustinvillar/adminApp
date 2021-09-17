@@ -409,11 +409,18 @@ button:hover{
   cursor: pointer;
 }
 
+page-restoActivity .content .BusyNoMovementManualDark{
+  background-color: var(--blue-dark) !important;
+  color: var(--white) !important;
+  border: none !important;
+}
+
 page-restoActivity .content .BusyNoMovementManual{
   background-color: var(--blue-light) !important;
   color: var(--white) !important;
   border: none !important;
 }
+
 
 .ion-card-content-new:hover{
   opacity: 0.8;
@@ -441,6 +448,49 @@ page-restoActivity .content .BusyNoMovementManual{
   color: var(--blue-dark);
   text-align: left !important;
   margin-bottom: 12px;
+}
+
+.ion-info-new{
+  background-color: var(--white);
+  border: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 12px;
+  box-shadow: 2px 2px 10px #D3DAFF;
+  border-radius: 5px;
+  margin-bottom: 24px;
+}
+
+page-restoActivity .outlineColorBox{
+  border: none;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0px;   
+}
+
+page-restoActivity .outlineColorBox .contentColorBox{
+  display: flex;
+  align-items: center;
+}
+
+page-restoActivity .outlineColorBox .contentColorBox .foo{
+  border-radius: 5px;
+  border: none;
+}
+
+page-restoActivity .outlineColorBox .contentColorBox .notBusy{
+  background-color: var(--blue-background);
+  border: 1px dashed var(--blue-dark) !important;
+}
+
+page-restoActivity .outlineColorBox .contentColorBox .withWaiter{
+  background-color: var(--blue-light);
+}
+
+page-restoActivity .outlineColorBox .contentColorBox .busy{
+  background-color: var(--blue-dark);
 }
 
 .ion-cards-new{
@@ -624,7 +674,7 @@ page-restoActivity .content .BusyNoMovementManual{
 }
 
 .ion-button-top-new{
-  background-color: var(--blue-light);
+  background-color: var(--blue-regular);
   width: 100%;
   color: var(--white);
   font-size: 14px;
@@ -634,6 +684,16 @@ page-restoActivity .content .BusyNoMovementManual{
 }
 
 .ion-button-top-outline-new{
+  background-color: var(--blue-light);
+  width: 100%;
+  color: var(--white);
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 4px;
+}
+
+/* .ion-button-top-outline-new{
   background-color: transparent;
   width: 100%;
   color: var(--blue-light);
@@ -642,7 +702,7 @@ page-restoActivity .content .BusyNoMovementManual{
   padding: 9px;
   margin-bottom: 4px;
   border: 1px solid var(--blue-light);
-}
+} */
 
 .ion-text-menu-new{
   font-style: normal;

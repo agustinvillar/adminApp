@@ -20,8 +20,7 @@ export class CartComponent {
   @Input() manual: boolean = false;
   @Input() comment: string;
   newItemList: Array<any> = new Array<CartItem>();
-  newComment = localStorage.getItem("CommentTable");
-  ;
+  newComment;
   total: number = 0;
   canConfirm: boolean;
   /* comment: string; */
@@ -43,6 +42,13 @@ export class CartComponent {
   }
 
   ngOnChanges() {
+
+    if(this.newComment == undefined){
+      this.newComment == '';
+    }else{
+      this.newComment == localStorage.getItem("CommentTable");
+    }
+
     localStorage.clear();
 
     if (this.itemList) {

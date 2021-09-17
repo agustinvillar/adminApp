@@ -347,6 +347,7 @@ export class RestoActivityPage {
       }
     }
     this.storeTables = newArray;
+    console.log(this.storeTables)
     this.sortTables();
   }
 
