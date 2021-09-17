@@ -392,6 +392,9 @@ button:hover{
   border-radius: 5px !important;
   box-shadow: none;
   padding-bottom: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ion-card-content-new{
@@ -426,6 +429,9 @@ page-restoActivity .content .BusyNoMovementManual{
   opacity: 0.8;
 }
 
+page-restoActivity .selected{
+  zoom: 0.9;
+}
 
 
 
