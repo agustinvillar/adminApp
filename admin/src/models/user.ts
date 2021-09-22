@@ -17,8 +17,20 @@ export class User {
   waiterSelectedTable?: boolean;
   marketId?: string;
   marketName?: string;
-  waiterShiftsDays?: Array<WaiterDayOfWeek>;
-  type?: string;
+  waiterShiftsDays?:Array<WaiterDayOfWeek>;
+  roles?:Array<Enums.userRoles>;
+
+  constructor() {}
+}
+export class UserAddress {
+  id: string;
+  street: string;
+  number: string;
+  apartment?: string;
+  streetCorner: string;
+  city: string;
+  neighborhood: string;
+  comments?: string;
 
   constructor() {}
 }

@@ -1,3 +1,5 @@
+$background_red_color: #d02c39;
+
 page-search {
 
   .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb {
@@ -12,12 +14,21 @@ page-search {
     background-color: #f14c13 !important;
     color: #fff;
   }
-  .mailIcon{
+
+  .mailIcon {
     margin-top: -2em;
     color: white;
   }
 
-  .price{
+  .price {
     font-size: 1.1em;
+  }
+
+  .redBackground {
+    background-color: $background_red_color !important;
+  }
+
+  .openManual {
+    background-color: color($colors, secondary);
   }
 }

@@ -1,0 +1,82 @@
+cart {
+  .cart-items {
+    /* height: calc(100% - 6rem); */
+    overflow: scroll;
+    padding-bottom: 2rem;
+
+    .item {
+      border-bottom: 1px lightgrey solid;
+
+
+      .isModified{
+        background-color: #FFEBE2;
+      }
+      .isNew{
+        color:white;
+        background-color: #30C678;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+      .isPaid{
+        opacity: 0.5;
+      }
+
+      .isPaidChip{
+        color:white;
+        background-color: orangered;
+        font-size: 1.2rem;
+        font-weight: 600;
+      }
+    }
+    .item-name-col {
+      min-width: 64%;
+      height: 96%;
+      padding-top: 2%;
+      padding-bottom: 2%;
+      font-size: 1.5rem;
+    
+    }
+    .item-add-col {
+      padding-top: 0.5;
+      padding-bottom: 0;
+      min-width: 10%;
+      img{
+        height: 60%;
+      }
+    }
+    .item-qty-col {
+      margin-top: 1%;
+      padding-bottom: 0;
+      min-width: 3%;
+      font-size: 2rem;
+    }
+    .item-price-col {
+      font-size: 1.5rem;
+      min-width: 10%;
+      height: 96%;
+      padding-top: 2%;
+      padding-bottom: 2%;
+    }    
+    .item-total-col {
+      min-width: 90%;
+    }  
+
+    .image-container {
+      height: 100%;
+      ion-row {
+        margin: auto;
+        margin-bottom: 2rem;
+        width: 30%;
+        justify-content: center;
+      }
+    }
+  }
+  
+
+  ion-footer {    
+    height: 6rem;
+    padding: 1%;
+    background-color: white;
+    text-align: center;
+  }
+}

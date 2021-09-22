@@ -10,6 +10,7 @@ export let CATEGORY_IMAGES_PATH = 'assets/img/categories/';
 export let ORDER_STATUS_DELIVERING = 'delivering';
 export let ORDER_STATUS_servido = 'servido';
 export let ORDER_STATUS_cancelado = 'cancelado';
+export let ADMIN_ORDER_NUMBER_START = 10000;
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al administrador.';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
@@ -19,6 +20,7 @@ export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
 export let BOOKING_ORDER_SERVE_LIMIT = 15;
 export let INTERVAL_MINUTES = 15;
+export let RUT_LENGTH = 12;
 export const AUTO_ACCEPT_INTERVAL = 10000;
 export const SIXTY_MINUTES = 60;
 export const ZERO_HOURS = '00:00';
@@ -46,6 +48,9 @@ export const DAY_OF_WEEK_ARRAY = [
   { number: 5, name: 'Viernes' },
   { number: 6, name: 'Sábado' },
 ];
+
+export const CURRENCY_UNITS = [{ name: '01', qty: 0 }, { name: '02', qty: 0 }, { name: '05', qty: 0 }, { name: '10', qty: 0 }, { name: '20', qty: 0 },
+{ name: '50', qty: 0 }, { name: '100', qty: 0 }, { name: '200', qty: 0 }, { name: '500', qty: 0 }, { name: '1000', qty: 0 }, { name: '2000', qty: 0 },];
 
 export const HOURS = [
   '00',

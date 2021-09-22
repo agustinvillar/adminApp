@@ -8,7 +8,20 @@ import { API_URL } from '../constants';
 @Injectable()
 export class LogProvider {
 
-  constructor(public afs: AngularFirestore, private http : HttpClient, private generalProvider : GeneralProvider) {
+  constructor(
+    public afs: AngularFirestore, private http : HttpClient, private generalProvider : GeneralProvider
+  ) {}
+
+  logAdminError(page: string, functionCode: string, e: any) {
+    const error: ErrorLog = {
+      error: JSON.stringify(e),
+      page: page,
+      function: functionCode,
+      module: "adminApp"
+    }
+    this.addError(error);
+    this.logErrors(error);
+    this.sendErrorViaEmail(error);
   }
 
   // get all categories

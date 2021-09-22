@@ -38,7 +38,12 @@ import swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { MessagesProvider } from '../messages/messages';
+import { AdminOrdersProvider } from '../adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../adminOrders/adminPayments';
 import { MarketProvider } from '../market/market';
+import { CashRegisterProvider } from '../cashRegister/cashRegister';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { DeliveryBike } from '../../models/deliveryBike';
 
 
 @Injectable()
@@ -52,6 +57,7 @@ export class UserProvider {
   user: User
   pinUnPin: boolean;
   store: Store;
+  storeId: string;
   typeOfRestaurant: Enums.typeOfRestaurant;
 
   constructor(
@@ -65,7 +71,9 @@ export class UserProvider {
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
     public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
-    public marketProvider: MarketProvider
+    public adminOrderProvider: AdminOrdersProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    public marketProvider: MarketProvider, public cashRegisterProvider: CashRegisterProvider,
+    private commonProvider: CommonCodeProvider,
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -73,9 +81,6 @@ export class UserProvider {
     this.store = this.storeProvider.getCurrent();
     this.logoutDotNet();
   }
-
-
-
 
   // login by email and pw
   login(email, password) {
@@ -280,6 +285,8 @@ export class UserProvider {
     this.authUser = authData;
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
+        this.storeId = user.storeId;
+        user.id = this.authUser.uid;
         this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
           if (user.userType == Enums.userType.MARKET) {
@@ -301,6 +308,10 @@ export class UserProvider {
             this.tableMovementsProvider.init(user.storeId);
             this.authenticated.next(user);
             this.messagesProvider.init(user.storeId);
+            this.adminOrderProvider.init(user, user.storeId);
+            this.adminPaymentsProvider.init(user.storeId);
+            this.cashRegisterProvider.init(user.storeId, user);
+            this.commonProvider.init(user.name);
           }
         }
         else {
@@ -315,6 +326,7 @@ export class UserProvider {
   initProvidersSuperUser(storeId) {
     // set current user
     // let storeName = this.storeProvider.init(storeId);
+    this.storeId = storeId;
     this.soundsProvider.init(this.currentUser, storeId.id);
     this.itemProvider.init(storeId.id);
     this.bookingProvider.init(storeId.id);
@@ -329,6 +341,9 @@ export class UserProvider {
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
     this.messagesProvider.init(storeId.id);
+    this.adminOrderProvider.init(this.getCurrentUser(), storeId.id);
+    this.adminPaymentsProvider.init(storeId.id);
+    this.commonProvider.init(this.currentUser.name);
   }
 
   isEmailUsed(email) {
@@ -495,7 +510,6 @@ export class UserProvider {
       // returning the transaction function
       return t.get(documentReference.ref)
         .then(doc => {
-          const user = doc.data();
 
           t.update(documentReference.ref, {
             morose: true,
@@ -564,5 +578,23 @@ export class UserProvider {
         return this.afs.doc<User>('admins/' + us.id).update({ 'userType': type });
       });
     });
+  }
+
+  getDeliveryBikes() {
+    return this.afs.collection('deliveryBikes/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as DeliveryBike;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+  deleteDeliveryBike(bike) {
+    return this.afs.doc('deliveryBikes/' + bike.id).delete();
+  }
+
+  addNewDeliveryBike(bike) {
+    bike.storeId = this.storeId;
+    return this.afs.collection('deliveryBikes').add(bike);
   }
 }

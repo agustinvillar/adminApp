@@ -11,6 +11,7 @@ import { PendingItem } from '../../models/pendingItem';
 import { Sector } from '../../models/sector';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { AuditProvider } from '../audit/audit';
+import { CartItem } from '../../models/cart-item';
 
 @Injectable()
 export class ItemProvider {
@@ -57,6 +58,7 @@ export class ItemProvider {
         const data = a.payload.doc.data() as Item;
         const id = a.payload.doc.id;
         return { id, ...data };
+
       });
     });
   }
@@ -92,6 +94,7 @@ export class ItemProvider {
       return it.options && it.options.length > 0;
     })
   }
+
   update(id, item: Item, priceModifiedHour) {
     item = this.convertPrice(item);
     item = this.setThumbnail(item);
@@ -306,7 +309,6 @@ export class ItemProvider {
   }
   // covert item price to string
   convertPrice(item: Item) {
-    var i;
     item.price *= 1;
     return item;
   }
@@ -342,6 +344,7 @@ export class ItemProvider {
 
     let batch = this.afs.firestore.batch();
     for (let item of items) {
+      console.log(item)
       const itemRef = this.afs.doc<Item>('items/' + item.id);
       batch.update(itemRef.ref, { sectors: item.sectors });
     }
@@ -406,4 +409,66 @@ export class ItemProvider {
     menu.categories = cleanCateogries;
     return missingItems;
   }
+
+  isSameItemAndVariations(it1: CartItem, it2: CartItem) {
+    if (it1.id != it2.id) return false;
+    if (it1.options && it2.options) {
+      if (it1.options.length != it2.options.length) return false;
+      for (let i = 0; i < it1.options.length; i++) {
+        if (
+          it1.options[i].name != it2.options[i].name ||
+          it1.options[i].qty != it2.options[i].qty
+        )
+          return false;
+      }
+      return true;
+    }
+    return !it1.options && !it2.options;
+  }
+
+  groupSameItems(items1: Array<CartItem>, itemsToClone: Array<CartItem>) {
+    let optionsSame;
+    let op1;
+    let op2;
+    let it1;
+    let it2;
+    let items2 = this.commonCodeProvider.cloneArray(itemsToClone);
+    for (let i = 0; i < items1.length; i++) {
+      it1 = items1[i];
+      for (let j = 0; j < items2.length; j++) {
+        it2 = items2[j];
+        if (it1.id == it2.id) {
+          if (it1.options && it1.options.length) {
+            if (
+              it2.otions &&
+              it2.options.length &&
+              it2.options.length == it1.options.length
+            ) {
+              optionsSame = true;
+              for (let h = 0; h < it1.options.length; h++) {
+                op1 = it1.options[h];
+                for (let k = 0; k < it2.options.length; k++) {
+                  op2 = it2.options[k];
+                  if (op1.name != op2.name || op1.quantity != op2.quantity)
+                    optionsSame = false;
+                }
+              }
+              if (optionsSame) {
+                it1.quantity += it2.quantity;
+                it1.total = it1.subTotal * it1.quantity;
+                items2.splice(j, 1);
+              }
+            }
+          } else if (!it2.otions || !it2.options.length) {
+            it1.quantity += it2.quantity;
+            it1.total = it1.subTotal * it1.quantity;
+            items2.splice(j, 1);
+          }
+        }
+      }
+    }
+    if (items2.length) this.commonCodeProvider.concatArray(items1, items2);
+    return items1;
+  }
+  
 }

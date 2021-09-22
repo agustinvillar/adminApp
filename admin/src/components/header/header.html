@@ -1,7 +1,7 @@
 <ion-row>
   <ion-col col-2 *ngIf="!pinMenu && showMenuButton">
     <ion-buttons left>
-      <button ion-button icon-only (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
+      <button ion-button icon-only class="ion-bars-new" (click)="openMenu()" tooltip="Ver menu" positionV="bottom" event="hover" arrow>
         <ion-icon name="menu">
           <ion-badge *ngIf="allBadges">{{ allBadges }}</ion-badge>
         </ion-icon>
@@ -9,24 +9,45 @@
     </ion-buttons>
   </ion-col>
 
-  <ion-col class="page-title" [attr.col-8]="!pinMenu && showMenuButton ? '' : null"
-    [attr.col-10]="pinMenu || !showMenuButton ? '' : null">
+  <ion-col class="ion-header-title-new" [attr.col-5]="!pinMenu && showMenuButton ? '' : null"
+    [attr.col-5]="pinMenu || !showMenuButton ? '' : null">
     <ion-title text-left>{{ pageTitle }}</ion-title>
   </ion-col>
 
-  <ion-col col-2>
-    <ion-buttons end>
+  <ion-col class="ion-header-icons-new" col-7>
+
+    <ion-buttons class="ion-buttons-new" end>
+      
+      <mat-menu #inicio="matMenu" style="top: 51px;">
+        
+        <button mat-menu-item (click)="cashAdd()">
+          <ion-icon name="md-add"></ion-icon> Ingreso
+        </button>
+        <button mat-menu-item (click)="cashRemove()">
+          <ion-icon name="md-remove"></ion-icon> Retiro
+        </button>
+      </mat-menu>
+      <button *ngIf="!submitAction && !isMarket && cashIcon" href="#" [matMenuTriggerFor]="inicio" class="cash-button" ion-button
+        icon-only>
+        <span class="ion-item-span-new">Ver caja</span>
+        <img src="assets/icons/caja.svg" color="white">
+      </button>
+
+      
       <button *ngIf="!submitAction && !isMarket" (click)="showMessages()" class="mail-button" ion-button icon-only
         tooltip="Ver Mensajes" positionV="bottom" event="hover" mail>
-        <ion-icon name="mail">
+        <span class="ion-item-span-new">Mensajes</span>
+        <img src="assets/icons/mensajes.svg" color="white">
           <ion-badge *ngIf="messageBadge && messageBadge > 0">{{ messageBadge }}</ion-badge>
-        </ion-icon>
       </button>
 
       <button *ngIf="submitAction" ion-button (click)="submit()" [disabled]="submitDisabled">
         <ion-icon name="md-checkmark"></ion-icon>
         <span class="submit-text-button">Guardar</span>
       </button>
+
+
     </ion-buttons>
+
   </ion-col>
 </ion-row>

@@ -1,0 +1,52 @@
+page-modal-select-items-to-pay {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroll-content {
+    height: calc(100% - 6rem);
+    overflow: scroll;
+    padding-bottom: 2rem;
+
+    .itemsToPay {
+      float: left;
+      max-width: 46%;
+      min-width: 46%;
+      padding: 2%;
+      font-size: 1.4rem;
+
+    }
+
+    .existingItems {
+      float: left;
+      max-width: 46%;
+      min-width: 46%;
+      padding: 2%;
+      font-size: 1.4rem;
+      border-right: 1px lightgrey solid;
+    }
+
+    .item-name-col {
+      text-align: left;
+    }
+
+    .item-qty-col {
+      max-width: 20%;
+    }
+
+    .item-price-col {
+      max-width: 20%;
+    }
+  }
+
+
+  ion-footer {
+    height: 6rem;
+    padding: 1%;
+    background-color: white;
+    text-align: center;
+  }
+
+}

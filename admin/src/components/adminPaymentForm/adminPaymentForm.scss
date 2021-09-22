@@ -1,0 +1,38 @@
+adminInvoiceForm {
+  display: flex;
+  flex-direction: column;
+
+  .buttons-col {
+    flex-grow: 0.3;
+  }
+
+  .information-header {
+    font-size: 1.3rem !important;
+  }
+
+  ion-grid {
+    overflow: scroll;
+
+    ion-row {
+      width: 100%;
+
+      ion-col {
+        .col-left {
+          margin-left: 1%;
+          max-width: 20% !important;
+        }
+
+        .col-right {
+          margin-left: 5%;
+          min-width: 75% !important;
+          border-bottom: 1px orangered solid;
+        }
+
+        margin-bottom: 2px;
+      }
+    }
+  }
+
+
+
+}

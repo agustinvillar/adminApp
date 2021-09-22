@@ -1,8 +1,7 @@
 // Ionic Variables and Theming. For more info, please see:
 // http://ionicframework.com/docs/v2/theming/
 
-
-@import "ionic.globals";
+@import 'ionic.globals';
 
 // Shared Variables
 // --------------------------------------------------
@@ -11,7 +10,7 @@
 // To view all the possible Ionic variables, see:
 // http://ionicframework.com/docs/v2/theming/overriding-ionic-variables/
 
-$font-path: "../assets";
+$font-path: '../assets';
 
 //fonts
 @font-face {
@@ -45,36 +44,50 @@ $font-path: "../assets";
 $colors: (
   //primary: #3095C8,
   primary: #f14c13,
+  primary-light: (
+    base: #ffcdb6,
+    contrast: #ff580a,
+  ),
   secondary: #4abdac,
   danger: #f53d3d,
   light: #f4f4f4,
+  light-gray: #c8c8c8,
   dark: #222,
-  common-bg: #FFF,
-  white: #FFF,
-  border-color: #DDDCDF,
-  gray: #DDDCDF,
-  pendiente: #EF9701,
-  preparando: #0099C5,
-  aceptado: #0099C5,
-  servido: #79AA00,
-  pronto: #79AA00,
-  cancelado: #A1002A,
-  aceptada: #198CFF,
-  cancelada: #A1002A,
+  medium-dark: #312d2d,
+  common-bg: #fff,
+  white: (
+    base: #ffffff,
+    contrast: #ff580a,
+  ),
+  border-color: #dddcdf,
+  gray: #dddcdf,
+  pendiente: #ef9701,
+  preparando: #0099c5,
+  aceptado: #0099c5,
+  servido: #79aa00,
+  pronto: #79aa00,
+  cancelado: #a1002a,
+  aceptada: #198cff,
+  cancelada: #a1002a,
   caducada: #5c1f36,
-  asistida:#25D366,
-  reembolsado: #666666,
+  asistida: #25d366,
+  print: #847cc5,
+  billing: #44c3b8,
+  pay: #75b749,
+  Abierto: #ef9701,
+  Impreso: #847cc5,
+  Pago: #75b749,
+  Cerrado: #44c3b8,
+  reembolsado: #666666
 );
 
 // colors for report grid
 $reports: (
-  total: #F27B53,
-  year: #75B749,
-  month: #847CC5,
-  today: #44C3B8,
+  total: #f27b53,
+  year: #75b749,
+  month: #847cc5,
+  today: #44c3b8,
 );
-
-
 
 // App iOS Variables
 // --------------------------------------------------
@@ -95,17 +108,17 @@ $reports: (
 // so that the above variables are used and Ionic's
 // default are overridden.
 
-@import "ionic.theme.default";
+@import 'ionic.theme.default';
 
 // Ionicons
 // --------------------------------------------------
 // The premium icon font for Ionic. For more info, please see:
 // http://ionicframework.com/docs/v2/ionicons/
-$ionicons-font-path: "../assets/fonts";
-@import "ionic.ionicons";
+$ionicons-font-path: '../assets/fonts';
+@import 'ionic.ionicons';
 
 // Fonts
 // --------------------------------------------------
 
-@import "noto-sans";
-@import "https://fonts.googleapis.com/css?family=Poppins:400,500&display=swap"
+@import 'noto-sans';
+@import 'https://fonts.googleapis.com/css?family=Poppins:400,500&display=swap';
