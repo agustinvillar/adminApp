@@ -1,3 +1,116 @@
+/* -------------------------------------- */
+/* ---------- Principal Section --------- */
+/* -------------------------------------- */
+.ion-card-cash{
+  background-color: transparent;
+  margin: 0;
+  padding: 30px 40px;
+  border: none;
+  width: 100%;
+  box-shadow: none;
+
+  .ion-card-button{    
+    border-radius: 5px;
+    width: 104px;
+    height: 34px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: var(--white);
+    margin-top: 10px;
+
+    span{
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: var(--white);
+    }
+  }
+
+  .blue-light{
+    background-color: var(--blue-light);
+  }
+
+  .blue-smoth{
+    background-color: var(--blue-smoth);
+  }
+
+  .ion-card-cash-item{
+    width: 184px;
+    height: fit-content;
+    padding: 22px 18px 15px 18px !important;
+    background: var(--white);
+    box-shadow: 2px 2px 10px #D3DAFF;
+    border-radius: 5px; 
+    margin-right: 17px;
+
+    .icon{
+      width: 27px;
+      height: 27px;
+      margin: 0 5px;
+    }
+  }
+  
+  .small{
+    width: 135px;
+  }
+
+  .ion-card-cash-item:last-child{
+    margin-right: 0px;
+  }
+
+  .ion-card-row-justify{
+    justify-content: space-between;
+  }
+
+  .ion-card-row-center{
+    justify-content: center;
+
+    .w-auto-button{
+      width: auto;
+      padding: 0 15px;
+    }
+  }
+
+  .ion-card-left-text{
+    text-align: start;
+    h2{
+      width: 82px;
+      height: 31px;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--black);
+    }
+  }
+
+  .ion-card-right-text{
+    text-align: end;
+    width: 54px;
+    height: 18px;
+    background: #FFC978;
+    border-radius: 5px;
+    ion-label{
+      font-style: normal;
+      font-weight: normal;
+      font-size: 9.5px;
+      line-height: 11px;
+      color: #381F11;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+}
+
+
 page-cash-register {
 
   .empty-list {
@@ -26,10 +139,6 @@ page-cash-register {
         min-width: 100% !important;
       }
 
-    }
-
-    .deliveryCol{
-      min-width: 15%!important;
     }
 
     .button-col {
