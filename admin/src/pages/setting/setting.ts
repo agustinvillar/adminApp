@@ -6,14 +6,14 @@ import {
   FormControl,
   FormGroup,
   ValidatorFn,
-  Validators,
+  Validators
 } from '@angular/forms';
 import * as firebase from 'firebase';
 import {
   Events,
   IonicPage,
   ModalController,
-  NavController,
+  NavController
 } from 'ionic-angular';
 import moment from 'moment';
 import { FileUploader } from 'ng2-file-upload';
@@ -31,11 +31,11 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   CANCEL_ERROR_TYPE,
   DEFAULT_ITEM_THUMB,
-  MIN_COST_PER_PERSON,
+  MIN_COST_PER_PERSON
 } from '../../providers/constants';
 import {
   CANT_CREATE_MARKET,
-  ERROR_PERMISSION_CANCEL_PREORDER,
+  ERROR_PERMISSION_CANCEL_PREORDER
 } from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -437,6 +437,7 @@ export class SettingPage {
   }
 
   validateForm() {
+
     let controls = this.settingsForm.controls;
     if (this.restaurant.softName == this.storeIntegration.DELISOFT_1) {
       if (
@@ -628,6 +629,8 @@ export class SettingPage {
     this.restaurant.long = result.geometry.location.lng();
   }
   save() {
+    this.checkForUndefinedValues();
+    
     try {
       this.validateForm();
       this.checkDays();
@@ -708,6 +711,7 @@ export class SettingPage {
         this.restaurant.id,
         this.restaurant.name
       );
+      this.checkForUndefinedValues();
       this.storeProvider.update(this.restaurant).then(() => {
         this.storeProvider.setStoreEditing(this.restaurant.id, false);
         this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
@@ -728,6 +732,8 @@ export class SettingPage {
   }
 
   updateIntervalsAndCheckBookings() {
+    this.checkForUndefinedValues();
+    
     this.loadingProvider.present(
       'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
     );
@@ -777,6 +783,7 @@ export class SettingPage {
         this.intervalsArray[i] = { day: Object.assign([], res.today) };
       }
     }
+    try{
     this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
     this.storeProvider.update(this.restaurant).then(() => {
       let user = this.userProvider.getCurrentUser();
@@ -812,6 +819,20 @@ export class SettingPage {
             });
         });
     });
+  }catch (e) {
+  const error: ErrorLog = {
+    error: JSON.stringify(e),
+    userId: this.restaurant.id,
+    page: 'SettingPage',
+    function: 'save L466',
+    module: 'adminApp',
+  };
+  this.logProvider.addError(error);
+  this.logProvider.logErrors(error);
+  this.logProvider.sendErrorViaEmail(error);
+  this.errorSwal('Error al actualizar restaurante....: ' + e + '  \n '+ JSON.stringify(this.restaurant));
+  return;
+}
   }
 
   errorSwal(error) {
@@ -1350,6 +1371,22 @@ export class SettingPage {
     ) {
       return this.setDelisoftCredentials(store);
     }
+  }
+
+  checkForUndefinedValues(){
+    if (this.restaurant.maxUsQty == undefined) this.restaurant.maxUsQty = 0;
+    if (this.restaurant.notShowPriceBooking == undefined) this.restaurant.notShowPriceBooking = false;
+    if (this.restaurant.isHyperTense == undefined) this.restaurant.isHyperTense = false;
+    if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
+    if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
+    if (this.restaurant.isDiabetic == undefined) this.restaurant.isDiabetic = false;
+    if (this.restaurant.culteryPrice == undefined) this.restaurant.culteryPrice = 0;
+    if (this.restaurant.class == undefined) this.restaurant.class = "A";
+    if (this.restaurant.allowNotifications == undefined) this.restaurant.allowNotifications = false;
+    if (this.restaurant.autoTakeAway == undefined) this.restaurant.autoTakeAway = false;
+    if (this.restaurant.softName == undefined) this.restaurant.softName = 'Ninguno';
+    if (this.restaurant.artisticCutlery == undefined) this.restaurant.artisticCutlery = 0;
+    if (this.restaurant.artisticCutleryFlag == undefined) this.restaurant.artisticCutleryFlag = false;
   }
 
   setDelisoftCredentials(store: Store): void {
