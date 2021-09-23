@@ -146,7 +146,7 @@
             ESTADO
           </mat-header-cell>
           <mat-cell *matCellDef="let element">
-            <ion-badge color="{{ element.status }}">
+            <ion-badge class="badge-{{ element.status }}">
               {{ element.status }}
             </ion-badge>
           </mat-cell>
@@ -166,11 +166,12 @@
       </mat-table>
     </div>
   
-    <ion-fab right bottom>
-      <button ion-button color="primary" (click)="add()">
-        <ion-icon name="add"></ion-icon>
-        <span> {{ currentSegment }}</span>
-      </button>
-    </ion-fab>
+    
   </div>
 </ion-content>
+<ion-fab right bottom>
+  <button class="ion-button-absolute" (click)="add()">
+    <ion-icon name="add"></ion-icon>
+    <span> {{ currentSegment }}</span>
+  </button>
+</ion-fab>
