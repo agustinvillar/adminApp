@@ -125,10 +125,10 @@ export class RefundsPage {
       });
   }
 
-  showItems(paymentId) {
+  showItems(payment) {
     this.waiting = true;
     this.paymentProvider
-      .getPaymentItemsFirebase(paymentId)
+      .getPaymentItemsFirebase(payment.PaymentId)
       .then((res) => {
         this.waiting = false;
         const payment = res.payment;
@@ -137,13 +137,40 @@ export class RefundsPage {
         this.createDetailToShow(tOpening, payment);
       })
       .catch(() => {
-        this.waiting = false;
-        Swal({
-          type: 'error',
-          title: 'No se pudo cargar los datos del pago',
-          confirmButtonClass: 'swal-ok',
-        });
+        if (payment.Type == 1) {
+          let from = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm').subtract(1, 'day').unix();
+          let to = moment(payment.DateCreated, 'DD/MM/YYYY HH:mm').unix();
+          this.tableMovementsProvider.getTableMovementsByDates(from, to).then(res => {
+            let tOpening;
+            if (res) {
+              for (let fam of res) {
+                for (let to of fam.tableOpenings) {
+                  if (to.userEmail == payment.User.Email) {
+                    if (!tOpening) tOpening = to;
+                    else return this.cantShowData();
+                  }
+                }
+              }
+            }
+            if (tOpening) {
+              tOpening.orders ? (this.orders = tOpening.orders) : (this.orders = []);
+              this.createDetailToShow(tOpening, payment);
+            } else this.cantShowData();
+          })
+        } else {
+          this.cantShowData();
+        }
       });
+  }
+
+
+  cantShowData() {
+    this.waiting = false;
+    Swal({
+      type: 'error',
+      title: 'No se pudo cargar los datos del pago',
+      confirmButtonClass: 'swal-ok',
+    });
   }
 
   highlight(row) {
@@ -175,9 +202,8 @@ export class RefundsPage {
     for (const item of items) {
       html += `<tr>
                       <td>${item.name}</td>
-                      <td>$ ${Number(item.subTotal).toFixed(2)} ${
-        item.quantity == 1 ? '' : 'X'
-      } ${item.quantity == 1 ? '' : item.quantity}</td>
+                      <td>$ ${Number(item.subTotal).toFixed(2)} ${item.quantity == 1 ? '' : 'X'
+        } ${item.quantity == 1 ? '' : item.quantity}</td>
                  </tr>`;
       if (item.options) {
         let basePrice = Number(item.subTotal);
@@ -185,9 +211,8 @@ export class RefundsPage {
 
         for (let optional of item.options) {
           optionalsHtml += `<tr>
-                    <td>    - ${optional.name} $ ${Number(optional.price)} ${
-            optional.qty == 1 ? '' : 'X'
-          } ${optional.qty == 1 ? '' : optional.qty}</td>
+                    <td>    - ${optional.name} $ ${Number(optional.price)} ${optional.qty == 1 ? '' : 'X'
+            } ${optional.qty == 1 ? '' : optional.qty}</td>
                 </tr>`;
           basePrice -= Number(optional.price) * Number(optional.qty);
         }
