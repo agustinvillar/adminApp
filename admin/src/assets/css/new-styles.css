@@ -358,7 +358,19 @@ button:hover{
   text-transform: none;
 }
 
+.submit-text-button{
+  font-style: normal;
+  font-weight: bold;
+  font-size: 14px;
+  line-height: 16px;
+  color: #2DBF70;
+  border-bottom: 1px solid #2DBF70;
+  text-transform: initial;
+}
 
+.submit-text-button ion-icon{
+  color: #2DBF70;
+}
 
 /* -------------------------------------- */
 /* ---------- Principal Section --------- */
@@ -374,4 +386,8 @@ button:hover{
 .ion-content-new{
   display: flex;
   height: 100%;
+}
+
+.segment-md .segment-button.activated, .segment-md .segment-button.segment-activated{
+  color: var(--blue-light);
 }
