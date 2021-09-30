@@ -29,7 +29,7 @@ export class ModalAddItemPage extends ModalPage {
   optionsToSave: Array<any>;
   priceTotal: number;
   manual: boolean;
-  comment: string;
+  comment = '';
 
 
   constructor(

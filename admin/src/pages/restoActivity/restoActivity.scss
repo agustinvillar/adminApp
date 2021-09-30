@@ -103,14 +103,14 @@ page-restoActivity {
   justify-content: center;
 }
 
-page-restoActivity .content .BusyNoMovementManualDark{
-  background-color: var(--blue-dark) !important;
+page-restoActivity .content .BusyNoMovementManual{
+  background-color: var(--blue-light) !important;
   color: var(--white) !important;
   border: none !important;
 }
 
-page-restoActivity .content .BusyNoMovementManual{
-  background-color: var(--blue-light) !important;
+page-restoActivity .content .BusyNoMovementManualDark{
+  background-color: var(--blue-dark) !important;
   color: var(--white) !important;
   border: none !important;
 }
@@ -387,6 +387,16 @@ page-restoActivity .outlineColorBox .contentColorBox .busy{
 
 .ion-button-top-outline-new{
   background-color: var(--blue-light);
+  width: 100%;
+  color: var(--white);
+  font-size: 14px;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 4px;
+}
+
+.ion-button-top-outline-dark-new{
+  background-color: var(--blue-dark);
   width: 100%;
   color: var(--white);
   font-size: 14px;

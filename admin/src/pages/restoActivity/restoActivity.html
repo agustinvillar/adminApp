@@ -10,8 +10,8 @@
       <div [attr.id]="i" class="square ion-card-selected" (click)="selectTable(table); viewMovement();"
         *ngFor="let table of storeTables, let i = index">
         <div class="content ion-card-content-new" [ngClass]="{
-          BusyNoMovementManualDark: table.isBusy && table.openedManually,
-          BusyNoMovementManual: table.isBusy && !table.notification,
+          BusyNoMovementManualDark: table.isBusy && !table.openedManually && !table.hasMovement,
+          BusyNoMovementManual: table.isBusy && table.openedManually,
           BusyNoMovement: table.isBusy && !table.hasMovement && !table.openedManually, 
           BusyHasMovement: table.isBusy && table.hasMovement && !table.openedManually,
           selected:selectedTable && table.numberId == selectedTable.numberId,
@@ -65,7 +65,7 @@
             <button class="ion-button-top-outline-new" (click)="openClose(false)">Marcar como libre</button>
           </div>
           <div class="ion-content-button-new" *ngIf="!selectedTable.isBusy">
-            <button class="ion-button-top-outline-new" (click)="openClose(true)">Marcar como ocupada</button>
+            <button class="ion-button-top-outline-dark-new" (click)="openClose(true)">Marcar como ocupada</button>
           </div>
           <div class="ion-content-button-new"
             *ngIf="!selectedTable.isBusy && (!store.softIntegrated || !store.softName || !store.softId) && hasTableModule">
