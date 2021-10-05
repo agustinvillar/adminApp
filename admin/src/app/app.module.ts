@@ -60,6 +60,7 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { TaxProvider } from '../providers/tax/tax';
 import { ToastProvider } from '../providers/toast/toast';
 import { UserProvider } from '../providers/user/user';
+import { IngredientsService } from '../service/condimentos/ingredients.service';
 import { MyApp } from './app.component';
 
 
@@ -134,6 +135,7 @@ import { MyApp } from './app.component';
     SwalProvider,
     ICGProvider,
     PrintEventProvider
+    IngredientsService,
   ],
 })
 export class AppModule {}
