@@ -66,4 +66,13 @@ export let ADMIN_PAGES = {
   INGREDIENTES_PAGE: 'IngredientsPage',
   INGREDIENTES_PAGE_CREATE: 'IngredientscreatePage',
   INGREDIENTES_PAGE_VIEW: 'IngredientsviewPage',
+  MEASUREMENTS_PAGE: 'MeasurementsPage',
+  MEASUREMENTS_PAGE_CREATE: 'MeasurementscreatePage',
+  MEASUREMENTS_PAGE_VIEW: 'MeasurementsviewPage',
+  FORMS_PAGE: 'FormsPage',
+  FORMS_PAGE_VIEW: 'FormsviewPage',
+  FORMS_PAGE_CREATE: 'FormscreatePage',
+  LOAD_INGREDIENTS: 'LoadingredientsPage',
+  LOAD_INGREDIENTS_VIEW: 'LoadingredientsviewPage',
+  LOAD_INGREDIENTS_CREATE: 'LoadingredientscreatePage',
 };

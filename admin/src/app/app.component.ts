@@ -182,6 +182,24 @@ export class MyApp {
     count: 0,
     component: ADMIN_PAGES.INGREDIENTES_PAGE
   };
+  public pageMeasurements = {
+    title: 'Medidas',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.MEASUREMENTS_PAGE
+  };
+  public pageForms = {
+    title: 'Configuración de Compras',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.FORMS_PAGE
+  };
+  public pageLoadIngredients = {
+    title: 'Ingreso de Compras',
+    icon: PAGE_ICON,
+    count: 0,
+    component: ADMIN_PAGES.LOAD_INGREDIENTS
+  };
   public pageSubExtras = {
     title: 'Extras',
     icon: PAGE_ICON,
@@ -924,9 +942,9 @@ export class MyApp {
         if (isResto) this.pages.push(this.pageMorose);
         this.pages.push(this.pageSettings);
         this.submenuStock.push(this.pageIngredients);
-        // this.submenuStock.push(this.pageMedidas);
-        // this.submenuStock.push(this.pageFormas);
-        // this.submenuStock.push(this.pageCargaCondimentos);
+         this.submenuStock.push(this.pageMeasurements);
+         this.submenuStock.push(this.pageForms);
+        this.submenuStock.push(this.pageLoadIngredients);
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenus.push(this.pageSubGifts);
@@ -957,9 +975,9 @@ export class MyApp {
         this.submenus.push(this.pageSubCategories);
         this.submenus.push(this.pageSubExtras);
         this.submenuStock.push(this.pageIngredients);
-        // this.submenuStock.push(this.pageMedidas);
-        // this.submenuStock.push(this.pageFormas);
-        // this.submenuStock.push(this.pageCargaCondimentos);
+        this.submenuStock.push(this.pageMeasurements);
+         this.submenuStock.push(this.pageForms);
+        this.submenuStock.push(this.pageLoadIngredients);
         break;
       case Enums.userType.waiter:
         if (isResto) {
@@ -1006,9 +1024,9 @@ export class MyApp {
         this.submenus.push(this.pageSubUsers);
         this.submenus.push(this.pageSubSectors);
         this.submenuStock.push(this.pageIngredients);
-        // this.submenuStock.push(this.pageMedidas);
-        // this.submenuStock.push(this.pageFormas);
-        // this.submenuStock.push(this.pageCargaCondimentos);
+        this.submenuStock.push(this.pageMeasurements);
+         this.submenuStock.push(this.pageForms);
+         this.submenuStock.push(this.pageLoadIngredients);
         break;
     }
     if (type == Enums.userType.MARKET) {
