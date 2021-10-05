@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { NavController, NavParams } from 'ionic-angular';
-import { DiscountType } from '../../app/enums';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 
 /**

@@ -6,7 +6,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { UserProvider } from '../../providers/user/user';
-import { ModalDeliveryBikeAddPage } from '../modal-delivery-bike-add/modal-delivery-bike-add';
 
 @IonicPage()
 @Component({

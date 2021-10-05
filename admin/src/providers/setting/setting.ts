@@ -4,7 +4,7 @@ import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
 import { ADMIN_ORDER_NUMBER_START, MOROSE_PENALTY } from "../constants";
-import { BOOKING_ORDER_CANCEL_LIMIT, CANCEL_ERROR_TYPE, TAKEAWAY_CANCEL_LIMIT } from "../constants";
+import { BOOKING_ORDER_CANCEL_LIMIT, TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
 import { MoodInPlace } from '../../models/moodInPlace';
@@ -24,7 +24,6 @@ export class SettingProvider {
   private bookingTimeLimitFromNow: number;
   private surcharge: number;
   private surchargeEnabled: boolean;
-  private cardAcquirers: Array<string>;
   constructor(public afs: AngularFirestore, public events: Events,
     public commonCodeProvider: CommonCodeProvider) {
     this.listenConstants();

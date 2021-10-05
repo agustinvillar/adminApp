@@ -3,7 +3,6 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CartItem } from '../../models/cart-item';
 import { ModalController } from 'ionic-angular';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ModalSeeCategoriesPage } from '../../pages/modal-see-categories/modal-see-categories';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import Swal from 'sweetalert2';
 import { StoreProvider } from '../../providers/store/store';

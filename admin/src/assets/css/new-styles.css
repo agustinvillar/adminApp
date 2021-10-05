@@ -372,6 +372,7 @@ button:hover{
   color: #2DBF70;
 }
 
+
 /* -------------------------------------- */
 /* ---------- Principal Section --------- */
 /* -------------------------------------- */
@@ -390,4 +391,13 @@ button:hover{
 
 .segment-md .segment-button.activated, .segment-md .segment-button.segment-activated{
   color: var(--blue-light);
+}
+
+
+/* --------------------------- */
+/* ---------- Modals --------- */
+/* --------------------------- */
+ion-modal{
+  display: flex;
+  justify-content: center;
 }

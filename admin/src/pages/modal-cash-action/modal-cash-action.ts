@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Events, IonicPage, ModalController, NavController, NavParams, ViewController } from 'ionic-angular';
+import { Events, IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { CashRegister } from '../../models/cashRegister';
 import { DeliveryBike } from '../../models/deliveryBike';
@@ -32,7 +32,7 @@ export class ModalCashActionPage extends ModalPage {
   selectedMethod: any;
 
   constructor(public navCtrl: NavController, public navParams: NavParams,
-    private modalCtrl: ModalController, private cashRegisterProvider: CashRegisterProvider,
+    private cashRegisterProvider: CashRegisterProvider,
     private commonProvider: CommonCodeProvider, private loadingProvider: LoadingProvider,
     public viewCtrl: ViewController, public events: Events, private userProvider: UserProvider,
     private storeProvider: StoreProvider) {

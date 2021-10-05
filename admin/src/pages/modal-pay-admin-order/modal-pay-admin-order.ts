@@ -1,14 +1,10 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Events, ModalController, IonicPage } from 'ionic-angular';
 import { ModalPage } from '../abstracts/modal';
-import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ModalAddAdminCustomerPage } from '../modal-add-admin-customer/modal-add-admin-customer';
 import { AdminTableOrder } from '../../models/adminTableOrder';
-import { CartItem } from '../../models/cart-item';
 import { DiscountType } from '../../app/enums';
-import { ModalDiscountsPage } from '../modal-discounts/modal-discounts';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AdminCustomer } from '../../models/adminCustomer';
 import { ADMIN_PAGES } from '../../providers/pages';

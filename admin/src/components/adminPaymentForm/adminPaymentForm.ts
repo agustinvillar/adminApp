@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
-import { Events, ModalController } from 'ionic-angular';
+import { Events } from 'ionic-angular';
 import * as Enums from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
 import { AdminPayment } from '../../models/adminPayment';
@@ -37,7 +37,7 @@ export class AdminPaymentFormComponent {
     public formBuilder: FormBuilder, private storeProvider: StoreProvider,
     private loadingProvider: LoadingProvider, public adminPaymentsProvider: AdminPaymentsProvider,
     private commonProvider: CommonCodeProvider,
-    public events: Events, private modalCtrl: ModalController,
+    public events: Events, 
     private cashRegisterProvider: CashRegisterProvider,
     private userProvider: UserProvider,
   ) {

@@ -3,7 +3,6 @@ import { FormBuilder, FormControl, FormGroup } from "@angular/forms";
 import { Events, ModalController } from "ionic-angular";
 import { Subscription } from "rxjs";
 import { Store } from "../../models/store";
-import { ModalDeliveryBikesPage } from "../../pages/modal-delivery-bikes/modal-delivery-bikes";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
 import { ADMIN_PAGES } from "../../providers/pages";
 import { StoreProvider } from "../../providers/store/store";

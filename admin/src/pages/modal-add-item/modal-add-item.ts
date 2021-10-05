@@ -7,10 +7,6 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { StoreProvider } from '../../providers/store/store';
 import { ModalPage } from '../abstracts/modal';
 import { GeneralProvider } from '../../providers/API/general/general';
-import {
-  ERROR_CANT_ADD_ORDER,
-  ERROR_CART_ADD_ITEM_STORE,
-} from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { CartItem } from '../../models/cart-item';
 

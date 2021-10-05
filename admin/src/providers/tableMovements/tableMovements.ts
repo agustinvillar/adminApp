@@ -1,6 +1,3 @@
-
-
-
 import { Injectable } from "@angular/core";
 import {
   AngularFirestore,
@@ -20,8 +17,6 @@ import { CommonCodeProvider } from "../common-code/common-code";
 import { CashConfirmation } from "../../models/cashConfirmation";
 import * as Enums from "../../app/enums";
 import { Order } from "../../models/order";
-import { AdminOrder } from "../../models/adminOrder";
-import { Payment } from "../../models/payment";
 import { CashMovement } from "../../models/cashMovement";
 
 @Injectable()
@@ -45,7 +40,6 @@ export class TableMovementsProvider {
   // find orders by userId, sort by created time
   init(storeId) {
     this.storeId = storeId;
-    let now = this.generalProvider.getCalculatedTime();
     this.afs
       .collection<TableOpeningFamily>("tableOpeningFamily", (ref) =>
         ref.where("storeId", "==", this.storeId).where("closed", "==", false)

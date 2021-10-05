@@ -72,7 +72,6 @@ export class AdminPaymentsProvider {
       return t
         .get(orderRef.ref)
         .then((doc) => {
-          let adminOrder = doc.data();
           let paymentToSave = this.commonProvider.cloneObject(payment);
           paymentToSave.adminOrder = null;
           return t.update(orderRef.ref, {

@@ -13,12 +13,12 @@
 
     <div *ngIf="newItemList && newItemList.length > 0">
       <ion-row>
-        <h6 margin-bottom>ITEMS</h6>
+        <h6 margin-bottom>Detalles del consumo</h6>
       </ion-row>
 
       <div *ngFor="let item of newItemList, let i = index" class="item">
         <div text-center [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
-          <ion-row align-end>
+          <ion-row class="just-center">
             <ion-col class="item-name-col">
               <span class="pull-left">
                 <span ion-text>{{ item.name }}</span>
@@ -31,13 +31,13 @@
               </span>
             </ion-col>
             <ion-col class="item-add-col">
-              <img (click)="substractQuantity(i)" src="assets/icon/substract_icon.svg" tappable>
+              <img (click)="substractQuantity(i)"class="icon-form" src="assets/icons/remove.svg">
             </ion-col>
             <ion-col class="item-qty-col">
               {{ item.quantity }}
             </ion-col>
             <ion-col class="item-add-col">
-              <img (click)="addQuantity(i)" src="assets/icon/add_icon.svg" tappable>
+              <img (click)="addQuantity(i)" class="icon-form" src="assets/icons/add.svg">
             </ion-col>
             <ion-col class="item-price-col">
               <span class="pull-right">${{ item.total }}</span>
@@ -68,11 +68,11 @@
   <ion-textarea [(ngModel)]="newComment" (ionChange)="textareachange()" rows="6" cols="20" placeholder="Deja un comentario de ser necesario..."> {{this.newComment}}</ion-textarea>
 </ion-item>
 
-<ion-footer>
-  <button (click)="seeCategoriesModal()" ion-button color="primary">
+<ion-footer class="ion-footer-modal-cart">
+  <button (click)="seeCategoriesModal()">
     Agregar mas items
   </button>
-  <button [disabled]='!canConfirm' (click)="confirmOrder()" ion-button color="secondary">
+  <button [disabled]='!canConfirm' (click)="confirmOrder()">
     Confirmar Orden
   </button>
 </ion-footer>

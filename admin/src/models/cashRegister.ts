@@ -1,4 +1,3 @@
-import { CashMovement } from "./cashMovement";
 import { User } from "./user";
 
 export class CashRegister {

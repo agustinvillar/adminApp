@@ -7,7 +7,7 @@ import { ModalPage } from '../abstracts/modal';
 import { TableOpening } from '../../models/tableOpening';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { Subscription } from 'rxjs';
-import { ERROR_CANT_ADD_ORDER, ERROR_CART_ADD_ITEM_STORE } from '../../providers/errors';
+import { ERROR_CANT_ADD_ORDER } from '../../providers/errors';
 import Swal from 'sweetalert2';
 import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';

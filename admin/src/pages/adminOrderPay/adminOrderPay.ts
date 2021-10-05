@@ -1,16 +1,9 @@
 import { Component } from '@angular/core';
 import { NavController, NavParams, ViewController, Events, IonicPage } from 'ionic-angular';
-import Swal from 'sweetalert2';
-
-import { DiscountType } from '../../app/enums';
 import { AdminOrder } from '../../models/adminOrder';
 import { Store } from '../../models/store';
-
 import { StoreProvider } from '../../providers/store/store';
-import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { LogProvider } from '../../providers/log/log';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { AdminPayment } from '../../models/adminPayment';
 
 @IonicPage()

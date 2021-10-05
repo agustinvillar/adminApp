@@ -1,4 +1,3 @@
-import { AdminPayment } from "./adminPayment";
 import * as Enums from '../app/enums';
 import { PayMethod } from "./payMethod";
 import { DeliveryBike } from "./deliveryBike";

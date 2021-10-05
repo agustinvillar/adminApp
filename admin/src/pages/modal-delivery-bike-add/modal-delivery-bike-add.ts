@@ -1,4 +1,4 @@
-import { AnimationKeyframesSequenceMetadata, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import { DeliveryBike } from '../../models/deliveryBike';

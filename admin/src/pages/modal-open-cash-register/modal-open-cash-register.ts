@@ -1,6 +1,5 @@
 import { Component } from "@angular/core";
 import { IonicPage, NavController, NavParams, ViewController } from "ionic-angular";
-import { GeneralProvider } from "../../providers/API/general/general";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
 import { CommonCodeProvider } from "../../providers/common-code/common-code";
 import { CURRENCY_UNITS } from "../../providers/constants";
@@ -19,7 +18,7 @@ export class ModalOpenCashRegisterPage {
   addByUnit: boolean = true;
 
   constructor(public navCtrl: NavController, public navParams: NavParams, private commonProvider: CommonCodeProvider,
-    private viewCtrl: ViewController, private generalProvider: GeneralProvider,
+    private viewCtrl: ViewController,
     private userProvider: UserProvider, private cashRegisterProvider: CashRegisterProvider,
     private loadingProvider: LoadingProvider, private storeProvider:StoreProvider) {
     this.currencyArray = this.commonProvider.cloneArray(CURRENCY_UNITS);

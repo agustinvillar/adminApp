@@ -8,7 +8,6 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { CashMovement } from '../../models/cashMovement';
 import { MovementType, userType } from '../../app/enums';
-import { AdminPayment } from '../../models/adminPayment';
 import { Store } from '../../models/store';
 import { CashRegisterGlobal } from '../../models/cashRegisterGlobal';
 

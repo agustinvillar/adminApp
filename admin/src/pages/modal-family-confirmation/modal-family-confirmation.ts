@@ -15,7 +15,6 @@ import { StoreProvider } from "../../providers/store/store";
 import { UserProvider } from "../../providers/user/user";
 import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
 import Swal from "sweetalert2";
-import * as firebase from "firebase/app";
 import { PaymentProvider } from "../../providers/payment/payment";
 import { TableOpening } from "../../models/tableOpening";
 import { OrderProvider } from "../../providers/order/order";

@@ -18,8 +18,6 @@ import { firebaseConfig } from "../../app/app.module";
 import Swal, { SweetAlertResult } from "sweetalert2";
 import { LoadingProvider } from "../loading/loading";
 import { AdminTableOrder } from "../../models/adminTableOrder";
-import { CartItem } from "../../models/cart-item";
-import { CashMovement } from "../../models/cashMovement";
 
 @Injectable()
 export class CommonCodeProvider {

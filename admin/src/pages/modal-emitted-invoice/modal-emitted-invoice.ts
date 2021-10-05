@@ -18,7 +18,6 @@ import { PrintProvider } from '../../providers/print/print';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
-import { ModalAdminConfirmPaymentPage } from '../modal-admin-confirm-payment/modal-admin-confirm-payment';
 
 @IonicPage()
 @Component({

@@ -30,13 +30,11 @@ import { GeneralProvider } from "../../providers/API/general/general";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
-import { ModalAddOrderPage } from "../modal-add-order/modal-add-order";
 import {
   ERROR_CASH_REGISTER_IS_CLOSING,
   ERROR_NO_CASH_REGISTER_PAY,
 } from "../../providers/errors";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
-import { Payment } from "../../models/payment";
 import { CANCEL_ERROR_TYPE } from "../../providers/constants";
 import { ADMIN_PAGES } from '../../providers/pages';
 

@@ -4,7 +4,6 @@ import { Subscription } from 'rxjs';
 import { MovementType, userType } from '../../app/enums';
 import { CashMovement } from '../../models/cashMovement';
 import { CashRegisterGlobal } from '../../models/cashRegisterGlobal';
-import { DeliveryBike } from '../../models/deliveryBike';
 import { Store } from '../../models/store';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 import { ADMIN_PAGES } from '../../providers/pages';

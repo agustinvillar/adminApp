@@ -10,7 +10,6 @@ import { LogProvider } from '../../providers/log/log';
 
 import Swal from 'sweetalert2';
 import { ModalController } from 'ionic-angular';
-import { ModalSearchAdminClientPage } from '../../pages/modal-search-admin-client/modal-search-admin-client';
 import { InvoiceProvider } from '../../providers/API/invoice/invoice';
 import { RUT_LENGTH } from '../../providers/constants';
 import { ADMIN_PAGES } from '../../providers/pages';

@@ -2,7 +2,6 @@ import { Component, Input } from '@angular/core';
 import { Events, MenuController, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
-import { ModalCashActionPage } from '../../pages/modal-cash-action/modal-cash-action';
 import { CashRegisterProvider } from '../../providers/cashRegister/cashRegister';
 
 import { Store } from '../../models/store';

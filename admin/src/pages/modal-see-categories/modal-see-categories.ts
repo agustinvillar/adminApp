@@ -3,7 +3,6 @@ import { NavController, NavParams, ViewController, ModalController, Events, Ioni
 import { CategoryStore } from '../../models/categoryStore';
 import { StoreProvider } from '../../providers/store/store';
 import { ItemProvider } from '../../providers/item/item';
-import { ModalAddItemPage } from '../modal-add-item/modal-add-item';
 import { ModalPage } from '../abstracts/modal';
 import { CATEGORY_IMAGES_PATH, DEFAULT_CUSTOM_CATEGORY_IMG } from '../../providers/constants';
 import { ADMIN_PAGES } from '../../providers/pages';

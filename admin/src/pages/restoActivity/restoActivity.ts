@@ -8,7 +8,7 @@ import {
   ModalController,
   ToastController,
   Toast,
-  AlertCmp,
+
   AlertController,
   Select,
   IonicPage,
@@ -936,7 +936,7 @@ export class RestoActivityPage {
     let modal = this.modalCtrl.create(
       ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE,
       { tableOrder: this.selectedMovement },
-      { cssClass: "modal-align-left-larger" }
+      /* { cssClass: "modal-align-left-larger" } */
     );
     modal.present();
     return modal;
@@ -1160,9 +1160,7 @@ export class RestoActivityPage {
       this.selectedTable.hasMovement
     ) {
       if (this.hasMissingData()) {
-        let modal = this.administrateTable(this.selectedMovement, () => {
-          this.openOrdersModal();
-        });
+        
       } else {
         this.openOrdersModal();
       }
@@ -1175,13 +1173,13 @@ export class RestoActivityPage {
       modal = this.modalCtrl.create(
         ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE,
         { tableOrder: this.selectedMovement },
-        { cssClass: "modal-align-left-larger" }
+        /* { cssClass: "modal-align-left-larger" } */
       );
     } else {
       modal = this.modalCtrl.create(
         ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE,
         { tableOpeningFamily: this.selectedMovement },
-        { cssClass: "modal-align-left" }
+        /* { cssClass: "modal-align-left" } */
       );
     }
     modal.onDidDismiss((data) => {

@@ -15,7 +15,6 @@ import { CartItem } from '../../models/cart-item';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { MSG_NO_CONSUMPTION_WARNING } from '../../providers/errors';
 import { Subscription } from 'rxjs';
-import { AdminPaymentsProvider } from '../../providers/adminOrders/adminPayments';
 import { User } from '../../models/user';
 import { ADMIN_PAGES } from '../../providers/pages';
 
@@ -48,8 +47,7 @@ export class ModalManualTablePage extends ModalPage {
     public userProvider: UserProvider, public generalProvider: GeneralProvider,
     public adminOrdersProvider: AdminOrdersProvider, public loadingProvider: LoadingProvider,
     public tableProvider: TableMovementsProvider, public adminOrderProvider: AdminOrdersProvider,
-    public commonProvider: CommonCodeProvider, private modalCtrl: ModalController,
-    private adminPaymentProvider: AdminPaymentsProvider) {
+    public commonProvider: CommonCodeProvider, private modalCtrl: ModalController) {
     super(viewCtrl, events)
     this.adminTableOrder = this.navParams.get('tableOrder');
     this.table = this.navParams.get('table');
@@ -117,8 +115,7 @@ export class ModalManualTablePage extends ModalPage {
   printTable() {
     this.commonProvider.calculateAdminOrderTotal(this.adminTableOrder);
     if (this.adminTableOrder.total && this.adminTableOrder.total > 0) {
-      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_PAGE, { adminOrder: this.adminTableOrder },
-        { cssClass: 'modal-align-center-larger' });
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADMIN_ORDER_PAGE, { adminOrder: this.adminTableOrder });
       modal.onDidDismiss(res => {
       });
       modal.present();
@@ -143,8 +140,7 @@ export class ModalManualTablePage extends ModalPage {
 
 
   seeInvoices() {
-    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_EMITTED_INVOICES_PAGE, { adminOrder: this.adminTableOrder },
-      { cssClass: 'modal-align-center-larger' });
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_EMITTED_INVOICES_PAGE, { adminOrder: this.adminTableOrder });
     modal.present();
   }
 

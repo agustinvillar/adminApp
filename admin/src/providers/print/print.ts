@@ -15,11 +15,6 @@ import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 
-
-import moment from 'moment';
-import { ErrorLog } from '../../models/errorlog';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-
 declare var JSPM: any;
 
 @Injectable()
@@ -44,7 +39,7 @@ export class PrintProvider {
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
-        public itemProvider: ItemProvider, private http: HttpClient,
+        public itemProvider: ItemProvider,
         public commonProvider: CommonCodeProvider
     ) { }
 
