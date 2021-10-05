@@ -1,0 +1,23 @@
+page-payments-invoice {
+  .mailIcon {
+    margin-top: -2em;
+    color: white;
+  }
+
+  .card {
+    color: black;
+    padding: 20px;
+    border-radius: 5px;
+    height: 80px;
+    text-align: center;
+  }
+
+  .bg-c-grey {
+    background: -webkit-gradient(linear, left top, right top, from(grey), to(lightgrey));
+    background: linear-gradient(to right, grey, lightgrey);
+  }
+
+  .bold {
+    font-weight: bold;
+  }
+}

@@ -1,0 +1,57 @@
+.drop-zone { 
+    background-color: #f6f6f6;
+    border: dotted 3px #dedddd; 
+    height: 30vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+}
+
+.file-input-container {
+
+    text-align: right;
+
+    input[type="file"] {
+        display: none;
+    }
+
+    label {
+        border: 1px solid #ccc;
+        padding: 6px 12px;
+        cursor: pointer;
+    }
+}
+
+.nv-file-over { 
+    border: dotted 3px red; 
+}
+input[type="file"] {
+    display: none;
+} 
+
+.gu-mirror{ 
+    position:fixed!important;
+    margin:0!important;
+    z-index:9999!important;
+    opacity:.8;
+    -ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=80)";
+    filter:alpha(opacity=80)
+ }
+ 
+ .gu-hide{
+     display:none!important
+ }
+ 
+ .gu-unselectable{
+    -webkit-user-select:none!important;
+    -moz-user-select:none!important;
+    -ms-user-select:none!important;
+    user-select:none!important
+ }
+ 
+ .gu-transit{
+    opacity:.2;
+    -ms-filter:"progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
+    filter:alpha(opacity=20)
+ }

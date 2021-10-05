@@ -1,0 +1,58 @@
+page-modalRestoActivity {
+  .userName:first-letter {
+    text-transform: capitalize
+  }
+
+  .refunded{
+    text-align: center;
+    margin-top: 6px;
+    ion-badge {
+      font-size: 2rem;
+    }
+  }
+
+  .noOrders {
+    color: color($colors, primary);
+  }
+
+  @keyframes blinkingBadge {
+    100% {
+      background-color: white;
+    }
+
+    50% {
+      background-color: #79AA00;
+    }
+  }
+
+  .blinkBadge {
+    /* NAME | TIME | ITERATION */
+    animation: blinkingBadge 1s infinite;
+  }
+
+  .tableOpening-name-header {
+    border: 1px orangered dotted;
+  }
+
+  .tableOpening-name-body {
+    border: 1px orangered dotted;
+    margin-bottom: 5%;
+  }
+  .item-inner{
+    float:left;
+    margin-left:0px;
+  }
+  .pending-label {
+    float: left;
+    font-size: 2rem;
+    z-index: 3;
+  }
+
+  .item.item-md .checkbox-md{
+    max-width: 5%;
+  }
+
+  .optional-row{
+    font-size: 1.4rem;
+  }
+}

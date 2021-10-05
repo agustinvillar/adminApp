@@ -1,0 +1,148 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="dismissModal()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="save()">
+      <ion-icon name="checkmark"></ion-icon>
+    </button>
+    <ion-title>Ajustar horarios</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content padding [formGroup]="timeForm">
+  <div *ngIf="type==0">
+    <ion-card *ngFor="let day of restaurant.daysSchedule; let i=index">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+          {{day.name}}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value'>
+          <ion-label stacked>Abierto</ion-label>
+          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(i);"></ion-toggle>
+        </ion-item>
+        <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && !this.timeForm.controls[day.name+"Open"].value'>
+          <ion-label stacked>Cerrado</ion-label>
+          <ion-toggle [formControlName]='day.name+"Open"' (ionChange)="toggleTime(i);"></ion-toggle>
+        </ion-item>
+        <ion-item *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value'>
+          <ion-label stacked>24 Horas</ion-label>
+          <ion-toggle [formControlName]='day.name+"Open24Hours"' (ionChange)="toggleTime(i);"></ion-toggle>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <ion-label stacked>Hora apertura</ion-label>
+          <ion-select [formControlName]='day.name+"FirstOpen"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"] && this.timeForm.controls[day.name+"Open"].value && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <ion-label stacked>Hora de cierre </ion-label>
+          <ion-select [formControlName]='day.name+"FirstCloses"'(ionChange)="checkSecondAvailable(day)" multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"].value && !day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <button ion-button rounded (click)="toogleSecondTime(i);">Agregar segundo
+            horario</button>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <button ion-button (click)="toogleSecondTime(i);">Quitar
+            segundo horario</button>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <ion-label stacked>Segundo horario de apertura</ion-label>
+          <ion-select [formControlName]='day.name+"SecondOpen"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
+        </ion-item>
+        <ion-item
+          *ngIf='this.timeForm.controls[day.name+"Open"]  && this.timeForm.controls[day.name+"Open"] .value && day.secondShift && (!this.timeForm.controls[day.name+"Open24Hours"] || (this.timeForm.controls[day.name+"Open24Hours"] && !this.timeForm.controls[day.name+"Open24Hours"].value))'>
+          <ion-label stacked>Segundo horario de cierre</ion-label>
+          <ion-select [formControlName]='day.name+"SecondCloses"' multiple="false" okText="Ok" cancelText="Cancelar">
+            <ion-option *ngFor="let hour of timeArray" [value] = "hour" selected-text="hour">
+              {{hour}}
+            </ion-option>
+          </ion-select>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+  </div>
+  <div *ngIf="type==1">
+    <ion-item>
+      <ion-label stacked>Para ver días disponibles, por favor, marcarlos como abiertos en la sección superior referida a horarios.
+      </ion-label>
+      <ion-label stacked>
+        En el caso de no marcar ningún horario para reservas
+      </ion-label>
+      <ion-label stacked>
+        se tomarán por defecto el horario de apertura y cierre</ion-label>
+    </ion-item>
+    <ion-card *ngFor="let day of restaurant.daysSchedule; let i=index">
+    <div *ngIf="day">
+      <div *ngIf="day.open">
+        <ion-card-header>
+          <ion-card-title>
+            <ion-icon name="time" color="primary" style="font-size: 30px;"></ion-icon>
+            {{day.name}}
+          </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item
+            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
+            <ion-label stacked>Reservas habilitadas para el {{day.name}} </ion-label>
+            <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
+          </ion-item>
+          <ion-item
+            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && this.timeForm.controls[day.name+"disableBookings"].value'>
+            <ion-label stacked>Reservas deshabilitadas para el {{day.name}}</ion-label>
+            <ion-toggle [formControlName]='day.name+"disableBookings"'></ion-toggle>
+          </ion-item>
+          <ion-item
+            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
+            <ion-label stacked>Horario mínimo para reservas:</ion-label>
+            <ion-select [formControlName]='day.name+"bookingMinTime"' multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-option *ngFor="let hour of timeBookArray" [value] = "hour" selected-text="hour">
+                {{hour}}
+              </ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item
+            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
+            <ion-label stacked>Horario máximo para reservas:</ion-label>
+            <ion-select [formControlName]='day.name+"bookingMaxTime"' multiple="false" okText="Ok" cancelText="Cancelar">
+              <ion-option *ngFor="let hour of timeBookArray" [value] = "hour" selected-text="hour">
+                {{hour}}
+              </ion-option>
+            </ion-select>
+          </ion-item>
+          <ion-item
+            *ngIf='this.timeForm.controls[day.name+"disableBookings"] && !this.timeForm.controls[day.name+"disableBookings"].value'>
+            <ion-label stacked>Cantidad de cubiertos que desea reservar</ion-label>
+            <ion-input [formControlName]='day.name+"bookingGuestQty"' type="number"
+              oninput="this.value = Math.abs(this.value) || null" placeholder="Número de cubiertos"></ion-input>
+          </ion-item>
+        </ion-card-content>
+      </div>
+    </div>
+    </ion-card>
+  </div>
+</ion-content>

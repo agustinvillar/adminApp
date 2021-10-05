@@ -1,0 +1,7 @@
+page-register {
+  @extend page-login;
+
+  .list-form .item.ng-invalid {
+    border: none;
+  }
+}

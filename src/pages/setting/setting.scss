@@ -1,0 +1,40 @@
+page-setting {
+  .mailIcon{
+    margin-top: -2em;
+    color: white;
+  }
+  .class1 {
+    padding-left: 10px;
+    color: #3095C8;
+  }
+
+  .list-form .item.ng-invalid {
+    border: none;
+  }
+
+  .item-input ion-label {
+    pointer-events: all !important;
+  }
+
+  .blackText {
+    color: rgb(0, 0, 0);
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+}
+
+.blackText {
+  color: rgb(0, 0, 0);
+}
+
+.stay-margin{
+  margin-right: 5px; 
+  margin-top: 5px; 
+  margin-left: 3px
+}

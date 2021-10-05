@@ -1,0 +1,86 @@
+<ion-header>
+  <ion-navbar>
+    <ion-title>
+      <ion-icon name="eye" color="primary" style="font-size: 30px;"></ion-icon>
+      Previsualización
+    </ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()" color="primary" style="font-size: 30px;">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-card>
+    <ion-card-content>
+      <ion-item>
+        <ion-thumbnail item-start>
+          <img src="{{ restaurant.logoImage ? restaurant.logoImage : './assets/img/ionic.png' }}"
+            style="border-radius: 15%">
+        </ion-thumbnail>
+        <ion-label>
+          <h2 style="margin:2% 0"><b>{{ restaurant.name }}</b></h2>
+          <p>{{ restaurant.address }}</p>
+          <p *ngIf="restaurant.speciality">{{ restaurant.speciality }} &bull; {{ restaurant.costPerPersonSign }}</p>
+          <p *ngIf="!restaurant.speciality">{{ restaurant.costPerPersonSign }}</p>
+        </ion-label>
+        <ion-chip style="margin-bottom: 30%; background-color:transparent; border:1px solid orangered;" outline
+           item-end>
+          <ion-label style="color:orangered">Nuevo</ion-label>
+        </ion-chip>
+      </ion-item>
+
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + restaurant.photo + ')'}">
+        <div class="bg-overlay" padding>
+          <div>
+            <div class="pull-left">
+              <h1 style="color: white;">{{ restaurant.name }}</h1>
+              <span>{{ restaurant.address }}</span> <br>
+              <span>{{ restaurant.city }}</span>
+            </div>
+            <div class="pull-right" text-right>
+              <div style="border-radius: 30px; color: orangered; border-color: orangered;" class="ratingNew round">Nuevo
+              </div>
+              <div>a 2.1 km</div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div margin-top>
+            <ion-badge color="secondary">ABIERTO AHORA</ion-badge>
+            &nbsp; <span *ngIf="restaurant.open24Hours">24 horas</span>
+            <br><br>
+            <ion-badge color="#69BB7B">Tiene Disponibilidad</ion-badge>
+            <div class="pull-right">
+              <ion-icon name="ios-heart" color="primary" class="iconHeart"></ion-icon>
+            </div>
+          </div>
+          <br>
+          <div class="line" margin-top margin-bottom></div>
+          <div *ngIf="restaurant.isTakeAway">
+            <div class="pull-left" style="width: 10em;">
+              <div margin-bottom>
+                <button ion-button round block outline style="background-color: rgba(0,0,0,.40);">Take Away</button>
+              </div>
+            </div>
+            <div class="pull-right" text-right style="width: 10em;">
+              <div margin-bottom>
+                <button ion-button round block outline style="background-color:rgba(0,0,0,.40);">Reservar</button>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+          <div *ngIf="!restaurant.isTakeAway">
+            <div class="center" text-center style="width: 100%;">
+              <div margin-bottom>
+                <button ion-button round block outline style="background-color:rgba(0,0,0,.40);">Reservar</button>
+              </div>
+            </div>
+            <div class="clear"></div>
+          </div>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

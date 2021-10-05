@@ -1,0 +1,374 @@
+:root {
+  --dividend: 6;
+}
+
+page-restoActivity {
+  .scroll-content {
+    display: flex;
+    flex-direction: column;
+    .content-row {
+      flex-grow: 1;
+    }
+  }
+
+  h4 {
+    margin: 0.4rem;
+    font-size: 1.8rem;
+    color: color($colors, primary);
+    text-align: center;
+  }
+
+  .customIcon {
+    font-size: 30px;
+  }
+
+  .counter {
+    font-weight: bold;
+    margin: 0px 15px;
+  }
+
+  .mailIcon{
+    margin-top: -2em;
+    color: white;
+  }
+
+  // report grid style
+
+  * {
+    box-sizing: border-box;
+  }
+
+  .square-container {
+    width: 60%;
+    vertical-align: middle;
+    text-align: center;
+    padding: 1rem 2rem 2rem;
+  }
+
+  .square {
+    width: calc(100% / var(--dividend));
+    float: left;
+    position: relative;
+    border-radius: 25px;
+    padding-bottom: calc(100% / var(--dividend));
+  }
+
+  .square .content {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: #4abdac;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+  }
+
+  .content .greyed {
+    background-color: rgb(134, 134, 133);
+  }
+
+  .content .BusyNoMove {
+    background-color: orange;
+  }
+
+  .content .BusyWaiter {
+    background-color: #ae163e;
+    /* align vertical */
+  }
+
+  .content .BusyNoWaiter {
+    background-color: deeppink;
+    /* align vertical */
+  }
+
+  .selectedSquareBusyWaiter {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: #ae163e;
+    // background-color: yellowgreen;
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+    border-radius: 25px;
+    border: 3px solid deepskyblue;
+
+  }
+
+  .selectedSquareBusyNoWaiter {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: deeppink;
+    // background-color: yellowgreen;
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+    border-radius: 25px;
+    border: 3px solid deepskyblue;
+
+  }
+
+  .selectedSquare {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: #4abdac;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.26);
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+    border-radius: 25px;
+    border: 3px solid orangered;
+  }
+
+  .selectedSquareBusyNoMove {
+    border-radius: 25px;
+    width: calc(100% - 5px);
+    height: calc(100% - 5px);
+    position: absolute;
+    color: white;
+    font-size: 2vw;
+    background-color: orange;
+    // background-color: yellowgreen;
+    display: flex;
+    justify-content: center;
+    /* align horizontal */
+    align-items: center;
+    /* align vertical */
+    border-radius: 25px;
+    border: 3px solid orangered;
+  }
+
+  @keyframes blinking {
+    100% {
+      background-color: #d39898;
+      border: 5px solid #c79a9a;
+    }
+
+    50% {
+      background-color: #e9c5c5;
+      border: 5px solid #e0c3c3;
+    }
+  }
+
+  .blink {
+    /* NAME | TIME | ITERATION */
+    animation: blinking 1s infinite;
+  }
+
+  @keyframes blinkingwithWaiter {
+    100% {
+      background-color: #a198d3;
+      border: 5px solid #9d9ac7;
+    }
+
+    50% {
+      background-color: #cac5e9;
+      border: 5px solid #c5c3e0;
+    }
+  }
+
+  .blink .isWaiter {
+    animation: blinkingwithWaiter 1s infinite;
+  }
+
+  .menuRight {
+    border-left: 1px solid #dedede;
+    min-width: 25vw;
+    max-width: 25vw;
+    min-height: 100% !important;
+    z-index: 0;
+  }
+
+  .menuRightTop {
+    display: table;
+    top: 0px;
+    height: 60%;
+    width: 100%;
+  }
+
+  .menuRightTopContent {
+    top: 0px;
+    text-align: center;
+    margin-left: 5%;
+  }
+
+  .menuRightTopContent .pull-right {
+    top: 0px;
+    margin-right: 5%;
+  }
+
+  .menuRightBot {
+    margin-top: 0%;
+  }
+
+  .detailsLeft {
+    width: 50%;
+    position: relative;
+    float: left;
+  }
+
+  .detailsRight {
+    width: 50%;
+    position: relative;
+    float: right;
+  }
+
+  .outlineColorBox {
+    display: flex;
+    flex: 1;
+    margin: 0 1.4rem;
+    padding: 1rem;
+    border-radius: 25px;
+    border: 1px solid #c5c2c2;
+
+    .contentColorBox {
+      display: flex;
+      margin: 0.4rem;
+
+      .foo {
+        float: left;
+        width: 2rem;
+        height: 2rem;
+        margin-right: 0.8rem;
+        border: 1px solid rgba(0, 0, 0, .2);
+      }
+      .busy {
+        background: orange;
+      }
+      .notBusy {
+        background: #4abdac;
+      }
+      .withWaiter {
+        background: deeppink;
+      }
+      .info-label {
+        vertical-align: middle;
+      }
+    }
+  }
+
+  ion-grid {
+    margin: 1.6rem 0;
+  }    
+
+  .logNewOrder {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #f08585;
+    color: #ffffff;
+    border-radius: 25px;
+    border: 3px solid #b62323;
+  }
+
+  .logPaidleft {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #748aee;
+    color: #fcfcfc;
+    border-radius: 25px;
+    border: 3px solid #180e9c;
+  }
+
+  .logNewUser {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #53c967;
+    color: #fcfcfc;
+    border-radius: 25px;
+    border: 3px solid #0e9c4e;
+  }
+
+  .logWaiter {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #bd6fa8;
+    color: #fcfcfc;
+    border-radius: 25px;
+    border: 3px solid #9c0e84;
+  }
+
+  .logOpeningObservation {
+    margin: 2px;
+    padding: 3%;
+    font-weight: bold;
+    background-color: #6361e9;
+    color: #fcfcfc;
+    border-radius: 25px;
+    border: 3px solid #180e9c;
+  }
+
+  .searchingTable {
+    text-align: center;
+    margin-top: 50%;
+
+  }
+
+  ion-spinner {
+    color: warning;
+  }
+
+  .ion-icon {
+    font-size: 25px; //Preferred size here
+  }
+
+  .card {
+    margin: 0.4rem;
+    width: 100%;
+    ion-item {
+      padding: 0;
+      .item-inner {
+        padding: 0 0.6rem;
+        ion-label {
+          margin: 0;
+        }
+      }
+    }
+  }
+
+  .totals-row {
+    flex-direction: column;
+    padding: 1rem 2rem 0 2rem;
+    border-top: solid 1px color($colors, gray);
+    
+    h4 {
+      margin: 0;
+      padding-bottom: 0;
+      color: color($colors, primary);
+    }
+    ion-card {
+      margin: 1rem 0;
+    }
+  }
+
+  .right-menu-buttons{
+    margin-top:20px;
+    height: 5rem;
+  }
+}

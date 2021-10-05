@@ -1,0 +1,144 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Gestión de usuarios'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <button
+    ion-button
+    style="width: 13em; margin-left: 3%"
+    color="statusOn"
+    (click)="newUser()"
+  >
+    AGREGAR NUEVO USUARIO
+  </button>
+  <br />
+  <br />
+  <h5 color="dark">Tus usuarios</h5>
+  <ion-label class="title">No hay resultados. </ion-label>
+  <ion-segment [(ngModel)]="userTypeList" (ionChange)="segmentChanged()">
+    <ion-segment-button value="Mozo" *ngIf="restoType!='onlyTa'">
+      Mozos
+    </ion-segment-button>
+    <ion-segment-button value="Cajero"> Cajeros </ion-segment-button>
+    <ion-segment-button value="Admins"> Admins </ion-segment-button>
+  </ion-segment>
+  <ion-list *ngIf="userTypeList=='Mozo' && restoType!='onlyTa'">
+    <div *ngFor="let waiter of filteredUsers">
+      <ion-item>
+        <ion-thumbnail item-start>
+          <img src="{{waiter.photoUrl}}" style="border-radius: 15%" />
+        </ion-thumbnail>
+        <ion-label>
+          <h2 style="margin: 2% 0"><b>{{ waiter.name }}</b></h2>
+        </ion-label>
+        <ion-chip
+          outline
+          class="btn"
+          color="secondary"
+          item-end
+          (click)="edit(waiter)"
+        >
+          <ion-label>Editar</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="terciary"
+          item-end
+          (click)="editUserRol(waiter)"
+        >
+          <ion-label>Editar Rol</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="primary"
+          item-end
+          (click)="delete(waiter)"
+        >
+          <ion-label>Eliminar</ion-label>
+        </ion-chip>
+      </ion-item>
+    </div>
+  </ion-list>
+  <ion-list *ngIf="userTypeList=='Cajero'">
+    <div *ngFor="let casheer of filteredUsers">
+      <ion-item>
+        <ion-thumbnail item-start>
+          <img src="{{casheer.photoUrl}}" style="border-radius: 15%" />
+        </ion-thumbnail>
+        <ion-label>
+          <h2 style="margin: 2% 0"><b>{{ casheer.name }}</b></h2>
+        </ion-label>
+        <ion-chip
+          outline
+          class="btn"
+          color="secondary"
+          item-end
+          (click)="edit(casheer)"
+        >
+          <ion-label>Editar</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="terciary"
+          item-end
+          (click)="editUserRol(casheer)"
+        >
+          <ion-label>Editar Rol</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="primary"
+          item-end
+          (click)="delete(casheer)"
+        >
+          <ion-label>Eliminar</ion-label>
+        </ion-chip>
+      </ion-item>
+    </div>
+  </ion-list>
+  <ion-list *ngIf="userTypeList=='Admins'">
+    <ng-container *ngFor="let other of filteredUsers">
+      <ion-item>
+        <ion-thumbnail item-start>
+          <img src="{{other.photoUrl}}" style="border-radius: 15%" />
+        </ion-thumbnail>
+        <ion-label>
+          <h2 style="margin: 2% 0"><b>{{ other.name }}</b></h2>
+        </ion-label>
+        <ion-chip
+          outline
+          class="btn"
+          color="secondary"
+          item-end
+          (click)="edit(other)"
+        >
+          <ion-label>Editar</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="terciary"
+          item-end
+          (click)="editUserRol(other)"
+        >
+          <ion-label>Editar Rol</ion-label>
+        </ion-chip>
+        <ion-chip
+          outline
+          class="btn"
+          color="primary"
+          item-end
+          (click)="delete(other)"
+        >
+          <ion-label>Eliminar</ion-label>
+        </ion-chip>
+      </ion-item>
+    </ng-container>
+  </ion-list>
+</ion-content>

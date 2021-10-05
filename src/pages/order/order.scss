@@ -1,0 +1,91 @@
+:root {
+  --height2: 100vh;
+  --height3: 100vh;
+  --height4: 100vh;
+  --height5: 100vh;
+  --height6: 100vh;
+  --orderColumnWidth:33%;
+}
+
+
+page-order {
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  h4 {
+    margin-top: 0.6rem;
+    margin-bottom: 0;
+  }
+
+  .orderMenuSticky {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background-color: white;
+    margin-top: 0%;
+    height: 10%;
+  }
+  .mailIcon{
+    margin-top: -2em;
+    color: white;
+  }
+
+  .cardDiv {
+    border: 1px orangered solid;
+  }
+
+  #canc {
+    height: 100% !important;
+    display: flex;
+    flex-flow: column;
+  }
+
+  .scroll-content {
+    padding-top: 0px !important;
+    height: 100% !important;
+    padding-bottom: 4% !important;
+  }
+
+  .orderHeader {
+    position: sticky;
+    top: 10%;
+    z-index: 5;
+    background-color: white;
+    padding: 5px;
+    flex-grow: 1;
+  }
+  .timerToCancel{
+    width:100%!important;
+    padding: 5px;
+    background-color: red;
+    z-index: 5;
+    font-size: 1vw!important;
+  }
+
+  #dragTemplate2 {
+    height: var(--height2);
+  }
+
+  #dragTemplate3 {
+    height: var(--height3);
+  }
+
+  #dragTemplate4 {
+    height: var(--height4);
+  }
+
+  #dragTemplate5 {
+    height: var(--height5);
+  }
+
+  #dragTemplate6 {
+    height: var(--height6);
+  }
+
+  .orderColumn {
+    width: var(--orderColumnWidth);
+    float: left;
+  }
+}

@@ -1,0 +1,64 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Regalos'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-row *ngFor="let giftList of giftedProducts; index as key">
+    <ion-col>
+      <ion-row>
+        <p>
+          <b>Productos regalados {{ key === 0 ? 'activos' : 'inactivos' }}</b>
+        </p>
+      </ion-row>
+      <ion-row *ngIf="giftList.length == 0">
+        <ion-col>
+          <ion-icon name="ios-information-circle-outline"></ion-icon>
+          No hay regalos disponibles.
+        </ion-col>
+      </ion-row>
+      <ion-row *ngIf="giftList.length > 0" class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Valor</th>
+              <th>Habilitado</th>
+              <th>Vigencia</th>
+              <th>Cantidad</th>
+              <th>Acumulado actual</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let gift of giftList">
+              <td>${{ gift.value }}</td>
+              <td>{{ gift.active | booleanText }}</td>
+              <td>
+                {{ gift.startDate | datePipe: 'DD/MM/YYYY' }} &nbsp;-&nbsp; {{
+                gift.validUntil | datePipe: 'DD/MM/YYYY' }}
+              </td>
+              <td>{{ gift.quarterQuantity }}</td>
+              <td (click)="$event.stopPropagation()">
+                <span
+                  *ngIf="gift.quarterSum != null && gift.quarterSum != undefined"
+                >
+                  ${{ gift.quarterSum }}</span
+                >
+                <span
+                  *ngIf="gift.quarterSum == null || gift.quarterSum == undefined"
+                >
+                  calculando...
+                </span>
+                <ion-icon
+                  (click)="getFullQuarterInfo(gift)"
+                  name="information-circle"
+                ></ion-icon>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <hr />
+      </ion-row>
+    </ion-col>
+  </ion-row>
+</ion-content>

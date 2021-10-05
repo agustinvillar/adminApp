@@ -1,0 +1,125 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <button ion-button menuToggle>
+      <ion-icon name="menu"></ion-icon>
+    </button>
+    <button ion-button class="pull-right" text-right (click)="dismissModal()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <ion-title>Alta de reserva</ion-title>
+  </ion-navbar>
+
+</ion-header>
+
+<ion-content class=" common-bg rlt">
+    <div class="common-bg rlt" >
+
+
+      <div class="bg-image" [ngStyle]="{'background-image': 'url(' + store.photo + ')'}">
+      <div class="bg-overlay" padding>
+        <div>
+          <div class="pull-left">
+            <h3>{{ store.name}}</h3>
+            <span>{{ store.address }}</span> <br>
+            <span *ngIf="!store.city.name"> {{ store.city }}</span>
+            <span *ngIf="store.city.name">{{ store.city.name}} </span>
+          </div>
+
+          <div class="pull-right" text-right>
+            <div style="border-radius: 30px; color: #4abdac; background-color: rgba(0,0,0,.40);" *ngIf="store.rating > 3.5" class="ratingGreen round"><ion-icon name="ios-star" color="green"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }} </div>
+            <div style="border-radius: 30px; color: #f7b733; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 3.5 && store.rating > 2" class="ratingOrange round"><ion-icon name="ios-star" color="yellow"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: #d7305f; background-color: rgba(0,0,0,.40);" *ngIf="store.rating <= 2  && store.rating > 0"  class="ratingRed round"><ion-icon name="ios-star" color="red"></ion-icon> &nbsp; {{ store.rating | number:'1.1-1' }}</div>
+            <div style="border-radius: 30px; color: orangered; border-color: orangered; background-color: rgba(0,0,0,.40);" *ngIf="store.rating == 0"  class="ratingNew round">Nuevo</div>
+          </div>
+
+          <div class="clear"></div>
+        </div>
+
+    </div>
+  </div>
+  </div>
+<form [formGroup]="manualForm">
+    <div class="common-bg rlt" >
+        <div margin>
+
+        </div>
+          <ion-list class="list-form list-no-border">
+
+            <ion-item>
+
+                <ion-label class = "text-1xPrimary" style="margin-left: 8px;" >Fecha</ion-label>
+                <ion-label *ngIf=" displayedDate!=''" class = "text-1xPrimary" >{{displayedDate}}</ion-label>
+                <ion-label  class = "text-1xPrimary" style="right:0px; text-align:right; margin-right: 8px" (click)="openCalendar()" >Elegir día</ion-label>
+                
+            </ion-item>
+
+            <ion-item>
+
+              <div class="pull-left">
+
+                <span class = "text-1xPrimary" style="margin-left: 8px;">Mesa para</span>
+                <h6 class = "text-08Gray" style="margin-left: 8px;">{{ customerNumber }} personas</h6>
+              </div>
+              <div class="pull-right" text-right>
+                <ion-icon class ="text-2x" name="ios-remove-circle-outline" color="primary" (click)="decrement()" ></ion-icon>&nbsp;
+                <ion-icon class ="text-2x" name="ios-add-circle-outline" color="primary" (click)="increment()" style="margin-right: 8px"></ion-icon>
+              </div>
+            </ion-item>
+            <br>
+            <div class="pull-left">
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese nombre de cliente</span>
+              <ion-input placeholder="Nombre de cliente" formControlName="userName" required></ion-input>
+            </div>
+            <br>
+            <br>
+            <br>
+            <br>
+            <div class="pull-left">
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese número de télefono de cliente</span>
+              <ion-input type="tel" maxlength="9" placeholder="Teléfono" formControlName="userPhone" required></ion-input>
+            </div>
+            <br>
+            <br>
+            <br>
+            <br>
+            <div class="pull-left">
+              <span class="text-1xPrimary" style="margin-left: 8px;">Ingrese email del cliente</span>
+              <ion-input type="tel" placeholder="usuario@dominio.com" formControlName="userEmail"></ion-input>
+            </div>
+            <ion-item *ngIf="bookingListFlag">
+              <ion-row class = "foodRow">
+                <ion-col col-4 *ngFor="let hour of bookingHours">
+                  <button ion-button outline color="primary" *ngIf="hour!=selectedHour"(click)="selectHour(hour)">{{ hour }} hrs</button>
+                  <button ion-button solid color="primary" *ngIf="hour==selectedHour" (click)="selectHour(hour)">{{ hour }} hrs</button>
+                  
+                <!-- <ion-item class="margin-top">
+                  <button ion-button color="primary">{{ hour }} hrs</button>
+                </ion-item> -->
+              </ion-col>
+            </ion-row>
+          </ion-item>
+          <ion-item *ngIf="!bookingListFlag">
+            <span class = "text-1xPrimary" style="white-space:normal;">{{hourText}}</span>
+          </ion-item>
+          <br>
+          <br>
+          </ion-list>
+    </div>
+  </form>
+</ion-content>
+
+
+
+<ion-footer class="cart-footer" padding>
+    <div  class="pull-left">
+      <h4 class = "text-1xPrimary">Mesa para {{ customerNumber }} personas</h4>
+      <h4 class = "text-1xPrimary"*ngIf = "selectedHour" >{{ displayedDate }}, {{ selectedHour }} hrs</h4>
+      <h4 class = "text-1xPrimary" *ngIf = "!selectedHour">{{ displayedDate }}</h4>
+    </div>
+    <div  class="pull-right" style ="width: 10em;">
+      <button ion-button block outline (click)="checkBeforeSaveBooking()" color="primary">
+        CREAR RESERVA
+      </button>
+    </div>
+</ion-footer>

@@ -1,0 +1,42 @@
+page-market-details {
+  .store-card {
+    width: 30%;
+    height: 40%;
+    float: left;
+    padding: 2%;
+    margin-left: 2%;
+    margin-bottom: 2%;
+
+
+  }
+
+  .storeOpen {
+    background-color: color($colors, secondary);
+    color: white;
+  }
+
+  .storeClosed {
+    background-color: color($colors, primary);
+    color: white;
+  }
+
+  .store-title {
+    font-size: 2.6rem;
+    font-weight: 500;
+    margin-bottom: 2%;
+  }
+
+  ion-grid {
+    height: 100%;
+
+    .noStoresImgRow {
+      margin-top: 10%;
+      height: 50%;
+    }
+
+    .noStoresTextRow {
+      height: 50%;
+      margin-top: 90%;
+    }
+  }
+}

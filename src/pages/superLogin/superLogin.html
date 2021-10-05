@@ -1,0 +1,57 @@
+<ion-content class="light-bg">
+  <div col-lg-4 class="login-content card" padding>
+    <!-- Logo -->
+    <div padding text-center>
+      <img
+        src="../../assets/img/Menoo_Logo-Final_color-3.png"
+        style="margin-bottom: -70px; align-content: center"
+        width="200"
+        height="200"
+        alt=""
+      />
+      <img
+        src="../../assets/img/Menoo_Logo-Final_5.png"
+        style="margin-bottom: -100px; margin-top: -30px"
+        alt=""
+      />
+    </div>
+
+    <!-- Login form -->
+    <ion-list class="list-form list-no-border">
+      <ion-item>
+        <ion-label>Seleccione restaurante a administrar</ion-label>
+        <ionic-selectable
+          item-content
+          [(ngModel)]="storeSelected"
+          modalCssClass="searchRestoModal"
+          headerColor="primary"
+          [hasConfirmButton]="true"
+          confirmButtonText="OK"
+          [items]="storeList"
+          [searchFailText]="emptyRestoListText"
+          itemValueField="id"
+          itemTextField="name"
+          groupValueField="store.id"
+          groupTextField="store.name"
+          [canSearch]="true"
+        >
+          <ng-template ionicSelectableGroupTemplate let-group="group">
+            {{group.text}}
+          </ng-template>
+        </ionic-selectable>
+      </ion-item>
+    </ion-list>
+
+    <div margin-top>
+      <button
+        ion-button
+        block
+        color="primary"
+        (click)="login()"
+        [disabled]="storeSelected == undefined"
+      >
+        Elegir resto
+      </button>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,46 @@
+page-modal-paymentsinfo {
+    .center {
+      margin: 0 auto;
+      text-align: center;
+      margin-top: 30px;
+    }
+  
+    .not-found {
+      width: 200px;
+    }
+    .table-container {
+      overflow-x: auto;
+    }
+  
+    .table-container .mat-table.mat-table {
+      min-width: 1000px;
+    }
+  
+    .ngx-pagination .current {
+      background: #f14c13;
+      border-radius: 5px;
+    }
+  
+    .ngx-pagination {
+      font-size: 15px;
+    }
+  
+
+    .swal-ok {
+      width: 150px;
+      height: 30px;
+    }
+    
+    .items-table {
+      width: 100%;
+      font-size: 15px;
+      text-align: justify;
+      margin: 20px 0px;
+    }
+
+    .amount {
+      font-weight: bold;
+      font-size: 15px;
+    }
+}
+    

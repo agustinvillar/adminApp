@@ -1,0 +1,111 @@
+page-item-detail {
+  .item-thumb {
+    opacity: 1;
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: .5s ease;
+    backface-visibility: hidden;
+  }
+
+  .middle {
+    transition: .5s ease;
+    opacity: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    -ms-transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .col-thumb:hover .item-thumb {
+    opacity: 0.1;
+  }
+
+  .col-thumb:hover .middle {
+    opacity: 1;
+  }
+
+  .text {
+    color: black;
+    font-size: 16px;
+    padding: 16px 32px;
+  }
+
+  .list-form .item.ng-invalid {
+    border: none;
+  }
+
+  .optionList {
+    margin-bottom: 20px;
+  }
+
+  .optionItem {
+    margin-top: 20px;
+  }
+
+  .blockOverlay {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 20;
+    top: 0;
+    left: 0;
+  }
+
+  .ItemBlocked {
+    text-align: center;
+    margin-top: 20%;
+    color: white;
+  }
+
+  .ItemBlocked button {
+    margin-left: 40%;
+    width: 20%;
+  }
+
+  .ItemBlocked h1 {
+    -webkit-text-stroke: 0.5px red;
+    /* width and color */
+  }
+
+  .extraTitle {
+    display: inline-block !important;
+  }
+
+  .removeOptCol {
+    display: inline !important;
+
+    .itemButtons {
+      margin-left: 4.6em !important;
+      margin-top: -4.6em !important;
+    }
+  }
+
+  .col-right {
+    float: right;
+    margin-right: 0px;
+    right: 0px !important;
+    text-align: right !important;
+  }
+
+  .copyExtrasRow {
+    color: white;
+    background-color: color($colors, primary);
+    border-radius: 2rem 2rem 2rem 2rem;
+    width:40%;
+    font-weight: bold;
+    ion-col{
+      float:left;
+    }
+  }
+
+  .extraSelect ionic-selectable {
+    background-color: white;
+    padding-left: 6px;
+    border-radius: 2rem 2rem 2rem 2rem;
+    min-width:100%;
+  }
+}

@@ -1,0 +1,119 @@
+page-home {
+
+  .welcome {
+    width: 100%;
+    height: 80% !important;
+    background-image: url('../../assets/img/icon.png');
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-position: center;
+    filter: grayscale(100%);
+    opacity: 10%;
+  }
+
+  .col {
+    padding: 0px;
+  }
+
+  .menuIcon {
+    color: white;
+    cursor: pointer;
+    font-size: 25px;
+  }
+
+  .menuIcon:hover {
+    color: #424242;
+  }
+
+  ion-icon {
+    margin-right: 10px;
+  }
+
+  ul {
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #f14c13;
+    display: inline-flex;
+  }
+
+  li {
+    float: left;
+    border-right: 1px solid white;
+  }
+
+  li:last-child {
+    border-right: none;
+  }
+
+  li a {
+    display: block;
+    color: white;
+    text-align: center;
+    padding: 14px 16px;
+    text-decoration: none;
+  }
+
+  li a:hover:not(.active) {
+    background-color: #111;
+  }
+
+  .mailIcon {
+    color: white;
+    text-align: right;
+  }
+
+  // report grid style
+  .report-grid {
+
+    ion-col {
+      min-height: 3em;
+      padding: 10px;
+      border: 1px solid #FFF;
+
+      &.total {
+        background: color($reports, total);
+      }
+
+      &.year {
+        background: color($reports, year);
+      }
+
+      &.month {
+        background: color($reports, month);
+      }
+
+      &.today {
+        background: color($reports, today);
+      }
+
+      &.pendiente {
+        background: color($colors, pendiente);
+      }
+
+      &.preparando {
+        background: color($colors, preparando);
+      }
+
+      &.servido {
+        background: color($colors, servido);
+      }
+
+      &.cancelado {
+        background: color($colors, cancelado);
+      }
+
+      .report-label,
+      .report-numb {
+        color: color($colors, white);
+      }
+
+      .report-numb {
+        display: block;
+        font-size: 2em;
+      }
+    }
+  }
+}

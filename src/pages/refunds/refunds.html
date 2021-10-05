@@ -1,0 +1,143 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Pagos y reembolsos'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-card>
+    <ion-row>
+
+      <ion-col>
+        <mat-form-field (click)="picker.open()">
+          <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
+          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+        </mat-form-field>
+      </ion-col>
+
+      <ion-col>
+        <mat-form-field (click)="picker2.open()">
+          <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
+          <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+          <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+        </mat-form-field>
+      </ion-col>
+
+      <ion-col>
+        <button ion-button color="primary" (click)="this.find()">Buscar</button>
+      </ion-col>
+    </ion-row>
+
+    <ion-row *ngIf="this.lastUpdated && this.lastUpdated.length >0">
+      <ion-col>
+        <ion-label>Última actualización: {{this.lastUpdated}}
+          <ion-icon name="md-refresh-circle" (click)="this.find()" color="primary"
+            style="margin-left: 10px;font-size: 30px;">
+          </ion-icon>
+        </ion-label>
+      </ion-col>
+    </ion-row>
+    <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
+  </ion-card>
+
+  <ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
+    <ion-col>
+      <img src="../assets/img/unavailabe_image.svg" />
+      <div class="error-not-found">No se han encontrado pagos.</div>
+    </ion-col>
+  </ion-row>
+
+  <ion-row *ngIf="this.hasError" text-center>
+    <ion-col>
+      <img src="../assets/img/unavailabe_image.svg" />
+      <div class="error-not-found">Ha ocurrido un error.</div>
+    </ion-col>
+  </ion-row>
+
+  <div class="table-container">
+    <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+      [dataSource]="dataSource">
+
+
+      <ng-container matColumnDef="Method">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.MethodName}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Card">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
+        <mat-cell *matCellDef="let element"> <span style="text-transform: uppercase;">{{element.CardBrand}}</span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Type">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.TypeName}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Status">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Estado</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <span [ngClass]="element.Status == paymentStatus.APPROVED  ? 'status approved' 
+                       : element.Status == paymentStatus.PENDING ? 'status pending' 
+                       : 'status refunded'">
+            {{element.StatusName}}
+          </span>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="DateCreated">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{element.DateCreated}} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Refund">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Devolución</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <button [disabled]="!(element.Status == paymentStatus.APPROVED)" mat-button color="primary"
+            (click)="refund(element)">Devolución</button>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="ShowItems">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
+        <mat-cell *matCellDef="let element">
+          <button mat-button color="primary" (click)="showItems(element.PaymentId)">
+            <ion-icon name="cart"></ion-icon>
+          </button>
+          <button mat-button color="primary" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
+            <ion-icon name="person" color="primary"></ion-icon>
+          </button>
+        </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Billed">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Total Facturado</mat-header-cell>
+        <mat-cell *matCellDef="let element"><span class="billed"> $ {{element.TotalBilled}} </span></mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="Total">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por Cliente</mat-header-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.TotalPayedByClient}} </mat-cell>
+      </ng-container>
+
+      <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+      <mat-row *matRowDef="let row; columns: displayedColumns;"
+      [ngClass]="{'highlighted': row.PaymentId == selectedIndex }"
+      (click)="highlight(row)"></mat-row>
+    </mat-table>
+  </div>
+
+</ion-content>
+
+<ion-footer>
+  <mat-form-field class="search">
+    <mat-label>
+      <ion-icon name="search"></ion-icon> Buscar por cliente
+    </mat-label>
+    <input matInput placeholder="Nombre, teléfono y email del cliente..." (input)="onSearchChange($event.target.value)"
+      [(ngModel)]="this.searchTerm">
+  </mat-form-field>
+  <button mat-button color="primary" (click)="cleanSearch()"> Limpiar </button>
+</ion-footer>

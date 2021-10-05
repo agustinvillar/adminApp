@@ -1,0 +1,44 @@
+<ion-content class="light-bg">
+  <div col-lg-4 class="login-content card" padding>
+    <!-- Logo -->
+    <div padding text-center>
+      <img
+        src="../../assets/img/Menoo_Logo-Final_color-3.png"
+        style="margin-bottom: -100px; align-content: center"
+        width="200"
+        height="200"
+        alt=""
+      />
+      <img
+        src="../../assets/img/Menoo_Logo-Final_5.png"
+        style="margin-bottom: -140px; margin-top: -30px"
+        alt=""
+      />
+    </div>
+
+    <ion-list class="list-form list-no-border">
+      <ion-item>
+        <ion-label stacked>Email</ion-label>
+        <ion-input type="email" [(ngModel)]="email"></ion-input>
+      </ion-item>
+
+      <ion-item>
+        <ion-label stacked>Contraseña</ion-label>
+        <ion-input
+          type="password"
+          [(ngModel)]="password"
+          (keyup.enter)="login()"
+        ></ion-input>
+      </ion-item>
+    </ion-list>
+
+    <div margin-top>
+      <button ion-button block color="primary" (click)="login()">
+        INGRESAR
+      </button>
+      <button ion-button block color="primary" (click)="resetPassword()">
+        OLVIDÉ MI CONTRASEÑA
+      </button>
+    </div>
+  </div>
+</ion-content>

@@ -1,0 +1,126 @@
+page-modal-menu-mapping {
+  .menu-content{
+    display: flex;
+  }
+
+  .menu_creation_left {
+    flex: 2;
+    font-family: Poppins;
+    font-size: 1.6rem;
+    font-weight: 400;
+    min-width: 50%;
+    height: 87vh;
+    padding-right: 2%;
+    padding-top: 1%;
+    border-right: 1px lightgrey solid;
+    overflow: scroll;
+
+  }
+
+  .PreLoadedMenu-creation-header {
+    color: color($colors, primary);
+  }
+
+  .menu_creation_right {
+    padding-left: 2%;
+    width: 48vh;
+    flex: 10;
+    height: 87vh;
+    overflow: scroll;
+  }
+
+  .toggleColumns {
+    padding-left: 2%;
+  }
+
+  .toggleMenu {
+    padding-right: 2%;
+  }
+
+  .PreLoadedMenu-card {
+    border-radius: 10px;
+  }
+
+  .PreLoadedMenu-card h1 {
+    color: color($colors, primary);
+    margin-right: 2%;
+    float: left;
+    border-bottom: 1px color($colors, primary) solid;
+  }
+
+  .PreLoadedMenu-card h6 {
+    color: darkslategrey;
+  }
+
+  .PreLoadedMenu-section-content {
+    padding-left: 5%;
+    padding-right: 5%;
+    padding-bottom: 5%;
+  }
+
+  .create-new-section {
+    padding: 5%;
+  }
+
+  .create-new-section h2 {
+    color: color($colors, primary);
+  }
+
+  .card-move {
+    float: right;
+    margin-right: -8px;
+    margin-top: -8px;
+    padding: 1rem 1.5rem 1.5rem 2.5rem !important;
+    background-color: color($colors, secondary);
+    color: color($colors, white) !important;
+    height: 4.5rem;
+    border-bottom-left-radius: 36px;
+    font-family: Poppins;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .card-delete {
+    float: left;
+    margin-left: -8px;
+    margin-top: -8px;
+    padding: 1rem 2.5rem 2.5rem 2.5rem !important;
+    background-color: color($colors, primary);
+    color: color($colors, white) !important;
+    height: 3.5rem;
+    border-bottom-right-radius: 36px;
+    font-family: Poppins;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .PreLoadedMenu-builder-container {
+    border-radius: 10px;
+    background-color: #FBF8F4;
+    margin-top: 1%;
+    min-height: 100%;
+    border: 1px color($colors, primary) solid;
+  }
+
+  .delete-item {
+    margin-left: 3px;
+    color: color($colors, primary);
+  }
+
+  .drag-here {
+    color: color($colors, primary);
+  }
+
+  .move-categories-text {
+    padding: 5%;
+    color: color($colors, primary);
+  }
+
+  .prom-delete-button{
+    margin-top: -1em !important;
+    height: 1.5em !important;
+  }
+  .prom-delete-icon{
+    font-size: 20px;
+  }
+}

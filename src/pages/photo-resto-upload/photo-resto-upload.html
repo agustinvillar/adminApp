@@ -1,0 +1,39 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <ion-title>Subir Imágenes</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <app-multi-file-upload></app-multi-file-upload>
+  <button ion-button (click)="upload()">Subir</button>
+  <ion-label *ngIf="counter > 0" style="float: right"
+    >Archivos Seleccionados: {{ counter }}</ion-label
+  >
+  <button *ngIf="counter > 0" ion-button (click)="deletePhoto()">
+    Eliminar Fotos
+  </button>
+  <ion-grid>
+    <ion-row [dragula]='"first-bag"' [dragulaModel]="photoArray">
+      <ion-col
+        *ngFor="let photo of photoArray"
+        id="{{ photo.photoUrl }}"
+        col-12
+        col-sm-6
+        col-md-4
+        col-lg-3
+        class="item-block"
+        [ngStyle]="{'background-image':'url(' + photo.photoUrl + ')'}"
+      >
+        <div class="bg">
+          <ion-checkbox
+            style="float: right"
+            (click)="updateCheckCheck(photo)"
+            [(ngModel)]="photo.checked"
+          >
+          </ion-checkbox>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

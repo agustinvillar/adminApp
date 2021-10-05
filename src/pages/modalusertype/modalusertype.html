@@ -1,0 +1,29 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+    <ion-title text-align-center>Modificar Tipo de Usuario</ion-title>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-grid style="height: 100%">
+    <ion-row justify-content-center align-items-center style="height: 100%">
+      <ion-item>
+        <ion-label stacked>Elegir tipo de usuario</ion-label>
+        <ion-select [(ngModel)]="newUserType">
+          <ion-option value="admin">Admin</ion-option>
+          <ion-option value="Mozo">Mozo</ion-option>
+          <ion-option value="Cajero">Cajero</ion-option>
+        </ion-select>
+      </ion-item>
+    </ion-row>
+    <br />
+    <ion-row justify-content-end align-items-end style="height: 100%">
+      <button ion-button (click)="updateUserType()">cambiar</button>
+    </ion-row>
+  </ion-grid>
+</ion-content>

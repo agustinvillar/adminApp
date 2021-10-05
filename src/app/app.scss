@@ -1,0 +1,588 @@
+// http://ionicframework.com/docs/v2/theming/
+
+// App Shared Imports
+// --------------------------------------------------
+// These are the imports which make up the design of this app.
+// By default each design mode includes these shared imports.
+// App Shared Sass variables belong in app.variables.scss.
+
+// global styles
+
+.primary-bg {
+  background-color: color($colors, primary);
+}
+
+.secondary-bg {
+  background-color: color($colors, secondary);
+}
+
+.light-bg {
+  background-color: color($colors, light);
+}
+
+.common-bg {
+  background-color: color($colors, common-bg);
+}
+
+.white-bg {
+  background-color: color($colors, white);
+}
+
+.gray-bg {
+  background-color: color($colors, gray);
+}
+
+.text-1xPrimary {
+  font-size: 1em;
+  color: color($colors, primary);
+}
+
+.text-12xSec {
+  font-size: 1.2em;
+  color: turquoise;
+}
+
+.padding-xs {
+  padding: 10px;
+}
+
+.padding-xxs {
+  padding: 5px;
+}
+
+.vertical-margin-lg {
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
+}
+
+.round {
+  border-radius: 3px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+.uppercase {
+  text-transform: uppercase;
+}
+
+// text size
+.text-2x {
+  font-size: 2em;
+}
+
+.text-1x {
+  font-size: 1em;
+}
+
+.text-sm {
+  font-size: 0.7em;
+}
+
+.bold {
+  font-weight: bold;
+}
+
+// position
+.pull-left {
+  float: left;
+}
+
+.pull-right {
+  float: right;
+}
+
+.rlt {
+  position: relative;
+}
+
+.green-light {
+  position: relative;
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #75b749;
+  display: inline-block;
+}
+
+.yellow-light {
+  position: relative;
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #ef9701;
+  display: inline-block;
+}
+
+.red-light {
+  position: relative;
+  left: 80%;
+  flex: 1;
+  padding: 12px;
+  border-radius: 25px;
+  border: 1px solid #c5c2c2;
+  background-color: #f53d3d;
+  display: inline-block;
+}
+
+.green-nav {
+  background-color: #75b749;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
+}
+.toolbar-title {
+  color: white;
+}
+
+.yellow-nav {
+  background-color: #ef9701;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
+}
+
+.red-nav {
+  background-color: #f53d3d;
+  border-radius: 10px 10px 10px 10px;
+  padding: 1.5%;
+  width: 100%;
+  height: 60%;
+}
+
+.clear {
+  clear: both;
+}
+
+.align-bottom {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+}
+.align-top {
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.border-bottom {
+  border-bottom: 1px solid color($colors, border-color);
+}
+
+.ratingNew {
+  font-size: 0.8em;
+  display: inline-block;
+  padding: 3px 5px;
+  border-radius: 5px 5px 5px 5px;
+  color: color($colors, light);
+  border-color: color($colors, white);
+  border-style: solid;
+  border-width: thin;
+  background: transparent;
+}
+.alert-ios .alert-radio-label {
+  white-space: pre-line;
+}
+.alert-md .alert-radio-label {
+  white-space: pre-line;
+}
+.alert-wp .alert-radio-label {
+  white-space: pre-line;
+}
+// badge style
+ion-badge {
+  &.square {
+    border-radius: 0;
+  }
+}
+
+.borderlessButton {
+  padding: 0;
+  border: none;
+  background: none;
+  -webkit-box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
+}
+
+.menuIcons {
+  float: right;
+  margin-right: 6px;
+  font-size: 2rem;
+}
+
+// card style
+.card {
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.profile-picture {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+
+// navbar style
+ion-navbar {
+  .badge {
+    position: absolute;
+    top: 1.6rem;
+    left: 2rem;
+
+    padding: 0.3rem 0.4rem;
+    border-radius: 4px;
+    font-size: 1.1rem;
+    font-family: "Open sans", sans-serif;
+    background-color: color($colors, secondary);
+  }
+}
+
+ion-navbar.no-border {
+  .toolbar-background {
+    border: none;
+  }
+}
+
+// transparent nav bar
+.toolbar.nav-transparent {
+  .toolbar-background {
+    background-color: rgba(0, 0, 0, 0.4);
+  }
+}
+
+// list style
+.list-no-border {
+  .item:first-child {
+    border: none;
+  }
+
+  .item:last-child {
+    border: none;
+  }
+
+  .item.item-block {
+    .item-inner {
+      border: none;
+    }
+  }
+}
+
+.list-full-border {
+  @extend .list-no-border;
+
+  .item,
+  .item:first-child,
+  .item:last-child {
+    border-bottom: 1px solid color($colors, border-color);
+
+    .item-inner {
+      border: none;
+    }
+  }
+}
+
+// item style
+.item.item-block.no-border {
+  .item-inner {
+    border: none;
+  }
+}
+
+// common classes
+.middle-align {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+// fix slides style
+ion-slides {
+  .swiper-pagination.hide {
+    display: block !important;
+  }
+}
+
+// grid item style
+ion-col.item-block {
+  min-height: 100px;
+  border: 1px solid color($colors, white);
+  background-size: 100% auto;
+  background-position: center center;
+
+  .bg {
+    position: absolute;
+    background: rgba(0, 0, 0, 0.3);
+    width: 100%;
+    height: 100%;
+
+    .align-bottom {
+      padding: 5px;
+
+      h6 {
+        margin-bottom: 0;
+      }
+    }
+  }
+}
+
+// hide file input
+input[type="file"] {
+  display: none;
+}
+
+// list with form
+.list-form {
+  margin-bottom: 0;
+
+  .item {
+    padding-left: 0;
+    margin-bottom: 2px;
+
+    .item-inner {
+      padding-right: 0;
+
+      .input {
+        padding-left: 8px;
+        padding-right: 8px;
+        border: 1px solid color($colors, border-color);
+      }
+
+      .label {
+        margin: 0;
+      }
+
+      .col {
+        padding-right: 5px;
+      }
+
+      .button-md {
+        height: 4.6rem;
+      }
+    }
+
+    &.ng-invalid {
+      border: 1px solid color($colors, danger);
+    }
+  }
+
+  &.list-md {
+    .item-input,
+    .item-inner {
+      box-shadow: none !important;
+    }
+  }
+}
+
+// border button style
+.button-border {
+  border: 1px solid color($colors, border-color);
+}
+
+.customToast {
+  margin-left: 300px !important;
+
+  .toast-container {
+    background-color: #f14c14 !important;
+  }
+}
+
+// hide burger button in split pane mode
+@media screen and (min-width: map-get($grid-breakpoints, md)) {
+  .bar-button-menutoggle {
+    display: none;
+  }
+}
+
+.gu-mirror {
+  position: fixed !important;
+  margin: 0 !important;
+  z-index: 9999 !important;
+  opacity: 0.8;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=80)";
+  filter: alpha(opacity=80);
+}
+
+.gu-hide {
+  display: none !important;
+}
+
+.gu-unselectable {
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+}
+
+.gu-transit {
+  opacity: 0.2;
+  -ms-filter: "progid:DXImageTransform.Microsoft.Alpha(Opacity=20)";
+  filter: alpha(opacity=20);
+}
+
+.customSwalBtnGreen {
+  background-color: rgb(74, 189, 172);
+  border-left-color: rgb(74, 189, 172);
+  border-right-color: rgb(74, 189, 172);
+  border-radius: 3px;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  width: 80%;
+  font-size: 1.0625em;
+  font-weight: 500;
+  margin-top: 10px;
+  padding: 10px 32px;
+}
+
+.customSwalBtnRed {
+  background-color: rgb(241, 76, 19);
+  border-left-color: rgb(241, 76, 19);
+  border-right-color: rgb(241, 76, 19);
+  border-radius: 3px;
+  box-shadow: none;
+  color: #fff;
+  cursor: pointer;
+  width: 80%;
+  font-size: 1.0625em;
+  font-weight: 500;
+  padding: 10px 32px;
+}
+
+.modal-order {
+  .modal-wrapper {
+    height: 80% !important;
+  }
+}
+
+.swalButtonContainer {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  margin: 1.25em auto 0;
+  padding-bottom: 10px;
+  font-family: "Open sans", sans-serif;
+}
+
+.custom-modal {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin-left: 100px;
+}
+
+ion-modal ion-backdrop {
+  opacity: 0.1 !important;
+}
+
+.swal2-container.swal-shown {
+  background-color: transparent;
+  opacity: 100%;
+}
+.swal2-popup {
+  .swal2-content {
+    font-family: "Open sans", sans-serif;
+  }
+  .swal2-header {
+    font-family: "Open sans", sans-serif;
+  }
+  .swal2-actions {
+    font-family: "Open sans", sans-serif;
+    background-color: color($colors, white);
+    .swal2-styled.swal2-confirm {
+      background: none;
+      background-color: color($colors, primary);
+      margin: 0;
+      padding: 1em 2em;
+    }
+    .swal2-styled.swal2-cancel {
+      margin-left: 1rem;
+      padding: 1em 2em;
+    }
+    .swal2-styled:focus {
+      box-shadow: none;
+    }
+  }
+}
+
+.km-fullscreen-image-modal {
+  display: flex !important;
+  position: unset !important;
+  padding: 100% !important;
+  padding-top: 100%;
+}
+
+.km-fullscreen-image-modal-close {
+  position: unset !important;
+}
+
+.error-not-found {
+  font-family: "Open sans", sans-serif;
+  font-size: 18px;
+  color: orangered;
+  text-align: center;
+}
+
+.hidden-modal {
+  overflow: hidden;
+  height: 0;
+}
+.modal-align-left {
+  .modal-wrapper {
+    left: 5%;
+  }
+}
+
+ion-fab {
+  position: absolute;
+  margin-bottom: 80px;
+  margin-right: 23px;
+}
+
+.print-div {
+  .logoImg {
+    text-align: center;
+    img {
+      width: 25%;
+      height: 25%;
+    }
+    margin-bottom: 5%;
+  }
+  .title {
+    text-align: center;
+    font-size: 90px;
+  }
+  .content {
+    font-size: 75px;
+    margin-left: 5%;
+    margin-right: 5%;
+  }
+  .top {
+    margin-top: 5%;
+  }
+  .center {
+    text-align: center !important;
+  }
+}
+
+.userTypeModal {
+  .modal-wrapper {
+    position: absolute;
+    top: 0 !important;
+    left: 0 !important;
+    display: block;
+    margin-left: 40% !important;
+    margin-top: 10% !important;
+    width: 30% !important;
+    height: 30% !important;
+  }
+}

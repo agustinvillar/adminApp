@@ -1,0 +1,24 @@
+page-booking {
+
+  h4 {
+    margin-top: 0.6rem;
+    margin-bottom: 0;
+  }
+
+  .scroll-content{
+    padding-top: 0;
+  }
+
+  .bookingMenuSticky{
+    position: sticky; 
+    top:0; 
+    z-index: 5; 
+    background-color: white; 
+    margin-top:0%;
+  }
+  .mailIcon{
+    margin-top: -2em;
+    color: white;
+  }
+}
+

@@ -1,0 +1,33 @@
+<ion-header>
+  <ion-navbar color="primary">
+    <ion-title>Actividad</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <div *ngFor="let activity of activityLog.slice().reverse(); let i = index">
+    <div
+      *ngIf="activity.type=='openingObservation'"
+      class="logOpeningObservation"
+    >
+      {{activity.message}}
+    </div>
+    <div *ngIf="activity.type=='newOrder'" class="logNewOrder">
+      {{activity.message}}
+    </div>
+    <div *ngIf="activity.type=='paidLeft'" class="logPaidleft">
+      {{activity.message}}
+    </div>
+    <div *ngIf="activity.type=='newUser'" class="logNewUser">
+      {{activity.message}}
+    </div>
+    <div *ngIf="activity.type=='waiter'" class="logWaiter">
+      {{activity.message}}
+    </div>
+  </div>
+</ion-content>

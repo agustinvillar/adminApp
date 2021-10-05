@@ -1,0 +1,98 @@
+<ion-header>
+
+  <ion-navbar color="primary">
+    <ion-title>Agregar un ítem</ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div class="selections-container">
+    <ion-row>
+      <ion-col>
+        <h3>Total: ${{priceTotal}}</h3>
+      </ion-col>
+    </ion-row>
+    <ion-row>
+      <ion-col>
+        <h3>Cantidad:</h3>
+      </ion-col>
+    </ion-row>
+    <ion-row class="quantity-container" text-center>
+      <ion-col>
+        <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg" tappable>
+        <span>{{ quantity }}</span>
+        <img (click)="addQuantity()" src="assets/icon/add_icon.svg" tappable>
+      </ion-col>
+    </ion-row>
+
+    <div *ngIf="itemOptions && itemOptions.length > 0 && hasActiveOptions">
+      <ion-row *ngFor="let option of itemOptions, let i = index" class="options-container">
+        <ion-item *ngIf="option.active || option.active == undefined">
+          <ion-label class="options-text">
+            <ion-row>
+              <h1>{{ option.title }} </h1>
+            </ion-row>
+            <ion-row *ngIf="option.description && option.description!=''">
+              <p style="padding-left: 5px; white-space: pre-wrap;">{{ option.description }}</p>
+            </ion-row>
+            <div *ngFor="let opt of option.options, let j = index">
+              <div *ngIf="(opt.active || opt.active == undefined)">
+                <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
+                  class="option-row">
+                  <ion-label>
+                    <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                    <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                  </ion-label>
+                  <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
+                    (ionSelect)="updatePriceTotal()">
+                  </ion-radio>
+                </ion-item>
+                <div *ngIf="option.selectMultiple && option.allowsRepetition" class="option-container">
+                  <div class="option-col-left">
+                    <ion-label>
+                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                      <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                    </ion-label>
+                  </div>
+                  <div class="option-col-right">
+                    <img (click)="removeOption(opt, option)" src="assets/icon/substract_icon.svg" tappable>
+                    <span>{{ opt.qty }}</span>
+                    <img (click)="addOption(opt, option)" src="assets/icon/add_icon.svg" tappable>
+                  </div>
+                </div>
+                <div *ngIf="option.selectMultiple && !option.allowsRepetition" class="option-container">
+                  <div class="option-col-left">
+                    <ion-label>
+                      <h3>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></h3>
+                      <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
+                    </ion-label>
+                  </div>
+                  <div class="option-col-right" *ngIf="!option.allowsRepetition">
+                    <ion-item no-lines>
+                      <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="addRemoveToList(opt, option)"
+                        item-right>
+                      </ion-checkbox>
+                    </ion-item>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </ion-label>
+        </ion-item>
+      </ion-row>
+    </div>
+    <ion-row class="quantity-container" text-center>
+      <button ion-button block outline color="primary" (click)="addItem()">
+        Agregar orden
+      </button>
+    </ion-row>
+  </div>
+</ion-content>
