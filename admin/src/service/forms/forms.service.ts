@@ -40,7 +40,7 @@ export class FormsService {
 
     FormaVentCondimentosUnidad(idStore: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetFormsVentaUnidadMinima/' + idStore
+            const url = API_URL + this.mService + 'GetFormasVentaUnidadMinima/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -50,7 +50,7 @@ export class FormsService {
 
     FormaVentCondimentos(idStore: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetFormsVentasCondimento/' + idStore
+            const url = API_URL + this.mService + 'GetFormasVentasCondimento/' + idStore
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -60,7 +60,7 @@ export class FormsService {
 
     AllMedidasCondimentos(CondimentoId: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'GetFormsVentasCondimento/' + CondimentoId
+            const url = API_URL + this.mService + 'GetFormasVentasCondimento/' + CondimentoId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
@@ -82,7 +82,7 @@ export class FormsService {
 
     New(Datos: IForms) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'PostFormaVenta'
+            const url = API_URL + this.mService + 'PostFormasVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
             return this.httpClient.post<any>(url, body, options).toPromise();
@@ -91,7 +91,7 @@ export class FormsService {
 
     Update(Datos: IForms) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'UpdateFormaVenta'
+            const url = API_URL + this.mService + 'UpdateFormasVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
             return this.httpClient.put<any>(url, body, options).toPromise();
@@ -101,7 +101,7 @@ export class FormsService {
 
     Delete(FormaVentaId: string) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'DeleteFormaVenta/' + FormaVentaId
+            const url = API_URL + this.mService + 'DeleteFormasVenta/' + FormaVentaId
             const options = {
                 headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token),
             }
