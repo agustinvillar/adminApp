@@ -63,4 +63,7 @@ export let ADMIN_PAGES = {
   TABLES_PAGE: 'TablesPage',
   TABLE_POPOVER_PAGE: 'TablepopoverPage',
   WAITERS_PAGE: 'WaitersPage',
+  INGREDIENTES_PAGE: 'IngredientsPage',
+  INGREDIENTES_PAGE_CREATE: 'IngredientscreatePage',
+  INGREDIENTES_PAGE_VIEW: 'IngredientsviewPage',
 };

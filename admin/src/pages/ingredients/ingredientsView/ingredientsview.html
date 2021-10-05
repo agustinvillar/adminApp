@@ -1,0 +1,35 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Actualizar Ingrediente'"></header>
+    </ion-navbar>
+</ion-header>
+<ion-content>
+    <ion-grid>
+        <ion-row>
+            <ion-col col-6 col-lg-6>
+                <ion-list class="list-no-border list-form">
+                    <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
+                        <ion-item>
+                            <ion-label color="primary" stacked>Nombre</ion-label>
+                            <ion-input formControlName="Nombre" placeholder="Nombre de Ingrediente" type="text">
+                            </ion-input>
+                        </ion-item>
+                        <div *ngIf="submitted && f.Nombre.errors" type="alert" class="invalid-feedback">
+                            <div *ngIf="f.Nombre.errors?.required">
+                                Nombre es requerido</div>
+                        </div>
+                        <ion-item>
+                            <ion-label color="primary" stacked>Descripción</ion-label>
+                            <ion-input placeholder="Descripción" formControlName="Descripcion" type="text">
+                            </ion-input>
+                        </ion-item>
+                        <button style="align-content: center;" ion-button style="margin: 5px">
+                            <i class="fa fa-save"></i>
+                            <span> Guardar </span>
+                        </button>
+                    </form>
+                </ion-list>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
+</ion-content>
