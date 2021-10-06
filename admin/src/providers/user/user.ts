@@ -1,43 +1,49 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { LoadingProvider } from './../loading/loading';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Storage } from '@ionic/storage';
-import { AngularFireAuth } from 'angularfire2/auth';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import * as firebase from 'firebase/app';
-import { Events } from 'ionic-angular';
-import 'rxjs/add/operator/take';
-import { BehaviorSubject } from "rxjs/BehaviorSubject";
 import { Observable } from 'rxjs/Observable';
-import swal from 'sweetalert2';
-import { firebaseConfig } from '../../app/app.module';
-import * as Enums from '../../app/enums';
-import { Customer } from '../../models/customer';
-import { JsonWebToken } from '../../models/jwt';
-import { MoroseDebt } from '../../models/moroseDebt';
-import { Store } from '../../models/store';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from "../../models/user";
-import { GeneralProvider } from '../API/general/general';
-import { BookingProvider } from "../booking/booking";
-import { CategoryProvider } from "../category/category";
-import { API_URL, AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR } from "../constants";
-import { CustomCategoryProvider } from "../customCategory/customCategory";
-import { ItemProvider } from "../item/item";
-import { LogProvider } from '../log/log';
-import { MarketProvider } from '../market/market';
-import { MessagesProvider } from '../messages/messages';
-import { NewCategoryProvider } from "../newCategory/newCategory";
-import { NotificationProvider } from "../notification/notification";
-import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
-import { OrderProvider } from "../order/order";
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
-import { ReportProvider } from "../report/report";
-import { SoundsProvider } from '../sounds/sounds';
+import { AngularFireAuth } from 'angularfire2/auth';
 import { StoreProvider } from "../store/store";
+import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { User } from "../../models/user";
+import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR, API_URL } from "../constants";
+import { ItemProvider } from "../item/item";
+import { OrderProvider } from "../order/order";
+import { BookingProvider } from "../booking/booking";
+import { NotificationProvider } from "../notification/notification";
+import { ReportProvider } from "../report/report";
+import { CategoryProvider } from "../category/category";
+import { NewCategoryProvider } from "../newCategory/newCategory";
+import { CustomCategoryProvider } from "../customCategory/customCategory";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
-import { LoadingProvider } from './../loading/loading';
 
+import 'rxjs/add/operator/take';
+import * as firebase from 'firebase/app';
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import { Customer } from '../../models/customer';
+import { MoroseDebt } from '../../models/moroseDebt';
+import { firebaseConfig } from '../../app/app.module';
+import { SoundsProvider } from '../sounds/sounds';
+import { GeneralProvider } from '../API/general/general';
+import { Events } from 'ionic-angular';
+import { LogProvider } from '../log/log';
+import { Store } from '../../models/store';
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { HttpHeaders } from '@angular/common/http';
+import { JsonWebToken } from '../../models/jwt';
+import { Storage } from '@ionic/storage';
+import swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { MessagesProvider } from '../messages/messages';
+import { AdminOrdersProvider } from '../adminOrders/adminOrders';
+import { AdminPaymentsProvider } from '../adminOrders/adminPayments';
+import { MarketProvider } from '../market/market';
+import { CashRegisterProvider } from '../cashRegister/cashRegister';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { DeliveryBike } from '../../models/deliveryBike';
 
 
 @Injectable()
@@ -51,6 +57,7 @@ export class UserProvider {
   user: User
   pinUnPin: boolean;
   store: Store;
+  storeId: string;
   typeOfRestaurant: Enums.typeOfRestaurant;
 
   constructor(
@@ -64,7 +71,9 @@ export class UserProvider {
     public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
     public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
-    public marketProvider: MarketProvider
+    public adminOrderProvider: AdminOrdersProvider, public adminPaymentsProvider: AdminPaymentsProvider,
+    public marketProvider: MarketProvider, public cashRegisterProvider: CashRegisterProvider,
+    private commonProvider: CommonCodeProvider,
   ) {
     this.userCollection = this.afs.collection<User>('admins');
     this.users = this.userCollection.valueChanges();
@@ -72,9 +81,6 @@ export class UserProvider {
     this.store = this.storeProvider.getCurrent();
     this.logoutDotNet();
   }
-
-
-
 
   // login by email and pw
   login(email, password) {
@@ -278,6 +284,8 @@ export class UserProvider {
     this.authUser = authData;
     this.getCurrent().take(1).subscribe(user => {
       if (user) {
+        this.storeId = user.storeId;
+        user.id = this.authUser.uid;
         this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
           if (user.userType == Enums.userType.MARKET) {
@@ -299,6 +307,10 @@ export class UserProvider {
             this.tableMovementsProvider.init(user.storeId);
             this.authenticated.next(user);
             this.messagesProvider.init(user.storeId);
+            this.adminOrderProvider.init(user, user.storeId);
+            this.adminPaymentsProvider.init(user.storeId);
+            this.cashRegisterProvider.init(user.storeId, user);
+            this.commonProvider.init(user.name);
           }
         }
         else {
@@ -313,6 +325,7 @@ export class UserProvider {
   initProvidersSuperUser(storeId) {
     // set current user
     // let storeName = this.storeProvider.init(storeId);
+    this.storeId = storeId;
     this.soundsProvider.init(this.currentUser, storeId.id);
     this.itemProvider.init(storeId.id);
     this.bookingProvider.init(storeId.id);
@@ -327,6 +340,9 @@ export class UserProvider {
     this.tableMovementsProvider.init(storeId.id);
     this.storeProvider.init(storeId.id, true, this.currentUser);
     this.messagesProvider.init(storeId.id);
+    this.adminOrderProvider.init(this.getCurrentUser(), storeId.id);
+    this.adminPaymentsProvider.init(storeId.id);
+    this.commonProvider.init(this.currentUser.name);
   }
 
   isEmailUsed(email) {
@@ -493,7 +509,7 @@ export class UserProvider {
       // returning the transaction function
       return t.get(documentReference.ref)
         .then(doc => {
-          doc.data();
+
           t.update(documentReference.ref, {
             morose: true,
             debt: debt,
@@ -561,5 +577,23 @@ export class UserProvider {
         return this.afs.doc<User>('admins/' + us.id).update({ 'userType': type });
       });
     });
+  }
+
+  getDeliveryBikes() {
+    return this.afs.collection('deliveryBikes/', ref => ref.where('storeId', '==', this.storeId)).snapshotChanges().map(actions => {
+      return actions.map(a => {
+        const data = a.payload.doc.data() as DeliveryBike;
+        const id = a.payload.doc.id;
+        return { id, ...data };
+      });
+    });
+  }
+  deleteDeliveryBike(bike) {
+    return this.afs.doc('deliveryBikes/' + bike.id).delete();
+  }
+
+  addNewDeliveryBike(bike) {
+    bike.storeId = this.storeId;
+    return this.afs.collection('deliveryBikes').add(bike);
   }
 }

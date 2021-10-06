@@ -15,8 +15,6 @@ import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 
-
-
 declare var JSPM: any;
 
 @Injectable()
@@ -41,11 +39,11 @@ export class PrintProvider {
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
-        public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
+        public itemProvider: ItemProvider,
+        public commonProvider: CommonCodeProvider
     ) { }
 
     init() {
-
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
 
@@ -94,7 +92,7 @@ export class PrintProvider {
             if (this.printItems.length > 0) {
                 this.unsubscribeToPrint();
                 try {
-                    this.jspmWSStart();
+                    this.startJspmWSAndPrintItems();
                 } catch (error) {
                     this.printError(error);
                 }
@@ -102,10 +100,21 @@ export class PrintProvider {
         });
     }
 
-    jspmWSStart() {
+    startJspmWSAndPrintItems() {
+        this.jspmWSStart(() => {
+            this.print();
+        })
+    }
+    startJspmWSAndPrintInvoice(invoicePDF) {
+        this.jspmWSStart(() => {
+            this.printInvoice(invoicePDF);
+        })
+    }
+
+    jspmWSStart(callback) {
         this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            return this.print();
+            return callback();
         }
 
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
@@ -121,11 +130,25 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-                    this.print();
+                    callback();
                 }
             } catch (error) {
                 this.printError(error);
             }
+        }
+    }
+
+
+    async printInvoice(invoicePDF) {
+        try {
+            const cpj = new JSPM.ClientPrintJob();
+            cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
+            var myPdfFile = new JSPM.PrintFilePDF(invoicePDF, JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            cpj.files.push(myPdfFile)
+            await cpj.sendToClient();
+            this.isPrinting = false;
+        } catch (error) {
+            this.printErrorNoRetry(error);
         }
     }
 
@@ -208,7 +231,12 @@ export class PrintProvider {
     printError(error) {
         console.error('Print error: ', error);
         this.showErrorMsg();
-        this.retryWithDelay();
+        if (this.printCollection) this.retryWithDelay();
+    }
+
+    printErrorNoRetry(error) {
+        console.error('Print error: ', error);
+        this.showErrorMsg();
     }
 
     retryWithDelay() {

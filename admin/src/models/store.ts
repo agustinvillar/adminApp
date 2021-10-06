@@ -1,4 +1,5 @@
 import { BlacklistedCustomer } from './blacklistedCustomer';
+import { CashRegisterGlobal } from './cashRegisterGlobal';
 import { CategoryStore } from './categoryStore';
 import { Cities } from './cities';
 import { DaySchedule } from './daySchedule';
@@ -7,6 +8,7 @@ import { GiftedProduct } from './giftedProduct';
 import { Locality } from './locality';
 import { Market } from './market';
 import { OfferCupon } from './offerCupon';
+import { PayMethod } from './payMethod';
 import { Promotion } from './promotion';
 import { Promotions } from './promotions';
 import { Sector } from './sector';
@@ -51,7 +53,7 @@ export class Store {
   feedbackCount?: number;
   hasActivePromotions?: boolean;
   hasAvailability: boolean;
-  generalPromotion?: Promotion;
+  generalPromotion?: Promotion
   inProduction?: boolean;
   isCeliac?: boolean;
   isDiabetic?: boolean;
@@ -108,17 +110,35 @@ export class Store {
   marketAskTableNumber?: boolean;
   collapseCategories?: boolean;
   locality?: Locality;
+  mandatoryGuestQty?: boolean;
+  mandatoryWaiter?: boolean;
+  mandatoryArtisticCutlery?: boolean;
+  mandatoryCutlery?: boolean;
+  payMethods?: Array<PayMethod>;
+  adminModules?: Array<AdminModule>;
   automaticTableAssignment?: boolean;
   ds1_idComercio?: string;
   printSettings?: PrintSettings;
+  currentCashRegister?: CashRegisterGlobal;
+  moduleCashRegister?: boolean;
+  moduleDelivery?: boolean;
+  moduleManualOrders?: boolean;
+  moduleManualTables?: boolean;
   ds1_claveComercio?: string;
   ds1_idApp?: string;
   ds1_claveApp?: string;
   open24Hours?: boolean;
 
-  constructor() {}
+  constructor() { }
 }
 
 export type PrintSettings = {
   unifiedTicketSectorId?: string;
 }
+export class AdminModule {
+  id: string;
+  name: string;
+
+  constructor() { }
+}
+

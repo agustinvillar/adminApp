@@ -1,6 +1,100 @@
-page-waiters{
-    .mailIcon{
-        margin-top: -2em;
-        color: white;
+/* -------------------------------------- */
+/* ---------- Principal Section --------- */
+/* -------------------------------------- */
+.ion-content-waiters-new{
+  padding: 30px 40px;
+
+  .ion-button-add{
+    width: 173px;
+    height: 34px;
+    background: #467EEC;
+    border-radius: 5px;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    margin-bottom: 16px;
+  }
+
+  .ion-menu-table-select{
+    width: 519.5px;
+    background: #FFFFFF;
+    box-shadow: 2px 2px 10px #d3daff;
+    border-radius: 5px;
+  
+    .ion-menu-text-select{
+      text-transform: capitalize;
+      color: var(--gray-muted);
+    }
+  }
+
+  .ion-content-cards-new{
+    background: #FFFFFF;
+    box-shadow: 2px 2px 10px #D3DAFF;
+    border-radius: 3px;
+    padding: 8;
+    width: 798px;
+
+    .ion-item-user-new{
+      height: 82px;
+      padding-left: 0 !important;
+      border-bottom: 0.7px solid #C2D4F5;
+
+      .icon-user{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+
+        img{
+          width: 54px;
+          height: 54px;
+        }
       }
+
+      .btn{
+        background: #799FFF;
+        border-radius: 3px;
+        width: 90px;
+        height: 25px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        
+        .label{
+          font-style: normal;
+          font-weight: 500;
+          font-size: 13px;
+          line-height: 15px;
+          text-align: center;
+
+          color: #FFFFFF;
+        }
+      }
+
+      .btn-dark{
+        background: #38468C;
+      }
+
+      .item-delete-new{
+        background-color: transparent;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-left: 5px;
+        margin-right: 20px;
+
+        img{
+          width: 20px;
+          height: 24px;
+        }
+      }
+    }
+  }
+}
+
+.item-md h2{
+  font-size: 13px;
 }

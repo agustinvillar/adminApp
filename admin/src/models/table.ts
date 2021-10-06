@@ -7,10 +7,11 @@ export class Table {
   isBusy?: boolean;
   qrCode?: string;
   takeAwayMargin?: number;
-  hasWaiter?: boolean;
-  myTable?: boolean;
-  hasMovement?: boolean;
-  notification?: boolean;
+  hasWaiter?:boolean;
+  myTable?:boolean;
+  hasMovement?:boolean;
+  notification?:boolean;
+  openedManually?:boolean;
 
   constructor() {}
 }

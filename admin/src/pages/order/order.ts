@@ -4,7 +4,7 @@ import {
   IonicPage,
   LoadingController,
   ModalController,
-  NavParams,
+  NavParams
 } from 'ionic-angular';
 import moment from 'moment';
 import { DragulaService, Group } from 'ng2-dragula';
@@ -21,7 +21,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   AUTO_ACCEPT_INTERVAL,
   BOOKING_ORDER_SERVE_LIMIT,
-  TAKE_AWAY_SOUND_TIME,
+  TAKE_AWAY_SOUND_TIME
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -35,6 +35,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { PaymentProvider } from './../../providers/payment/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
@@ -44,6 +45,8 @@ const MINUTES_TO_CANCEL_TA_ORDER = 15;
   templateUrl: 'order.html',
 })
 export class OrderPage {
+  readonly orderTypes = Enums.orderType;
+
   tableOrders: Array<Order>;
   takeAwayOrders: Array<Order>;
   bookingOrders: Array<Order>;
@@ -108,10 +111,11 @@ export class OrderPage {
     public pushNotificationProvider: PushNotificationProvider,
     public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider,
+    public serviceItemsCondimentos: ItemsCondimentosService,
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-
+    this.store = storeProvider.getCurrent();
     this.store = this.storeProvider.getCurrent();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
@@ -868,30 +872,21 @@ export class OrderPage {
       }
     }
   }
+
   generateSortedOrderListsTakeAway() {
     if (this.takeAwayOrders && this.takeAwayOrders.length > 0) {
       this.orderTAListPend = this.takeAwayOrders.filter((order) => {
-        return (
-          order.status == Enums.orderStatus.Pendiente &&
-          order.orderType == Enums.orderType.TakeAway
-        );
+        return (order.status == Enums.orderStatus.Pendiente && this.orderProvider.isTaOrDelivery(order));
       });
       this.orderByTakeAwayHour(this.orderTAListPend);
 
       this.orderTAListAcept = this.takeAwayOrders.filter((order) => {
-        return (
-          order.status == Enums.orderStatus.Aceptado &&
-          order.orderType == Enums.orderType.TakeAway
-        );
-      });
+        return (order.status == Enums.orderStatus.Aceptado && this.orderProvider.isTaOrDelivery(order));
+      })
       this.orderByTakeAwayHour(this.orderTAListAcept);
       let now = this.generalProvider.getCalculatedTime();
       let auxList = this.takeAwayOrders.filter((order) => {
-        return (
-          order.status == Enums.orderStatus.Pronto &&
-          order.orderType == Enums.orderType.TakeAway &&
-          now.diff(moment(order.orderDate), 'minutes') < 30
-        );
+        return (order.status == Enums.orderStatus.Pronto && this.orderProvider.isTaOrDelivery(order) && now.diff(moment(order.orderDate), 'minutes') < 30);
       });
 
       auxList.sort(function (a, b) {
@@ -908,10 +903,7 @@ export class OrderPage {
       });
       this.orderTAListPron = auxList;
       this.orderTAListCanc = this.takeAwayOrders.filter((order) => {
-        return (
-          (order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) &&
-          order.orderType == Enums.orderType.TakeAway
-        );
+        return ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) && this.orderProvider.isTaOrDelivery(order));
       });
       this.orderByTakeAwayHour(this.orderTAListCanc);
     } else {

@@ -1,0 +1,87 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Ingreso de Compras'"></header>
+    </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>
+                <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+                Ingreso de Compras
+            </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-list>
+                <ion-grid>
+                    <ion-row className="ion-align-items-end">
+                        <ion-col>
+                            <h1>
+                                Nombre
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                Descripción
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                Fecha
+                            </h1>
+                        </ion-col>
+                        <ion-col>
+                            <h1>
+                                Estado
+                            </h1>
+                        </ion-col>
+                        <ion-col class="text-center">
+                            <h1>
+                                Acciones
+                            </h1>
+                        </ion-col>
+                    </ion-row>
+                    <ion-row *ngFor="let Datos of Datos">
+                        <ion-col>
+                            <h2>
+                                {{Datos.Nombre}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.Descripcion}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.CreatedAt | date}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <h2>
+                                {{Datos.Estado}}
+                            </h2>
+                        </ion-col>
+                        <ion-col>
+                            <div>
+                                <ion-icon style="font-size: 30px;" color="primary" (click)="viewCat(Datos)"
+                                    name="ios-eye"></ion-icon>
+                                <ion-icon *ngIf="Datos.Estado==='Activo'" style="font-size: 30px;" color="primary"
+                                    (click)="Eliminar(Datos.CargaCondimentoId)" name="ios-trash">
+                                </ion-icon>
+                                <ion-icon *ngIf="Datos.Estado==='Activo'" style="font-size: 30px;" color="primary"
+                                    (click)="Confirmar(Datos.CargaCondimentoId)" name="checkmark-circle"></ion-icon>
+                            </div>
+                        </ion-col>
+                    </ion-row>
+                </ion-grid>
+            </ion-list>
+        </ion-card-content>
+    </ion-card>
+    <ion-fab right bottom>
+        <button ion-fab color="primary" (click)="addCat()">
+            <ion-icon name="add"></ion-icon>
+        </button>
+    </ion-fab>
+</ion-content>

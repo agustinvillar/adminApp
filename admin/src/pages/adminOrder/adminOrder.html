@@ -1,0 +1,177 @@
+<ion-header class="ion-header-new">
+  <ion-navbar>
+    <header [pageTitle]="'Pedidos'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content class="ion-content-general-new">
+  <div class="ion-content-order-new">
+    <!-- <form [formGroup]="adminForm" (ngSubmit)="search()" margin-top>
+      <ion-row>
+        <ion-col padding-left>
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="number" formControlName="phone" />
+          </mat-form-field>
+        </ion-col>
+        <ion-col padding-left>
+          <mat-form-field>
+            <mat-label>Dirección</mat-label>
+            <input matInput formControlName="address" />
+          </mat-form-field>
+        </ion-col>
+        <ion-col class="padding-material" padding-left>
+          <button ion-button type="submit" color="white">
+            <ion-icon name="md-search" margin-right></ion-icon>
+            Buscar
+          </button>
+        </ion-col>
+      </ion-row>
+    </form> -->
+  
+    <ion-segment class="ion-menu-table-select" [(ngModel)]="currentSegment" (ionChange)="filterAdminOrders()">
+      <ion-segment-button class="ion-menu-text-select" value="{{ segments.TAKE_AWAY }}">
+        {{ segments.TAKE_AWAY }}
+      </ion-segment-button>
+      <ion-segment-button class="ion-menu-text-select" value="{{ segments.DELIVERY }}">
+        {{ segments.DELIVERY }}
+      </ion-segment-button>
+    </ion-segment>
+    <div class="ion-content-search-items">
+      <div class="ion-search-items">
+        <form [formGroup]="adminForm" (ngSubmit)="search()">
+          <button type="submit"><img class="icon" src="assets/icons/search.svg"></button>
+          <input type="text" formControlName="phone" placeholder="Teléfono">
+          <input type="text" formControlName="address" placeholder="Dirección">
+        </form>
+      </div>
+      <div class="ion-search-buttons">
+        <!-- <button class="ion-button-search-plus">+</button> -->
+        <button class="ion-button-search-next" disabled>Anterior</button>
+        <button class="ion-button-search-next">Siguiente</button>
+      </div>
+    </div>
+  
+  
+    <ion-row
+      *ngIf="!this.dataSource || !this.dataSource.data || this.dataSource.data.length === 0"
+      text-center
+      class="error-container"
+    >
+      <ion-col>
+        <img src="../assets/img/unavailabe_image.svg" />
+        <div class="error-not-found">No se han encontrado pedidos.</div>
+      </ion-col>
+    </ion-row>
+  
+    <div class="table-container ion-table-content">
+      <mat-table
+        #table
+        *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0"
+        [dataSource]="dataSource"
+        matSort
+      >
+        <ng-container matColumnDef="orderNumber">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            # ORDEN
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            {{ element.orderNumber }}
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="date">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            FECHA
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            {{ element.orderDate | datePipe: 'DD/MM/YYYY' }}
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="hour">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            HORA
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            {{ element.orderDate | datePipe: 'HH:mm' }}
+          </mat-cell>
+        </ng-container>
+        <ng-container
+          *ngIf="currentSegment == segments.DELIVERY"
+          matColumnDef="delivery"
+        >
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            Moto
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            <mat-form-field (click)="stopPropagation($event)">
+              <mat-select
+                [disabled]="!element.cashRegisterGlobal || !store.currentCashRegister || element.cashRegisterGlobal !=store.currentCashRegister.id"
+                style="min-width: 200px"
+                placeholder=""
+                [(ngModel)]="element.delivery"
+                (click)="stopPropagation($event)"
+                (selectionChange)="saveDelivery(element)"
+              >
+                <mat-option *ngFor="let bike of allBikes " [value]="bike">
+                  {{bike.name}} - {{bike.bike}} - {{bike.identification}}
+                </mat-option>
+              </mat-select>
+            </mat-form-field>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="phone">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            TELÉFONO
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            <span *ngIf="element.adminCustomer">
+              {{ element.adminCustomer.phone }}
+            </span>
+            <span *ngIf="!element.adminCustomer"> - </span>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="address">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            DIRECCIÓN
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            <span *ngIf="element.adminCustomer">
+              {{ element.adminCustomer.address }}
+            </span>
+            <span *ngIf="!element.adminCustomer"> - </span>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            ESTADO
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element">
+            <ion-badge class="badge-{{ element.status }}">
+              {{ element.status }}
+            </ion-badge>
+          </mat-cell>
+        </ng-container>
+        <ng-container matColumnDef="total">
+          <mat-header-cell *matHeaderCellDef mat-sort-header>
+            TOTAL
+          </mat-header-cell>
+          <mat-cell *matCellDef="let element"> ${{ element.total }} </mat-cell>
+        </ng-container>
+  
+        <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+        <mat-row
+          *matRowDef="let row; columns: displayedColumns;"
+          (click)="view(row)"
+        ></mat-row>
+      </mat-table>
+    </div>
+  
+    
+  </div>
+</ion-content>
+<ion-fab right bottom>
+  <button class="ion-button-absolute" (click)="add()">
+    <ion-icon name="add"></ion-icon>
+    <span> {{ currentSegment }}</span>
+  </button>
+</ion-fab>

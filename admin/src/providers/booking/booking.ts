@@ -375,7 +375,6 @@ export class BookingProvider {
   }
 
   generateIntervalsArray(startTime: string, endTime: string, intervalArray) {
-  
     let dateStartTime = moment(startTime, "HH:mm");
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;

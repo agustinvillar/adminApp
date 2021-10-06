@@ -1,22 +1,24 @@
 import { Component } from '@angular/core';
 import { Events, IonicPage, ModalController } from 'ionic-angular';
 import moment from 'moment';
-import Swal from 'sweetalert2';
-import { orderStatus } from '../../app/enums';
 import { ErrorLog } from '../../models/errorlog';
-import { Store } from '../../models/store';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { GeneralProvider } from '../../providers/API/general/general';
+import { OrderProvider } from '../../providers/order/order';
+import { AdminOrderStatus, orderStatus } from '../../app/enums';
 import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
+import { AdminOrdersProvider } from '../../providers/adminOrders/adminOrders';
+import { AdminTableOrder } from '../../models/adminTableOrder';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
-import { OrderProvider } from '../../providers/order/order';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { GeneralProvider } from '../../providers/API/general/general';
+import { Store } from '../../models/store';
+import Swal from 'sweetalert2';
 
 @IonicPage()
 @Component({
@@ -30,6 +32,7 @@ export class SearchPage {
   dateFrom: Date;
   dateTo: Date;
   tablesCollectionFamily: Array<TableOpeningFamily>;
+  manualTableCollection: Array<AdminTableOrder>;
   until: boolean;
   waiting: boolean;
   hasResults: boolean;
@@ -41,20 +44,16 @@ export class SearchPage {
   toHours: any;
   store: Store;
   notShowNoConsumption: boolean = true;
+  tableType: any = { manual: 'manual', online: 'online' };
+  selectedTableType: string = this.tableType.manual;
+  adminOrderStatus = AdminOrderStatus;
 
   constructor(
-    public tableMovementsProvider: TableMovementsProvider,
-    public events: Events,
-    public modalCtrl: ModalController,
-    public userProvider: UserProvider,
-    public logProvider: LogProvider,
-    public generalProvider: GeneralProvider,
-    public storeProvider: StoreProvider,
-    private orderProvider: OrderProvider,
-    private bookingProvider: BookingProvider,
-    public settingsProvider: SettingProvider,
-    public loadingProvider: LoadingProvider,
-    public commonCodeProvider: CommonCodeProvider
+    public tableMovementsProvider: TableMovementsProvider, public events: Events, public modalCtrl: ModalController,
+    public userProvider: UserProvider, public logProvider: LogProvider, public generalProvider: GeneralProvider,
+    public storeProvider: StoreProvider, private orderProvider: OrderProvider, private bookingProvider: BookingProvider,
+    public settingsProvider: SettingProvider, public loadingProvider: LoadingProvider,
+    public commonCodeProvider: CommonCodeProvider, public adminOrdersProvider: AdminOrdersProvider
   ) {
     this.store = this.storeProvider.getCurrent();
     this.init();
@@ -76,6 +75,7 @@ export class SearchPage {
     this.fromHour = event.value;
     if (!this.toHour) this.toHour = this.fromHour + 1;
   }
+
   clean() {
     this.init();
     this.dateFrom = undefined;
@@ -83,6 +83,7 @@ export class SearchPage {
     this.toHour = undefined;
     this.fromHour = undefined;
   }
+
   search() {
     this.waiting = true;
     try {
@@ -126,23 +127,12 @@ export class SearchPage {
         }
       }
 
-      this.tableMovementsProvider
-        .getTableMovementsByDates(
-          moment(this.dateFrom).unix(),
-          moment(this.dateTo).unix()
-        )
-        .then((tables) => {
-          this.tablesCollectionFamily =
-            this.commonCodeProvider.cloneArray(tables);
-          this.waiting = false;
-          if (this.tablesCollectionFamily.length == 0) {
-            this.hasResults = false;
-          } else {
-            this.hasResults = true;
-          }
-          this.loadingProvider.present('Cargando datos...');
-          this.getBookingTotalWithPreOrders();
-        });
+      if (this.selectedTableType == this.tableType.online) {
+        this.getOnlineTables();
+      } else {
+        this.getManualTables();
+      }
+
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -158,6 +148,52 @@ export class SearchPage {
       this.waiting = false;
     }
   }
+
+  getManualTables() {
+    let from = moment(this.dateFrom).format('YYYY-MM-DD HH:mm')
+    let to = moment(this.dateTo).format('YYYY-MM-DD HH:mm')
+    this.adminOrdersProvider.getTableOrdersByDate(this.store.id, from, to).subscribe(res => {
+      this.waiting = false;
+      this.manualTableCollection = res;
+      this.hasResults = this.manualTableCollection.length > 0
+    })
+  }
+
+  getOnlineTables() {
+    this.tableMovementsProvider.getTableMovementsByDates(
+      moment(this.dateFrom).unix(),
+      moment(this.dateTo).unix()
+    ).then(tables => {
+      console.log(tables);
+      this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
+      this.waiting = false;
+      this.hasResults = this.tablesCollectionFamily.length > 0;
+      this.loadingProvider.present('Cargando datos...');
+      this.getBookingTotalWithPreOrders();
+    });
+  }
+
+
+  viewManualTable(order) {
+    if (order.status == this.adminOrderStatus.CLOSED) {
+      let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_DETAILS_PAGE, { adminTableOrder: order });
+      modal.onDidDismiss(data => {
+        if (data && data.goToManual) {
+          this.goToManualTable(order);
+        }
+      });
+      modal.present();
+    } else {
+      this.goToManualTable(order);
+    }
+  }
+
+  goToManualTable(order) {
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_MANUAL_TABLE_PAGE, { tableOrder: order },
+      { cssClass: 'modal-align-left-larger' });
+    modal.present();
+  }
+
   viewOrder(order) {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ORDER_PAGE, {
       order: order,
@@ -266,13 +302,8 @@ export class SearchPage {
   }
 
   setPreOrdersToTableOp(tableOp, ord) {
-    tableOp.totalToPayWithSurcharge != null &&
-    tableOp.totalToPayWithSurcharge != undefined
-      ? (tableOp.totalToPayWithSurcharge += ord.total)
-      : (tableOp.totalToPayWithPropina += ord.total);
-    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined
-      ? (tableOp.totalPaidByClient += ord.total)
-      : (tableOp.totalToPay += ord.total);
+    tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
+    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
   }
 
   alert(mensaje) {

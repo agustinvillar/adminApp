@@ -50,7 +50,7 @@
 
   <div class="table-container">
     <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
-      [dataSource]="dataSource">
+      [dataSource]="dataSource" matSort>
 
       <ng-container matColumnDef="Key">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Local</mat-header-cell>

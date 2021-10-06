@@ -3,7 +3,7 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
-import { MOROSE_PENALTY } from "../constants";
+import { ADMIN_ORDER_NUMBER_START, MOROSE_PENALTY } from "../constants";
 import { BOOKING_ORDER_CANCEL_LIMIT, TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
@@ -25,7 +25,7 @@ export class SettingProvider {
   private surcharge: number;
   private surchargeEnabled: boolean;
   constructor(public afs: AngularFirestore, public events: Events,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
     this.listenConstants();
   }
 
@@ -33,6 +33,37 @@ export class SettingProvider {
     this.afs.collection('settings').doc<Constants>('constants').valueChanges().subscribe(res => {
       this.surcharge = res.surcharge;
       this.surchargeEnabled = res.surchargeEnabled;
+    });
+  }
+
+
+  getOrderNumber() {
+    let documentReference = this.afs.collection('settings').doc<Constants>('order');
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(doc => {
+          let order = doc.data();
+          if (!order.adminOrderNumber) {
+            order.adminOrderNumber = ADMIN_ORDER_NUMBER_START;
+          }
+          let valueToReturn = order.adminOrderNumber;
+          t.update(documentReference.ref, {
+            adminOrderNumber: order.adminOrderNumber + 1,
+          });
+          return valueToReturn;
+        });
+    });
+  }
+
+  getCardAcquirers() {
+    let data;
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('cardAcquirers');
+    return new Promise((resolve, reject) => {
+      doc.get().then(docu => {
+        data = docu.data();
+        resolve(data.cards);
+      });
     });
   }
 
@@ -81,7 +112,7 @@ export class SettingProvider {
     if (this.surchargeEnabled == false) return 0;
     return this.surcharge;
   }
-  
+
   getSurchargeEnabled() {
     return this.surchargeEnabled;
   }

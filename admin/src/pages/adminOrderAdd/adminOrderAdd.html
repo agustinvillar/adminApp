@@ -1,0 +1,96 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header
+      [pageTitle]="
+        order ? 
+          type + ' #' + order.orderNumber : 
+          'Nuevo pedido - ' + type"
+      [showMenuButton]="false"
+    ></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+  <ion-grid>
+    <ion-row>
+      <ion-col>
+        <adminCustomerForm
+          [adminCustomer]="adminCustomer"
+          (setAdminCustomer)="setCustomer($event)"
+        ></adminCustomerForm>
+      </ion-col>
+    </ion-row>
+
+    <ion-item-divider></ion-item-divider>
+
+    <ion-row>
+      <ion-col>
+        <div padding-right padding-left margin-top class="order-data">
+          <ion-row>
+            <ion-col col-2>
+              <mat-form-field (click)="picker.open()" padding-right>
+                <input
+                  matInput
+                  [matDatepicker]="picker"
+                  placeholder="Fecha"
+                  [(ngModel)]="date"
+                  [min]="minDate"
+                  [max]="maxDate"
+                  (dateChange)="setChanges()"
+                  [ngClass]="!adminCustomer && type === adminOrderTypes.DELIVERY ? 'color-disabled' : ''"
+                  disabled
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="picker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker
+                  [disabled]="!adminCustomer && type === adminOrderTypes.DELIVERY"
+                  touchUi
+                  #picker
+                ></mat-datepicker>
+              </mat-form-field>
+            </ion-col>
+
+            <ion-col col-2>
+              <mat-input-hour
+                [disabled]="!adminCustomer && type === adminOrderTypes.DELIVERY"
+                (setHour)="setHour($event)"
+                [value]="hour"
+                padding-right
+              ></mat-input-hour>
+            </ion-col>
+
+            <ion-col
+              col-2
+              *ngIf="type == adminOrderTypes.DELIVERY && bikes && bikes.length"
+            >
+              <mat-form-field>
+                <mat-label>Moto</mat-label>
+                <mat-select [(ngModel)]="delivery" (change)="setChanges()">
+                  <mat-option [value]="bike" *ngFor="let bike of bikes">
+                    {{bike.name}} - {{bike.bike}} - {{bike.identification}}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </ion-col>
+          </ion-row>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <ion-item-divider class="negative-margin-top"></ion-item-divider>
+
+    <ion-row class="cart-row">
+      <ion-col>
+        <cart
+          [itemList]="items"
+          [tryAgain]="tryAgain"
+          [manual]="true"
+          (cartData)="cartConfirmed($event)"
+          (wasModified)="cartModified($event)"
+        ></cart>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+</ion-content>

@@ -1,110 +1,116 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="'Reservas'"></header>
   </ion-navbar>
 </ion-header>
 
-<ion-content>
-  <div class="bookingMenuSticky">
-    <ion-segment
-      [(ngModel)]="bookingStateTab"
-      (ionChange)="filterBookings($event)"
-      (click)="resetBadge()"
-    >
-      <ion-segment-button value="Confirmadas">
-        Confirmadas
-        <ion-badge danger item-right *ngIf="badgeConf>0"
-          >{{ badgeConf }}</ion-badge
-        >
-      </ion-segment-button>
-      <ion-segment-button value="Canceladas">
-        Canceladas
-        <ion-badge danger item-right *ngIf="badgeCanc>0"
-          >{{ badgeCanc }}</ion-badge
-        >
-      </ion-segment-button>
-      <ion-segment-button value="Asistidas">
-        Asistidas
-        <ion-badge danger item-right *ngIf="badgeAsist>0"
-          >{{ badgeAsist }}</ion-badge
-        >
-      </ion-segment-button>
-    </ion-segment>
-  </div>
-  <div padding>
-    <button
-      ion-button
-      round
-      outline
-      color="primary"
-      (click)="viewManualBooking()"
-    >
-      Crear reserva manual
-    </button>
-    <hr style="background-color: grey" />
-    <ion-grid>
-      <ion-row>
-        <ion-col
-          col-6
-          col-sm-4
-          col-md-3
-          col-lg-3
-          *ngFor="let booking of filteredBookings"
-          (click)="viewBooking(booking)"
-          (press)="showOptions(booking)"
-        >
-          <div class="card" *ngIf="booking.bookingState != 'eliminadaR'">
-            <div class="padding-xs">
-              <ion-badge
-                *ngIf="booking.orders && booking.orders.length > 0"
-                color="orangered"
-                style="color: white; float: right"
-              >
-                {{ booking.orders.length }}
-              </ion-badge>
+  <ion-content class="ion-content-general-new" >
 
-              <div style="font-size: 1.5em">#{{ booking.bookingNumber }}</div>
-              <ion-badge
-                *ngIf="booking.bookingState != 'aceptada' && booking.bookingState != 'eliminadaR'"
-                color="{{ booking.bookingState }}"
-                style="color: white"
-              >
-                {{ booking.bookingState }}
-              </ion-badge>
-              <ion-badge
-                *ngIf="booking.bookingState == 'eliminadaR'"
-                color="{{ booking.bookingState }}"
-                style="color: white"
-              >
-                {{ booking.bookingState }}
-              </ion-badge>
-              <h4 ion-text color="primary">
-                Mesa Para {{ booking.guestQuantity }}
-              </h4>
-              <div style="font-size: 0.8em">
-                Cliente: {{ booking.userName || booking.userEmail }}
+
+    <div class="ion-content-booking-new">
+      <ion-segment  class="ion-menu-table-select"
+        [(ngModel)]="bookingStateTab"
+        (ionChange)="filterBookings($event)"
+        (click)="resetBadge()"
+      >
+        <ion-segment-button class="ion-menu-text-select" value="Confirmadas">
+          Confirmadas
+          <ion-badge danger item-right *ngIf="badgeConf>0"
+            >{{ badgeConf }}</ion-badge
+          >
+        </ion-segment-button>
+        <ion-segment-button  class="ion-menu-text-select"
+        value="Canceladas">
+          Canceladas
+          <ion-badge danger item-right *ngIf="badgeCanc>0"
+            >{{ badgeCanc }}</ion-badge
+          >
+        </ion-segment-button>
+        <ion-segment-button class="ion-menu-text-select" value="Asistidas">
+          Asistidas
+          <ion-badge danger item-right *ngIf="badgeAsist>0"
+            >{{ badgeAsist }}</ion-badge
+          >
+        </ion-segment-button>
+      </ion-segment>
+      <div class="ion-content-search-items">
+        <div class="ion-search-items">
+          <form >
+            <button type="submit"><img class="icon" src="assets/icons/search.svg"></button>
+            <input type="text" placeholder="Nombre Cliente">
+            
+          </form>
+        </div>
+        <div class="ion-search-buttons">
+          <button (click)="viewManualBooking()" class="ion-button-search-plus">+</button>
+          <button class="ion-button-search-next" disabled>Anterior</button>
+          <button class="ion-button-search-next">Siguiente</button>
+        </div>
+      </div>
+
+      <div class="ion-content-cards-new">
+          <ion-col class="item-card-new"
+            col-6
+            col-sm-4
+            col-md-3
+            col-lg-3
+            *ngFor="let booking of filteredBookings"
+            (click)="viewBooking(booking)"
+            (press)="showOptions(booking)"
+          >
+            <div class="card" *ngIf="booking.bookingState != 'eliminadaR'">
+              <div class="ion-card-up">
+                <!-- <ion-badge
+                  *ngIf="booking.orders && booking.orders.length > 0"
+                  color="orangered"
+                  style="color: white; float: right"
+                >
+                  {{ booking.orders.length }}
+                </ion-badge> -->
+  
+                <div class="card-top-items">
+                  <p class="card-number">#{{ booking.bookingNumber }}</p>
+                  
+                  <ion-badge
+                    *ngIf="booking.bookingState != 'aceptada' && booking.bookingState != 'eliminadaR'"
+                    color="{{ booking.bookingState }}"
+                    style="color: white"
+                  >
+                    {{ booking.bookingState }}
+                  </ion-badge>
+                  <ion-badge
+                    *ngIf="booking.bookingState == 'eliminadaR'"
+                    color="{{ booking.bookingState }}"
+                    style="color: white"
+                  >
+                    {{ booking.bookingState }}
+                  </ion-badge>
+                </div>
+                <h4><img src="assets/icons/table-dark.svg">
+                  Mesa Para {{ booking.guestQuantity }}
+                </h4>
+                <p class="client-card-name">
+                  Cliente: {{ booking.userName || booking.userEmail }}
+                </p>
+                <!-- <div
+                  *ngIf="booking.lightStatus == 'Green'"
+                  class="green-light"
+                ></div>
+                <div
+                  *ngIf="booking.lightStatus == 'Yellow'"
+                  class="yellow-light"
+                ></div>
+                <div *ngIf="booking.lightStatus == 'Red'" class="red-light"></div> -->
               </div>
-              <div
-                *ngIf="booking.lightStatus == 'Green'"
-                class="green-light"
-              ></div>
-              <div
-                *ngIf="booking.lightStatus == 'Yellow'"
-                class="yellow-light"
-              ></div>
-              <div *ngIf="booking.lightStatus == 'Red'" class="red-light"></div>
+              <div class="ion-card-down">
+                <p>Fecha</p>
+                <p
+                  >{{ booking.bookingDate | date:'d-M-y' }} {{ booking.bookingHour
+                  }}</p>
+                <!-- <div class="clear"></div> -->
+              </div>
             </div>
-            <div class="light-bg padding-xs">
-              <span class="pull-left">Fecha</span>
-              <strong class="pull-right"
-                >{{ booking.bookingDate | date:'d-M-y' }} {{ booking.bookingHour
-                }}</strong
-              >
-              <div class="clear"></div>
-            </div>
-          </div>
-        </ion-col>
-      </ion-row>
-    </ion-grid>
-  </div>
+          </ion-col>
+      </div>
+    </div>
 </ion-content>

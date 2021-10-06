@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { AngularFirestore } from 'angularfire2/firestore';
 import {
   AlertController,
   Events,
   IonicPage,
+  ModalController,
   NavParams,
   ViewController
 } from 'ionic-angular';
@@ -77,6 +77,8 @@ export class ModalRestoActivityPage extends ModalPage {
     public loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
+    public modalCtrl: ModalController,
+    private cashRegisterProvider: CashRegisterProvider,
     public srIntegrationProvider: SRIntegrationProvider
   ) {
     super(viewCtrl, events);
@@ -262,8 +264,8 @@ export class ModalRestoActivityPage extends ModalPage {
         'Cancelar' +
         '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+        "Confirmar" +
+        "</button><br></div>",
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -462,35 +464,56 @@ export class ModalRestoActivityPage extends ModalPage {
       .payWithCash(
         to,
         total,
-        PaymentOrderType.TABLE_OPENING,
+        Enums.PaymentOrderType.TABLE_OPENING,
         this.tableOpeningFamily
       )
       .then(async (paymentId) => {
-        const tableFamily =
-          await this.tableMovementsProvider.transactionCloseTableOpeningCash(
-            this.tableOpeningFamily,
+        try {
+          let data: any = {
+            family: this.tableOpeningFamily,
+            tOpening: to,
+            paymentId: paymentId,
+            closed: true,
+            isPOs: to.payWithPOS,
+          };
+          if (this.store.moduleCashRegister) {
+            let cashRegister =
+              this.cashRegisterProvider.getCurrentCashRegister();
+            if (cashRegister && this.store.currentCashRegister) {
+              if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
+              data.cashRegisterId = cashRegister.id;
+              data.userId = this.userProvider.getCurrentUser().id;
+              data.globalRegisterRef = this.store.currentCashRegister.id;
+            } else {
+              throw ERROR_NO_CASH_REGISTER_PAY;
+            }
+          }
+          const tableFamily =
+            await this.tableMovementsProvider.transactionCloseTableOpeningCash(
+              data
+            );
+          await this.srIntegrationProvider.checkSoftRestPayment(
+            this.store,
             to,
-            paymentId,
-            true,
-            to.payWithPOS
+            tableFamily
           );
-        await this.srIntegrationProvider.checkSoftRestPayment(
-          this.store,
-          to,
-          tableFamily
-        );
-        await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
-          paymentId,
-          this.tableOpeningFamily.id,
-          to.id
-        );
-        let customer = await this.userProvider.getCustomerOnce(to.userId);
-        await this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.tableOpeningFamily,
-          paymentId: Number(paymentId),
-        });
+          await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
+            {
+              paymentId: paymentId,
+              familyId: this.tableOpeningFamily.id,
+              toId: to.id,
+            }
+          );
+          let customer = await this.userProvider.getCustomerOnce(to.userId);
+          await this.paymentProvider.add({
+            user: customer,
+            tableOpening: to,
+            tableOpeningFamily: this.tableOpeningFamily,
+            paymentId: Number(paymentId),
+          });
+        } catch (err) {
+          this.commonCodeProvider.showErrorMsg(err);
+        }
       });
   }
 
@@ -524,11 +547,11 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   goToOrders(tableOpn) {
-    this.viewCtrl.dismiss({
-      createAddOrderModal: true,
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ORDER_PAGE, {
       tableOpening: tableOpn,
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });
+    modal.present();
   }
 
   async checkPassword() {
