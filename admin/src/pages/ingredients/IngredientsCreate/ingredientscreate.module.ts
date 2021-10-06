@@ -6,6 +6,6 @@ import { IngredientscreatePage } from './ingredientscreate';
 @NgModule({
   declarations: [IngredientscreatePage],
   imports: [IonicPageModule.forChild(IngredientscreatePage), SharedComponentsModule],
-  exports: [IngredientscreatePage]
+  exports:[IngredientscreatePage]
 })
-export class CondimentosCreatePageModule { }
+export class IngredientsCreatePageModule {}

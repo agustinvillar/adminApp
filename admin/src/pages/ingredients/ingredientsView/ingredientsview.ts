@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angular';
 import { ADMIN_PAGES } from '../../../providers/pages';
-import { IIngredients } from '../../../service/condimentos/ingredients.interface';
-import { IngredientsService } from '../../../service/condimentos/ingredients.service';
+import { IIngredients } from '../../../service/ingredients/ingredients.interface';
+import { IngredientsService } from '../../../service/ingredients/ingredients.service';
 
 @IonicPage()
 @Component({

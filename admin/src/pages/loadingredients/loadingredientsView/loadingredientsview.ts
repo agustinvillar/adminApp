@@ -4,9 +4,9 @@ import { IonicPage, NavController, NavParams, ToastController } from 'ionic-angu
 import Swal from 'sweetalert2';
 import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
-import { ICargaDetalles, ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
-import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
 import { FormsService } from '../../../service/forms/forms.service';
+import { ICargaDetalles, ICargaDetallesForm } from '../../../service/loadDetail/cargadetalles.interface';
+import { CargaDetallesService } from '../../../service/loadDetail/cargadetalles.service';
 import { ILoadIngredients } from '../../../service/LoadIngredients/loadingredients.interface';
 
 @IonicPage()
