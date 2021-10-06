@@ -112,9 +112,7 @@ export class CargaCondimentosPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 
@@ -124,9 +122,7 @@ export class CargaCondimentosPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 
@@ -136,9 +132,7 @@ export class CargaCondimentosPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 

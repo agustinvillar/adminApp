@@ -145,9 +145,7 @@ export class FormasviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -159,9 +157,7 @@ export class FormasviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }

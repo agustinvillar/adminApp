@@ -1186,7 +1186,6 @@ export class ItemDetailPage {
 
 
   actualizar(opcion: number) {
-    console.log(111)
     let Datos: any;
     if (opcion === 0) {
       Datos = this.DatosDetalleItem;
@@ -1204,9 +1203,7 @@ export class ItemDetailPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 
@@ -1218,9 +1215,7 @@ export class ItemDetailPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 

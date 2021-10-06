@@ -122,9 +122,7 @@ export class CargaCondimentosviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -137,9 +135,7 @@ export class CargaCondimentosviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -181,9 +177,7 @@ export class CargaCondimentosviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -195,9 +189,7 @@ export class CargaCondimentosviewPage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -257,9 +249,7 @@ export class CargaCondimentosviewPage {
             duration: 3000,
             position: 'top'
         });
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
         toast.present();
     }
 

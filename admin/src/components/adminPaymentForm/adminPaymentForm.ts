@@ -87,7 +87,7 @@ export class AdminPaymentFormComponent {
         }
       }
       await this.adminPaymentsProvider.transactionSetPaidStatus(data).catch(err => {
-        console.log(err)
+        console.error(err)
         throw 'No se pudo crear el pago';
       });
       this.loadingProvider.dismiss();

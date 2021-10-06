@@ -344,7 +344,6 @@ export class ItemProvider {
 
     let batch = this.afs.firestore.batch();
     for (let item of items) {
-      console.log(item)
       const itemRef = this.afs.doc<Item>('items/' + item.id);
       batch.update(itemRef.ref, { sectors: item.sectors });
     }

@@ -7,7 +7,7 @@ import { Pipe, PipeTransform, Injectable } from '@angular/core';
 export class AddOrderPipe implements PipeTransform {
 
   transform(orders: any, text: string): any {
-    /* console.log(orders); */
+
 
     if(text == ''){
       return orders;

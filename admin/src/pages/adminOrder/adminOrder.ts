@@ -175,7 +175,6 @@ export class AdminOrderPage {
     }
     this.assignColumns();
     this.dataSource = new MatTableDataSource(orders);
-    console.log(this.dataSource)
   }
 
   validateForm() {

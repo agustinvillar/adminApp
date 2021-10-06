@@ -952,7 +952,7 @@ export class OnlineSettingsComponent {
                   this.loadingProvider.dismiss();
                 })
               }, err => {
-                console.log(err);
+                console.error(err);
               })
             } catch (error) {
               if (error != CANCEL_ERROR_TYPE) {
