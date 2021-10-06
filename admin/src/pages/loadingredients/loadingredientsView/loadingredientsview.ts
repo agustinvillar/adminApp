@@ -5,8 +5,8 @@ import Swal from 'sweetalert2';
 import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { FormsService } from '../../../service/forms/forms.service';
-import { ICargaDetalles, ICargaDetallesForm } from '../../../service/loadDetail/cargadetalles.interface';
-import { CargaDetallesService } from '../../../service/loadDetail/cargadetalles.service';
+import { ILoadDetail, ILoadDetailForm } from '../../../service/loadDetail/loaddetail.interface';
+import { LoadDetailService } from '../../../service/loadDetail/loaddetail.service';
 import { ILoadIngredients } from '../../../service/LoadIngredients/loadingredients.interface';
 
 @IonicPage()
@@ -22,7 +22,7 @@ export class LoadingredientsviewPage {
     mCargaCondimentosSelect: ILoadIngredients;
     DatosDetalleCarga: any;
     DatosCondimentos: any;
-    customExtrasTA: ICargaDetallesForm[];
+    customExtrasTA: ILoadDetailForm[];
     EstadoCarga: boolean;
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
@@ -32,7 +32,7 @@ export class LoadingredientsviewPage {
     constructor(
         public navParams: NavParams,
         private formBuilder: FormBuilder,
-        private serviceDetalleCarga: CargaDetallesService,
+        private serviceDetalleCarga: LoadDetailService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         public nav: NavController,
@@ -237,7 +237,7 @@ export class LoadingredientsviewPage {
         btn.addEventListener('click', () => {
             Swal.close();
             this.serviceDetalleCarga.Delete(DetalleCargaCondimentoId).then(data => {
-                this.DatosDetalleCarga = this.DatosDetalleCarga.filter((object: ICargaDetalles) => object.DetalleCargaCondimentoId !== DetalleCargaCondimentoId);
+                this.DatosDetalleCarga = this.DatosDetalleCarga.filter((object: ILoadDetail) => object.DetalleCargaCondimentoId !== DetalleCargaCondimentoId);
                 this.presentToastDelete();
             }).catch(error => {
                 this.presentToastError();
