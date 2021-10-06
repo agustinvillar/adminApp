@@ -5,32 +5,38 @@ import {
   IonicPage,
   ModalController,
   NavParams,
-  ViewController
-} from 'ionic-angular';
-import * as moment from 'moment';
-import Swal from 'sweetalert2';
-import * as Enums from '../../app/enums';
-import { Bookings } from '../../models/bookings';
-import { MoroseDebt } from '../../models/moroseDebt';
-import { Store } from '../../models/store';
-import { Table } from '../../models/table';
-import { TableOpening } from '../../models/tableOpening';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from '../../models/user';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { BookingProvider } from '../../providers/booking/booking';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { CANCEL_ERROR_TYPE } from '../../providers/constants';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { OrderProvider } from '../../providers/order/order';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { StoreProvider } from '../../providers/store/store';
-import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { UserProvider } from '../../providers/user/user';
-import { ModalPage } from '../abstracts/modal';
-import { PaymentOrderType } from './../../app/enums';
+  ViewController,
+} from "ionic-angular";
+import * as moment from "moment";
+import { TableOpeningFamily } from "../../models/tableOpeningFamily";
+import { Table } from "../../models/table";
+import { StoreProvider } from "../../providers/store/store";
+import { Store } from "../../models/store";
+import { User } from "../../models/user";
+import { UserProvider } from "../../providers/user/user";
+import Swal from "sweetalert2";
+import { MoroseDebt } from "../../models/moroseDebt";
+import { SettingProvider } from "../../providers/setting/setting";
+import * as Enums from "../../app/enums";
+import { TableOpening } from "../../models/tableOpening";
+import { PaymentProvider } from "../../providers/payment/payment";
+import { ModalPage } from "../abstracts/modal";
+import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { AngularFirestore } from "angularfire2/firestore";
+import { OrderProvider } from "../../providers/order/order";
+import { LoadingProvider } from "../../providers/loading/loading";
+import { GeneralProvider } from "../../providers/API/general/general";
+import { BookingProvider } from "../../providers/booking/booking";
+import { Bookings } from "../../models/bookings";
+import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
+import {
+  ERROR_CASH_REGISTER_IS_CLOSING,
+  ERROR_NO_CASH_REGISTER_PAY,
+} from "../../providers/errors";
+import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { CANCEL_ERROR_TYPE } from "../../providers/constants";
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
