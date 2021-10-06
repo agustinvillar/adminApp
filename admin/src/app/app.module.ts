@@ -63,6 +63,7 @@ import { UserProvider } from '../providers/user/user';
 import { FormsService } from '../service/forms/forms.service';
 import { IngredientsService } from '../service/ingredients/ingredients.service';
 import { LoadDetailService } from '../service/loadDetail/loaddetail.service';
+import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
 import { LoadIngredientsService } from '../service/LoadIngredients/loadingredients.service';
 import { MeasurementsService } from '../service/measurements/measurements.service';
 import { MyApp } from './app.component';
@@ -144,6 +145,7 @@ import { MyApp } from './app.component';
     FormsService,
     LoadIngredientsService,
     LoadDetailService,
+    ItemsCondimentosService
   ],
 })
 export class AppModule {}
