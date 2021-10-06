@@ -6,7 +6,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { JsonWebToken } from '../../models/jwt';
 import { API_URL } from '../../providers/constants';
-import { IIngredients } from './Ingredients.interface';
+import { IIngredients } from './ingredients.interface';
 
 @Injectable()
 export class IngredientsService {
@@ -20,7 +20,12 @@ export class IngredientsService {
         public events: Events
 
     ) {
+
+
     }
+
+
+
 
     AllPage(idStore: string) {
         return this.getJsonWebToken().then(token => {
@@ -31,6 +36,10 @@ export class IngredientsService {
             return this.httpClient.get(url, options).toPromise();
         })
     }
+
+
+
+
 
     New(Datos: IIngredients) {
         return this.getJsonWebToken().then(token => {
@@ -60,6 +69,7 @@ export class IngredientsService {
             return this.httpClient.delete(url, options).toPromise();
         })
     }
+
 
 
     getJsonWebToken() {
@@ -94,6 +104,8 @@ export class IngredientsService {
     getCalculatedTime() {
         return moment(this.serverTime, 'YYYY-MM-DD HH:mm:ss');
     }
+
+
 
 
 }

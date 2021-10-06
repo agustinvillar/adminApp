@@ -3,12 +3,12 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, ToastController } from 'ionic-angular';
 import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
-import { IIngredients, Ingredients } from '../../../service/condimentos/ingredients.interface';
-import { IngredientsService } from '../../../service/condimentos/ingredients.service';
+import { IIngredients, Ingredients } from '../../../service/ingredients/ingredients.interface';
+import { IngredientsService } from '../../../service/ingredients/ingredients.service';
 
 @IonicPage()
 @Component({
-    selector: 'page-ingredientscreate',
+    selector: 'page-ingredietnscreate',
     templateUrl: 'ingredientscreate.html',
 })
 
@@ -60,7 +60,7 @@ export class IngredientscreatePage {
     guardar() {
         this.mCondimentosSelect.StoreIdAux = this.idStore;
         this.service.New(this.mCondimentosSelect).then(data => {
-            this.nav.push(ADMIN_PAGES.INGREDIENTES_PAGE);
+          this.nav.push(ADMIN_PAGES.INGREDIENTES_PAGE);
             this.presentToast();
         }).catch(error => {
             this.presentToastError();

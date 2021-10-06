@@ -3,9 +3,9 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { Events, IonicPage, NavController, ToastController } from 'ionic-angular';
 import * as Enums from '../../../app/enums';
 import { StoreProvider } from '../../../providers/store/store';
-import { ICargaDetallesForm } from '../../../service/cargadetalles/cargadetalles.interface';
-import { CargaDetallesService } from '../../../service/cargadetalles/cargadetalles.service';
 import { FormsService } from '../../../service/forms/forms.service';
+import { ICargaDetallesForm } from '../../../service/loaddetail/cargadetalles.interface';
+import { CargaDetallesService } from '../../../service/loaddetail/cargadetalles.service';
 import { ILoadIngredients, LoadIngredients } from '../../../service/LoadIngredients/loadingredients.interface';
 @IonicPage()
 @Component({

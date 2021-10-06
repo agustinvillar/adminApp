@@ -10,8 +10,8 @@ import {
 import Swal from 'sweetalert2';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
-import { IIngredients } from '../../service/condimentos/ingredients.interface';
-import { IngredientsService } from '../../service/condimentos/ingredients.service';
+import { IIngredients } from '../../service/ingredients/ingredients.interface';
+import { IngredientsService } from '../../service/ingredients/ingredients.service';
 
 export interface PeriodicElement {
   name: string;

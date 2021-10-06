@@ -3,9 +3,9 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, ToastController } from 'ionic-angular';
 import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
-import { IngredientsService } from '../../../service/condimentos/ingredients.service';
 import { Forms, IForms } from '../../../service/forms/forms.interface';
 import { FormsService } from '../../../service/forms/forms.service';
+import { IngredientsService } from '../../../service/ingredients/ingredients.service';
 import { MeasurementsService } from '../../../service/measurements/measurements.service';
 
 @IonicPage()
