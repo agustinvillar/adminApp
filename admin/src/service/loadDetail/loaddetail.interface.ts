@@ -1,21 +1,21 @@
-export interface ICargaDetallesRs {
+export interface ILoadDetailRs {
     count: number;
-    rows: ICargaDetalles[];
+    rows: ILoadDetail[];
 }
-export interface ICargaDetallesResponse {
+export interface ILoadDetailResponse {
     success: boolean;
     message: string;
     response: {
         count: number;
-        rows: ICargaDetalles[];
+        rows: ILoadDetail[];
     };
 }
-export interface ICargaDetallesById {
+export interface ILoadDetailById {
     success: boolean;
     message: string;
-    response: ICargaDetalles;
+    response: ILoadDetail;
 }
-export interface ICargaDetalles {
+export interface ILoadDetail {
     StoreId: number;
     Totalidad: number;
     CreatedAt?: string;
@@ -24,7 +24,7 @@ export interface ICargaDetalles {
     DetalleCargaCondimentoId: string;
 }
 
-export interface ICargaDetallesForm {
+export interface ILoadDetailForm {
     Totalidad: number;
     CondimentoId?: string;
     ProductoCategoriaId?: string;
@@ -36,7 +36,7 @@ export interface IDetalleCondimentoProductoForm {
     ProductoCategoriaId?: string;
 }
 
-export class CargaDetalles {
+export class LoadDetail {
     static empy() {
         return {
             DetalleCargaCondimentoId: '',
@@ -45,7 +45,7 @@ export class CargaDetalles {
             createdAt: '',
             CondimentoId: '',
             CargaCondimentoId: 0,
-        } as ICargaDetalles;
+        } as ILoadDetail;
     }
 }
 

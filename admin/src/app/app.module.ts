@@ -59,7 +59,7 @@ import { ToastProvider } from '../providers/toast/toast';
 import { UserProvider } from '../providers/user/user';
 import { FormsService } from '../service/forms/forms.service';
 import { IngredientsService } from '../service/ingredients/ingredients.service';
-import { CargaDetallesService } from '../service/loaddetail/cargadetalles.service';
+import { LoadDetailService } from '../service/loadDetail/loaddetail.service';
 import { LoadIngredientsService } from '../service/LoadIngredients/loadingredients.service';
 import { MeasurementsService } from '../service/measurements/measurements.service';
 import { MyApp } from './app.component';
@@ -155,7 +155,7 @@ export const firebaseConfig = {
     MeasurementsService,
     FormsService,
     LoadIngredientsService,
-    CargaDetallesService,
+    LoadDetailService,
   ],
 })
 export class AppModule {}

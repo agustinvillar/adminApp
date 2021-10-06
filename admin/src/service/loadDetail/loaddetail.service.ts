@@ -5,10 +5,10 @@ import { Storage } from '@ionic/storage';
 import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { JsonWebToken } from '../../models/jwt';
-import { API_URL } from './../../providers/constants';
+import { API_URL } from '../../providers/constants';
 
 @Injectable()
-export class CargaDetallesService {
+export class LoadDetailService {
 
     private serverTime: string;
     store: any;

@@ -4,8 +4,8 @@ import { Events, IonicPage, NavController, ToastController } from 'ionic-angular
 import * as Enums from '../../../app/enums';
 import { StoreProvider } from '../../../providers/store/store';
 import { FormsService } from '../../../service/forms/forms.service';
-import { ICargaDetallesForm } from '../../../service/loaddetail/cargadetalles.interface';
-import { CargaDetallesService } from '../../../service/loaddetail/cargadetalles.service';
+import { ILoadDetailForm } from '../../../service/loadDetail/loaddetail.interface';
+import { LoadDetailService } from '../../../service/loadDetail/loaddetail.service';
 import { ILoadIngredients, LoadIngredients } from '../../../service/LoadIngredients/loadingredients.interface';
 @IonicPage()
 @Component({
@@ -21,13 +21,13 @@ export class LoadingredientscreatePage {
     mMedidascondimentos: any;
     idStore: any
     extraTab: Enums.extraTab;
-    customExtrasTA: ICargaDetallesForm[];
+    customExtrasTA: ILoadDetailForm[];
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
     validaterdatallecarga: boolean;
     constructor(
         private formBuilder: FormBuilder,
-        private servicecargadetalles: CargaDetallesService,
+        private servicecargadetalles: LoadDetailService,
         private toastr: ToastController,
         public storeProvider: StoreProvider,
         private serviceCoFormas: FormsService,
