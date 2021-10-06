@@ -75,4 +75,5 @@ export let ADMIN_PAGES = {
   LOAD_INGREDIENTS: 'LoadingredientsPage',
   LOAD_INGREDIENTS_VIEW: 'LoadingredientsviewPage',
   LOAD_INGREDIENTS_CREATE: 'LoadingredientscreatePage',
+  ADICIONAL_EXTRA_PAGE: 'AdicionalExtraPage',
 };
