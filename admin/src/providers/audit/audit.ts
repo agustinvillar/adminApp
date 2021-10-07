@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import firebase from 'firebase';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { Store } from '../../models/store';
 import { User } from '../../models/user';
 import { GeneralProvider } from '../API/general/general';
+import { Category } from '../../models/category';
 import * as Enums from '../../app/enums';
 /*
   Generated class for the BatchesProvider provider.

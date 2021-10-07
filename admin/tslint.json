@@ -1,17 +1,6 @@
 {
   "rules": {
     "no-duplicate-variable": true,
-    "no-console": {
-      "severity": "warning",
-      "options": [
-        "log",
-        "debug",
-        "info",
-        "time",
-        "timeEnd",
-        "trace"
-      ]
-    },
     "no-unused-variable": [
       true
     ]

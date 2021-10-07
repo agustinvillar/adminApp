@@ -32,6 +32,7 @@ export class BatchesProvider {
   }
 
   promotionBatch() {
+    console.log('--------- START BATCH UPDATE item promotions ------------');
     let batch = this.afs.firestore.batch();
     let docRef;
 
@@ -41,6 +42,7 @@ export class BatchesProvider {
       let length = BATCH_SIZE;
       let item;
       if (items.length <= BATCH_SIZE) length = items.length;
+      console.log(items.length);
       for (let i = 5000; i < 5403; i++) {
         item = items[i];
         flag = false;
@@ -55,7 +57,9 @@ export class BatchesProvider {
           }
         }
       }
-      batch.commit();
+      batch.commit().then(() => {
+        console.log('--------- END BATCH UPDATE item promotions ------------');
+      });
     });
   }
 
@@ -82,6 +86,11 @@ export class BatchesProvider {
         await batch.commit();
         endIndex += BATCH_SIZE;
       } catch (e) {
+        console.log(
+          'BATCH ERROR: deleteSoundNotifications',
+          e,
+          JSON.stringify(e)
+        );
         return;
       }
     }

@@ -1184,7 +1184,7 @@ export class SettingPage {
                     });
                 },
                 (err) => {
-                  console.error(err);
+                  console.log(err);
                 }
               );
             } catch (error) {

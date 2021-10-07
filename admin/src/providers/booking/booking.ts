@@ -21,6 +21,7 @@ import { CommonCodeProvider } from '../common-code/common-code';
 import { INTERVAL_MINUTES } from "../constants"
 import { StoreProvider } from '../store/store';
 import { PaymentProvider } from '../payment/payment';
+import Swal from 'sweetalert2'
 import { SettingProvider } from '../setting/setting';
 import { User } from '../../models/user';
 /*
@@ -36,7 +37,7 @@ export class BookingProvider {
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
   private intervalArray: Array<Interval>;
-  public tableArrays: number[];
+  private tableArrays: number[];
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -63,6 +64,10 @@ export class BookingProvider {
   }
 
   add(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, time, userName, userPhone, userMail) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
+    let orders = [];
+    let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
+    let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
     let status = Enums.bookingStatus.Aceptada;
     return new Promise<any>((resolve, reject) => {
       return this.generalProvider.getServerIncremental().then(incremental => {
@@ -92,6 +97,7 @@ export class BookingProvider {
   }
 
   addBook(store: Store, bookingDate: any, bookingHour: string, guestQuantity: number, observations: string, status: string, time, interval, name, phone, mail) {
+    let now = moment(time, 'YYYY-MM-DD HH:mm');
     let orders = [];
     let bookingDateFormatted = moment(bookingDate.dateObj, "YYYY-MM-DD").format("YYYY-MM-DD");
     let bookingDateHour = moment(bookingDateFormatted + " " + bookingHour, "YYYY-MM-DD HH:mm").format("YYYY-MM-DD HH:mm");
@@ -296,6 +302,7 @@ export class BookingProvider {
   calculateIntervals(store, day, array) {
     this.intervalArray = array;
     let nextDayArray = [];
+    let result = {};
     var bookEndTime;
     var bookStartTime;
     var start = "00:00";
@@ -375,7 +382,11 @@ export class BookingProvider {
   }
 
   generateIntervalsArray(startTime: string, endTime: string, intervalArray) {
-  
+    let startSt = startTime.split(":");
+    let start = Number(startSt[0]);
+    let endSt = endTime.split(":");
+    let end = Number(endSt[0]);
+
     let dateStartTime = moment(startTime, "HH:mm");
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;

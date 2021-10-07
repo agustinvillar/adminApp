@@ -3,7 +3,7 @@ import {
   IonicPage,
   NavController,
   NavParams,
-  ViewController
+  ViewController,
 } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import { User } from '../../models/user';
@@ -53,7 +53,7 @@ export class ModalusertypePage {
         this.loadingProvider.dismiss();
       })
       .catch((err) => {
-        console.error(err);
+        console.log(err);
         Swal({
           heightAuto: false,
           title: 'Error',

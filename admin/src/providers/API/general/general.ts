@@ -5,6 +5,7 @@ import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
+import { Observable } from 'rxjs';
 
 
 @Injectable()

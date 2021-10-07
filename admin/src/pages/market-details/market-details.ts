@@ -13,7 +13,6 @@ import { MarketProvider } from '../../providers/market/market';
 export class MarketDetailsPage {
   market: Market;
   stores: Array<any>;
-  public loading: boolean = false;
 
   constructor(
     public navCtrl: NavController,
@@ -27,7 +26,6 @@ export class MarketDetailsPage {
     this.market = this.marketProvider.getMarket();
     this.marketProvider.storesSubject.subscribe((res) => {
       this.stores = res;
-      this.loading=true;
       this.checkStoreOpen();
     });
     setTimeout(() => {

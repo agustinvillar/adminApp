@@ -425,6 +425,7 @@ export class StoreProvider {
   }
 
   addMultipleTable(from?, to?, tableArray?) {
+    let tables = [];
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
     return firebase.firestore().runTransaction(t => {
@@ -433,6 +434,7 @@ export class StoreProvider {
           let store = doc.data();
           store.id = doc.id;
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          let table;
           if (from && to) {
             for (let i = from; i <= to; i++) {
               await this.refactorTableAddMultiple(i, store);
