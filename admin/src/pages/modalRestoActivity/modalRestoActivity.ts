@@ -5,7 +5,7 @@ import {
   Events,
   IonicPage,
   NavParams,
-  ViewController,
+  ViewController
 } from 'ionic-angular';
 import * as moment from 'moment';
 import Swal from 'sweetalert2';
@@ -112,7 +112,7 @@ export class ModalRestoActivityPage extends ModalPage {
           if (tableOp.paymentId) {
             let res = await this.paymentProvider
               .getPaymentItemsFirebase(tableOp.paymentId)
-              .catch((err) => { console.log(err) });
+              .catch((err) => { console.error(err) });
             if (res && res.payment) {
               tableOp.refunded =res.payment.status == Enums.PaymentStatus.REFUNDED;
               tableOp.paymentText = res.payment.paymentType;
