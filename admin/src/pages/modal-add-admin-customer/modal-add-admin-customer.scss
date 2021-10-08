@@ -5,13 +5,31 @@ page-modal-add-admin-customer {
     display: none;
   }
 
+  .ion-close-modal{
+    margin-right: 10px;
+  }
+
   .add-customer-footer {
     padding: 2%;
+    display: flex;
+    justify-content: center;
 
-    button {
-      width: 96%;
-      margin-left: 2%;
-      padding: 2%;
+    .action-buttons {
+      background: #223457;
+          min-width: 200px;
+      border-radius: 3px;
+      height: 33px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: #ffffff;
+      margin: 5px;
+
+      ion-icon{
+        color: #ffffff;
+      }
     }
   }
 

@@ -6,33 +6,43 @@ page-modal-emitted-invoice {
   }
 
   .payment-info {
-    padding: 2%;
+    padding: 4%;
 
     .payment-header {
-      font-size: 2rem;
+      font-size: 15px;
       font-weight: 600;
-      color: orangered;
+      color: #223457;
     }
 
     .payment-date {
-      font-size: 1.3rem;
+      font-size: 15px;
     }
 
     .client-info {
-      font-size: 1.3rem;
+      font-size: 15px;
       margin-top: 2%;
 
     }
   }
 
+  .buttons-card{
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 20px;
+  }
 
   .total-card {
     margin-left: 70%;
     max-width: 30%;
     float: right;
-    min-height: 5%;
-    font-size: 1.7rem;
-    font-weight: 600;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: right;
+
+    color: #467EEC;
     padding: 2%;
   }
 
@@ -40,9 +50,14 @@ page-modal-emitted-invoice {
     margin-left: 70%;
     max-width: 30%;
     float: right;
-    min-height: 5%;
-    font-size: 1.4rem;
-    font-weight: 600;
+    font-style: normal;
+    font-weight: normal;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: right;
+
+    color: #467EEC;
+    padding: 2%;
   }
 
   .discounts {
@@ -70,7 +85,7 @@ page-modal-emitted-invoice {
   }
 
   .item {
-    border-bottom: 1px orangered dotted;
+    border-bottom: 0.5px dashed #B0B8C7;
     padding: 1%;
     width: 100%;
 
@@ -104,17 +119,23 @@ page-modal-emitted-invoice {
 
   .content-card {
     h2 {
-      font-weight: 600;
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 15px;
+
+      color: #223457;
+
     }
   }
 
   .status-chip {
     color: white;
-    border-radius: 12px;
+    border-radius: 4px;
     padding: 1%;
-    font-size: 1.7rem;
-    text-transform: uppercase;
-    font-weight: 500;
+    font-size: 14px;
+    text-transform: capitalize;
+    font-weight: 400;
   }
 
   .issued {
@@ -135,5 +156,20 @@ page-modal-emitted-invoice {
 
   .actionButton {
     float: right;
+    min-width: 130px;
+    max-width: 160px;
+    background: #467EEC;
+    border-radius: 3px;
+    height: 33px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #ffffff;
+    margin: 5px;
+  }
+  .dartk{
+    background:#223457;
   }
 }

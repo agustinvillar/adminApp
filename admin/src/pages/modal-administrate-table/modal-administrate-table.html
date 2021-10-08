@@ -8,20 +8,18 @@
     <ion-title class="ion-title-modal" *ngIf="tableToEvaluate && tableToEvaluate.tableNumberToShow">
       Administrar mesa {{ tableToEvaluate.tableNumberToShow | tableNumberPipe }}
     </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="confirm()">
+    
+      <button class="action-button"  (click)="confirm()">
         Confirmar
       </button>
       <button class="ion-close-modal" (click)="dismiss()">
         <ion-icon name="close"></ion-icon>
       </button>
-    </ion-buttons>
   </ion-navbar>
 </ion-header>
 
 
 <ion-content padding>
-  <ion-card>
     <ion-card-header>
       Ingrese los datos
     </ion-card-header>
@@ -36,10 +34,10 @@
           </ion-col>
         </ion-row>
         <ion-row *ngIf="tableToEvaluate.tableNumberToShow">
-          <ion-col>
+          <ion-col class="admin-label-col">
             Mesa:
           </ion-col>
-          <ion-col>
+          <ion-col class="text-left-exc">
             {{ tableToEvaluate.tableNumberToShow}}
           </ion-col>
         </ion-row>
@@ -48,14 +46,14 @@
             <ion-label class="manual-opening-input-label">{{pplQtyText}}:</ion-label>
           </ion-col>
           <ion-col class="admin-add-col">
-            <img (click)="substractGuestQuantity()" src="assets/icon/substract_icon.svg" tappable>
+            <img (click)="substractGuestQuantity()" src="assets/icons/remove.svg" tappable>
           </ion-col>
           <ion-col class="admin-input-col">
             <ion-input type="text" [(ngModel)]="guestQty" (keyup)="guestIonChange()" placeholder="Cantidad"
               #inputGuesQty></ion-input>
           </ion-col>
           <ion-col class="admin-subs-col">
-            <img (click)="addGuestQuantity()" src="assets/icon/add_icon.svg" tappable>
+            <img (click)="addGuestQuantity()" src="assets/icons/add.svg" tappable>
           </ion-col>
         </ion-row>
 
@@ -129,5 +127,5 @@
         </ion-row>
       </div>
     </ion-card-content>
-  </ion-card>
+
 </ion-content>

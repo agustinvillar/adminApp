@@ -4,15 +4,12 @@
   See http://ionicframework.com/docs/components/#navigation for more info on
   Ionic pages and navigation.
 -->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-title>Ver facturas</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">Ver facturas</ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
   </ion-navbar>
 
 </ion-header>
@@ -20,7 +17,7 @@
 
 <ion-content padding>
   <div *ngIf="adminTableOrder">
-    <ion-card *ngFor="let payment of adminTableOrder.payments; let i=index">
+    <div *ngFor="let payment of adminTableOrder.payments; let i=index">
       <ion-card-header class="payment-info">
         <ion-row>
           <ion-col>
@@ -36,14 +33,7 @@
                 {{payment.payMethod.cardName}} </span>
             </span>
           </ion-col>
-          <ion-col
-            *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED">
-            <button
-              *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED"
-              ion-button color="primary" (click)="nullInvoice(payment)" class="actionButton"> ANULAR </button>
-            <button *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED" ion-button color="secondary"
-              (click)="payInvoice(payment)" class="actionButton"> PAGAR </button>
-          </ion-col>
+          
         </ion-row>
         <ion-row *ngIf="payment.adminCustomer" class="client-info">
           <br>
@@ -59,7 +49,7 @@
         </ion-row>
       </ion-card-header>
       <ion-card-content class="content-card">
-        <h2 *ngIf="payment.items && payment.items.length">Consumo:</h2>
+        <h2 *ngIf="payment.items && payment.items.length">Detalle del consumo:</h2>
         <div *ngFor="let item of payment.items" class="item">
           <ion-row>
             <ion-col class="item-name-col">
@@ -106,9 +96,9 @@
           </ion-col>
         </ion-row>
         <div *ngIf="payment.totalDiscounts" class="subTotal-card">
-          <ion-row>
-            SUBTOTAL: ${{ payment.subTotal }}
-          </ion-row>
+          
+            Subtotal: ${{ payment.subTotal }}
+          
         </div>
         <div *ngIf="payment.totalDiscounts" class="discounts">
           <br>
@@ -126,11 +116,18 @@
           </ion-row>
         </div>
         <div class="total-card">
-          <ion-row>
-            TOTAL: ${{ payment.total }}
-          </ion-row>
+          
+            Total: ${{ payment.total }}
+          
         </div>
       </ion-card-content>
-    </ion-card>
+      <div class="buttons-card"
+            *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED">
+            <button
+              *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED"
+              (click)="nullInvoice(payment)" class="actionButton dartk"> Anular </button>
+            <button *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED"   (click)="payInvoice(payment)" class="actionButton"> Pagar </button>
+          </div>
+    </div>
   </div>
 </ion-content>

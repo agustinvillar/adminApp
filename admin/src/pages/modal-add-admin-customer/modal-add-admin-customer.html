@@ -6,13 +6,11 @@
 -->
 <ion-header class="ion-header-modal-new">
   <ion-navbar class="ion-navbar-modal">
-    <ion-title class="ion-title-modal">Agregar cliente</ion-title>
-    
-    <button class="ion-close-modal" (click)="dismiss()">
-      <ion-icon name="close"></ion-icon>
-    </button>
+    <ion-title class="ion-title-modal">
+      <button class="ion-close-modal" (click)="dismiss()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </button>facturar: Agregar cliente</ion-title>
   </ion-navbar>
-
 </ion-header>
 
 
@@ -21,7 +19,7 @@
     <adminCustomerForm [adminCustomer]="adminCustomer" (setAdminCustomer)="setCustomer($event)"></adminCustomerForm>
   </div>
   <ion-footer class="add-customer-footer">
-    <button ion-button block outline color="primary" (click)="saveCustomer()">
+    <button class="action-buttons" (click)="saveCustomer()">
       Asignar cliente
     </button>
   </ion-footer>

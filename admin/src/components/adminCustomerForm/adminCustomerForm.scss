@@ -1,10 +1,47 @@
 adminCustomerForm {
   .buttons-col {
     width: 100%;
-    max-width: 200px;
+    display: flex;
+    justify-content: center;
+    padding-left: 0 !important;
+
+    .action-buttons {
+      min-width: 150px;
+      background: #467EEC;
+      border-radius: 3px;
+      height: 33px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: #ffffff;
+      margin: 5px;
+
+      ion-icon{
+        color: #ffffff;
+      }
+    }
+
+    .action-buttons-delete {
+      min-width: 150px;
+      background: #FF2E00;
+      border-radius: 3px;
+      height: 33px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: #ffffff;
+      margin: 5px;
+      ion-icon{
+        color: #ffffff;
+      }
+    }
   }
   .mat-form-field {
     width: 100%;
-    padding-left: 1em;
+    padding: 0 1em;
   }
 }

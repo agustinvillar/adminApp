@@ -1,40 +1,31 @@
-<ion-card>
+<div>
   <div class="discount-fields-left">
-    <ion-row>
       <div class="col-field-name">
         <span>Nombre:</span>
+        <ion-input type="text" [(ngModel)]="discountName" placeholder="nombre"></ion-input>
       </div>
-      <div class="col-input">
-        <ion-input type="text" [(ngModel)]="discountName" placeholder="nombre" text-center></ion-input>
-      </div>
-    </ion-row>
-    <ion-row>
+
       <div class="col-field-name">
         <span>Tipo:</span>
-      </div>
-      <div class="col-select">
         <ion-select [(ngModel)]="discountType" multiple="false">
           <ion-option value='percent' selected>Porcentaje</ion-option>
           <ion-option value='amount'>Monto</ion-option>
         </ion-select>
       </div>
-    </ion-row>
-    <ion-row>
+ 
       <div class="col-field-name">
         <span>Valor:</span>
+        <ion-input type="text" [(ngModel)]="discountValue" placeholder="valor"></ion-input>
       </div>
-      <div class="col-input">
-        <ion-input type="text" [(ngModel)]="discountValue" placeholder="valor" text-center></ion-input>
-      </div>
-    </ion-row>
+  
   </div>
   <div class="discount-fields-right">
-    <button ion-button (click)="addDiscount()" color="print">
+    <button (click)="addDiscount()" class="action-buttons">
       Agregar descuento
     </button>
   </div>
-</ion-card>
-<ion-card *ngIf="discounts && discounts.length > 0">
+</div>
+<div *ngIf="discounts && discounts.length > 0">
   <ion-card-header>
     Descuentos:
   </ion-card-header>
@@ -55,4 +46,4 @@
       </div>
     </div>
   </ion-card-content>
-</ion-card>
+</div>

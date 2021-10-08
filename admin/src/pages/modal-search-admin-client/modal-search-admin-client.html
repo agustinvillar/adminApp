@@ -4,15 +4,12 @@
   See http://ionicframework.com/docs/components/#navigation for more info on
   Ionic pages and navigation.
 -->
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-title>Buscar cliente</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal"> Buscar cliente</ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
   </ion-navbar>
 
 </ion-header>
@@ -51,9 +48,8 @@
       </ion-col>
     </ion-row>
 
-    <ion-row>
-      <button ion-button (click)="search()" color="white" block>
-        <ion-icon name="md-search" margin-right></ion-icon>
+    <ion-row class="wor">
+      <button  class="action-buttons" (click)="search()">
         Buscar cliente
       </button>
     </ion-row>

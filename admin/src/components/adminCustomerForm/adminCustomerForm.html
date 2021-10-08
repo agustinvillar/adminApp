@@ -1,5 +1,5 @@
 <form [formGroup]="adminForm" margin-top>
-  <ion-row>
+  
     <ion-col>
       <ion-row>
         <ion-col>
@@ -32,34 +32,30 @@
       </ion-row>
     </ion-col>
 
-    <ion-col class="buttons-col" *ngIf="!formDisabled" padding-left>
+    <div class="buttons-col" *ngIf="!formDisabled" padding-left>
       <div>
-        <button ion-button (click)="addClient()" color="primary" block margin-bottom>
-          <ion-icon name="md-add" margin-right></ion-icon>
+        <button (click)="addClient()" class="action-buttons">
           Guardar cliente
         </button>
       </div>
       <div>
-        <button ion-button (click)="search()" color="white" block>
-          <ion-icon name="md-search" margin-right></ion-icon>
+        <button (click)="search()" class="action-buttons">
           Buscar cliente
         </button>
       </div>
-    </ion-col>
+    </div>
 
-    <ion-col class="buttons-col" *ngIf="formDisabled" padding-left>
+    <div class="buttons-col" *ngIf="formDisabled" padding-left>
       <div>
-        <button ion-button (click)="delete()" color="danger" block margin-bottom>
-          <ion-icon name="md-trash" margin-right></ion-icon>
+        <button  (click)="delete()" class="action-buttons-delete">
           Borrar cliente
         </button>
       </div>
       <div>
-        <button ion-button (click)="reset()" color="white" block>
-          <ion-icon name="md-search" margin-right></ion-icon>
+        <button  (click)="reset()" class="action-buttons-delete">
           Quitar cliente
         </button>
       </div>
-    </ion-col>
-  </ion-row>
+    </div>
+  
 </form>
