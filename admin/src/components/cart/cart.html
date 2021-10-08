@@ -3,30 +3,31 @@
     <ion-row *ngIf="!newItemList || newItemList.length == 0" class="image-container" align-items-center>
       <ion-col>
         <ion-row>
-          <img src="assets/img/unavailabe_image.svg" />
-        </ion-row>
-        <ion-row>
           <span>No tiene órdenes aún.</span>
         </ion-row>
+        <ion-row>
+          <img src="assets/icons/empity-food.svg" />
+        </ion-row>
+        
       </ion-col>
     </ion-row>
 
     <div *ngIf="newItemList && newItemList.length > 0">
       <ion-row>
-        <h6 margin-bottom>Detalles del consumo</h6>
+        <h6 margin-bottom class="title-cart-stock">Detalles del consumo</h6>
       </ion-row>
 
       <div *ngFor="let item of newItemList, let i = index" class="item">
         <div text-center [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
           <ion-row class="just-center">
             <ion-col class="item-name-col">
-              <span class="pull-left">
+              <span class="pull-left item-cart-text">
                 <span ion-text>{{ item.name }}</span>
                 <ion-chip class="isNew">
-                  <ion-label *ngIf="item.isNew">NUEVO!</ion-label>
+                  <ion-label *ngIf="item.isNew">Nuevo!</ion-label>
                 </ion-chip>
                 <ion-chip class="isPaidChip">
-                  <ion-label *ngIf="item.isPaid">PAGO!</ion-label>
+                  <ion-label *ngIf="item.isPaid">Pago!</ion-label>
                 </ion-chip>
               </span>
             </ion-col>
@@ -53,19 +54,19 @@
 
       <ion-row margin-top>
         <ion-col class="item-total-col">
-          <b class="pull-right">TOTAL: </b>
+          <b class="pull-right">Total: </b>
         </ion-col>
         <ion-col class="item-price-col">
-          <b class="pull-right">${{ total }}</b>
+          <b class="pull-right pull-rig">${{ total }}</b>
         </ion-col>
       </ion-row>
     </div>
   </ion-col>
 </ion-row>
 
-<ion-item class="comment">
+<ion-item class="comment-item" *ngIf="newItemList && newItemList.length > 0">
   <p>{{newComment}}</p>
-  <ion-textarea [(ngModel)]="newComment" (ionChange)="textareachange()" rows="6" cols="20" placeholder="Deja un comentario de ser necesario..."> {{this.newComment}}</ion-textarea>
+  <ion-textarea [(ngModel)]="newComment" (ionChange)="textareachange()" rows="4" cols="20" placeholder="Deja un comentario de ser necesario..."> {{this.newComment}}</ion-textarea>
 </ion-item>
 
 <ion-footer class="ion-footer-modal-cart">

@@ -8,12 +8,141 @@ adminInvoiceForm {
 
   .information-header {
     font-size: 1.3rem !important;
+    padding: 10px 15px;
+
+    .info-item-new{
+      border-bottom: 0.5px dashed #B0B8C7;
+      padding-bottom: 10px;
+      .info-item-top-new{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .info-item-text-new{
+          display: flex;
+          align-items: center;
+          strong{
+            font-style: normal;
+            font-weight: bold;
+            font-size: 13px;
+            line-height: 15px;
+            color: #223457;
+            margin-right: 15px;
+          }
+          span{
+            font-style: normal;
+            font-weight: normal;
+            font-size: 12px;
+            line-height: 14px;
+            color: #223457;
+          }
+        }
+        .info-item-toggle{
+          display: flex;
+          align-items: center;
+
+          .title-toggle{
+            font-style: normal;
+            font-weight: bold;
+            font-size: 13px;
+            color: #223457;
+            .mat-slide-toggle-label{
+              flex-direction: row-reverse;
+            }
+    
+            .mat-slide-toggle-content{
+              width: 80px;
+              font-style: normal;
+              font-weight: normal;
+              font-size: 13px;
+              line-height: 15px;
+              color: #223457;
+            }
+    
+            .mat-slide-toggle-bar{
+              width: 27.41px;
+              height: 13.56px;
+              background-color: transparent;
+              border: 2px solid #A0A0A0;
+    
+              .mat-slide-toggle-thumb-container{
+                width: 8px;
+                height: 8px;
+                top: 0.5px;
+                left: 2px;
+    
+                .mat-slide-toggle-thumb{
+                  width: 8px;
+                  height: 8px;
+                  background-color: #A0A0A0;
+                }
+              }         
+            }
+          }
+
+          .mat-form-field{
+            height: 40px;
+            width: 200px;
+          }
+    
+          .mat-form-field-label{
+            top: 0.6em;
+          }
+    
+          .mat-form-field-wrapper{
+            padding: 0;
+            border-bottom: 1px solid #223457;
+          }
+    
+          .mat-form-field-infix{
+            padding: 0;
+            width: 200px;
+          }
+    
+          .mat-form-field-underline{
+            width: 0;
+            height: 0;
+          }
+    
+          .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb{
+            background-color: #ffffff;
+          }
+    
+          .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb-container{
+            transform: translate3d(12px,0,0);
+          }
+    
+          .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar{
+            background-color: #467EEC;
+            border: 2px solid #467EEC;
+          }
+        }
+      }
+      .info-item-botom-new{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .action-buttons{
+          background: #223457;
+          min-width: 200px;
+        }
+      }
+    }
   }
 
 
 
   .form-body {
+    padding: 10px 15px;
 
+    .detail-title{
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      color: #223457;
+      margin-bottom: 15px;
+    }
     ion-row {
       ion-col {
         margin-bottom: 2px;
@@ -22,12 +151,28 @@ adminInvoiceForm {
       .col-left {
         margin-left: 1%;
         max-width: 40% !important;
+
+        .total-text-title{
+          font-style: normal;
+          font-weight: normal;
+          font-size: 13px;
+          color: #223457;
+          margin: 0;
+        }
       }
 
       .col-right {
         margin-left: 5%;
         max-width: 50% !important;
-        border-bottom: 1px orangered solid;
+
+        .total-text{
+          margin: 0;
+          text-align: end;
+          font-style: normal;
+          font-weight: bold;
+          font-size: 13px;
+          color: #467EEC;
+        }
 
         ion-select {
           min-width: 70%;
@@ -43,40 +188,59 @@ adminInvoiceForm {
       padding-right: 3%;
       text-align: center;
       min-width: 100%;
+      border-top: 0.7px solid #C2D4F5;
+      display: flex;
+      justify-content: center;
 
       button {
-        min-width: 100%;
+        min-width: 128px;
+        background: #223457;
+        border-radius: 3px;
+        color: white;
+        text-transform: capitalize;
       }
     }
   }
 
-  .cutlery-row {
+  .cutlery-row {  
 
     ion-row {
-
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
       .admin-add-col {
-        min-width: 35px;
-        max-width: 10%;
+        width: auto;
         img {
-          min-width: 35px;
+          min-width: 18px;
         }
         @media (max-width: 600px) {
-          min-width: 10px;
+          width: auto;
           img {
-            min-width: 25px;
+            min-width: 18px;
           }
         }
       }
 
       .admin-label-col {
-        min-width: 60%;
-        max-width: 60%;
+        min-width: 80%;
+        max-width: 80%;
+        .manual-opening-input-label{
+          font-style: normal;
+          font-weight: normal;
+          font-size: 13px;
+          color: #223457;
+          margin: 0;
+        }
       }
 
       .admin-input-col {
-        min-width: 15%;
-        max-width: 15%;
+        width: auto;
         text-align: center;
+        margin-left: -10px;
+
+        .text-input-md{
+          margin: 0;          
+        }
 
         input {
           text-align: center;

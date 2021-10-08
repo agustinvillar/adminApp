@@ -4,53 +4,51 @@
   See http://ionicframework.com/docs/components/#navigation for more info on
   Ionic pages and navigation.
 -->
-<ion-header>
-  <ion-navbar color="primary">
-    <ion-title>
-      Facturar <span *ngIf="adminOrder">#{{adminOrder.orderNumber}}</span>
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">
+      <button class="ion-close-modal" (click)="dismiss()">
+        <ion-icon name="arrow-back"></ion-icon>
+      </button>ver mesa: Facturar <span *ngIf="adminOrder">#{{adminOrder.orderNumber}}</span>
     </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+    
   </ion-navbar>
 </ion-header>
 
 
-<ion-content padding>
-  <ion-item>
+<ion-content class="manual-table-content">
+  <div class="action-header">
     <ion-row>
-      <ion-col *ngIf="adminTableOrder.adminCustomer" class="clientData">
+      <div *ngIf="adminTableOrder.adminCustomer" class="clientData">
         <ion-row>
-          <ion-col>
+          <div>
             Cliente:
-          </ion-col>
-          <ion-col>
+          </div>
+          <div>
             {{adminTableOrder.adminCustomer.name}}
-          </ion-col>
+          </div>
         </ion-row>
         <ion-row>
-          <ion-col *ngIf="adminTableOrder.adminCustomer && adminTableOrder.adminCustomer.rut">
+          <div *ngIf="adminTableOrder.adminCustomer && adminTableOrder.adminCustomer.rut">
             RUT:
-          </ion-col>
-          <ion-col>
+          </div>
+          <div>
             {{adminTableOrder.adminCustomer.rut}}
-          </ion-col>
+          </div>
         </ion-row>
-      </ion-col>
-      <ion-col>
+      </div>
+      <div>
         <button (click)="assignCustomer()" class="action-buttons" block>
-          ASIGNAR CLIENTE
+          Asignar cliente
         </button>
-      </ion-col>
-      <ion-col>
+      </div>
+      <div>
         <button (click)="addDiscounts()" class="action-buttons" block>
-          AGREGAR DESCUENTOS
+          Agregar descuentos
         </button>
-      </ion-col>
+      </div>
     </ion-row>
-  </ion-item>
+  </div>
   <adminInvoiceForm [adminOrder]="adminTableOrder" [adminCustomer]="adminCustomer" [discounts]="discounts"
     (payment)="paymentConfirmation($event)"></adminInvoiceForm>
 </ion-content>

@@ -4,9 +4,24 @@ cart {
     overflow: scroll;
     padding-bottom: 2rem;
 
+    .title-cart-stock{
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 15px;
+      color: #223457;
+    }
+
     .item {
       border-bottom: 2px lightgrey dotted;
 
+      .item-cart-text{
+        font-style: normal;
+        font-weight: normal;
+        font-size: 13px;
+        line-height: 15px;
+        color: #223457;
+      }
 
       .just-center{
         align-items: center;
@@ -16,10 +31,14 @@ cart {
         background-color: #FFEBE2;
       }
       .isNew{
-        color:white;
-        background-color: #30C678;
-        font-size: 1.2rem;
+        background-color: #2DBF70;
+        font-size: 13px;
         font-weight: 600;
+        border-radius: 4px;
+
+        ion-label{
+          color:white;
+        }
       }
       .isPaid{
         opacity: 0.5;
@@ -51,7 +70,10 @@ cart {
     .item-qty-col {
       padding-bottom: 0;
       min-width: 3%;
-      font-size: 2rem;
+      font-style: normal;
+      font-weight: normal;
+      font-size: 13px;
+
     }
     .item-price-col {
       font-size: 1.5rem;
@@ -59,18 +81,46 @@ cart {
       height: 96%;
       padding-top: 2%;
       padding-bottom: 2%;
+
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      color: #223457;
+
+      .pull-rig{
+        font-style: normal;
+        font-weight: bold;
+        font-size: 13px;
+        color: #467EEC;
+      }
     }    
     .item-total-col {
       min-width: 90%;
+
+      .pull-right{
+        font-style: normal;
+        font-weight: bold;
+        font-size: 13px;
+        color: #467EEC;
+      }
     }  
 
     .image-container {
       height: 100%;
+      padding-top: 18px;
       ion-row {
         margin: auto;
         margin-bottom: 2rem;
-        width: 30%;
         justify-content: center;
+
+        span{
+          font-style: normal;
+          font-weight: 500;
+          font-size: 13px;
+          line-height: 15px;
+          text-align: center;
+          color: #818181;
+        }
       }
     }
   }
@@ -84,16 +134,27 @@ cart {
   }
 }
 
+.comment-item{
+  padding-left: 0 !important;
+
+  ion-textarea{
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin: 0 !important;
+  }
+}
+
 .ion-footer-modal-cart{
   height: 66px;
   padding: 17px 14px;
   display: flex;
-  justify-content: space-around;
+  justify-content: center;
 
   button{
-    background: #467EEC;
+    background: #223457;
     border-radius: 3px;
-    width: 100%;
+    min-width: 140px;
+    max-width: 160px;
     height: 33px;
     font-style: normal;
     font-weight: 500;
@@ -105,6 +166,6 @@ cart {
   }
 
   button:last-child{
-    background: #223457;
+    background: #2DBF70;
   }
 }

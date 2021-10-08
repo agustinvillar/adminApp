@@ -1,4 +1,13 @@
 import { NgModule } from '@angular/core';
+import {
+  MatButtonModule,
+  MatDatepickerModule,
+  MatFormFieldModule,
+  MatInputModule,
+  MatProgressBarModule,
+  MatSelectModule,
+  MatSlideToggleModule,
+} from '@angular/material';
 import { IonicModule } from 'ionic-angular';
 import { AdminInvoiceFormComponent } from './adminInvoiceForm';
 
@@ -6,6 +15,13 @@ import { AdminInvoiceFormComponent } from './adminInvoiceForm';
   declarations: [AdminInvoiceFormComponent],
   imports: [
     IonicModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatSelectModule,
+    MatSlideToggleModule,
   ],
   exports: [AdminInvoiceFormComponent],
 })
