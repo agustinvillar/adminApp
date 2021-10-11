@@ -1,29 +1,71 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="'Revisar mesas'"></header>
   </ion-navbar>
 </ion-header>
       
-<ion-content padding>
-  <button ion-button pull-right color="primary" (click)="confirmAllOk()">confirmar todas como regulares</button>
-  <div class="card white-bg"  margin-top *ngIf="pendingTables">
-    <ion-list *ngFor="let movement of pendingTables" >
-      <ion-item  *ngIf="movement.pending" style="background-color:#d02c39;" (click)="viewMovement(movement)">
-        <div >
-          <div class="pull-left">
-            <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }} &bull; </h3>
-            <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
-              Se abrió {{ movement.family.openedAt }}
-            </span>
+<ion-content class="ion-content-general-new" >
+
+  <div class="ion-content-pending-new">
+    <button class="pending-tables-button" (click)="confirmAllOk()">confirmar todas como regulares</button>
+    <!-- <div class="tables-content-new"  margin-top *ngIf="pendingTables">
+      <ion-list *ngFor="let movement of pendingTables" >
+        <div  *ngIf="movement.pending" class="card" (click)="viewMovement(movement)">
+            <div class="pull-left">
+              <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }} &bull; </h3>
+              <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                Se abrió {{ movement.family.openedAt }}
+              </span>
+            </div>
+      
+            <div class="pull-right" text-right>
+              <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
+                Total $ {{ movement.family.totalToPay }}
+              </span>
+            </div>
+        </div>
+      </ion-list>
+    </div> -->
+
+    <div class="ion-content-cards-new" *ngIf="pendingTables">
+      <ion-col class="item-card-new"
+        col-6
+        col-sm-4
+        col-md-3
+        col-lg-3
+        *ngFor="let movement of pendingTables"
+        (click)="viewMovement(movement)"
+      >
+        <div class="card" *ngIf="movement.pending">
+          <div class="ion-card-up">
+            <!-- <ion-badge
+              *ngIf="booking.orders && booking.orders.length > 0"
+              color="orangered"
+              style="color: white; float: right"
+            >
+              {{ booking.orders.length }}
+            </ion-badge> -->
+
+            <div class="card-top-items">
+              <p class="card-number">Mesa Nro: #{{ movement | tableNumberPipe }}</p>
+            </div>
+            <h4>
+              Total $: {{ movement.family.totalToPay }}
+            </h4>
+          
           </div>
-    
-          <div class="pull-right" text-right>
-            <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
-              Total $ {{ movement.family.totalToPay }}
-            </span>
+          <div class="ion-card-down">
+            <p>Se abrió </p>
+            <p
+              >{{ movement.family.openedAt }}</p>
+            <!-- <div class="clear"></div> -->
           </div>
         </div>
-      </ion-item>
-    </ion-list>
+      </ion-col>
+    </div>
+
+
+
   </div>
+  
 </ion-content>

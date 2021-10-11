@@ -1,13 +1,11 @@
-<ion-header>
-  <ion-navbar color="primary">
-    <ion-title *ngIf="tableOpeningFamily">Mesa {{ tableOpeningFamily | tableNumberPipe }} <span
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal" *ngIf="tableOpeningFamily">Mesa {{ tableOpeningFamily | tableNumberPipe }} <span class="mozito-title"
         *ngIf="tableOpeningFamily.waiter"> - atendida por:
         {{tableOpeningFamily.waiter.name}}</span></ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
   </ion-navbar>
 </ion-header>
 
@@ -16,14 +14,14 @@
   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
   <ion-list *ngIf="tableOpeningFamily">
     <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
-      <div
+      <div class="item-border-pa"
         *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
         <ion-item class="tableOpening-name-header">
           <ion-label *ngIf="fromPending" class="pending-label"> {{ tableOpening.userName }}:</ion-label>
           <ion-checkbox *ngIf="fromPending" class="pending-check" [(ngModel)]="tableOpening.morose"></ion-checkbox>
           <h1 *ngIf="!fromPending">
             <ion-badge class="blinkBadge" *ngIf="!tableOpeningFamily.closed && tableOpening.closed" color="servido"
-              style="padding-top:1%; font-size: 1em;"><strong>PAGO</strong></ion-badge> {{ tableOpening.userName }}:
+              style="padding-top:1%; font-size: 12px;"><strong>PAGO</strong></ion-badge> {{ tableOpening.userName }}:
           </h1>
 
           <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
@@ -53,7 +51,7 @@
                 <br>
                 <div>
                   <span class="pull-left" *ngIf="order.items.length > 0">
-                    <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
+                    <span style="font-size: 13px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
                       color="primary">{{ order.items[0].name }} </span>
                     x {{ order.items[0].quantity }} unidades &nbsp;
                   </span>
@@ -87,7 +85,7 @@
               <br>
               <div>
                 <span class="pull-left" *ngIf="order.items.length > 0">
-                  <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
+                  <span style="font-size: 13px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
                     color="primary">{{ order.items[0].name }} </span>
                   x {{ order.items[0].quantity }} unidades &nbsp;
                 </span>
@@ -202,10 +200,14 @@
       </ion-item>
     </div>
   </ion-list>
-  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmDebt()">Confirmar deuda</button>
-  <button *ngIf="fromPending" ion-button block outline color="primary" (click)="confirmOk()">Confirmar
-    regularidad</button>
-  <button *ngIf="fromPending && isSuperUser" ion-button block outline color="primary"
-    (click)="deleteMovement()">Eliminar movimiento</button>
+  
+
+  
+    <ion-footer class="ion-footer-modal-resto">
+      <button *ngIf="fromPending" (click)="confirmDebt()">Confirmar deuda</button>
+      <button *ngIf="fromPending" (click)="confirmOk()">Confirmar
+        regularidad</button>
+      <button *ngIf="fromPending && isSuperUser" (click)="deleteMovement()">Eliminar movimiento</button>
+    </ion-footer>
 
 </ion-content>
