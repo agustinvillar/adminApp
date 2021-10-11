@@ -24,7 +24,7 @@
     </ion-item>
     <ion-item *ngFor="let item of order.items">
       <div>
-        <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
+        <span class="pull-left"><span ion-text color="primary">{{ item.quantity }} x {{ item.name }}</span>
         <span class="pull-right">${{ item.subTotal }}</span>
         <br>
         <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
@@ -32,8 +32,7 @@
       </div>
       <div padding-left>
         <span class="text-sm" *ngFor="let option of item.options, let i = index">
-          <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}}
-          </span>
+          <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} 
         </span>
       </div>
     </ion-item>

@@ -176,4 +176,8 @@ export class ModalBookingPage extends ModalPage {
       Swal.close();
     }
   }
+
+  toFixed(value: number){
+    return value.toFixed(2);
+  }
 }

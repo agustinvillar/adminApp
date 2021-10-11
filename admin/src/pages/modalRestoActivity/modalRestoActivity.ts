@@ -547,4 +547,9 @@ export class ModalRestoActivityPage extends ModalPage {
       );
     } else throw CANCEL_ERROR_TYPE;
   }
+
+
+  toFixed(value: number){
+    return value.toFixed(2);
+  }
 }

@@ -180,14 +180,21 @@
     <ion-item *ngFor="let order of booking.orders">
       <div>
         <span class="pull-left" *ngIf="order.items.length > 0"
-          ><span ion-text color="primary">{{ order.items[0].name }} </span>x {{
-          order.items[0].quantity }} unidades &nbsp;</span
-        >
+          ><span ion-text color="primary">{{order.items[0].quantity }} x {{ order.items[0].name }} </span>
+          </span>
         <ion-badge *ngIf="order.status" [color]="order.status">
           {{ order.status.toUpperCase() }}</ion-badge
         >
+
+        <div class="price-base" *ngIf="(order.items[0].priceTA*order.items[0].quantity) != order.items[0].total && (order.items[0].price*order.items[0].quantity) != order.items[0].total">
+          <span *ngIf="order.items[0].itemIsTA" class="original-price"> ${{
+            toFixed(order.items[0].priceTA*order.items[0].quantity) }}</span>
+          <span *ngIf="!order.items[0].itemIsTA" class="original-price">${{
+            toFixed(order.items[0].price*order.items[0].quantity) }}</span>
+        </div>
+        
         <span class="pull-right" *ngIf="order.items.length > 0"
-          >${{ order.items[0].subTotal }}</span
+          >${{ toFixed(order.items[0].total) }}</span
         >
         <div class="clear"></div>
       </div>
@@ -196,8 +203,8 @@
           class="text-sm"
           *ngFor="let option of order.items[0].options, let i = index"
         >
-          <span ion-text color="light-dark">{{ option.name }}</span
-          ><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+          <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}</span
+          >
         </span>
       </div>
     </ion-item>
