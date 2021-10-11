@@ -1,3 +1,47 @@
-page-modal-order {
+.modal-booking-new{
+  ion-item{
+    padding: 0;
+    margin-bottom: 10px;
+  }
 
+  .ion-button-add{
+    width: 100%;
+    height: 34px;
+    background: #467EEC;
+    border-radius: 5px;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    margin-top: 30px;
+  }
+
+  .ion-button-add-d{
+    width: 100%;
+    height: 34px;
+    background: #FF2E00;
+    border-radius: 5px;
+    font-style: normal;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    margin-top: 30px;
+  }
+
+  .pull-left{
+    font-style: normal;
+    font-size: 15px;
+    line-height: 15px;
+    color: #223457;
+  }
+
+  .pull-right{
+    font-style: normal;
+    font-size: 15px;
+    line-height: 15px;
+  }
 }

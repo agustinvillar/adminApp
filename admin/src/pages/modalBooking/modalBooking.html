@@ -1,23 +1,20 @@
-<ion-header>
-  <ion-navbar>
-    <ion-title *ngIf="booking.lightStatus == 'Green'" class="green-nav"
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">#{{ booking.bookingNumber }}</ion-title
+    >
+    <!-- <ion-title class="ion-title-modal" *ngIf="booking.lightStatus == 'Yellow'" class="yellow-nav"
       >#{{ booking.bookingNumber }}</ion-title
     >
-    <ion-title *ngIf="booking.lightStatus == 'Yellow'" class="yellow-nav"
+    <ion-title class="ion-title-modal" *ngIf="booking.lightStatus == 'Red'" class="red-nav"
       >#{{ booking.bookingNumber }}</ion-title
-    >
-    <ion-title *ngIf="booking.lightStatus == 'Red'" class="red-nav"
-      >#{{ booking.bookingNumber }}</ion-title
-    >
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+    > -->
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
   </ion-navbar>
 </ion-header>
 
-<ion-content padding>
+<ion-content class="modal-booking-new" padding>
   <!-- order items -->
   <ion-list>
     <ion-item
@@ -145,7 +142,7 @@
       </div>
     </ion-item>
     <ion-item>
-      <h6 class="pull-left">Fecha de reserva</h6>
+      <span class="pull-left">Fecha de reserva</span>
       <span ion-text color="primary" class="pull-right"
         >{{ booking.bookingDate | date:'d-M-y'}}, {{ booking.bookingHour }}
         Hrs</span
@@ -205,18 +202,14 @@
 
   <!--buttons-->
   <button
-    ion-button
-    block
-    color="cancelado"
+    class="ion-button-add-d"
     *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'"
     (click)="cancel()"
   >
     CANCELAR
   </button>
   <button
-    ion-button
-    block
-    color="preparando"
+    class="ion-button-add"
     *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'"
     (click)="eraseBooking()"
   >
