@@ -34,6 +34,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
+import { PricesProvider } from '../../providers/prices/prices';
 import { SettingProvider } from './../../providers/setting/setting';
 
 @IonicPage()
@@ -79,7 +80,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public storeProvider: StoreProvider,
     public srIntegrationProvider: SRIntegrationProvider,
     public tableMovementsProvider: TableMovementsProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.isWaiter =

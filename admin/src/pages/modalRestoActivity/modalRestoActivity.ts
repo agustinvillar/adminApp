@@ -31,6 +31,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
+import { PricesProvider } from '../../providers/prices/prices';
 
 @IonicPage()
 @Component({
@@ -77,7 +78,8 @@ export class ModalRestoActivityPage extends ModalPage {
     public loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider
+    public srIntegrationProvider: SRIntegrationProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -548,8 +550,4 @@ export class ModalRestoActivityPage extends ModalPage {
     } else throw CANCEL_ERROR_TYPE;
   }
 
-
-  toFixed(value: number){
-    return value.toFixed(2);
-  }
 }

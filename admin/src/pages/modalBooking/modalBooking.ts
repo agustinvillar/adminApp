@@ -21,6 +21,7 @@ import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
+import { PricesProvider } from '../../providers/prices/prices';
 
 @IonicPage()
 @Component({
@@ -47,7 +48,8 @@ export class ModalBookingPage extends ModalPage {
     public paymentProvider: PaymentProvider,
     public orderProvider: OrderProvider,
     public userProvider: UserProvider,
-    public settingsProvider: SettingProvider
+    public settingsProvider: SettingProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.booking = navParams.get('booking');
@@ -177,7 +179,4 @@ export class ModalBookingPage extends ModalPage {
     }
   }
 
-  toFixed(value: number){
-    return value.toFixed(2);
-  }
 }

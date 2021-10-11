@@ -187,7 +187,7 @@
 
       <ng-container matColumnDef="Tip">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
-        <mat-cell *matCellDef="let element"> $ {{element.tip | roundNumberPipe:2}} </mat-cell>
+        <mat-cell *matCellDef="let element"> $ {{element.tip | number : '1.0-0'}} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Occurrences">
@@ -221,7 +221,7 @@
   <div class="table-container" *ngIf="reportType=='consumos' && consumptions && consumptions.length > 0">
     <br>
     <ion-item text-center>
-      <h1 *ngIf="totalConsumptions && totalConsumptions != 0">Total Consumo: ${{ totalConsumptions | roundNumberPipe:2 }}</h1>
+      <h1 *ngIf="totalConsumptions && totalConsumptions != 0">Total Consumo: ${{ totalConsumptions | number : '1.0-0' }}</h1>
     </ion-item>
     <br>
     <mat-table

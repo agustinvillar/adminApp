@@ -26,6 +26,7 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
+import { PricesProvider } from '../../providers/prices/prices';
 import { ModalPage } from '../abstracts/modal';
 
 @IonicPage()
@@ -58,7 +59,8 @@ export class ModalOrderPage extends ModalPage {
     public userProvider: UserProvider,
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
-    public printProvider: PrintProvider
+    public printProvider: PrintProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.order = navParams.get('order');
