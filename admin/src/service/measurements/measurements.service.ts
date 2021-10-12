@@ -52,7 +52,6 @@ export class MeasurementsService {
             const url = API_URL + this.mService + 'UpdateMedida'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
-            console.log('update medida', body)
             return this.httpClient.put<any>(url, body, options).toPromise();
         });
     }

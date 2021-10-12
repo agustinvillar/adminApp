@@ -82,7 +82,7 @@ export class FormsService {
 
     New(Datos: IForms) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'PostFormasVenta'
+            const url = API_URL + this.mService + 'PostFormaVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
             return this.httpClient.post<any>(url, body, options).toPromise();
@@ -91,7 +91,7 @@ export class FormsService {
 
     Update(Datos: IForms) {
         return this.getJsonWebToken().then(token => {
-            const url = API_URL + this.mService + 'UpdateFormasVenta'
+            const url = API_URL + this.mService + 'UpdateFormaVenta'
             const options = { headers: new HttpHeaders().append('Content-Type', 'application/json').append('Authorization', token) };
             const body = JSON.stringify(Datos);
             return this.httpClient.put<any>(url, body, options).toPromise();
