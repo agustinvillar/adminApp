@@ -40,7 +40,7 @@
             <ion-row *ngIf="cat && cat.name">
               <div class="category-arrow" [ngClass]="{categoryArrowResize:cat.fileName && cat.name.length>=13}">
                 <img *ngIf="cat.show" src="assets/icons/ico-flecha.svg" tappable>
-                <img *ngIf="!cat.show" src="assets/icon/ico-flecha.svg" tappable>
+                <img *ngIf="!cat.show" src="assets/icons/ico-flecha.svg" tappable>
               </div>
               <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: cat.name.length<23, 
               categoryFirstResize:cat.name.length>=23}" id="{{cat.id}}">
@@ -61,7 +61,7 @@
             </ion-item>
             <div *ngFor="let item of cat.items | addOrderPipe: searchText" (click)="addItem(item)" class="itemName">
               <ion-label>
-                <ion-icon name="add-circle" color="primary"> </ion-icon> - {{item.name}}
+                <img class="icon-form" src="assets/icons/add.svg"> - {{item.name}}
               </ion-label>
             </div>
           </div>

@@ -1,12 +1,9 @@
-<ion-header>
-
-  <ion-navbar color="primary">
-    <ion-title>Agregar</ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">Agregar</ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
   </ion-navbar>
 
 </ion-header>
@@ -22,13 +19,13 @@
         <h2>Cantidad: </h2>
       </ion-col>
       <ion-col class="item-add-col">
-        <img (click)="substractQuantity()" src="assets/icon/substract_icon.svg" tappable>
+        <img (click)="substractQuantity()"class="icon-form" src="assets/icons/remove.svg">
       </ion-col>
       <ion-col class="item-qty-col">
         {{ quantity }}
       </ion-col>
       <ion-col class="item-add-col">
-        <img (click)="addQuantity()" src="assets/icon/add_icon.svg" tappable>
+        <img (click)="addQuantity()" class="icon-form" src="assets/icons/add.svg">
       </ion-col>
       <ion-col class="item-price-col">
         <h4>Total: ${{priceTotal}}</h4>
@@ -95,7 +92,7 @@
 
   </div>
   <div class="footer">
-    <button ion-button block color="primary" (click)="addItem()">
+    <button (click)="addItem()">
       Agregar
     </button>
   </div>

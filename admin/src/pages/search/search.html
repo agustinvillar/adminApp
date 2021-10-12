@@ -39,7 +39,7 @@
        </div>
 
        <div class="form-item" *ngIf="until">
-        <span class="date-form" *ngIf='until'>Fecha desde:</span>
+        <span class="date-form" *ngIf='until'>Fecha hasta:</span>
         <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
           <input matInput [matDatepicker]="picker2"  [(ngModel)]="dateTo" [min]='minDateTo'
             [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>

@@ -22,6 +22,26 @@ page-modal-add-item {
     left: 0px;
     display: block;
     overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60px;
+
+    button{
+      background: #223457;
+      border-radius: 3px;
+      min-width: 140px;
+      max-width: 160px;
+      height: 33px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: #FFFFFF;
+      margin: 0 5px;
+    }
   }
 
   .quantity-container {
