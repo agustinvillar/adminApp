@@ -60,7 +60,6 @@ export class IngredientsPage {
 
   getAll() {
     this.service.AllPage(this.idStore).then(data => {
-      console.log("aa", data)
       this.Data = data;
     }).catch(error => {
       this.presentToastError();
