@@ -56,19 +56,19 @@ page-modalRestoActivity {
     font-size: 1.4rem;
   }
 
-  .badge-status{
+  .badge-status, .badge-md-preparando{
     margin-left:10px;
   }
   .price-base {
     position: absolute;
     float: right;
     right: 7vw;
-    top: 2vw;
+    top: 0.58vw;
     .original-price {
       color: #979797;
       text-align: right;
       width: 100%;
-      font-size: 1.20rem;
+      font-size: 1.45rem;
       line-height: 2.7rem;
       float: right;
       text-decoration: line-through;

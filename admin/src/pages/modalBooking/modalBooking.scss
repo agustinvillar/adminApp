@@ -1,17 +1,17 @@
-page-modal-order {
+page-modalBooking {
     .badge-status{
         margin-left:10px;
       }
-    .price-base {
+      .price-base {
         position: absolute;
         float: right;
-        right: 7vw;
-        top: 2vw;
+        right: 5vw;
+        top: 0.58vw;
         .original-price {
           color: #979797;
           text-align: right;
           width: 100%;
-          font-size: 1.20rem;
+          font-size: 1.5rem;
           line-height: 2.7rem;
           float: right;
           text-decoration: line-through;
