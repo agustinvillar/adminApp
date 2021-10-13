@@ -187,10 +187,10 @@
                  *ngIf="
                  (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0]) 
                  && (order.items[0].price*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0])">
-                 <span *ngIf="order.items[0].itemIsTA" class="original-price"> ${{ (order.items[0].priceTA*order.items[0].quantity) | number : '1.0-0' }}</span>
-                 <span *ngIf="!order.items[0].itemIsTA" class="original-price">${{(order.items[0].price*order.items[0].quantity) | number : '1.0-0' }}</span>
+                 <span *ngIf="order.items[0].itemIsTA" class="original-price"> {{ (order.items[0].priceTA*order.items[0].quantity) | currency:'USD':'symbol':'1.0' }}</span>
+                 <span *ngIf="!order.items[0].itemIsTA" class="original-price">{{(order.items[0].price*order.items[0].quantity) | currency:'USD':'symbol':'1.0' }}</span>
               </div>
-              ${{ priceServ.recalculateSubtotal(order.items[0]) | number : '1.0-0'}}
+              {{ priceServ.recalculateSubtotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
            </span>
            <div class="clear"></div>
         </div>
@@ -199,7 +199,7 @@
               class="text-sm"
               *ngFor="let option of order.items[0].options, let i = index"
               >
-           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} - {{option.price | number : '1.0-0'}}</span>
+           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} - {{option.price | currency:'USD':'symbol':'1.0'}}</span>
            </span>
         </div>
      </ion-item>
