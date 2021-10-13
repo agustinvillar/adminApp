@@ -249,7 +249,9 @@ export class MyApp {
       const res = await this.generalProvider.getServerTime();
       this.generalProvider.setServerTime(res);
       this.firstLoad = true;
+      if(this.platform.is('cordova')){
       this.statusBar.styleDefault();
+      }
       this.generalProvider.setServerTime(res);
       this.settingsProvider.getConstantsOnce();
 
