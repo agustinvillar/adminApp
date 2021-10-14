@@ -118,9 +118,7 @@ export class LoadingredientscreatePage {
             duration: 3000,
             position: 'top'
         });
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
         toast.present();
     }
 
@@ -131,9 +129,7 @@ export class LoadingredientscreatePage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
 
         toast.present();
     }
@@ -144,9 +140,7 @@ export class LoadingredientscreatePage {
             duration: 3000,
             position: 'top'
         });
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => {});
         toast.present();
     }
 
@@ -157,9 +151,7 @@ export class LoadingredientscreatePage {
             position: 'top'
         });
 
-        toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
-        });
+        toast.onDidDismiss(() => { });
         toast.present();
     }
 
