@@ -28,84 +28,46 @@ export class MeasurementsviewPage {
         public nav: NavController,
     ) {
         this.idStore = this.storeProvider.getCurrent().id;
-        this.mForma = this.generarFormulario();
-        this.MedidaById();
+        let DataParam = this.navParams.get('Datos');
+        this.mForma = this.formBuilder.group({
+            MedidaId: [DataParam.MedidaId],
+            Nombre: [DataParam.Nombre],
+            Descripcion: [ DataParam.Descripcion],
+            StoreId: [DataParam.StoreId],
+        });
         this.nombrevalidator = false;
         this.descripcionvalidator = false;
     }
 
-    MedidaById() {
-        let DataParam = this.navParams.get('Datos');
-        this.mForma.setValue({
-            Nombre: DataParam.Nombre,
-            Descripcion: DataParam.Descripcion,
-            StoreId: DataParam.StoreId,
-            MedidaId: DataParam.MedidaId,
-        });
-    }
-
-
-    generarFormulario() {
-        return this.formBuilder.group({
-            MedidaId: [''],
-            Nombre: [''],
-            Descripcion: [''],
-            StoreId: [''],
-        });
-    }
 
     onSubmit() {
         if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-        }
-        if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-            return;
-        } else {
-            this.nombrevalidator = false;
-        }
-        this.submitted = true;
-        if (this.mForma.invalid) {
+            this.presentToast('Ingrese un nombre');
             return;
         } else {
             this.mMedidasSelect = this.mForma.value as IMeasurements;
-            this.actualizar();
+            this.mMedidasSelect.StoreId = this.idStore;
+            this.service.Update(this.mMedidasSelect).then(() => {
+                this.nav.push(ADMIN_PAGES.MEASUREMENTS_PAGE);
+                this.presentToast('Medida actualizada');
+
+            }).catch(() => {
+                this.presentToast('Error en medidas');
+            });
         }
     }
 
-
-    actualizar() {
-        this.mMedidasSelect.StoreId = this.idStore;
-        this.service.Update(this.mMedidasSelect).then(data => {
-            this.nav.push(ADMIN_PAGES.MEASUREMENTS_PAGE_VIEW);
-            this.presentToast();
-        }).catch(error => {
-            this.presentToastError();
-        });
-    }
-
-
-    presentToast() {
+    /**
+     * show errors
+     * @param text 
+     */
+    presentToast(text: string) {
         let toast = this.toastr.create({
-            message: 'Medida Actualizada Exitosamente',
+            message: text,
             duration: 3000,
             position: 'top'
         });
-
-        toast.onDidDismiss(() => {});
-
-        toast.present();
-    }
-
-    presentToastError() {
-        let toast = this.toastr.create({
-            message: 'Error en Medida',
-            duration: 3000,
-            position: 'top'
-        });
-
-        toast.onDidDismiss(() => {});
-
+        toast.onDidDismiss(() => { });
         toast.present();
     }
 }
