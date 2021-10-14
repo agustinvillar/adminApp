@@ -86,7 +86,7 @@ export class LoadDetailService {
                     const jwt = JSON.parse(token) as JsonWebToken;
                     let isExpired = true;
                     if (jwt && jwt.Expires)
-                        isExpired = moment(jwt.DateExpires).diff(this.getCalculatedTime(), 'seconds') <= 10
+                        isExpired = moment(new Date(jwt.DateExpires)).diff(this.getCalculatedTime(), 'seconds') <= 10
 
                     if (isExpired) {
                         const url = API_URL + 'api/Login/RefreshToken';

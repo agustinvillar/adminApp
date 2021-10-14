@@ -96,9 +96,7 @@ export class IngredientsPage {
       duration: 3000,
       position: 'top'
     });
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
     toast.present();
   }
 
@@ -109,9 +107,7 @@ export class IngredientsPage {
       position: 'top'
     });
 
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
 
     toast.present();
   }
