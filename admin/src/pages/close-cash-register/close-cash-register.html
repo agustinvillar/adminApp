@@ -4,8 +4,8 @@
   See http://ionicframework.com/docs/components/#navigation for more info on
   Ionic pages and navigation.
 -->
-<ion-header>
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="'Cerrar Caja'"></header>
   </ion-navbar>
 </ion-header>
@@ -58,7 +58,7 @@
       </ion-col>
       <ion-col>
         <ion-row>
-          <button ion-button block color="primary" (click)="seeReports()" ion-button>
+          <button class="button-r" (click)="seeReports()">
             Ver detalle por cuentas
           </button>
         </ion-row>
@@ -66,7 +66,7 @@
           <h2> Deuda de subcajas: ${{totalToReturn}}</h2>
         </ion-row>
         <ion-row>
-          <button ion-button block color="primary" (click)="seeDeliveryCash()" ion-button>
+          <button class="button-r" (click)="seeDeliveryCash()">
             Ver subcajas
           </button>
         </ion-row>
@@ -76,16 +76,16 @@
 
 
   </ion-card>
-  <button ion-button block color="primary" (click)="viewMovements()" ion-button>
+  <button class="button-r" (click)="viewMovements()">
     Ver todos los movimientos
   </button>
-  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="cancelClosing()" ion-button>
+  <button *ngIf="!readOnly && !closingDay" class="button-r" (click)="cancelClosing()" >
     Cancelar Cierre
   </button>
-  <button *ngIf="!readOnly && !closingDay" ion-button block color="primary" (click)="closeCash()" ion-button>
+  <button *ngIf="!readOnly && !closingDay" class="button-r" (click)="closeCash()">
     Cerrar Caja
   </button>
-  <button *ngIf="closingDay" ion-button block color="primary" (click)="closeDay()" ion-button>
+  <button *ngIf="closingDay" class="button-r" (click)="closeDay()">
     Cerrar dia
   </button>
 

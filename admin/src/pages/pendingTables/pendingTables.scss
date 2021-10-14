@@ -4,6 +4,8 @@
 .ion-content-pending-new{
   padding: 30px 40px;
   max-width: 1000px;
+  width: 1000px;
+  min-width: auto;
 
   .pending-tables-button{
     width: 240px;

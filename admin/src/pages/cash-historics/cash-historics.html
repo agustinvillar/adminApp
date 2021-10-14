@@ -1,5 +1,5 @@
-<ion-header>
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="title"></header>
   </ion-navbar>
 </ion-header>
@@ -23,9 +23,8 @@
                   </span>
                 </h2>
               </ion-col>
-              <ion-col pull-left>
-                <button ion-button block color="primary" (click)="seeDeliveryMovements(deli)" ion-button>VER
-                  MOVIMIENTOS</button>
+              <ion-col pull-right>
+                <button class="button-r" (click)="seeDeliveryMovements(deli)">Ver movimientos</button>
               </ion-col>
             </ion-row>
           </ion-card-header>
@@ -44,9 +43,8 @@
                   </span>
                 </h2>
               </ion-col>
-              <ion-col pull-left>
-                <button ion-button block color="primary" (click)="seeWaiterMovements(waiter)" ion-button>VER
-                  MOVIMIENTOS</button>
+              <ion-col pull-right>
+                <button class="button-r" (click)="seeWaiterMovements(waiter)">Ver movimientos</button>
               </ion-col>
             </ion-row>
           </ion-card-header>
@@ -69,9 +67,8 @@
               </span>
             </h2>
           </ion-col>
-          <ion-col pull-left>
-            <button ion-button block color="primary" (click)="seeCashRegister(cashRegister)" ion-button>VER
-              CAJAS</button>
+          <ion-col pull-right>
+            <button class="button-r" (click)="seeCashRegister(cashRegister)">Ver cajas</button>
           </ion-col>
         </ion-row>
       </ion-card-header>

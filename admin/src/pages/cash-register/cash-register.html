@@ -21,7 +21,7 @@
       </div>
       <div *ngIf="store.currentCashRegister">
         <ion-row>
-          <ion-col *ngIf="!myCashRegister && isAdmin">
+<!--           <ion-col *ngIf="!myCashRegister && isAdmin">
             <ion-item class="cash-open-my">
               <ion-row>
                 <ion-icon name="myicon-cash-register"></ion-icon>
@@ -32,7 +32,20 @@
                 </button>
               </ion-row>
             </ion-item>
-          </ion-col>
+          </ion-col> -->
+
+          <div *ngIf="!myCashRegister && isAdmin" class="ion-card-cash-item small">
+            <ion-row class="ion-card-row-center">
+              <img class="icon" src="assets/icons/star.svg">
+              <img class="icon" src="assets/icons/cash-register.svg">
+            </ion-row>
+            <ion-row>
+              <button (click)="openMyCash()" class="ion-card-button blue-smoth">
+                Abrir Caja
+              </button>
+            </ion-row>
+          </div>
+
           <div *ngIf="myCashRegister && !myCashRegister.closed" class="ion-card-cash-item">
               <ion-row class="ion-card-row-justify">
                 <div class="ion-card-left-text">
@@ -62,6 +75,8 @@
                 </button>
               </ion-row>
           </div>
+
+
           <div  *ngIf="isAdmin" class="ion-card-cash-item small">
               <ion-row class="ion-card-row-center">
                 <img class="icon" src="assets/icons/sun.svg">
@@ -95,6 +110,8 @@
               </button>
             </ion-row>
           </div>
+
+
         </ion-row>
       </div>
     </div>
@@ -104,12 +121,54 @@
       </ion-row>
     </ion-card-content>
   </ion-card>
-  <div *ngIf="(store && store.currentCashRegister && isAdmin) || historics">
+  <ion-card class="ion-card-cash" *ngIf="(store && store.currentCashRegister && isAdmin) || historics">
     <ion-row *ngFor="let cashRegister of allCashRegisters">
-      <ion-card *ngIf="user.id != cashRegister.casheer.id || cashRegister.closed">
-        <ion-card-header>
+      <div *ngIf="user.id != cashRegister.casheer.id || cashRegister.closed">
           <ion-row>
-            <ion-col>
+
+            <div class="ion-card-cash-item">
+              <ion-row class="ion-card-row-justify">
+                <div class="ion-card-left-text">
+                  <h2>
+                    <span *ngIf="user.id != cashRegister.casheer.id">
+                      Abierto por {{cashRegister.casheer.name}}
+                    </span>
+                    <span *ngIf="user.id == cashRegister.casheer.id">
+                      Mi caja abierta
+                    </span>
+                    a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}
+                  </h2>
+                </div>
+
+                <div>
+                  <ion-chip *ngIf="!cashRegister.closed && cashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Cierre en proceso</ion-label>
+                  </ion-chip>
+                  <ion-chip *ngIf="!cashRegister.closed && !cashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Abierta</ion-label>
+                  </ion-chip>
+                  <ion-chip *ngIf="cashRegister.closed" class="ion-card-right-text">
+                    <ion-label>Cerrada</ion-label>
+                  </ion-chip>
+                </div>
+              </ion-row>
+
+              <ion-row class="ion-card-row-center">
+                <button *ngIf="!cashRegister.closed"  (click)="closeCash(cashRegister)" class="ion-card-button blue-light w-auto-button">
+                  <span *ngIf="!cashRegister.isClosing">
+                    Cerrar caja
+                  </span>
+                  <span *ngIf="cashRegister.isClosing">
+                    Continuar cierre
+                  </span>
+                </button>
+                <button *ngIf="cashRegister.closed" (click)="seeData(cashRegister)" class="ion-card-button blue-light w-auto-button">
+                  Ver totales
+                </button>
+              </ion-row>
+            </div>
+
+            <!-- <ion-col>
               <h2>
                 <span *ngIf="user.id != cashRegister.casheer.id">
                   Abierto por {{cashRegister.casheer.name}}
@@ -130,10 +189,9 @@
               <ion-chip *ngIf="cashRegister.closed" color="primary">
                 <ion-label>Cerrada</ion-label>
               </ion-chip>
-            </ion-col>
+            </ion-col> -->
           </ion-row>
-        </ion-card-header>
-        <ion-card-content>
+        <!-- <ion-card-content>
           <div *ngIf="!cashRegister.closed">
             <button ion-button block color="primary" (click)="closeCash(cashRegister)" ion-button>
               <span *ngIf="!cashRegister.isClosing">
@@ -149,8 +207,8 @@
               Ver totales
             </button>
           </div>
-        </ion-card-content>
-      </ion-card>
+        </ion-card-content> -->
+      </div>
     </ion-row>
     <div *ngIf="allCashRegisters && !allCashRegisters.length" class="empty-list">
       <ion-row justify-content-center align-items-center>
@@ -160,5 +218,5 @@
         <span>No hay cajas para este día.</span>
       </ion-row>
     </div>
-  </div>
+  </ion-card>
 </ion-content>
