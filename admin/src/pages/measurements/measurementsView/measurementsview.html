@@ -15,10 +15,6 @@
                             </ion-input>
 
                         </ion-item>
-                        <div *ngIf="submitted && f.Nombre.errors" type="alert" class="invalid-feedback">
-                            <div *ngIf="f.Nombre.errors?.required">
-                                Nombre es requerido</div>
-                        </div>
                         <ion-item>
                             <ion-label color="primary" stacked>Descripción</ion-label>
                             <ion-input placeholder="Descripción" formControlName="Descripcion" type="text">

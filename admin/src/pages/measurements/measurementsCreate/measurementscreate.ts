@@ -43,51 +43,33 @@ export class MeasurementscreatePage {
 
     onSubmit() {
         if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-        }
-        if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-            return;
-        } else {
-            this.nombrevalidator = false;
-        }
-        this.submitted = true;
-        if (this.mForma.invalid) {
+            this.presentToast('Ingrese un nombre');
             return;
         } else {
             this.mMedidasSelect = this.mForma.value as IMeasurements;
-            this.guardar();
+            this.mMedidasSelect.StoreIdAux = this.idStore;
+            this.service.New(this.mMedidasSelect).then(() => {
+                this.nav.push(ADMIN_PAGES.MEASUREMENTS_PAGE);
+                this.presentToast('Medida agregada');
+            }).catch(() => {
+                this.presentToast('Error en medidas');
+            });
         }
     }
 
-    guardar() {
-        this.mMedidasSelect.StoreIdAux = this.idStore;
-        this.service.New(this.mMedidasSelect).then(data => {
-            this.nav.push(ADMIN_PAGES.MEASUREMENTS_PAGE);
-            this.presentToast();
-        }).catch(error => {
-            this.presentToastError();
-        });
-    }
+    
 
-    presentToast() {
+    /**
+     * show errors
+     * @param text 
+     */
+     presentToast(text: string) {
         let toast = this.toastr.create({
-            message: 'Medida Guardado Exitosamente',
+            message: text,
             duration: 3000,
             position: 'top'
         });
         toast.onDidDismiss(() => {});
         toast.present();
     }
-
-    presentToastError() {
-        let toast = this.toastr.create({
-            message: 'Error en Medida',
-            duration: 3000,
-            position: 'top'
-        });
-        toast.onDidDismiss(() => {});
-        toast.present();
-    }
-
 }

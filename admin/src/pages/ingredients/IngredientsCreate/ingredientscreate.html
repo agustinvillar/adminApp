@@ -11,10 +11,9 @@
                     <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
                         <ion-item>
                             <ion-label color="primary" stacked>Nombre del Ingrediente</ion-label>
-                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Nombre"
-                                formControlName="Nombre" placeholder="Nombre de Ingrediente"></ion-input>
+                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Nombre" placeholder="Nombre de Ingrediente"></ion-input>
                         </ion-item>
-                        <ion-label *ngIf="this.nombrevalidator" style="color: red;">Nombre es requerido</ion-label>
+                       
                         <ion-item>
                             <ion-label color="primary" stacked>Descripción</ion-label>
                             <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Descripcion"

@@ -40,52 +40,30 @@ export class IngredientscreatePage {
 
     onSubmit() {
         if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-        }
-        if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-            return;
-        } else {
-            this.nombrevalidator = false;
-        }
-        this.submitted = true;
-        if (this.mForma.invalid) {
+            this.presentToast('Ingrese un nombre');
             return;
         } else {
             this.mCondimentosSelect = this.mForma.value as IIngredients;
-            this.guardar();
+            this.mCondimentosSelect.StoreIdAux = this.idStore;
+            this.service.New(this.mCondimentosSelect).then(() => {
+                this.nav.push(ADMIN_PAGES.INGREDIENTES_PAGE);
+                this.presentToast('Ingrediente agregado');
+            }).catch(() => {
+                this.presentToast('Error en Ingredientes');
+            });
         }
     }
-
-    guardar() {
-        this.mCondimentosSelect.StoreIdAux = this.idStore;
-        this.service.New(this.mCondimentosSelect).then(data => {
-          this.nav.push(ADMIN_PAGES.INGREDIENTES_PAGE);
-            this.presentToast();
-        }).catch(error => {
-            this.presentToastError();
-        });
-    }
-
-    presentToast() {
+    /**
+     * show errors
+     * @param text 
+     */
+    presentToast(text: string) {
         let toast = this.toastr.create({
-            message: 'Condimento Guardado Exitosamente',
+            message: text,
             duration: 3000,
             position: 'top'
         });
-
-        toast.onDidDismiss(() => {});
-
-        toast.present();
-    }
-
-    presentToastError() {
-        let toast = this.toastr.create({
-            message: 'Error en Condimentos',
-            duration: 3000,
-            position: 'top'
-        });
-        toast.onDidDismiss(() => {});
+        toast.onDidDismiss(() => { });
         toast.present();
     }
 
