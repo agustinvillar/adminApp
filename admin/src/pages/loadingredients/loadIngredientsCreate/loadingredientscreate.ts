@@ -2,11 +2,13 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Events, IonicPage, NavController, ToastController } from 'ionic-angular';
 import * as Enums from '../../../app/enums';
+import { ADMIN_PAGES } from '../../../providers/pages';
 import { StoreProvider } from '../../../providers/store/store';
 import { FormsService } from '../../../service/forms/forms.service';
 import { ILoadDetailForm } from '../../../service/loadDetail/loaddetail.interface';
 import { LoadDetailService } from '../../../service/loadDetail/loaddetail.service';
 import { ILoadIngredients, LoadIngredients } from '../../../service/LoadIngredients/loadingredients.interface';
+
 @IonicPage()
 @Component({
     selector: 'page-loadingredientscreate',
@@ -14,6 +16,7 @@ import { ILoadIngredients, LoadIngredients } from '../../../service/LoadIngredie
 })
 
 export class LoadingredientscreatePage {
+
     submitted = false;
     mForma: FormGroup;
     mCargaCondimentosSelect: ILoadIngredients;
@@ -25,6 +28,7 @@ export class LoadingredientscreatePage {
     nombrevalidator: boolean;
     descripcionvalidator: boolean;
     validaterdatallecarga: boolean;
+
     constructor(
         private formBuilder: FormBuilder,
         private servicecargadetalles: LoadDetailService,
@@ -53,15 +57,13 @@ export class LoadingredientscreatePage {
         });
     }
 
-    onSubmit() {
-        if (this.mForma.value.Nombre === "") {
-            this.nombrevalidator = true;
-        }
+  onSubmit() {
+
         if (this.mForma.value.Nombre === "") {
             this.nombrevalidator = true;
             return;
         } if (this.customExtrasTA.length === 0) {
-            this.presentToastAgregarDetalle();
+            this.presentToast('Debe Agregar Condimentos');
             return;
         }
         else {
@@ -74,16 +76,18 @@ export class LoadingredientscreatePage {
             });
 
             if (this.validaterdatallecarga) {
-                this.presentToastAgregarDetalleDatos();
+                this.presentToast('Existe un condimento sin datos o tiene datos en negativo');
                 return;
             }
         }
+
         this.submitted = true;
+
         if (this.mForma.invalid) {
             return;
         } else {
             this.mCargaCondimentosSelect = this.mForma.value as ILoadIngredients;
-            this.guardar2();
+            this.Guardar();
         }
     }
 
@@ -91,11 +95,11 @@ export class LoadingredientscreatePage {
         this.serviceCoFormas.FormaVentCondimentos(this.idStore).then(data => {
             this.DatosCondimentosFormasVenta = data;
         }).catch(error => {
-            this.presentToastError();
+            this.presentToast('Error en Ingreso de Compras');
         });
     }
 
-    guardar2() {
+    Guardar() {
         this.mCargaCondimentosSelect.StoreId = this.idStore
         const body = {
             Nombre: this.mCargaCondimentosSelect.Nombre,
@@ -105,53 +109,20 @@ export class LoadingredientscreatePage {
             DetalleCargaCondimentos: this.customExtrasTA
         };
         this.servicecargadetalles.New2(body).then(data => {
-            this.nav.push(LoadIngredients);
-            this.presentToast();
+            this.nav.push(ADMIN_PAGES.LOAD_INGREDIENTS);
+            this.presentToast('Ingreso de Compras Guardado Exitosamente');
         }).catch(error => {
-            this.presentToastError();
+            this.presentToast('Error en Ingreso de Compras');
         });
     }
 
-    presentToast() {
+    presentToast( text: string) {
         let toast = this.toastr.create({
-            message: 'Ingreso de Compras Guardado Exitosamente',
+            message: text,
             duration: 3000,
             position: 'top'
         });
         toast.onDidDismiss(() => {});
-        toast.present();
-    }
-
-    presentToastAgregarDetalle() {
-        let toast = this.toastr.create({
-            message: 'Debe Agregar Condimentos',
-            duration: 6000,
-            position: 'top'
-        });
-
-        toast.onDidDismiss(() => {});
-
-        toast.present();
-    }
-
-    presentToastAgregarDetalleDatos() {
-        let toast = this.toastr.create({
-            message: 'Existe un condimento sin datos o tiene datos en negativo',
-            duration: 3000,
-            position: 'top'
-        });
-        toast.onDidDismiss(() => {});
-        toast.present();
-    }
-
-    presentToastError() {
-        let toast = this.toastr.create({
-            message: 'Error en Ingreso de Compras',
-            duration: 3000,
-            position: 'top'
-        });
-
-        toast.onDidDismiss(() => { });
         toast.present();
     }
 
@@ -160,7 +131,6 @@ export class LoadingredientscreatePage {
             FormaVentaId: undefined,
             Totalidad: 1,
         };
-
         this.customExtrasTA.push(option);
     }
 

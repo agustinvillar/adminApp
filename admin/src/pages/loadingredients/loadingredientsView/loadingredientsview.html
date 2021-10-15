@@ -47,10 +47,10 @@
                         </ion-col>
 
                         <ion-col>
-                            <button *ngIf="!this.EstadoCarga" ion-button no-margin color="primary"
+                            <div *ngIf="!this.EstadoCarga" ion-button no-margin color="primary"
                                 (click)="addOption()">
                                 <ion-icon name="add" color="white"></ion-icon>
-                            </button>
+                            </div>
                         </ion-col>
                     </ion-row>
                 </ion-grid>

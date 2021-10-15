@@ -47,7 +47,7 @@ export class LoadingredientsPage {
     this.service.AllPage(this.idStore).then(data => {
       this.Datos = data;
     }).catch(error => {
-      this.presentToastError();
+      this.presentToast('Error en Condimentos');
     });
   }
 
@@ -64,9 +64,9 @@ export class LoadingredientsPage {
       Swal.close();
       this.service.Delete(CargaCondimentoId).then(data => {
         this.Datos = this.Datos.filter((object: ILoadIngredients) => object.CargaCondimentoId !== CargaCondimentoId);
-        this.presentToastDelete();
+        this.presentToast('Condimento Eliminado Exitosamente');
       }).catch(error => {
-        this.presentToastError();
+        this.presentToast('Error en Condimentos');
       });
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
@@ -94,10 +94,9 @@ export class LoadingredientsPage {
             return object;
           }
         });
-
-        this.presentToastExito();
+        this.presentToast('Proceso Exitoso');
       }).catch(error => {
-        this.presentToastError();
+        this.presentToast('Error en Condimentos');
       });
     })
     let btn2 = document.getElementById('btnGiveOptionsCancel');
@@ -106,29 +105,9 @@ export class LoadingredientsPage {
     })
   }
 
-  presentToastExito() {
+  presentToast(text: string) {
     let toast = this.toastr.create({
-      message: 'Proceso  Exitoso',
-      duration: 3000,
-      position: 'top'
-    });
-    toast.onDidDismiss(() => {});
-    toast.present();
-  }
-
-  presentToastDelete() {
-    let toast = this.toastr.create({
-      message: 'Condimento Eliminado Exitosamente',
-      duration: 3000,
-      position: 'top'
-    });
-    toast.onDidDismiss(() => {});
-    toast.present();
-  }
-
-  presentToastError() {
-    let toast = this.toastr.create({
-      message: 'Error en Condimentos',
+      message: text,
       duration: 3000,
       position: 'top'
     });
