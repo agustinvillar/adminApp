@@ -4,7 +4,8 @@ import { RoundNumberPipe } from './number/roundNumber';
 import { BooleanTextPipe } from './string/booleanText';
 import { EmptyTextPipe } from './string/emptyText';
 import { UpperCaseFirstPipe } from './string/upperCasePipe';
-import { TableNumberPipe } from './table/tableNumber';
+import { TableNumberPipe } from './table/tableNumber'
+import { AddOrderPipe } from "./add-order/add-order.pipe";
 @NgModule({
   declarations: [
     DatePipe,
@@ -13,6 +14,7 @@ import { TableNumberPipe } from './table/tableNumber';
     EmptyTextPipe,
     RoundNumberPipe,
     UpperCaseFirstPipe,
+    AddOrderPipe
   ],
   imports: [],
   exports: [
@@ -22,6 +24,7 @@ import { TableNumberPipe } from './table/tableNumber';
     EmptyTextPipe,
     RoundNumberPipe,
     UpperCaseFirstPipe,
+    AddOrderPipe
   ],
 })
 export class PipesModule {}

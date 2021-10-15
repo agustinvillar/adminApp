@@ -1,0 +1,59 @@
+adminInvoiceForm {
+  display: flex;
+  flex-direction: column;
+
+  .buttons-col {
+    flex-grow: 0.3;
+  }
+
+  .information-header {
+    font-size: 1.3rem !important;
+  }
+
+  ion-grid {
+    overflow: scroll;
+
+    ion-row {
+      width: 100%;
+
+      ion-col {
+        .col-left {
+          margin-left: 1%;
+          max-width: 20% !important;
+        }
+
+        .col-right {
+          margin-left: 5%;
+          min-width: 75% !important;
+          border-bottom: 1px orangered solid;
+        }
+
+        margin-bottom: 2px;
+      }
+    }
+  }
+
+  
+}
+
+.ion-footer-modal-ca{
+  height: 66px;
+  padding: 17px 14px;
+  display: flex;
+  justify-content: center;
+
+  .action-buttons{
+    background: #223457;
+    border-radius: 3px;
+    min-width: 140px;
+    max-width: 160px;
+    height: 33px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    margin: 0 5px;
+  }
+}

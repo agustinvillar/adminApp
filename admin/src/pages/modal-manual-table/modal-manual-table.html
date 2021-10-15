@@ -1,0 +1,75 @@
+<!--
+  Generated template for the ModalManualTablePage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">
+      Ver Mesa
+    </ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content class="manual-table-content">
+  <div class="action-header">
+    <ion-row>
+      <div>
+        <button (click)="administrateTable()" class="action-buttons" block>
+          Administrar Mesa
+        </button>
+      </div>
+      <div *ngIf="adminTableOrder.payments && adminTableOrder.payments.length">
+        <button (click)="seeInvoices()" class="action-buttons" block>
+          Facturas Efectuadas
+        </button>
+      </div>
+      <div *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.OPEN" block>
+        <button (click)="printTable()" class="action-buttons">
+          Facturar
+        </button>
+      </div>
+      <div *ngIf="canBillAndClose && adminTableOrder && adminTableOrder.status == orderStatus.BILLED && adminTableOrder.payments && adminTableOrder.payments.length==1" block>
+        <button (click)="payTable()" class="action-buttons">
+          Pagar
+        </button>
+      </div>
+      <div *ngIf="adminTableOrder && adminTableOrder.status == orderStatus.PAYED" block>
+        <button (click)="closeTable()" class="action-buttons">
+          Cerrar
+        </button>
+      </div>
+    </ion-row>
+    <ion-row *ngIf="adminTableOrder">
+      <div *ngIf="adminTableOrder.adminCustomer">
+        Cliente: {{adminTableOrder.adminCustomer.name}}
+      </div>
+      <div *ngIf="adminTableOrder.adminCustomer && adminTableOrder.adminCustomer.rut">
+        RUT: {{adminTableOrder.adminCustomer.rut}}
+      </div>
+    </ion-row>
+    <ion-row *ngIf="adminTableOrder && adminTableOrder.total">
+      <div *ngIf="artisticCutleryTotal">
+        Cubierto artístico: ${{artisticCutleryTotal}}
+      </div>
+      <div *ngIf="cutleryTotal">
+        Costo Cubierto: ${{cutleryTotal}}
+      </div>
+      <div *ngIf="discountTotal">
+        Total en Descuentos: ${{discountTotal}}
+      </div>
+      <div class="total-text">
+        Total: ${{adminTableOrder.total}}
+      </div>
+    </ion-row>
+  </div>
+  <div class="cart-content" *ngIf="itemList">
+    <cart [itemList]="itemList" (cartData)="setNewList($event)" [manual]="true" (wasModified)="itemListWasModified($event)"
+      (isAddingItems)="isAddingItems($event)"></cart>
+  </div>
+</ion-content>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 24.1.0, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 512 512" style="enable-background:new 0 0 512 512;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:none;}
+	.st1{fill:#FFFFFF;}
+</style>
+<g>
+	<rect x="150.6" y="165.6" class="st0" width="45.2" height="30.1"/>
+	<rect x="150.6" y="225.9" class="st0" width="45.2" height="30.1"/>
+	<rect x="150.6" y="105.4" class="st0" width="45.2" height="30.1"/>
+	<path class="st0" d="M256,286.1h30.1v30.1H256H90.4H60.2v-30.1h30.1v-90.4H30.1v150.6h451.8V195.8H256V286.1z M421.6,225.9h30.1
+		V256h-30.1V225.9z M421.6,286.1h30.1v30.1h-30.1V286.1z M361.4,225.9h30.1V256h-30.1V225.9z M361.4,286.1h30.1v30.1h-30.1V286.1z"
+		/>
+	<rect x="361.4" y="286.1" class="st1" width="30.1" height="30.1"/>
+	<rect x="421.6" y="286.1" class="st1" width="30.1" height="30.1"/>
+	<rect x="361.4" y="225.9" class="st1" width="30.1" height="30.1"/>
+	<rect x="421.6" y="225.9" class="st1" width="30.1" height="30.1"/>
+	<rect x="391.5" y="135.5" class="st0" width="30.1" height="30.1"/>
+	<rect x="331.3" y="30.1" class="st0" width="150.6" height="75.3"/>
+	<path class="st1" d="M512,135.5V0H301.2v135.5h60.2v30.1H256V45.2H90.4v120.5H0v180.7v15.1V512h512V361.4v-15.1V165.6h-60.2v-30.1
+		H512z M150.6,105.4h45.2v30.1h-45.2V105.4z M150.6,165.6h45.2v30.1h-45.2V165.6z M150.6,225.9h45.2V256h-45.2V225.9z M75.3,451.8
+		v-30.1h105.4v30.1H75.3z M436.7,451.8H331.3v-30.1h105.4V451.8z M481.9,195.8v150.6H30.1V195.8h60.2v90.4H60.2v30.1h30.1H256h30.1
+		v-30.1H256v-90.4H481.9z M391.5,165.6v-30.1h30.1v30.1H391.5z M331.3,105.4V30.1h150.6v75.3H331.3z"/>
+</g>
+</svg>

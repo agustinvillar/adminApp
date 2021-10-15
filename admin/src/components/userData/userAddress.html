@@ -1,0 +1,11 @@
+<p>
+  <b>
+    {{ address.street }} {{ address.number }} 
+    <span *ngIf="address.apartment">ap.{{ address.apartment }}</span><span *ngIf="address.streetCorner">, esq. {{ address.streetCorner }}</span>
+  </b>
+</p>
+<p>{{ address.neighborhood }}, {{ address.city }}</p>
+<ng-container *ngIf="address.comments">
+  <p><b>Comentarios:</b></p>
+  <p>{{ address.comments }}</p>
+</ng-container>

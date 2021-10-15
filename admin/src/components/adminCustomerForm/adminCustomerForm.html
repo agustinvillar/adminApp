@@ -1,0 +1,61 @@
+<form [formGroup]="adminForm" margin-top>
+  
+    <ion-col>
+      <ion-row>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Nombre</mat-label>
+            <input matInput formControlName="name">
+          </mat-form-field>
+        </ion-col>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>RUT</mat-label>
+            <input matInput formControlName="rut" [maxlength]="RUT_LENGTH">
+          </mat-form-field>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Dirección</mat-label>
+            <input matInput formControlName="address">
+          </mat-form-field>
+        </ion-col>
+        <ion-col>
+          <mat-form-field>
+            <mat-label>Teléfono</mat-label>
+            <input matInput type="text" formControlName="phone">
+          </mat-form-field>
+        </ion-col>
+      </ion-row>
+    </ion-col>
+
+    <div class="buttons-col" *ngIf="!formDisabled" padding-left>
+      <div>
+        <button (click)="addClient()" class="action-buttons">
+          Guardar cliente
+        </button>
+      </div>
+      <div>
+        <button (click)="search()" class="action-buttons">
+          Buscar cliente
+        </button>
+      </div>
+    </div>
+
+    <div class="buttons-col" *ngIf="formDisabled" padding-left>
+      <div>
+        <button  (click)="delete()" class="action-buttons-delete">
+          Borrar cliente
+        </button>
+      </div>
+      <div>
+        <button  (click)="reset()" class="action-buttons-delete">
+          Quitar cliente
+        </button>
+      </div>
+    </div>
+  
+</form>

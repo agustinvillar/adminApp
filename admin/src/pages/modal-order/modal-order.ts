@@ -14,7 +14,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   BOOKING_ORDER_SERVE_LIMIT,
-  CANCEL_ERROR_TYPE,
+  CANCEL_ERROR_TYPE
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -27,6 +27,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
 import { PricesProvider } from '../../providers/prices/prices';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { ModalPage } from '../abstracts/modal';
 
 @IonicPage()
@@ -35,6 +36,7 @@ import { ModalPage } from '../abstracts/modal';
   templateUrl: 'modal-order.html',
 })
 export class ModalOrderPage extends ModalPage {
+  readonly orderTypes = Enums.orderType;
   order: Order;
   takeAwayOpening: Array<TakeAwayOpening>;
   tableOpening: Array<TableOpening>;
@@ -60,14 +62,14 @@ export class ModalOrderPage extends ModalPage {
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
     public printProvider: PrintProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider,
+    public serviceItemsCondimentos: ItemsCondimentosService
   ) {
     super(viewCtrl, events);
     this.order = navParams.get('order');
     this.userUsername = this.order.userName;
     this.store = storeProvider.getCurrent();
     this.user = this.userProvider.getCurrentUser();
-
     let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
       subs.unsubscribe();
       this.takeAwayOpening = res;
@@ -381,9 +383,11 @@ export class ModalOrderPage extends ModalPage {
         break;
       case Enums.orderStatus.Pronto:
         this.finishOrder(order, incremental);
+        this.GetRebajaCondimentos(order.items[0].id, this.store.id)
         break;
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);
+        this.GetRebajaCondimentos(order.items[0].id, this.store.id)
         break;
     }
   }
@@ -407,6 +411,11 @@ export class ModalOrderPage extends ModalPage {
         type: 'error',
       });
     }
+  }
+
+  GetRebajaCondimentos(ItemId: string, StoreIdAux: string) {
+    this.serviceItemsCondimentos.OndenesDescuento(ItemId, StoreIdAux).then(data => {
+    });
   }
 
   async checkPassword() {

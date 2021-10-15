@@ -1,0 +1,133 @@
+<!--
+  Generated template for the ModalEmittedInvoicePage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">Ver facturas</ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+  </ion-navbar>
+
+</ion-header>
+
+
+<ion-content padding>
+  <div *ngIf="adminTableOrder">
+    <div *ngFor="let payment of adminTableOrder.payments; let i=index">
+      <ion-card-header class="payment-info">
+        <ion-row>
+          <ion-col>
+            <span><span class="payment-header" *ngIf="payment.invoice"> {{payment.invoice.Serie}} {{payment.invoice.Numero}} - </span>
+              <span *ngIf="payment.status" class="status-chip" [ngClass]="{issued: payment.status == enumPaymentStatus.INVOICE_ISSUED, 
+              nulled: payment.status == enumPaymentStatus.INVOICE_NULLED,
+              payed: payment.status == enumPaymentStatus.PAY_COMPLETED}">{{payment.status}}</span>
+              <span class="payment-date">- {{payment.paymentDate | datePipe: 'DD/MM HH:mm'}}</span>
+              <span *ngIf="payment.payMethod && payment.payMethod.cash" class="payment-date">- EFECTIVO </span>
+              <span *ngIf="payment.payMethod && !payment.payMethod.cash" class="payment-date"> -
+                {{payment.payMethod.method}}
+                {{payment.payMethod.acquirer}} <span *ngIf="payment.payMethod.cardName"></span>
+                {{payment.payMethod.cardName}} </span>
+            </span>
+          </ion-col>
+          
+        </ion-row>
+        <ion-row *ngIf="payment.adminCustomer" class="client-info">
+          <br>
+          <ion-col>
+            <span>Cliente: {{payment.adminCustomer.name}}</span>
+          </ion-col>
+          <ion-col>
+            <span>RUT: {{payment.adminCustomer.rut}}</span>
+          </ion-col>
+          <ion-col>
+            <span>Tel: {{payment.adminCustomer.phone}}</span>
+          </ion-col>
+        </ion-row>
+      </ion-card-header>
+      <ion-card-content class="content-card">
+        <h2 *ngIf="payment.items && payment.items.length">Detalle del consumo:</h2>
+        <div *ngFor="let item of payment.items" class="item">
+          <ion-row>
+            <ion-col class="item-name-col">
+              <span class="pull-left">
+                <span ion-text>{{ item.name }}:</span>
+              </span>
+            </ion-col>
+            <ion-col class="item-qty-col">
+              x{{ item.quantity }}
+            </ion-col>
+            <ion-col class="item-price-col">
+              <span class="pull-right">${{ item.total }}</span>
+            </ion-col>
+          </ion-row>
+          <ion-row *ngFor="let option of item.options"
+            [ngClass]="{isModified:item.wasModified && !item.isNew && item.offset, isPaid:item.isPaid}">
+            <ion-col padding-left>- {{ option.name }}</ion-col>
+          </ion-row>
+        </div>
+        <ion-row *ngIf="payment.totalCutlery" class="item cutlery">
+          <ion-col class="item-name-col">
+            <span class="pull-left">
+              <span ion-text>Total Cubiertos: </span>
+            </span>
+          </ion-col>
+          <ion-col class="item-qty-col">
+            x{{ payment.cutlery }}
+          </ion-col>
+          <ion-col class="item-price-col">
+            <span class="pull-right">${{ payment.totalCutlery }}</span>
+          </ion-col>
+        </ion-row>
+        <ion-row *ngIf="payment.totalArtisticCutlery" class="item cutlery">
+          <ion-col class="item-name-col">
+            <span class="pull-left">
+              <span ion-text>Total Cubiertos artísticos: </span>
+            </span>
+          </ion-col>
+          <ion-col class="item-qty-col">
+            x{{ payment.artisticCutlery }}
+          </ion-col>
+          <ion-col class="item-price-col">
+            <span class="pull-right">${{ payment.totalArtisticCutlery }}</span>
+          </ion-col>
+        </ion-row>
+        <div *ngIf="payment.totalDiscounts" class="subTotal-card">
+          
+            Subtotal: ${{ payment.subTotal }}
+          
+        </div>
+        <div *ngIf="payment.totalDiscounts" class="discounts">
+          <br>
+          <h2 *ngIf="payment.items && payment.items.length">Descuentos:</h2>
+          <ion-row *ngFor="let discount of payment.discounts" class="item">
+            <ion-col class="other-name-col">
+              <span class="pull-left">
+                <span ion-text> {{discount.name}} - <span *ngIf="discount.type=='amount'">$</span>{{discount.number}}
+                  <span *ngIf="discount.type=='percent'">%</span></span>
+              </span>
+            </ion-col>
+            <ion-col *ngIf="discount.total" class="other-total-col discount">
+              <span class="pull-right">-${{ discount.total }}</span>
+            </ion-col>
+          </ion-row>
+        </div>
+        <div class="total-card">
+          
+            Total: ${{ payment.total }}
+          
+        </div>
+      </ion-card-content>
+      <div class="buttons-card"
+            *ngIf="payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED">
+            <button
+              *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED || payment.status == enumPaymentStatus.PAY_COMPLETED"
+              (click)="nullInvoice(payment)" class="actionButton dartk"> Anular </button>
+            <button *ngIf="canBillAndClose && payment.status == enumPaymentStatus.INVOICE_ISSUED"   (click)="payInvoice(payment)" class="actionButton"> Pagar </button>
+          </div>
+    </div>
+  </div>
+</ion-content>

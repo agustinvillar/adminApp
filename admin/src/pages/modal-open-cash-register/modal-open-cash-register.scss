@@ -1,0 +1,66 @@
+page-modal-open-cash-register {
+
+  .item-toggle{
+    .toggle-icon{
+      width: 27.41px;
+      height: 13.56px;
+      background-color: transparent;
+      border: 2px solid #A0A0A0;
+    }
+  }
+
+  .toggle-md .toggle-inner {
+    left: 2px;
+    top: 0.5px;
+    width: 8px;
+    height: 8px;
+    background-color: #A0A0A0;
+  }
+  
+  .toggle-md.toggle-checked .toggle-inner{
+    transform: translate3d(12px, 0, 0);
+    background-color: #ffffff;
+  }
+  
+  .toggle-md.toggle-checked .toggle-icon{
+    background-color: #467EEC !important;
+    border: 2px solid #467EEC !important;
+  }
+
+  .currencyRow {
+    ion-col {
+      min-width: 33%;
+    }
+  }
+
+
+  .footer {
+    width: 100%;
+    position: fixed;
+    bottom: 0px;
+    left: 0px;
+    display: block;
+    overflow: hidden;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 60px;
+
+    button{
+      background: #223457;
+      border-radius: 3px;
+      min-width: 140px;
+      max-width: 160px;
+      height: 33px;
+      font-style: normal;
+      font-weight: 500;
+      font-size: 13px;
+      line-height: 15px;
+      text-align: center;
+      color: #FFFFFF;
+      margin: 0 5px;
+    }
+  }
+
+}

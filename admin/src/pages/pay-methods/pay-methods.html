@@ -1,0 +1,65 @@
+<ion-header class="ion-header-new">
+  <ion-navbar>
+    <header [pageTitle]="'Cuentas'"></header>
+  </ion-navbar>
+</ion-header>
+
+
+<ion-content class="ion-content-general-new">
+  <div class="ion-content-pay-new">
+    <div class="item-card-content" *ngIf="store && store.payMethods">
+      <p class="ion-title-card-small">Tipos de cuentas</p>
+      <div *ngFor="let card of store.payMethods, let i = index">
+        <span class="ion-item-card-small" *ngIf="card.cash"> Efectivo </span>
+        <div class="ion-item-card-small" *ngIf="!card.cash">
+          <div class="pull-left">
+            {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}
+          </div>
+          <div class="pull-right icon-text">
+            <img (click)="delete(i)" src="assets/icons/trash-red.svg">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ion-content-pay-new">
+    <div class="item-card-content item-card-small-w">
+      <p class="ion-title-card-small">Agregar nuevo</p>
+        <ion-grid class="padding-grid">
+          <ion-row>
+            <ion-col class="pull-right">
+              <div *ngIf="cardAcquirers">
+                <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="selectedCardAcquirer"
+                  [placeholder]="selectedCardAcquirer ? selectedCardAcquirer : 'Seleccionar un sello '">
+                  <ion-option *ngFor="let acquirer of cardAcquirers" [value]="acquirer">
+                    {{acquirer}}
+                  </ion-option>
+                </ion-select>
+              </div>
+            </ion-col>
+          </ion-row>
+          <ion-row>
+            <p class="text-title-input">
+              Nombre de tarjeta / opcional
+            </p>
+            <ion-input type="text" [(ngModel)]="cardName" placeholder="ingresa el nombre"></ion-input>
+          </ion-row>
+          <ion-row>
+            <ion-col class="pull-right">
+              <ion-select okText="Ok" cancelText="Salir" [(ngModel)]="payMethod"
+                [placeholder]="payMethod ? payMethod : 'Seleccionar un método '">
+                <ion-option *ngFor="let method of methods" [value]="method">
+                  {{method}}
+                </ion-option>
+              </ion-select>
+            </ion-col>
+          </ion-row>
+          <ion-row class="button-end">
+            <button (click)="addCard()">
+              Agregar
+            </button>
+          </ion-row>
+        </ion-grid>
+    </div>
+  </div>
+</ion-content>

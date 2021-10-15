@@ -978,3 +978,24 @@
    <button ion-button block color="primary" (click)="save()">GUARDAR</button>
  </ion-content>
  
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Ajustes'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content>
+
+  <ion-item *ngIf="isOnline && isAdminSfwr" class="moduleHeader">
+    <ion-icon name="cog" color="primary"></ion-icon>
+    <span> Configuración del Gestor</span>
+  </ion-item>
+  <adminSettings *ngIf="isAdminSfwr"></adminSettings>
+  <ion-item *ngIf="isOnline && isAdminSfwr" class="moduleHeader">
+    <ion-icon name="phone-portrait" color="primary"></ion-icon>
+    <span> Configuración de Menoo</span>
+  </ion-item>
+  <onlineSettings *ngIf="isOnline"></onlineSettings>
+  <button ion-button block color="primary" (click)="save()">
+    GUARDAR
+  </button>
+</ion-content>

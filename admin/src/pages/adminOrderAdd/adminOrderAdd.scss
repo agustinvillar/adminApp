@@ -1,0 +1,25 @@
+page-adminorderadd {
+  ion-grid {
+    height: 100%;
+
+    .order-data {
+      .mat-input-element:disabled {
+        color: black;
+      }
+      .mat-form-field {
+        width: 100%;
+      }
+      .margin-right-lg {
+        padding-right: 4.5em;
+      }
+    }
+
+    .cart-row {
+      height: 100%;
+    }
+
+    ion-item-divider {
+      min-height: 0;
+    }
+  }
+}

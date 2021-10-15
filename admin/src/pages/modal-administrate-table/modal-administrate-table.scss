@@ -1,0 +1,80 @@
+page-modal-administrate-table {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  ion-card-header{
+    font-style: normal;
+    font-weight: bold;
+    font-size: 13px !important;
+    line-height: 15px;
+    color: #223457 !important;
+  }
+
+  .action-button{
+    font-style: normal;
+    font-weight: 500;
+    font-size: 15px;
+    text-align: center;
+    color: #ffffff;
+    margin-right: 20px;
+    background: #223457;
+  }
+
+  .admin-add-col {
+    min-width: 8%;
+    max-width: 8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-subs-col {
+    min-width: 8%;
+    max-width: 8%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .admin-label-col {
+    min-width: 75%;
+    max-width: 75%;
+  }
+
+  .text-left-exc{
+    text-align: center;
+  }
+
+  .admin-input-col {
+    min-width: 8%;
+    max-width: 8%;
+    text-align: center;
+
+    input {
+      text-align: center;
+    }
+  }
+
+  .admin-select-col {
+
+    .item-md.item-input.ng-valid.item-input-has-value:not(.input-has-focus):not(.item-input-has-focus) .item-inner, .item-md.item-input.ng-valid.input-has-value:not(.input-has-focus):not(.item-input-has-focus) .item-inner{
+      
+      border-bottom: 1px solid #223457 !important;
+      box-shadow: none !important;
+    }
+
+    .item-md{
+      padding-left: 0 !important;
+    }
+
+    ionic-selectable {
+      min-width: 100%;
+
+      
+    }
+  }
+
+}

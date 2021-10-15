@@ -1,0 +1,96 @@
+addDiscounts {
+
+  .discount-details {
+    padding: 2%;
+    border-bottom: 1px lightgrey solid;
+  }
+
+  .discount-close{
+      float:right;
+      color: orangered;
+  }
+
+  .discount-fields-left {
+    width: 100%;
+    margin-top:3%;
+    margin-bottom: 3%;
+    display: flex;  
+    span{
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 15px;
+
+      color: #223457;
+    }
+  }
+
+  .discount-fields-right {
+    width: 100%;
+    vertical-align: middle;
+    justify-content: center;
+    padding-top: 5%;
+    display: flex;
+    justify-content: center;
+  }
+
+  ion-row {
+    margin-left: 5%;
+    margin-top: 2%;
+    margin-bottom: 2%;
+    max-height: 10%;
+  }
+
+  .item-cover {
+    width: 0;
+    height: 0;
+  }
+
+  .col-field-name {
+    width: 33.3%;
+
+    ion-select{
+      border-bottom: 1px solid #223457;
+      margin-top: 14px;
+      max-width: 87%;
+      padding: 0;
+      padding-bottom: 5px;
+      color: #223457;
+    }
+
+    ion-input{
+      margin-top: 14px;
+    }
+
+    .text-input-md{
+      border: 1px solid #C2D4F5;
+      box-sizing: border-box;
+      border-radius: 3px;
+      margin: 0;
+      height: 30px; 
+      padding:  7px 13px;
+    }
+  }
+
+  .col-input {
+    float: left;
+    border: 1px lightgrey solid;
+
+    ion-input input {
+      margin: 0px !important;
+      padding: 2%;
+    }
+  }
+
+  .col-select {
+    float: left;
+    border: 1px lightgrey solid;
+
+    ion-select {
+      min-width: 100% !important;
+      padding: 5px 8px 5px 16px;
+    }
+  }
+
+
+}

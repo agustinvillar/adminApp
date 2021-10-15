@@ -1,12 +1,17 @@
 <ion-header>
   <ion-navbar [color]="order.status">
-     <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
-     <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
-     <ion-buttons end>
-        <button ion-button (click)="dismiss()">
-           <ion-icon name="close"></ion-icon>
-        </button>
-     </ion-buttons>
+    <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
+    <ion-title *ngIf="!closed">
+      #{{ order.orderNumber }} 
+      <span *ngIf="[orderTypes.TakeAway, orderTypes.Delivery].indexOf(order.orderType) !== -1">
+         - {{ order.orderType }}
+      </span>
+    </ion-title>
+    <ion-buttons end>
+      <button ion-button (click)="dismiss()">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </ion-buttons>
   </ion-navbar>
 </ion-header>
 <ion-content padding>

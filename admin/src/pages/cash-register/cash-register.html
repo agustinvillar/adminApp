@@ -1,0 +1,222 @@
+<!--
+  Generated template for the CashRegisterPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header class="ion-header-new">
+  <ion-navbar>
+    <header [pageTitle]="'Cajas'"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content class="ion-content-general-new">
+  <ion-card class="ion-card-cash" *ngIf="store">
+    <div *ngIf="!historics">
+      <div *ngIf="!store.currentCashRegister">
+        <h1>No ha iniciado el turno</h1>
+        <button ion-button block color="primary" (click)="openCash()" ion-button>
+          Abrir el día
+        </button>
+      </div>
+      <div *ngIf="store.currentCashRegister">
+        <ion-row>
+<!--           <ion-col *ngIf="!myCashRegister && isAdmin">
+            <ion-item class="cash-open-my">
+              <ion-row>
+                <ion-icon name="myicon-cash-register"></ion-icon>
+              </ion-row>
+              <ion-row>
+                <button ion-button color="print" (click)="openMyCash()" ion-button>
+                  Abrir Caja
+                </button>
+              </ion-row>
+            </ion-item>
+          </ion-col> -->
+
+          <div *ngIf="!myCashRegister && isAdmin" class="ion-card-cash-item small">
+            <ion-row class="ion-card-row-center">
+              <img class="icon" src="assets/icons/star.svg">
+              <img class="icon" src="assets/icons/cash-register.svg">
+            </ion-row>
+            <ion-row>
+              <button (click)="openMyCash()" class="ion-card-button blue-smoth">
+                Abrir Caja
+              </button>
+            </ion-row>
+          </div>
+
+          <div *ngIf="myCashRegister && !myCashRegister.closed" class="ion-card-cash-item">
+              <ion-row class="ion-card-row-justify">
+                <div class="ion-card-left-text">
+                  <h2> Mi caja abierta a las {{myCashRegister.openedAt | datePipe: 'HH:mm'}}</h2>
+                </div>
+
+                <div>
+                  <ion-chip *ngIf="!myCashRegister.closed && myCashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Cierre en proceso</ion-label>
+                  </ion-chip>
+                  <ion-chip *ngIf="!myCashRegister.closed && !myCashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Abierta</ion-label>
+                  </ion-chip>
+                </div>
+              </ion-row>
+              <ion-row class="ion-card-row-center">
+                <button  *ngIf="isAdmin"  (click)="closeCash(myCashRegister)" class="ion-card-button blue-light w-auto-button">
+                  <span *ngIf="!myCashRegister.isClosing">
+                    Cerrar caja
+                  </span>
+                  <span *ngIf="myCashRegister.isClosing">
+                    Continuar cierre
+                  </span>
+                </button>
+                <button (click)="seeMovements(myCashRegister)" class="ion-card-button blue-light w-auto-button">
+                  Ver movimientos
+                </button>
+              </ion-row>
+          </div>
+
+
+          <div  *ngIf="isAdmin" class="ion-card-cash-item small">
+              <ion-row class="ion-card-row-center">
+                <img class="icon" src="assets/icons/sun.svg">
+                <img class="icon" src="assets/icons/cash-register.svg">
+              </ion-row>
+              <ion-row>
+                <button (click)="closeDay()" class="ion-card-button blue-smoth">
+                  Cierre diario
+                </button>
+              </ion-row>
+          </div>
+          <div *ngIf="store.moduleDelivery" class="ion-card-cash-item small">
+              <ion-row class="ion-card-row-center">
+                <img class="icon" src="assets/icons/box.svg">
+                <img class="icon" src="assets/icons/cash-register.svg">
+              </ion-row>
+              <ion-row>
+                <button (click)="seeDeliveryCash()" class="ion-card-button blue-smoth">
+                  Cajas delivery
+                </button>
+              </ion-row>
+          </div>
+          <div  *ngIf="isAdmin" class="ion-card-cash-item small">
+            <ion-row class="ion-card-row-center">
+              <img class="icon" src="assets/icons/arrow-left.svg">
+              <img class="icon" src="assets/icons/cash-register.svg">
+            </ion-row>
+            <ion-row>
+              <button (click)="seeHistorics()" class="ion-card-button blue-smoth">
+                Ver Historico
+              </button>
+            </ion-row>
+          </div>
+
+
+        </ion-row>
+      </div>
+    </div>
+    <ion-card-content>
+      <ion-row *ngIf="store.currentCashRegister && !allCashRegisters.length">
+        No hay cajas abiertas por cajeros aún
+      </ion-row>
+    </ion-card-content>
+  </ion-card>
+  <ion-card class="ion-card-cash" *ngIf="(store && store.currentCashRegister && isAdmin) || historics">
+    <ion-row *ngFor="let cashRegister of allCashRegisters">
+      <div *ngIf="user.id != cashRegister.casheer.id || cashRegister.closed">
+          <ion-row>
+
+            <div class="ion-card-cash-item">
+              <ion-row class="ion-card-row-justify">
+                <div class="ion-card-left-text">
+                  <h2>
+                    <span *ngIf="user.id != cashRegister.casheer.id">
+                      Abierto por {{cashRegister.casheer.name}}
+                    </span>
+                    <span *ngIf="user.id == cashRegister.casheer.id">
+                      Mi caja abierta
+                    </span>
+                    a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}
+                  </h2>
+                </div>
+
+                <div>
+                  <ion-chip *ngIf="!cashRegister.closed && cashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Cierre en proceso</ion-label>
+                  </ion-chip>
+                  <ion-chip *ngIf="!cashRegister.closed && !cashRegister.isClosing" class="ion-card-right-text">
+                    <ion-label>Abierta</ion-label>
+                  </ion-chip>
+                  <ion-chip *ngIf="cashRegister.closed" class="ion-card-right-text">
+                    <ion-label>Cerrada</ion-label>
+                  </ion-chip>
+                </div>
+              </ion-row>
+
+              <ion-row class="ion-card-row-center">
+                <button *ngIf="!cashRegister.closed"  (click)="closeCash(cashRegister)" class="ion-card-button blue-light w-auto-button">
+                  <span *ngIf="!cashRegister.isClosing">
+                    Cerrar caja
+                  </span>
+                  <span *ngIf="cashRegister.isClosing">
+                    Continuar cierre
+                  </span>
+                </button>
+                <button *ngIf="cashRegister.closed" (click)="seeData(cashRegister)" class="ion-card-button blue-light w-auto-button">
+                  Ver totales
+                </button>
+              </ion-row>
+            </div>
+
+            <!-- <ion-col>
+              <h2>
+                <span *ngIf="user.id != cashRegister.casheer.id">
+                  Abierto por {{cashRegister.casheer.name}}
+                </span>
+                <span *ngIf="user.id == cashRegister.casheer.id">
+                  Mi caja abierta
+                </span>
+                a las {{cashRegister.openedAt | datePipe: 'HH:mm'}}
+              </h2>
+            </ion-col>
+            <ion-col class="chip-col">
+              <ion-chip *ngIf="!cashRegister.closed && cashRegister.isClosing" color="print">
+                <ion-label>Cierre en proceso</ion-label>
+              </ion-chip>
+              <ion-chip *ngIf="!cashRegister.closed && !cashRegister.isClosing" color="pronto">
+                <ion-label>Abierta</ion-label>
+              </ion-chip>
+              <ion-chip *ngIf="cashRegister.closed" color="primary">
+                <ion-label>Cerrada</ion-label>
+              </ion-chip>
+            </ion-col> -->
+          </ion-row>
+        <!-- <ion-card-content>
+          <div *ngIf="!cashRegister.closed">
+            <button ion-button block color="primary" (click)="closeCash(cashRegister)" ion-button>
+              <span *ngIf="!cashRegister.isClosing">
+                Cerrar caja
+              </span>
+              <span *ngIf="cashRegister.isClosing">
+                Continuar cierre
+              </span>
+            </button>
+          </div>
+          <div *ngIf="cashRegister.closed">
+            <button ion-button block outline color="primary" (click)="seeData(cashRegister)" ion-button>
+              Ver totales
+            </button>
+          </div>
+        </ion-card-content> -->
+      </div>
+    </ion-row>
+    <div *ngIf="allCashRegisters && !allCashRegisters.length" class="empty-list">
+      <ion-row justify-content-center align-items-center>
+        <img src="assets/img/unavailabe_image.svg" />
+      </ion-row>
+      <ion-row justify-content-center align-items-center>
+        <span>No hay cajas para este día.</span>
+      </ion-row>
+    </div>
+  </ion-card>
+</ion-content>

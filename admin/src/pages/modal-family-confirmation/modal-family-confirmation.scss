@@ -1,4 +1,10 @@
 page-modal-family-confirmation {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
   .confirmationPOSdiscount {
     margin-bottom: 15%;
   }

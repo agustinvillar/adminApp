@@ -1,37 +1,43 @@
 import { Component } from '@angular/core';
-import { AngularFirestore } from 'angularfire2/firestore';
 import {
   AlertController,
   Events,
   IonicPage,
+  ModalController,
   NavParams,
-  ViewController
-} from 'ionic-angular';
-import * as moment from 'moment';
-import Swal from 'sweetalert2';
-import * as Enums from '../../app/enums';
-import { Bookings } from '../../models/bookings';
-import { MoroseDebt } from '../../models/moroseDebt';
-import { Store } from '../../models/store';
-import { Table } from '../../models/table';
-import { TableOpening } from '../../models/tableOpening';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { User } from '../../models/user';
-import { GeneralProvider } from '../../providers/API/general/general';
-import { BookingProvider } from '../../providers/booking/booking';
-import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { CANCEL_ERROR_TYPE } from '../../providers/constants';
-import { LoadingProvider } from '../../providers/loading/loading';
-import { OrderProvider } from '../../providers/order/order';
-import { PaymentProvider } from '../../providers/payment/payment';
-import { SettingProvider } from '../../providers/setting/setting';
-import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
-import { StoreProvider } from '../../providers/store/store';
-import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
-import { UserProvider } from '../../providers/user/user';
-import { ModalPage } from '../abstracts/modal';
-import { PaymentOrderType } from './../../app/enums';
+  ViewController,
+} from "ionic-angular";
+import * as moment from "moment";
+import { TableOpeningFamily } from "../../models/tableOpeningFamily";
+import { Table } from "../../models/table";
+import { StoreProvider } from "../../providers/store/store";
+import { Store } from "../../models/store";
+import { User } from "../../models/user";
+import { UserProvider } from "../../providers/user/user";
+import Swal from "sweetalert2";
+import { MoroseDebt } from "../../models/moroseDebt";
+import { SettingProvider } from "../../providers/setting/setting";
+import * as Enums from "../../app/enums";
+import { TableOpening } from "../../models/tableOpening";
+import { PaymentProvider } from "../../providers/payment/payment";
+import { ModalPage } from "../abstracts/modal";
+import { TableMovementsProvider } from "../../providers/tableMovements/tableMovements";
+import { CommonCodeProvider } from "../../providers/common-code/common-code";
+import { AngularFirestore } from "angularfire2/firestore";
+import { OrderProvider } from "../../providers/order/order";
+import { LoadingProvider } from "../../providers/loading/loading";
+import { GeneralProvider } from "../../providers/API/general/general";
+import { BookingProvider } from "../../providers/booking/booking";
+import { Bookings } from "../../models/bookings";
+import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
 import { PricesProvider } from '../../providers/prices/prices';
+import {
+  ERROR_CASH_REGISTER_IS_CLOSING,
+  ERROR_NO_CASH_REGISTER_PAY,
+} from "../../providers/errors";
+import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { CANCEL_ERROR_TYPE } from "../../providers/constants";
+import { ADMIN_PAGES } from '../../providers/pages';
 
 @IonicPage()
 @Component({
@@ -78,8 +84,10 @@ export class ModalRestoActivityPage extends ModalPage {
     public loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider,
+    public modalCtrl: ModalController,
+    private cashRegisterProvider: CashRegisterProvider,
+    public srIntegrationProvider: SRIntegrationProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -264,8 +272,8 @@ export class ModalRestoActivityPage extends ModalPage {
         'Cancelar' +
         '</button>' +
         '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+        "Confirmar" +
+        "</button><br></div>",
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -464,35 +472,56 @@ export class ModalRestoActivityPage extends ModalPage {
       .payWithCash(
         to,
         total,
-        PaymentOrderType.TABLE_OPENING,
+        Enums.PaymentOrderType.TABLE_OPENING,
         this.tableOpeningFamily
       )
       .then(async (paymentId) => {
-        const tableFamily =
-          await this.tableMovementsProvider.transactionCloseTableOpeningCash(
-            this.tableOpeningFamily,
+        try {
+          let data: any = {
+            family: this.tableOpeningFamily,
+            tOpening: to,
+            paymentId: paymentId,
+            closed: true,
+            isPOs: to.payWithPOS,
+          };
+          if (this.store.moduleCashRegister) {
+            let cashRegister =
+              this.cashRegisterProvider.getCurrentCashRegister();
+            if (cashRegister && this.store.currentCashRegister) {
+              if (cashRegister.isClosing) throw ERROR_CASH_REGISTER_IS_CLOSING;
+              data.cashRegisterId = cashRegister.id;
+              data.userId = this.userProvider.getCurrentUser().id;
+              data.globalRegisterRef = this.store.currentCashRegister.id;
+            } else {
+              throw ERROR_NO_CASH_REGISTER_PAY;
+            }
+          }
+          const tableFamily =
+            await this.tableMovementsProvider.transactionCloseTableOpeningCash(
+              data
+            );
+          await this.srIntegrationProvider.checkSoftRestPayment(
+            this.store,
             to,
-            paymentId,
-            true,
-            to.payWithPOS
+            tableFamily
           );
-        await this.srIntegrationProvider.checkSoftRestPayment(
-          this.store,
-          to,
-          tableFamily
-        );
-        await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
-          paymentId,
-          this.tableOpeningFamily.id,
-          to.id
-        );
-        let customer = await this.userProvider.getCustomerOnce(to.userId);
-        await this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.tableOpeningFamily,
-          paymentId: Number(paymentId),
-        });
+          await this.tableMovementsProvider.updateFirebaseIdTableOpeningPayment(
+            {
+              paymentId: paymentId,
+              familyId: this.tableOpeningFamily.id,
+              toId: to.id,
+            }
+          );
+          let customer = await this.userProvider.getCustomerOnce(to.userId);
+          await this.paymentProvider.add({
+            user: customer,
+            tableOpening: to,
+            tableOpeningFamily: this.tableOpeningFamily,
+            paymentId: Number(paymentId),
+          });
+        } catch (err) {
+          this.commonCodeProvider.showErrorMsg(err);
+        }
       });
   }
 
@@ -526,11 +555,11 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   goToOrders(tableOpn) {
-    this.viewCtrl.dismiss({
-      createAddOrderModal: true,
+    let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_ADD_ORDER_PAGE, {
       tableOpening: tableOpn,
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });
+    modal.present();
   }
 
   async checkPassword() {

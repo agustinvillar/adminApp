@@ -1,0 +1,28 @@
+page-close-cash-register {
+    .warning{
+        color:orangered!important;
+    }
+
+    .totals{
+        font-size: 1.7rem;
+        ion-row{
+            margin-top:2%
+        }
+    }
+
+    .button-r{
+        background: #223457;
+        border-radius: 3px;
+        min-width: 200px;
+        max-width: 200px;
+        height: 33px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 13px;
+        line-height: 15px;
+        text-align: center;
+        color: #FFFFFF;
+        margin: 0 5px;
+      }
+
+}

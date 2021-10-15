@@ -7,6 +7,24 @@
   --orderColumnWidth:33%;
 }
 
+.ion-content-order-online-new{
+  padding: 30px 40px;
+  max-width: 1000px;
+  width: 1000px;
+  min-width: auto;
+
+  .ion-menu-table-select{
+    width: 519.5px;
+    background: #FFFFFF;
+    box-shadow: 2px 2px 10px #d3daff;
+    border-radius: 5px;
+  
+    .ion-menu-text-select{
+      text-transform: capitalize;
+      color: var(--gray-muted);
+    }
+  }
+}
 
 page-order {
   body {
@@ -19,13 +37,9 @@ page-order {
     margin-bottom: 0;
   }
 
-  .orderMenuSticky {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    background-color: white;
-    margin-top: 0%;
+  .menuSticky {
     height: 10%;
+    background-color: transparent;
   }
   .mailIcon{
     margin-top: -2em;

@@ -1,4 +1,26 @@
 page-modalRestoActivity {
+
+  .mozito-title{
+    color: #fff;
+  }
+  
+  ion-list{
+    overflow: auto;
+    max-height: 73%;
+      &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .item-border-pa{
+      border-bottom: 0.5px dashed #B0B8C7;
+    }
+
+    ion-item{
+      padding: 0 !important;
+      font-size: 13px !important;
+    }
+  }
+
   .userName:first-letter {
     text-transform: capitalize
   }
@@ -30,12 +52,7 @@ page-modalRestoActivity {
     animation: blinkingBadge 1s infinite;
   }
 
-  .tableOpening-name-header {
-    border: 1px orangered dotted;
-  }
-
   .tableOpening-name-body {
-    border: 1px orangered dotted;
     margin-bottom: 5%;
   }
   .item-inner{
@@ -44,12 +61,13 @@ page-modalRestoActivity {
   }
   .pending-label {
     float: left;
-    font-size: 2rem;
+    font-size: 1.5rem;
     z-index: 3;
   }
 
   .item.item-md .checkbox-md{
     max-width: 5%;
+    margin: 9px 15px 9px 0px;
   }
 
   .optional-row{
@@ -73,5 +91,32 @@ page-modalRestoActivity {
       float: right;
       text-decoration: line-through;
     }
+  }
+}
+
+.ion-footer-modal-resto{
+  min-height: 66px;
+  padding: 17px 14px;
+  display: flex;
+  justify-content: center;
+  flex-flow: wrap;
+
+  button{
+    background: #467EEC;
+    border-radius: 3px;
+    min-width: 160px;
+    max-width: 160px;
+    height: 33px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #FFFFFF;
+    margin: 5px;
+  }
+
+  button:last-child{
+    background: #223457;
   }
 }

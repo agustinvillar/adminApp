@@ -1,0 +1,175 @@
+page-modal-emitted-invoice {
+
+  ::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  .payment-info {
+    padding: 4%;
+
+    .payment-header {
+      font-size: 15px;
+      font-weight: 600;
+      color: #223457;
+    }
+
+    .payment-date {
+      font-size: 15px;
+    }
+
+    .client-info {
+      font-size: 15px;
+      margin-top: 2%;
+
+    }
+  }
+
+  .buttons-card{
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .total-card {
+    margin-left: 70%;
+    max-width: 30%;
+    float: right;
+    font-style: normal;
+    font-weight: bold;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: right;
+
+    color: #467EEC;
+    padding: 2%;
+  }
+
+  .subTotal-card {
+    margin-left: 70%;
+    max-width: 30%;
+    float: right;
+    font-style: normal;
+    font-weight: normal;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: right;
+
+    color: #467EEC;
+    padding: 2%;
+  }
+
+  .discounts {
+    h2 {
+      min-width: 100%;
+    }
+  }
+
+  .discount {
+    color: orangered;
+  }
+
+  .total {
+
+    min-width: 10%;
+    max-width: 10%;
+    float: right;
+    text-align: right;
+  }
+
+  .totalValue {
+    float: right;
+    min-width: 10%;
+    text-align: right;
+  }
+
+  .item {
+    border-bottom: 0.5px dashed #B0B8C7;
+    padding: 1%;
+    width: 100%;
+
+    .item-name-col {
+      min-width: 80%;
+      height: 96%;
+      font-size: 1.4rem;
+    }
+
+    .item-qty-col {
+      margin-top: 1%;
+      min-width: 3%;
+    }
+
+    .item-price-col {
+      min-width: 10%;
+      height: 96%;
+      font-weight: 600;
+    }
+
+    .other-name-col {
+      min-width: 90%;
+    }
+
+    .other-total-col {
+      min-width: 10%;
+      height: 96%;
+      font-weight: 600;
+    }
+  }
+
+  .content-card {
+    h2 {
+      font-style: normal;
+      font-weight: bold;
+      font-size: 13px;
+      line-height: 15px;
+
+      color: #223457;
+
+    }
+  }
+
+  .status-chip {
+    color: white;
+    border-radius: 4px;
+    padding: 1%;
+    font-size: 14px;
+    text-transform: capitalize;
+    font-weight: 400;
+  }
+
+  .issued {
+    background-color: color($colors, 'billing');
+  }
+
+  .nulled {
+    background-color: color($colors, 'caducada');
+  }
+
+  .reIssued {
+    background-color: color($colors, 'print');
+  }
+
+  .payed {
+    background-color: color($colors, 'servido');
+  }
+
+  .actionButton {
+    float: right;
+    min-width: 130px;
+    max-width: 160px;
+    background: #467EEC;
+    border-radius: 3px;
+    height: 33px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #ffffff;
+    margin: 5px;
+  }
+  .dartk{
+    background:#223457;
+  }
+}

@@ -1,30 +1,34 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="'Administración de mesas'"></header>
   </ion-navbar>
 </ion-header>
 
-<ion-content padding>
-  <div *ngIf="isSuperAdmin" style="text-align: center">
-    <button ion-button (click)="generateQRPDF()">Generar QR de Mesas</button>
-  </div>
-  <ion-segment
-    *ngIf="waiters && waiters.length"
-    [(ngModel)]="tableFilter"
-    (click)="showSegment()"
-    color="primary"
-  >
-    <ion-segment-button [value]="filters.tables">
-      <ion-label>Mesas</ion-label>
-    </ion-segment-button>
-    <ion-segment-button [value]="filters.waiters">
-      <ion-label text-wrap>Mozos asignados</ion-label>
-    </ion-segment-button>
-  </ion-segment>
-  <br />
-  <div *ngIf="tableFilter == filters.tables">
-    <ion-grid>
-      <ion-row>
+<ion-content class="ion-content-general-new" >
+  <div class="ion-content-category-new">
+
+    <button class="ion-button-add" *ngIf="tableFilter == filters.tables" (click)="addTable()">
+      Agregar nueva mesa
+    </button>
+
+    <div *ngIf="isSuperAdmin" style="text-align: center">
+      <button ion-button (click)="generateQRPDF()">Generar QR de Mesas</button>
+    </div>
+
+    <ion-segment class="ion-menu-table-select"
+      *ngIf="waiters && waiters.length"
+      [(ngModel)]="tableFilter"
+      (click)="showSegment()"
+    >
+      <ion-segment-button class="ion-menu-text-select"  [value]="filters.tables">Mesas
+      </ion-segment-button>
+      <ion-segment-button class="ion-menu-text-select"  [value]="filters.waiters">Mozos asignados
+      </ion-segment-button>
+    </ion-segment>
+    
+   <div class="ion-content-cards-new">
+      <div  class="categories-div"*ngIf="tableFilter == filters.tables">
+
         <ion-col
           col-12
           col-sm-6
@@ -38,6 +42,7 @@
         >
           <div class="bg">
             <div class="align-bottom">
+              <img src="assets/icons/table.svg">
               <h6 *ngIf="table.numberToShow" ion-text color="white">
                 Mesa {{ table.numberToShow }}
               </h6>
@@ -46,162 +51,158 @@
               </h6>
             </div>
             <div
-              style="position: absolute; top: 0px; right: 0px"
+            class="ion-drop-new"
               (click)="presentPopover($event, table);$event.stopPropagation()"
             >
-              <ion-badge color="light"
+              <ion-badge class="badge-drop"
                 >opciones <ion-icon name="ios-arrow-down"></ion-icon>
               </ion-badge>
             </div>
           </div>
         </ion-col>
+      </div>
+   </div>
+  
+    <div *ngIf="tableFilter == filters.waiters" class="waiterTables">
+      <ion-row>
+        <ion-col>
+          <h2 *ngIf="!selectedWaiter" stacked>
+            Seleccione un mozo para ver sus turnos
+          </h2>
+          <h3 *ngIf="selectedWaiter" stacked>
+            Viendo turnos de {{selectedWaiter.name}}
+          </h3>
+          <ion-select
+            class="waiter-select"
+            okText="Ok"
+            multiple=" false"
+            cancelText="Salir"
+            [(ngModel)]="selectedWaiter"
+            (ionChange)="sortDays()"
+          >
+            <ion-option
+              *ngFor="let waiter of waiters"
+              [value]="waiter"
+              selected-text="waiter.name"
+            >
+              {{waiter.name}}
+            </ion-option>
+          </ion-select>
+        </ion-col>
+        <ion-col>
+          <ion-item>
+            <ion-label
+              >Asignacion automatica a mesas:
+              <span *ngIf="store.automaticTableAssignment">Habilitada</span>
+              <span *ngIf="!store.automaticTableAssignment">Deshabilitada</span>
+            </ion-label>
+            <ion-toggle
+              [(ngModel)]="store.automaticTableAssignment"
+              (ionChange)="saveAutomaticTableConfig()"
+            >
+            </ion-toggle>
+          </ion-item>
+        </ion-col>
       </ion-row>
-    </ion-grid>
-  </div>
-
-  <div *ngIf="tableFilter == filters.waiters" class="waiterTables">
-    <ion-row>
-      <ion-col>
-        <h2 *ngIf="!selectedWaiter" stacked>
-          Seleccione un mozo para ver sus turnos
-        </h2>
-        <h3 *ngIf="selectedWaiter" stacked>
-          Viendo turnos de {{selectedWaiter.name}}
-        </h3>
-        <ion-select
-          class="waiter-select"
-          okText="Ok"
-          multiple=" false"
-          cancelText="Salir"
-          [(ngModel)]="selectedWaiter"
-          (ionChange)="sortDays()"
-        >
-          <ion-option
-            *ngFor="let waiter of waiters"
-            [value]="waiter"
-            selected-text="waiter.name"
-          >
-            {{waiter.name}}
-          </ion-option>
-        </ion-select>
-      </ion-col>
-      <ion-col>
-        <ion-item>
-          <ion-label
-            >Asignacion automatica a mesas:
-            <span *ngIf="store.automaticTableAssignment">Habilitada</span>
-            <span *ngIf="!store.automaticTableAssignment">Deshabilitada</span>
-          </ion-label>
-          <ion-toggle
-            [(ngModel)]="store.automaticTableAssignment"
-            (ionChange)="saveAutomaticTableConfig()"
-          >
-          </ion-toggle>
-        </ion-item>
-      </ion-col>
-    </ion-row>
-
-    <ion-row *ngIf="selectedWaiter" class="waiter-shifts">
-      <ion-item *ngFor="let day of selectedWaiter.waiterShiftsDays">
-        <h1>{{day.dayName}}</h1>
-        <div *ngIf="day">
-          <ion-row *ngFor="let shift of day.shifts" class="day-shifts">
-            <ion-col> {{shift.timeStart}} - {{shift.timeEnd}} </ion-col>
-            <ion-col>
-              <span *ngFor="let table of shift.tables">
-                {{table.numberToShow}},
-              </span>
-              <span *ngIf="!shift.tables.length"> No hay mesas aun </span>
-            </ion-col>
-            <ion-col>
-              <button
-                ion-button
-                color="danger"
-                (click)="assignTables(shift, day)"
-              >
-                Asignar mesas
-              </button>
-            </ion-col>
-            <ion-col>
-              <button ion-button color="danger" (click)="editShift(shift,day)">
-                Editar turno
-              </button>
-            </ion-col>
-            <ion-col>
-              <button
-                ion-button
-                color="danger"
-                (click)="deleteShift(shift, day);$event.stopPropagation()"
-              >
-                <ion-icon name="trash" item-start> </ion-icon>
-              </button>
-            </ion-col>
+  
+      <ion-row *ngIf="selectedWaiter" class="waiter-shifts">
+        <ion-item *ngFor="let day of selectedWaiter.waiterShiftsDays">
+          <h1>{{day.dayName}}</h1>
+          <div *ngIf="day">
+            <ion-row *ngFor="let shift of day.shifts" class="day-shifts">
+              <ion-col> {{shift.timeStart}} - {{shift.timeEnd}} </ion-col>
+              <ion-col>
+                <span *ngFor="let table of shift.tables">
+                  {{table.numberToShow}},
+                </span>
+                <span *ngIf="!shift.tables.length"> No hay mesas aun </span>
+              </ion-col>
+              <ion-col>
+                <button
+                  ion-button
+                  color="danger"
+                  (click)="assignTables(shift, day)"
+                >
+                  Asignar mesas
+                </button>
+              </ion-col>
+              <ion-col>
+                <button ion-button color="danger" (click)="editShift(shift,day)">
+                  Editar turno
+                </button>
+              </ion-col>
+              <ion-col>
+                <button
+                  ion-button
+                  color="danger"
+                  (click)="deleteShift(shift, day);$event.stopPropagation()"
+                >
+                  <ion-icon name="trash" item-start> </ion-icon>
+                </button>
+              </ion-col>
+            </ion-row>
+          </div>
+          <ion-row>
+            <button ion-button color="secondary" (click)="addShift(day)">
+              + turno para el {{day.dayName}}
+            </button>
           </ion-row>
-        </div>
-        <ion-row>
-          <button ion-button color="secondary" (click)="addShift(day)">
-            + turno para el {{day.dayName}}
-          </button>
+        </ion-item>
+      </ion-row>
+      <ion-row *ngIf="selectedWaiter">
+        <button ion-button block outline color="primary" (click)="addDay()">
+          Agregar por días
+        </button>
+      </ion-row>
+      <div
+        *ngIf="!selectedWaiter || !selectedWaiter.waiterShiftsDays || !selectedWaiter.waiterShiftsDays.length"
+      >
+        <ion-row
+          justify-content-center
+          align-items-center
+          style="height: 50%; margin-top: 10%"
+        >
+          <img src="../assets/img/unavailabe_image.svg" />
+          <br />
         </ion-row>
-      </ion-item>
-    </ion-row>
-    <ion-row *ngIf="selectedWaiter">
-      <button ion-button block outline color="primary" (click)="addDay()">
-        Agregar por días
-      </button>
-    </ion-row>
-    <div
-      *ngIf="!selectedWaiter || !selectedWaiter.waiterShiftsDays || !selectedWaiter.waiterShiftsDays.length"
-    >
-      <ion-row
-        justify-content-center
-        align-items-center
-        style="height: 50%; margin-top: 10%"
-      >
-        <img src="../assets/img/unavailabe_image.svg" />
-        <br />
-      </ion-row>
-      <ion-row
-        justify-content-center
-        align-items-center
-        style="height: 50%; margin-top: 2%"
-      >
-        <div class="error-not-found">
-          <span
-            *ngIf="selectedWaiter && (!selectedWaiter.waiterShiftsDays || !selectedWaiter.waiterShiftsDays.length)"
-          >
-            No tiene turnos agregados aún, agregue un día para generar un turno.
-          </span>
-          <span *ngIf="!selectedWaiter">
-            No ha seleccionado un mozo aún. Seleccione un mozo para ver sus
-            turnos.</span
-          >
-        </div>
-      </ion-row>
+        <ion-row
+          justify-content-center
+          align-items-center
+          style="height: 50%; margin-top: 2%"
+        >
+          <div class="error-not-found">
+            <span
+              *ngIf="selectedWaiter && (!selectedWaiter.waiterShiftsDays || !selectedWaiter.waiterShiftsDays.length)"
+            >
+              No tiene turnos agregados aún, agregue un día para generar un turno.
+            </span>
+            <span *ngIf="!selectedWaiter">
+              No ha seleccionado un mozo aún. Seleccione un mozo para ver sus
+              turnos.</span
+            >
+          </div>
+        </ion-row>
+      </div>
     </div>
-  </div>
-  <div *ngIf="isSuperAdmin" class="pdfTablesHidden">
-    <table id="pdfTable" style="width: 100%">
-      <thead>
-        <tr>
-          <th>Numero Mesa</th>
-          <th>QR</th>
-        </tr>
-      </thead>
-      <tbody>
-        <ng-container *ngFor="let table of tables">
+    <div *ngIf="isSuperAdmin" class="pdfTablesHidden">
+      <table id="pdfTable" style="width: 100%">
+        <thead>
           <tr>
-            <td *ngIf="table.numberToShow">{{table.numberToShow}}</td>
-            <td *ngIf="!table.numberToShow">{{table.numberId}}</td>
-            <td><img src="{{table.qrCode}}" alt="" /></td>
+            <th>Numero Mesa</th>
+            <th>QR</th>
           </tr>
-        </ng-container>
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let table of tables">
+            <tr>
+              <td *ngIf="table.numberToShow">{{table.numberToShow}}</td>
+              <td *ngIf="!table.numberToShow">{{table.numberId}}</td>
+              <td><img src="{{table.qrCode}}" alt="" /></td>
+            </tr>
+          </ng-container>
+        </tbody>
+      </table>
+    </div>
+
   </div>
-  <ion-fab *ngIf="tableFilter == filters.tables" right bottom>
-    <button ion-fab color="primary" (click)="addTable()">
-      <ion-icon name="add"></ion-icon>
-    </button>
-  </ion-fab>
 </ion-content>

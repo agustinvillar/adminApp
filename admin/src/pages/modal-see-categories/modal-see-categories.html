@@ -1,0 +1,72 @@
+<!--
+  Generated template for the ModalAddOrderPage page.
+
+  See http://ionicframework.com/docs/components/#navigation for more info on
+  Ionic pages and navigation.
+-->
+<ion-header class="ion-header-modal-new">
+  <ion-navbar class="ion-navbar-modal">
+    <ion-title class="ion-title-modal">
+      Agregar una orden
+    </ion-title>
+    <button class="ion-close-modal" (click)="dismiss()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-list class="list-full-border">
+    <div *ngIf="itemsInCategories">
+
+      <ion-searchbar 
+      (ionChange)="searchItem($event)">
+    </ion-searchbar>
+
+
+      <div *ngIf="searchText !== ''">
+        <div *ngFor="let cat of itemsInCategories;">
+          <div *ngFor="let item of cat.items | addOrderPipe: searchText" (click)="addItem(item)" class="itemName">
+            <ion-label>
+              <ion-icon name="add-circle" color="primary"> </ion-icon> - {{item.name}}
+            </ion-label>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="searchText === ''">
+        <div *ngFor="let cat of itemsInCategories; let i = index" class="category-container">
+          <div class="genericTitle categoryExtended"  (click)="toggleViewItems(i)" >
+            <ion-row *ngIf="cat && cat.name">
+              <div class="category-arrow" [ngClass]="{categoryArrowResize:cat.fileName && cat.name.length>=13}">
+                <img *ngIf="cat.show" src="assets/icons/ico-flecha.svg" tappable>
+                <img *ngIf="!cat.show" src="assets/icons/ico-flecha.svg" tappable>
+              </div>
+              <ion-col class="category-name" [ngClass]="{categoryNameFullWidth: cat.name.length<23, 
+              categoryFirstResize:cat.name.length>=23}" id="{{cat.id}}">
+                {{ cat.name }}
+              </ion-col>
+              <ion-col class="background-category" *ngIf="cat.fileName "
+                [ngStyle]="{ 'background-image':'url(../'+ cat.fileName +')' }" item-left>
+              </ion-col>
+            </ion-row>
+          </div>
+  
+          <div *ngIf="cat.show" class="item-container">
+            <ion-item *ngIf="!cat.items">
+              <span> Cargando items...</span>
+            </ion-item>
+            <ion-item *ngIf="cat.items && cat.items.length == 0">
+              <span> No hay items...</span>
+            </ion-item>
+            <div *ngFor="let item of cat.items | addOrderPipe: searchText" (click)="addItem(item)" class="itemName">
+              <ion-label>
+                <img class="icon-form" src="assets/icons/add.svg"> - {{item.name}}
+              </ion-label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ion-list>
+</ion-content>

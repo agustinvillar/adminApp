@@ -62,13 +62,13 @@ export class CustomCategoryProvider {
 
   add(category: CustomCategory, pending?) {
     category.storeId = this.storeId;
-    if(pending) category.pending = true;
+    if (pending) category.pending = true;
     return firebase.firestore().collection('customCategories').add(category);
   }
 
 
   update(id, category: CustomCategory, pending?) {
-    if(pending) category.pending = true;
+    if (pending) category.pending = true;
     return this.afs.doc('customCategories/' + id).update(category);
   }
 

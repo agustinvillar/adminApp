@@ -1,23 +1,227 @@
-page-search {
+/* -------------------------------------- */
+/* ---------- Principal Section --------- */
+/* -------------------------------------- */
+.ion-content-search-new{
+  padding: 30px 40px;
+  max-width: 1000px;
+  width: 1000px;
+  min-width: auto;
 
-  .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb {
-    background-color: #f14c13;
+  .ion-card-search{
+    background: #FFFFFF;
+    box-shadow: 2px 2px 10px #D3DAFF;
+    border-radius: 5px;
+    padding: 22px 22px 22px 27px;
+
+    .ion-card-title{
+      margin: 0;margin-bottom: 10px;
+      font-style: normal;
+      font-weight: bold;
+      font-size: 14px;
+      line-height: 16px;
+      color: #223457;
+    }
+
+    .ion-form-row{
+      display: flex;
+      align-items: center;
+      flex-flow: wrap;
+
+      .item-md{
+        padding: 0;
+        width: auto;
+      }
+
+      .buttons{
+        display: flex;
+        justify-content: flex-end;
+        width: 100%;
+      }
+
+      .buttons-small{
+        display: flex;
+        justify-content: flex-end;
+        width: auto;
+      }
+
+      .ion-search-form{
+        background: #467EEC;
+        border-radius: 3px;
+        width: 79px;
+        height: 33px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 13px;
+        line-height: 15px;
+        text-align: center;
+        color: #FFFFFF;
+      }
+
+      .ion-clean-form{
+        background: #38468C;
+        border-radius: 3px;
+        width: 79px;
+        height: 33px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 13px;
+        line-height: 15px;
+        text-align: center;
+        color: #FFFFFF;
+        margin-left: 12.55px;
+      }
+
+      .form-item{
+        margin-left: 30px;
+        width: 320px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        .date-form{
+          font-style: normal;
+          font-weight: bold;
+          font-size: 13px;
+          line-height: 15px;
+          color: #223457;
+          margin-right: 15px;
+        }
+      }
+
+      .title-toggle{
+        .mat-slide-toggle-label{
+          flex-direction: row-reverse;
+        }
+
+        .mat-slide-toggle-content{
+          width: 130px;
+          font-style: normal;
+          font-weight: normal;
+          font-size: 13px;
+          line-height: 15px;
+          color: #223457;
+        }
+
+        .mat-slide-toggle-bar{
+          width: 27.41px;
+          height: 13.56px;
+          background-color: transparent;
+          border: 2px solid #A0A0A0;
+
+          .mat-slide-toggle-thumb-container{
+            width: 8px;
+            height: 8px;
+            top: 0.5px;
+            left: 2px;
+
+            .mat-slide-toggle-thumb{
+              width: 8px;
+              height: 8px;
+              background-color: #A0A0A0;
+            }
+          }         
+        }
+      }
+    
+      .mat-form-field{
+        height: 40px;
+        width: 200px;
+      }
+
+      .mat-form-field-label{
+        top: 0.6em;
+      }
+
+      .mat-form-field-wrapper{
+        padding: 0;
+        border-bottom: 1px solid #223457;
+      }
+
+      .mat-form-field-infix{
+        padding: 0;
+        width: 200px;
+      }
+
+      .mat-form-field-underline{
+        width: 0;
+        height: 0;
+      }
+
+      .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-thumb{
+        background-color: #ffffff;
+      }
+
+      .mat-slide-toggle.mat-checked .mat-slide-toggle-thumb-container{
+        transform: translate3d(12px,0,0);
+      }
+
+      .mat-slide-toggle.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar{
+        background-color: #467EEC;
+        border: 2px solid #467EEC;
+      }
+    }
+
+    .extra-text{
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .margin-extra{
+      margin-top: 10px;
+    }
   }
 
-  .mat-slide-toggle.mat-primary.mat-checked:not(.mat-disabled) .mat-slide-toggle-bar {
-    background-color: #f8a78b
+  .ion-menu-table-select{
+    width: 346px;
+    margin-top: 17px;
+    background: #FFFFFF;
+    box-shadow: 2px 2px 10px #d3daff;
+    border-radius: 5px;
+  
+    .ion-menu-text-select{
+      text-transform: capitalize;
+      color: var(--gray-muted);
+    }
   }
 
-  .mat-calendar-body-selected {
-    background-color: #f14c13 !important;
-    color: #fff;
-  }
-  .mailIcon{
-    margin-top: -2em;
-    color: white;
-  }
+  .ion-item-card-top{
+    display: grid;
+    background: rgba(70, 126, 236, 0.2);
+    border-radius: 0px 5px 0px 0px;
+    height: 48px;
 
-  .price{
-    font-size: 1.1em;
+    .label{
+      font-style: normal;
+      font-weight: normal;
+      font-size: 13px;
+      line-height: 15px;
+      color: #223457;
+    }
+
+    .item-toggle{
+      .toggle-icon{
+        width: 27.41px;
+        height: 13.56px;
+        background-color: transparent;
+        border: 2px solid #A0A0A0;
+      }
+    }
   }
+}
+
+.toggle-md .toggle-inner {
+  left: 2px;
+  top: 0.5px;
+  width: 8px;
+  height: 8px;
+  background-color: #A0A0A0;
+}
+
+.toggle-md.toggle-checked .toggle-inner{
+  transform: translate3d(12px, 0, 0);
+  background-color: #ffffff;
+}
+
+.toggle-md.toggle-checked .toggle-icon{
+  background-color: #467EEC !important;
+  border: 2px solid #467EEC !important;
 }
