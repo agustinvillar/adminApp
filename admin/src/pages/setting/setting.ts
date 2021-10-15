@@ -1386,6 +1386,8 @@ export class SettingPage {
     if (this.restaurant.autoTakeAway == undefined) this.restaurant.autoTakeAway = false;
     if (this.restaurant.softName == undefined) this.restaurant.softName = 'Ninguno';
     if (this.restaurant.artisticCutlery == undefined) this.restaurant.artisticCutlery = 0;
+    if (this.restaurant.cutlery == undefined) this.restaurant.cutlery = false;
+    if (this.restaurant.marketAskTableNumber == undefined) this.restaurant.marketAskTableNumber = false;
     if (this.restaurant.artisticCutleryFlag == undefined) this.restaurant.artisticCutleryFlag = false;
   }
 
