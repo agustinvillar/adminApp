@@ -52,7 +52,6 @@ export class BookingPage {
     this.bookings = this.bookingProvider.getAllBooks();
     this.bookingStateTab = 'Confirmadas';
     this.filterBookings();
-
     let noti = this.notificationBadgesProvider.getNotificationBadges();
     this.badgeConf = noti.bookConf;
     this.badgeCanc = noti.bookCanc;

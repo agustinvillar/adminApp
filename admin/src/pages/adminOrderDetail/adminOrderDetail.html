@@ -36,7 +36,7 @@
     <ion-col *ngIf="!order.adminCustomer"></ion-col>
     <ion-col>
       <b>Fecha: </b>
-      <span>{{ order.orderDate | datePipe: 'DD/MM/YYYY HH:mm' }}</span>
+      <span>{{ order.orderDate | datePipe: 'DD/MM/YYYY HH:mm:ss' }}</span>
     </ion-col>
   </ion-row>
 
@@ -74,7 +74,7 @@
     </ion-col>
     <ion-col>
       <b>Subtotal: </b>
-      <span>${{ order.total }}</span>
+      <span>{{ order.total | currency:'USD':'symbol':'1.0' }}</span>
     </ion-col>
   </ion-row>
   <ion-row *ngIf="order.payment && order.payment.payMethod">
@@ -82,12 +82,12 @@
       <b>Método: </b>
       <span *ngIf="order.payment.payMethod.cash">Efectivo</span>
       <span *ngIf="!order.payment.payMethod.cash">
-        ${{ order.payment.payMethod.cardName }}
+        {{ order.payment.payMethod.cardName }}
       </span>
     </ion-col>
     <ion-col>
       <b>Total: </b>
-      <span>${{ order.payment.total }}</span>
+      <span>{{ order.payment.total | currency:'USD':'symbol':'1.0' }}</span>
     </ion-col>
   </ion-row>
   <hr />
@@ -96,7 +96,7 @@
       <b>Costo de envío: </b>
     </ion-col>
     <ion-col>
-      <b>${{order.deliveryFee}}</b>
+      <b>{{order.deliveryFee | currency:'USD':'symbol':'1.0'}}</b>
     </ion-col>
   </ion-row>
   <ion-row>
@@ -108,10 +108,9 @@
   <div *ngFor="let item of order.items">
     <ion-row>
       <ion-col padding-left>
-        <b>&bull;</b> {{ item.name }}
-        <b *ngIf="item.quantity > 1" class="text-sm"> (x{{item.quantity}})</b>
+       {{item.quantity}} x {{ item.name }}
       </ion-col>
-      <ion-col> ${{ item.total }} </ion-col>
+      <ion-col> {{ item.total | currency:'USD':'symbol':'1.0'  }} </ion-col>
     </ion-row>
     <ion-row *ngFor="let option of item.options" padding-left>
       <ion-col padding-left>- {{ option.name }}</ion-col>
@@ -121,7 +120,7 @@
   <div *ngIf="order.payment && order.payment.tip">
     <ion-row color="cancelado">
       <ion-col padding-left>Propina</ion-col>
-      <ion-col>${{ order.payment.tip }}</ion-col>
+      <ion-col>{{ order.payment.tip | currency:'USD':'symbol':'1.0' }}</ion-col>
     </ion-row>
   </div>
 
@@ -135,7 +134,7 @@
       <ion-row>
         <ion-col padding-left>- {{ discount.name }}</ion-col>
         <ion-col *ngIf="discount.type == discountTypes.AMOUNT">
-          -${{ discount.number }}
+          -{{ discount.number | currency:'USD':'symbol':'1.0' }}
         </ion-col>
         <ion-col *ngIf="discount.type == discountTypes.PERCENT">
           -{{ discount.number }}%
