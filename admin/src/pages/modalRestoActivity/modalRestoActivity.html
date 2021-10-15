@@ -108,7 +108,9 @@
                            class="text-sm"
                            *ngFor="let option of order.items[0].options, let i = index"
                            >
-                        <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} - {{option.price | currency:'USD':'symbol':'1.0'}}</span>
+                        <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} <div *ngIf="option.price>0">
+                           {{option.price | currency:'USD':'symbol':'1.0'}}
+                        </div></span>
                         </span>
                      </div>
                   </ion-item>
