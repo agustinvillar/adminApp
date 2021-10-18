@@ -1,5 +1,5 @@
-<ion-header color="primary">
-  <ion-navbar color="primary">
+<ion-header class="ion-header-new">
+  <ion-navbar>
     <header [pageTitle]="'Ajustes'"></header>
   </ion-navbar>
 </ion-header>
@@ -16,7 +16,7 @@
     <span> Configuración de Menoo</span>
   </ion-item>
   <onlineSettings *ngIf="isOnline"></onlineSettings>
-  <button ion-button block color="primary" (click)="save()">
+  <button class="button-rr" (click)="save()">
     GUARDAR
   </button>
 </ion-content>

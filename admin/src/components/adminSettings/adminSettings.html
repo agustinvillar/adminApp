@@ -12,19 +12,19 @@
           <ion-card-content>
             <ion-item>
               <ion-label stacked>Cajas</ion-label>
-              <ion-toggle [(ngModel)]="store.moduleCashRegister" formControlName="moduleCashRegister"></ion-toggle>
+              <ion-toggle class="item-toggle" [(ngModel)]="store.moduleCashRegister" formControlName="moduleCashRegister"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Pedidos</ion-label>
-              <ion-toggle [(ngModel)]="store.moduleManualOrders" formControlName="moduleManualOrders"></ion-toggle>
+              <ion-toggle class="item-toggle" [(ngModel)]="store.moduleManualOrders" formControlName="moduleManualOrders"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Delivery</ion-label>
-              <ion-toggle [(ngModel)]="store.moduleDelivery" formControlName="moduleDelivery"></ion-toggle>
+              <ion-toggle class="item-toggle" [(ngModel)]="store.moduleDelivery" formControlName="moduleDelivery"></ion-toggle>
             </ion-item>
             <ion-item>
               <ion-label stacked>Mesas</ion-label>
-              <ion-toggle [(ngModel)]="store.moduleManualTables" formControlName="moduleManualTables"></ion-toggle>
+              <ion-toggle class="item-toggle"   [(ngModel)]="store.moduleManualTables" formControlName="moduleManualTables"></ion-toggle>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -39,7 +39,7 @@
           </ion-card-header>
           <ion-card-content>
             <ion-item>
-              <button ion-button block color="primary" (click)="manageBikes()">
+              <button class="button-rr" (click)="manageBikes()">
                 Ver y agregar motos
               </button>
             </ion-item>

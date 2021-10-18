@@ -106,7 +106,7 @@
             </ion-card-header>
           </ion-card-header>
           <ion-card-content>
-            <button ion-button block color="primary" (click)="adjustTime(0)">
+            <button class="button-rr" (click)="adjustTime(0)">
               Ajustar días y horarios
             </button>
             <ion-item *ngIf="settingsForm.controls.isResto.value">
@@ -186,9 +186,9 @@
               disponibilidad desde la aplicación</p>
             <p *ngIf="!restaurant.availability">Atención, el restaurante esta cerrado</p>
             <ion-item>
-              <button ion-button block color="primary" *ngIf="restaurant.availability" (click)="openCloseResto()">Cerrar
+              <button class="button-rr" *ngIf="restaurant.availability" (click)="openCloseResto()">Cerrar
                 restaurante</button>
-              <button ion-button block color="primary" *ngIf="!restaurant.availability" (click)="openCloseResto()">Abrir
+              <button class="button-rr" *ngIf="!restaurant.availability" (click)="openCloseResto()">Abrir
                 restaurante</button>
             </ion-item>
             <ion-item>
@@ -265,7 +265,7 @@
               </ion-label>
             </ion-item>
             <ion-item *ngIf="restaurant.isMarket && markets && markets.length>0">
-              <button ion-button block color="primary" (click)="showMarketQr()">Ver codigo QR</button>
+              <button class="button-rr" (click)="showMarketQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item>
               <ion-label style="color:rgb(0, 0, 0);" stacked>Tiene Pedidos
@@ -291,7 +291,7 @@
               </ion-label>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
-              <button ion-button block color="primary" (click)="showQr()">Ver codigo QR</button>
+              <button class="button-rr" (click)="showQr()">Ver codigo QR</button>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.isTakeAway.value">
               <ion-label style="color:rgb(0, 0, 0);" stacked>Tiempo mínimo para preparar Pedidos (hora actual +
@@ -328,7 +328,7 @@
               <ion-toggle [(ngModel)]="restaurant.isCeliac" formControlName="isCeliac"></ion-toggle>
             </ion-item>
             <ion-item>
-              <button ion-button block color="primary" (click)="resetPassword()">Cambiar contraseña</button>
+              <button class="button-rr" (click)="resetPassword()">Cambiar contraseña</button>
             </ion-item>
           </ion-card-content>
         </ion-card>
@@ -367,7 +367,7 @@
                 (keyup)="setMax(restaurant.bookingGuestQty)"></ion-input>
             </ion-item>
             <ion-item *ngIf="settingsForm.controls.allowBookings.value">
-              <button ion-button block color="primary" (click)="adjustTime(1)">
+              <button class="button-rr" (click)="adjustTime(1)">
                 Ajustar reservas por días
               </button>
             </ion-item>
