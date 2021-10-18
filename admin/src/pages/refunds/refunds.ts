@@ -157,7 +157,6 @@ export class RefundsPage {
 
 
   createDetailToShow(tOpening, payment) {
-    console.log(payment);
     let items = [];
     let extras = [];
     this.orders.forEach((order) => {
