@@ -245,11 +245,13 @@ export class MyApp {
     });
 
     try {
-      await this.loading.present('Iniciando...');
+    
       const res = await this.generalProvider.getServerTime();
       this.generalProvider.setServerTime(res);
       this.firstLoad = true;
+      if(this.platform.is('cordova')){
       this.statusBar.styleDefault();
+      }
       this.generalProvider.setServerTime(res);
       this.settingsProvider.getConstantsOnce();
 
@@ -266,7 +268,7 @@ export class MyApp {
       );
 
       this.subscribeForceLogout();
-      await this.loading.dismiss();
+     
 
       // check auth on init
       this.afAuth.authState.take(1).subscribe(async (authData) => {
@@ -275,6 +277,7 @@ export class MyApp {
         if (authData) {
           await this.loading.present('Iniciando...');
           this.userProvider.initProviders(authData);
+          await this.loading.dismiss();
         } else {
           this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
         }
@@ -348,6 +351,8 @@ export class MyApp {
             }
             //subscribes normal user to notifications and initializes badges
           }
+
+          await this.loading.dismiss();
 
           this.settingsProvider.adminStatus();
 

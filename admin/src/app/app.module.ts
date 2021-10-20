@@ -43,6 +43,7 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { OrderProvider } from '../providers/order/order';
 import { ParserProvider } from '../providers/parser/parser';
 import { PaymentProvider } from '../providers/payment/payment';
+import { PricesProvider } from '../providers/prices/prices';
 import { PrintProvider } from '../providers/print/print';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
@@ -144,6 +145,7 @@ export const firebaseConfig = {
     TaxProvider,
     ToastProvider,
     UserProvider,
+    PricesProvider,
   ],
 })
 export class AppModule {}

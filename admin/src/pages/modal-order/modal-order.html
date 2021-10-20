@@ -1,93 +1,103 @@
 <ion-header>
   <ion-navbar [color]="order.status">
-    <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
-    <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
-    <ion-buttons end>
-      <button ion-button (click)="dismiss()">
-        <ion-icon name="close"></ion-icon>
-      </button>
-    </ion-buttons>
+     <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
+     <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
+     <ion-buttons end>
+        <button ion-button (click)="dismiss()">
+           <ion-icon name="close"></ion-icon>
+        </button>
+     </ion-buttons>
   </ion-navbar>
 </ion-header>
-
 <ion-content padding>
   <div class="userName">
-    <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
-    <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
+     <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
+     <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
   </div>
-
   <!-- order items -->
   <ion-list>
-    <ion-item *ngIf=" order.isBooking">
-      <h6 class="pull-left">N° DE RESERVA: </h6>
-      <span class="pull-right">#{{ order.bookingId }}</span>
-    </ion-item>
-    <ion-item *ngFor="let item of order.items">
-      <div>
-        <span class="pull-left"><span ion-text color="primary">{{ item.name }} </span>x {{ item.quantity }}</span>
-        <span class="pull-right">${{ item.subTotal }}</span>
-        <br>
-        <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
-        <div class="clear"></div>
-      </div>
-      <div padding-left>
-        <span class="text-sm" *ngFor="let option of item.options, let i = index">
-          <span ion-text color="light-dark">{{ option.name }}</span><span *ngIf="option.qty > 1"> x{{option.qty}}
-          </span>
-        </span>
-      </div>
-    </ion-item>
-    <ion-item *ngFor="let extra of order.extras">
-      <div>
-        <span ion-text color="primary">{{ extra.name }}</span>
-        <span class="pull-right">${{ extra.price }}</span>
-        <div class="clear"></div>
-      </div>
-    </ion-item>
-    <ion-item>
-      <h6 class="pull-left">TOTAL</h6>
-      <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
-      <span *ngIf="(order.status != 'cancelado')" class="pull-right">${{ order.total + addExtrasTotal(order) }}</span>
-    </ion-item>
-    <ion-item>
-      <span class="pull-left">Fecha de pedido:</span>
-      <span ion-text class="pull-right">{{ order.madeAt }}</span>
-    </ion-item>
-    <ion-item *ngIf="order.isBooking">
-      <span class="pull-left">Hora de reserva</span>
-      <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
-    </ion-item>
-    <ion-item *ngIf="(order.orderType == 'TakeAway') && (!order.isBooking)">
-      <span class="pull-left">Hora de retiro</span>
-      <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
-    </ion-item>
-    <ion-item *ngIf="order.orderType !='TakeAway'">
-      <h6>Servir a {{this.userUsername}} en mesa</h6>
-      <p *ngIf="!order.isBooking"> {{ order.address }} </p>
-      <p *ngIf="order.isBooking"> Reserva </p>
-    </ion-item>
-    <ion-item *ngIf="order.guestComment && order.guestComment != ''">
-      <h6>Comentarios sobre la orden</h6>
-      <p> {{ order.guestComment }} </p>
-    </ion-item>
-    <ion-item text-center class="order-buttons">
-      <button class="status-btn"
+     <ion-item *ngIf=" order.isBooking">
+        <h6 class="pull-left">N° DE RESERVA: </h6>
+        <span class="pull-right">#{{ order.bookingId }}</span>
+     </ion-item>
+     <ion-item *ngFor="let item of order.items">
+        <div>
+           <span class="pull-left"><span ion-text color="primary">{{ item.quantity }} x {{ item.name }}</span>
+           <span class="pull-right">
+              <div
+                 class="price-base"
+                 *ngIf="
+                 (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
+                 (item.price*item.quantity) != priceServ.recalculateSubtotal(item)"
+                 >
+                 <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
+                 <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
+              </div>
+              {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0'}}
+           </span>
+           <br>
+           <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
+           <div class="clear"></div>
+        </div>
+        <div padding-left>
+           <span class="text-sm" *ngFor="let option of item.options, let i = index">
+           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} <div *ngIf="option.price>0">
+            {{option.price | currency:'USD':'symbol':'1.0'}}
+         </div>
+           </span>
+        </div>
+     </ion-item>
+     <ion-item *ngFor="let extra of order.extras">
+        <div>
+           <span ion-text color="primary">{{ extra.name }}</span>
+           <span class="pull-right">{{ extra.price | currency:'USD':'symbol':'1.0' }}</span>
+           <div class="clear"></div>
+        </div>
+     </ion-item>
+     <ion-item>
+        <h6 class="pull-left">TOTAL</h6>
+        <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
+        <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) | currency:'USD':'symbol':'1.0'}}</span>
+     </ion-item>
+     <ion-item>
+        <span class="pull-left">Fecha de pedido:</span>
+        <span ion-text class="pull-right">{{ order.madeAt }}</span>
+     </ion-item>
+     <ion-item *ngIf="order.isBooking">
+        <span class="pull-left">Hora de reserva</span>
+        <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
+     </ion-item>
+     <ion-item *ngIf="(order.orderType == 'TakeAway') && (!order.isBooking)">
+        <span class="pull-left">Hora de retiro</span>
+        <span ion-text class="pull-right" color="secondary">{{ order.takeAwayHour }}</span>
+     </ion-item>
+     <ion-item *ngIf="order.orderType !='TakeAway'">
+        <h6>Servir a {{this.userUsername}} en mesa</h6>
+        <p *ngIf="!order.isBooking"> {{ order.address }} </p>
+        <p *ngIf="order.isBooking"> Reserva </p>
+     </ion-item>
+     <ion-item *ngIf="order.guestComment && order.guestComment != ''">
+        <h6>Comentarios sobre la orden</h6>
+        <p> {{ order.guestComment }} </p>
+     </ion-item>
+     <ion-item text-center class="order-buttons">
+        <button class="status-btn"
         *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')"
         ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
-      <br>
-      <button class="status-btn"
+        <br>
+        <button class="status-btn"
         *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente' && order.status != 'reembolsado')"
         ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
-      <br>
-      <button class="status-btn"
+        <br>
+        <button class="status-btn"
         *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')" ion-button
         color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
-      <br>
-      <button class="status-btn"
+        <br>
+        <button class="status-btn"
         *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado' && order.status != 'reembolsado')"
         ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
         <button *ngIf="!user.isSuperUser" class="status-btn reprint-button"
         ion-button color="primary" (click)="reprintOrder(order)">reimprimir orden</button>
-    </ion-item>
+     </ion-item>
   </ion-list>
 </ion-content>

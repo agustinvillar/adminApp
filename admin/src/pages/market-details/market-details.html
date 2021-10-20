@@ -5,7 +5,7 @@
 </ion-header>
 
 <ion-content padding>
-  <div>
+  <div *ngIf="loading">
     <ion-list *ngIf="stores && stores.length">
       <div
         *ngFor="let store of stores"

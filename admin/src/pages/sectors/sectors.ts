@@ -4,7 +4,6 @@ import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { PrintSettings, Store } from "../../models/store";
 import { Sector } from '../../models/sector';
-import { SectorsDetailPage } from '../sectorsDetail/sectorsDetail';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';

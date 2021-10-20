@@ -101,27 +101,27 @@
               </div>
               <div class="pull-right" text-right>
                 <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
-                  SubT $ {{(movement.totalToPayWithSurcharge - movement.propina).toFixed(2)}}
+                  SubT {{(movement.totalToPayWithSurcharge - movement.propina)| currency:'USD':'symbol':'1.0'}}
                 </span>
                 <span *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay" class="pull-right price" ion-text color="white">
-                  SubT $ {{movement.totalToPay.toFixed(2)}}
+                  SubT {{movement.totalToPay| currency:'USD':'symbol':'1.0'}}
                 </span>
                 <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
                   style="margin-right: 1em;">
-                  Propina $ {{movement.propina.toFixed(2)}}
+                  Propina {{movement.propina| currency:'USD':'symbol':'1.0'}}
                 </span>
                 <span *ngIf="!movement.propina" class="pull-right price" ion-text color="white"
                   style="margin-right: 1em;">
-                  Propina $ {{getTotalTip(movement).toFixed(2)}}
+                  Propina {{getTotalTip(movement)| currency:'USD':'symbol':'1.0'}}
                 </span>
               </div>
               <br>
               <br>
               <span *ngIf="movement.totalPaidByClient!= null  && movement.totalPaidByClient!= undefined " class="pull-right price" ion-text color="white">
-                Total $ {{movement.totalPaidByClient.toFixed(2)}}
+                Total {{movement.totalPaidByClient| currency:'USD':'symbol':'1.0'}}
               </span>
               <span *ngIf="(movement.totalPaidByClient== null || movement.totalPaidByClient== undefined) && movement.totalToPayWithPropina" class="pull-right price" ion-text color="white">
-                Total $ {{movement.totalToPayWithPropina.toFixed(2)}}
+                Total{{movement.totalToPayWithPropina| currency:'USD':'symbol':'1.0'}}
               </span>
             </div>
           </ion-item>

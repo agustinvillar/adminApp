@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreDocument } from "angularfire2/firestore";
-import { NotificationBadges } from '../../models/notificationBadges';
-import { Events } from 'ionic-angular';
 import firebase from 'firebase';
-import { SoundsProvider } from '../sounds/sounds';
+import { Events } from 'ionic-angular';
 import { BehaviorSubject } from 'rxjs';
+import { NotificationBadges } from '../../models/notificationBadges';
+import { SoundsProvider } from '../sounds/sounds';
 
 @Injectable()
 export class NotificationBadgesProvider {
@@ -112,7 +112,6 @@ export class NotificationBadgesProvider {
   SCRIPT - UPDATE / INSERT notificationBadges default
   */
   resetAllStores() {
-    console.log('--------- START BATCH UPDATE resetAllStores ------------')
     firebase.firestore().collection('stores').get().then(resp => {
       let batch = this.afs.firestore.batch();
       
@@ -126,7 +125,6 @@ export class NotificationBadgesProvider {
       })
       batch.commit().catch(err => console.error(err));
     })
-    console.log('--------- END BATCH UPDATE resetAllStores ------------')
   }
 
 }
