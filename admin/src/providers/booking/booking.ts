@@ -122,6 +122,7 @@ export class BookingProvider {
         lat: store.lat,
         long: store.long,
         photo: store.logoImage,
+        availableCredits: store.availableCredits,
         rating: store.rating
       },
       orders: orders
