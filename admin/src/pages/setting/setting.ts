@@ -232,6 +232,7 @@ export class SettingPage {
       paymentProvider: new FormControl(this.restaurant.paymentProvider),
       merchantId: new FormControl(this.restaurant.merchantId),
       priceBooking: new FormControl(this.restaurant.notShowPriceBooking),
+      availableCredits: new FormControl(this.restaurant.availableCredits),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
       marketTableNum: new FormControl(

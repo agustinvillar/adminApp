@@ -483,6 +483,21 @@
                  formControlName="priceBooking"
                ></ion-toggle>
              </ion-item>
+
+             <ion-item *ngIf="isSuper">
+              <ion-label style="color: rgb(0, 0, 0)" stacked
+                >Habilitar el pago con créditos
+                <ion-icon
+                  (click)="informationBtn('Mostrar costo de menú en reservas', 'Si se activa ésta opción, el costo de su menú en el apartado reservas no se mostrará')"
+                  name="information-circle"
+                ></ion-icon>
+              </ion-label>
+              <ion-toggle
+                [(ngModel)]="restaurant.availableCredits"
+                formControlName="availableCredits"
+              ></ion-toggle>
+            </ion-item>
+
              <ion-item *ngIf="isSuper">
                <ion-label style="color: rgb(0, 0, 0)" stacked
                  >Es restaurante
