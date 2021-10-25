@@ -35,7 +35,7 @@ export class ModalAdministrateTablePage extends ModalPage {
   artisticCutleryNum: any = 0;
   prevGuestQty: any = 0;
   prevGiftNum: any = 0;
-  guestQty: any = 0;
+  guestQty: any = 1;
   manualTable: boolean;
   createNewManual: boolean;
   leaveWithoutSaving: boolean;
