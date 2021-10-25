@@ -1391,6 +1391,8 @@ export class SettingPage {
     if (this.restaurant.cutlery == undefined) this.restaurant.cutlery = false;
     if (this.restaurant.marketAskTableNumber == undefined) this.restaurant.marketAskTableNumber = false;
     if (this.restaurant.artisticCutleryFlag == undefined) this.restaurant.artisticCutleryFlag = false;
+    if (this.restaurant.availableCredits == undefined) this.restaurant.availableCredits = false;
+
   }
 
   setDelisoftCredentials(store: Store): void {
