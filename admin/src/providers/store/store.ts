@@ -377,21 +377,24 @@ export class StoreProvider {
     this.storeId = await this.getCurrent().id;
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
-    return firebase.firestore().runTransaction(async t => {
-      const doc = await t.get(documentReference.ref);
-      let store = doc.data();
-      store.id = doc.id;
-      store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
-      table.numberId = this.checkHighestNumberId(store.tables) + 1;
-      let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
-      if (qrCodeImg)
-        table.qrCode = qrCodeImg;
-      store.tables.push(table);
-      store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
-      t.update(documentReference.ref, {
-        updatedAt: store.updatedAt,
-        tables: store.tables,
-      });
+    
+    return firebase.firestore().runTransaction(t => {
+      return t.get(documentReference.ref)
+        .then(async doc => {
+          let store = doc.data();
+          store.id = doc.id;
+          store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
+          table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
+          let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
+          if(qrCodeImg)
+            table.qrCode = qrCodeImg;
+          store.tables.push(table);
+          store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
+          t.update(documentReference.ref, {
+            updatedAt: store.updatedAt,
+            tables: store.tables,
+          });
+        });
     });
   }
 
