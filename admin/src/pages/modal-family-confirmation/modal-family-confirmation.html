@@ -47,29 +47,29 @@
             <ion-item>
               <div>
                 <span class="pull-left" *ngIf="order.items.length > 0"
-                  ><span ion-text color="primary"
-                    >{{ order.items[0].name }} </span
-                  >x {{ order.items[0].quantity }} unidades &nbsp;</span
-                >
-                <ion-badge
-                  [color]="order.status"
-                >
-                  {{ order.status.toUpperCase() }}
-                </ion-badge>
-                <span class="pull-right" *ngIf="order.items.length > 0"
-                  >${{ order.items[0].total }}</span
-                >
-                <div class="clear"></div>
-              </div>
-              <div padding-left *ngIf="order.items.length > 0">
-                <span
-                  class="text-sm"
-                  *ngFor="let option of order.items[0].options, let i = index"
-                >
-                  <span ion-text color="light-dark">{{ option.name }}</span
-                  ><span *ngIf="option.qty > 1"> x{{option.qty}} </span>
+                   ><span ion-text color="primary">{{order.items[0].quantity }} x {{ order.items[0].name }} </span>
                 </span>
-              </div>
+                <ion-badge *ngIf="order.status" [color]="order.status">{{ order.status.toUpperCase() }}</ion-badge>
+                <span class="pull-right" *ngIf="order.items.length > 0">
+                   <div class="price-base" 
+                      *ngIf="
+                      (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0]) 
+                      && (order.items[0].price*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0])">
+                      <span *ngIf="order.items[0].itemIsTA" class="original-price"> {{ (order.items[0].priceTA*order.items[0].quantity) | currency:'USD':'symbol':'1.0' }}</span>
+                      <span *ngIf="!order.items[0].itemIsTA" class="original-price">{{(order.items[0].price*order.items[0].quantity) | currency:'USD':'symbol':'1.0' }}</span>
+                   </div>
+                   {{ priceServ.recalculateSubtotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
+                </span>
+                <div class="clear"></div>
+             </div>
+             <div padding-left *ngIf="order.items.length > 0">
+                <span
+                   class="text-sm"
+                   *ngFor="let option of order.items[0].options, let i = index"
+                   >
+                <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} - {{option.price | currency:'USD':'symbol':'1.0'}}</span>
+                </span>
+             </div>
             </ion-item>
           </div>
         </div>
@@ -79,18 +79,18 @@
       >
         <ion-item>
           <h5 class="pull-left">
-            Costo de cubierto x{{tableOpening.culteryPriceAmount}}
+           Cubiertos {{tableOpening.culteryPriceAmount}} x
           </h5>
-          <span class="pull-right">${{ tableOpening.cutleryPriceTotal}} </span>
+          <span class="pull-right">{{ tableOpening.cutleryPriceTotal | currency:'USD':'symbol':'1.0'}} </span>
         </ion-item>
       </div>
       <div>
         <ion-item *ngIf="tableOpening.artisticCutleryTotal">
           <h5 class="pull-left">
-            Costo de cubierto artístico x{{tableOpening.artisticCutleryNumber}}
+           {{tableOpening.artisticCutleryNumber}} x Cubierto artístico
           </h5>
           <span class="pull-right"
-            >${{ tableOpening.artisticCutleryTotal}}
+            >{{ tableOpening.artisticCutleryTotal | currency:'USD':'symbol':'1.0' }}
           </span>
         </ion-item>
       </div>
@@ -102,8 +102,8 @@
             Cupón descuento: {{ tableFamily.offerCupon.code }}
           </h5>
           <span class="pull-right"
-            >- ${{ tableFamily.discountAmmount ||
-            tableFamily.offerCupon.discountNumber }}</span
+            >- {{ (tableFamily.discountAmmount ||
+            tableFamily.offerCupon.discountNumber) | currency:'USD':'symbol':'1.0' }}</span
           >
         </ion-item>
       </div>
@@ -111,7 +111,7 @@
         <ion-item *ngFor="let discount of tableOpening.discounts">
           <h5 class="pull-left"><strong>{{discount.Name}}</strong></h5>
           <span class="pull-right"
-            ><strong>-${{ discount.Amount }}</strong></span
+            ><strong>-{{ discount.Amount | currency:'USD':'symbol':'1.0'}}</strong></span
           >
         </ion-item>
       </div>
@@ -119,7 +119,7 @@
         <ion-item>
           <h5 class="pull-left"><strong>Servicio del local</strong></h5>
           <span class="pull-right"
-            ><strong>${{ tableOpening.propina}}</strong></span
+            ><strong>{{ tableOpening.propina | currency:'USD':'symbol':'1.0'}}</strong></span
           >
         </ion-item>
       </div>
@@ -127,12 +127,12 @@
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
         <span *ngIf="tableOpening.totalPaidByClient" class="pull-right"
           ><strong
-            >${{ tableOpening.totalPaidByClient.toFixed(2) }}</strong
+            >{{ tableOpening.totalPaidByClient | currency:'USD':'symbol':'1.0' }}</strong
           ></span
         >
         <span *ngIf="!tableOpening.totalPaidByClient" class="pull-right"
           ><strong
-            >${{ tableOpening.totalToPayWithPropina.toFixed(2) }}</strong
+            >{{ tableOpening.totalToPayWithPropina | currency:'USD':'symbol':'1.0'}}</strong
           ></span
         >
       </ion-item>

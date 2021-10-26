@@ -5,7 +5,6 @@ import { Events } from 'ionic-angular';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { JsonWebToken } from '../../../models/jwt';
 import { Storage } from '@ionic/storage';
-import { Observable } from 'rxjs';
 
 
 @Injectable()
@@ -99,7 +98,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff( this.getCalculatedTime(), 'seconds') <= 10
+            isExpired = moment(new Date(jwt.DateExpires)).diff( this.getCalculatedTime(), 'seconds') <= 10
 
           if (isExpired) {
             const url = API_URL + 'api/Login/RefreshToken';

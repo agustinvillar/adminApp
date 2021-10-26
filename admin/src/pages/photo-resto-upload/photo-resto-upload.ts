@@ -50,7 +50,6 @@ export class PhotoRestoUploadPage {
     }
 
     this.drag.drop().subscribe((val) => {
-      console.log(val);
       this.onDrop(val.target);
     });
   }
@@ -60,13 +59,11 @@ export class PhotoRestoUploadPage {
 
     val.childNodes.forEach((item) => {
       if (item.id !== undefined) {
-        console.log('itemid', item.id);
         this.photoArray.push({ checked: false, photoUrl: item.id });
       }
     });
     this.store.photos = [];
     this.photoArray.forEach((photo) => {
-      console.log('photourl', photo.photoUrl);
       this.store.photos.push(photo.photoUrl);
     });
     this.storeProvider.updatePhotos(this.store);

@@ -1,5 +1,20 @@
 ###How to setup project
 
+
+Versions:
+
+Node: v8.9.4
+NPM: v5.6.0
+Angular: v10.13
+Ionic: 5.4.16
+
+Steps to exec.:
+
+- Clonar el repo
+- Entrar a la carpeta /adminApp/admin
+- Hacer npm install
+- Hacer ionic serve
+
 node -v
 ```
 The easiest way to update is to install the [latest version of Node.js](https://nodejs.org/en/).

@@ -27,6 +27,7 @@ import { ErrorLog } from './../../models/errorlog';
 import { UserModel } from './../../providers/API/model/PaymentDto';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
+import { PricesProvider } from './../../providers/prices/prices';
 
 @IonicPage()
 @Component({
@@ -74,7 +75,8 @@ export class RefundsPage {
     public tableMovementsProvider: TableMovementsProvider,
     public orderProvider: OrderProvider,
     public alertCtrl: AlertController,
-    public settingsProvider: SettingProvider
+    public settingsProvider: SettingProvider,
+    public priceServ: PricesProvider
   ) {
     this.store = storeProvider.getCurrent();
     this.from = new Date();
@@ -85,7 +87,10 @@ export class RefundsPage {
   find() {
     this.waiting = true;
     this.paymentProvider
-      .getPaymentsByStore({ from: this.from, to: this.to })
+      .getPaymentsByStore({
+        from: this.from,
+        to: this.to
+      })
       .then((payments) => {
         payments.sort(function (a, b) {
           if (
@@ -171,80 +176,91 @@ export class RefundsPage {
       }
     });
     let html =
-      '<table class="items-table"><tr><th>Nombre</th><th>Precio</th></tr>';
+      '<table class="items-table">';
     for (const item of items) {
       html += `<tr>
-                      <td>${item.name}</td>
-                      <td>$ ${Number(item.subTotal).toFixed(2)} ${
-        item.quantity == 1 ? '' : 'X'
-      } ${item.quantity == 1 ? '' : item.quantity}</td>
-                 </tr>`;
+                    <td> ${item.quantity} x ${item.name}</td>
+                    <td  style="text-align:right">$ ${Number(this.priceServ.recalculateSubtotal(item)).toFixed(2)}</td>
+               </tr>`;
       if (item.options) {
-        let basePrice = Number(item.subTotal);
+
         let optionalsHtml = '';
 
         for (let optional of item.options) {
           optionalsHtml += `<tr>
-                    <td>    - ${optional.name} $ ${Number(optional.price)} ${
-            optional.qty == 1 ? '' : 'X'
-          } ${optional.qty == 1 ? '' : optional.qty}</td>
-                </tr>`;
-          basePrice -= Number(optional.price) * Number(optional.qty);
+                  <td> ${optional.qty} x  ${optional.name} </td>`;
+          if (optional.price <= 0) {
+            optionalsHtml += `<td> </td>`;
+          } else {
+            optionalsHtml += `<td  style="text-align:right"> $ ${Number(optional.price).toFixed(2)}  </td>`;
+          }
+          optionalsHtml += `</tr>`;
+
         }
-        html += `<tr>
-        <td>    - precio base $ ${Number(basePrice)} </td>
-    </tr>`;
         html += optionalsHtml;
       }
     }
     for (const extra of extras) {
       html += `<tr>
-                      <td>${extra.name}</td>
-                      <td>$ ${Number(extra.price).toFixed(2)} </td>
-                 </tr>`;
+                    <td>${extra.name}</td>
+                    <td>$ ${Number(extra.price).toFixed(2)} </td>
+               </tr>`;
     }
     if (tOpening.propina) {
       html += `<tr>
-      <td>Propina:</td>
-      <td>$ ${tOpening.propina}</td>
-     </tr>`;
+    <td>Propina:</td>
+    <td  style="text-align:right">$ ${tOpening.propina.toFixed(2)}</td>
+   </tr>`;
     }
     if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
       html += `<tr>
-      <td>Cubiertos artisticos x${tOpening.artisticCutleryNumber}:</td>
-      <td>$ ${tOpening.artisticCutleryTotal}</td>
-     </tr>`;
+    <td>${tOpening.artisticCutleryNumber} x Cubiertos artisticos: </td>
+    <td  style="text-align:right">$ ${tOpening.artisticCutleryTotal.toFixed(2)}</td>
+   </tr>`;
     }
+
+
+
     if (
       tOpening.cutleryPriceTotal &&
       tOpening.cutleryPriceTotal > 0
     ) {
       html += `<tr>
-      <td>Cubiertos x${tOpening.culteryPriceAmount}:</td>
-      <td>$ ${tOpening.cutleryPriceTotal}</td>
-     </tr>`;
+    <td>${tOpening.culteryPriceAmount} x Cubiertos:</td>
+    <td  style="text-align:right">$ ${tOpening.cutleryPriceTotal.toFixed(2)}</td>
+   </tr>`;
     }
-    const discount = this.getDiscount(tOpening, payment);
-    if (discount) {
-      html += `<tr>
-      <td>Cupón ${discount.code}:</td>
-      <td>-$ ${discount.amount}</td>
-     </tr>`;
-    }
+
     if (payment.surcharge && payment.surcharge > 0) {
       html += `<tr>
-      <td>Adicional por servicio:</td>
-      <td>$ ${payment.surcharge}</td>
-     </tr>`;
+    <td>Adicional por servicio:</td>
+    <td  style="text-align:right">$ ${payment.surcharge.toFixed(2)}</td>
+   </tr>`;
     }
+
+    
     if (payment.discounts) {
       for (const discount of payment.discounts) {
         html += `<tr>
-        <td>${discount.name}:</td>
-        <td>-$${discount.amount}</td>
-        </tr>`;
+      <td>${discount.name}:</td>
+      <td style="text-align:right">-$${discount.amount.toFixed(2)}</td>
+      </tr>`;
       }
     }
+
+    const discount = this.getDiscount(tOpening, payment);
+    if (discount) {
+      html += `<tr>
+    <td>Cupón ${discount.code}:</td>
+    <td  style="text-align:right" >-$ ${discount.amount.toFixed(2)}</td>
+   </tr>`;
+    }
+
+    html += `<tr>
+  <td>Total:</td>
+  <td  style="text-align:right">$ ${payment.totalToPay.toFixed(2)}</td>
+ </tr>`;
+
     html += '</table>';
     Swal({
       html: html,

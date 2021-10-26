@@ -4,7 +4,7 @@ import { adminstatus } from '../../models/adminstatus';
 import { Events } from 'ionic-angular';
 import { TypeOfUser } from '../../models/typeOfUser';
 import { MOROSE_PENALTY } from "../constants";
-import { BOOKING_ORDER_CANCEL_LIMIT, CANCEL_ERROR_TYPE, TAKEAWAY_CANCEL_LIMIT } from "../constants";
+import { BOOKING_ORDER_CANCEL_LIMIT, TAKEAWAY_CANCEL_LIMIT } from "../constants";
 import { Constants } from '../../models/constants';
 import { ServicesProvided } from '../../models/servicesProvided';
 import { MoodInPlace } from '../../models/moodInPlace';
