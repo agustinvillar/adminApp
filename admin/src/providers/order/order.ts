@@ -131,6 +131,25 @@ export class OrderProvider {
     });
   }
 
+  async refundBookingOrders(booking){
+    let batch = firebase.firestore().batch();
+    let docRef;
+    let orders: Order[] = await this.getOrdersForBooking(booking.id);
+    const ordersToCancel = orders.filter(order => {
+      return order.bookingId == booking.id
+    });
+    if (ordersToCancel.length > 0) {
+      for (let order of ordersToCancel) {
+        docRef = this.afs.doc<Order>('orders/' + order.id);
+        batch.update(docRef.ref, {
+          status: Enums.orderStatus.Reembolsado,
+          cancelSource: Enums.cancelSource.customer
+        });
+      }
+      return batch.commit();
+    }
+  }
+
   //GETS
   get(id: string) {
     return this.afs.doc<Store>('stores/' + id).valueChanges();
@@ -190,7 +209,7 @@ export class OrderProvider {
     const db = firebase.firestore();
     const collection = db.collection('orders');
     let query = collection.where('store.id', '==', this.storeId).where('bookingId', ">=", bookId);
-    return new Promise((resolve, reject) => {
+    return new Promise<Order[]>((resolve, reject) => {
       query.get().then(snapshot => {
         snapshot.forEach(doc => {
           order = doc.data();
@@ -216,6 +235,21 @@ export class OrderProvider {
           orders.push(order);
         });
         resolve(orders);
+      })
+    })
+  }
+
+  getOrderByTableOpeningId(tableOpeningId){
+    let order;
+    const collection = firebase.firestore().collection('orders');
+    const query = collection.where('tableOpeningId', '==', tableOpeningId).limit(1);
+    return new Promise<Order>((resolve, reject)=>{
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          order = doc.data();
+          order.id = doc.id;
+          resolve(order);
+        });
       })
     })
   }
@@ -407,6 +441,40 @@ export class OrderProvider {
     })
   }
 
+  updateStatusRefunded(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource){
+    return this.afs.doc<Order>('orders/' + order.id).update({
+      status: status,
+      updatedAt: incremental,
+      cancelMotive: cancelMotive,
+      cancelSource: cancelSource,
+    }).then(() => {
+      order.status = status;
+      this.updateTableOrders(order);
+      if (cancelMotive != null) {
+        try {
+          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
+          this.pushProvider.sendPush(res.title, res.text, userId);
+          this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
+        } catch (error) {
+          this.generalProvider.getServerIncremental().then(time => {
+            let errors: ErrorLog = {
+              error: error,
+              date: time,
+              userId: this.store.id,
+              page: "OrderPage",
+              function: "search L130",
+              module: "adminApp"
+            }
+            this.logProvider.addError(
+              errors
+            )
+            this.logProvider.logErrors(errors);
+            this.logProvider.sendErrorViaEmail(errors);
+          });
+        }
+      }
+    });
+  }
   updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
@@ -416,6 +484,12 @@ export class OrderProvider {
     }).then(() => {
       order.status = status;
       this.updateTableOrders(order);
+      firebase.firestore().collection("printEvent").add({
+        event: Enums.PrintEvents.ORDER_CANCELLED,
+        entityId: order.id,
+        entityIdArray: null,
+        read: false,
+      });
       if (cancelMotive != null) {
         try {
           let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
@@ -459,6 +533,7 @@ export class OrderProvider {
   }) {
     try {
       const now = moment(data.incremental.Date);
+      let orderRef = this.afs.collection<Order>("orders").ref.doc();
       const order = {
         userId: data.tableOpening.userId,
         address: data.tableOpening.tableNumberToShow ? data.tableOpening.tableNumberToShow.toString() : data.tableOpening.tableNumber.toString(),
@@ -484,6 +559,15 @@ export class OrderProvider {
       };
       await this.afs.collection<Order>('orders').add(order);
       this.updateTableOrders(order);
+      await firebase
+      .firestore()
+      .collection("printEvent")
+      .add({
+        event: Enums.PrintEvents.NEW_TABLE_ORDER,
+        entityId: null,
+        entityIdArray: [orderRef.id],
+        read: false,
+      });
       return Promise.resolve(order);
     } catch (e) {
       const error: ErrorLog = {

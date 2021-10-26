@@ -1,44 +1,43 @@
-import { LoadingProvider } from './../loading/loading';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs/Observable';
+import { Storage } from '@ionic/storage';
 import { AngularFireAuth } from 'angularfire2/auth';
-import { StoreProvider } from "../store/store";
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import * as firebase from 'firebase/app';
+import { Events } from 'ionic-angular';
+import 'rxjs/add/operator/take';
+import { BehaviorSubject } from "rxjs/BehaviorSubject";
+import { Observable } from 'rxjs/Observable';
+import swal from 'sweetalert2';
+import { firebaseConfig } from '../../app/app.module';
+import * as Enums from '../../app/enums';
+import { Customer } from '../../models/customer';
+import { JsonWebToken } from '../../models/jwt';
+import { MoroseDebt } from '../../models/moroseDebt';
+import { Store } from '../../models/store';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { User } from "../../models/user";
-import { AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR, API_URL } from "../constants";
-import { ItemProvider } from "../item/item";
-import { OrderProvider } from "../order/order";
+import { GeneralProvider } from '../API/general/general';
 import { BookingProvider } from "../booking/booking";
-import { NotificationProvider } from "../notification/notification";
-import { ReportProvider } from "../report/report";
 import { CategoryProvider } from "../category/category";
-import { NewCategoryProvider } from "../newCategory/newCategory";
+import { API_URL, AUTH_ERROR_NO_PERMISSION, DEFAULT_AVATAR } from "../constants";
 import { CustomCategoryProvider } from "../customCategory/customCategory";
+import { ItemProvider } from "../item/item";
+import { LogProvider } from '../log/log';
+import { MarketProvider } from '../market/market';
+import { MessagesProvider } from '../messages/messages';
+import { NewCategoryProvider } from "../newCategory/newCategory";
+import { NotificationProvider } from "../notification/notification";
+import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
+import { OrderProvider } from "../order/order";
+import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
+import { ReportProvider } from "../report/report";
+import { SoundsProvider } from '../sounds/sounds';
+import { StoreProvider } from "../store/store";
 import { TableProvider } from "../table/table";
 import { TableMovementsProvider } from "../tableMovements/tableMovements";
+import { LoadingProvider } from './../loading/loading';
 
-import 'rxjs/add/operator/take';
-import * as firebase from 'firebase/app';
-import { BehaviorSubject } from "rxjs/BehaviorSubject";
-import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
-import { Customer } from '../../models/customer';
-import { MoroseDebt } from '../../models/moroseDebt';
-import { firebaseConfig } from '../../app/app.module';
-import { SoundsProvider } from '../sounds/sounds';
-import { GeneralProvider } from '../API/general/general';
-import { Events } from 'ionic-angular';
-import { LogProvider } from '../log/log';
-import { Store } from '../../models/store';
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
-import { HttpHeaders } from '@angular/common/http';
-import { JsonWebToken } from '../../models/jwt';
-import { Storage } from '@ionic/storage';
-import swal from 'sweetalert2';
-import * as Enums from '../../app/enums';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
-import { MessagesProvider } from '../messages/messages';
-import { MarketProvider } from '../market/market';
 
 
 @Injectable()
@@ -179,11 +178,12 @@ export class UserProvider {
     });
   }
   getCurrentUser() {
-    this.currentUser.id = this.authUser.uid;
+    if(this.authUser){
+      this.currentUser.id = this.authUser.uid ;
+    }
     return this.currentUser;
   }
   add(uid: string, user: User) {
-    console.log('admins/' + uid);
     return this.afs.doc<User>('admins/' + uid).set(user);
   }
 
@@ -279,6 +279,7 @@ export class UserProvider {
     // set current user
     this.authUser = authData;
     this.getCurrent().take(1).subscribe(user => {
+     
       if (user) {
         this.pinUnPin = user.pinMenu;
         if (!user.isSuperUser) {
@@ -495,8 +496,7 @@ export class UserProvider {
       // returning the transaction function
       return t.get(documentReference.ref)
         .then(doc => {
-          const user = doc.data();
-
+          doc.data();
           t.update(documentReference.ref, {
             morose: true,
             debt: debt,

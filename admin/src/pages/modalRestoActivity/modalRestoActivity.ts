@@ -5,7 +5,7 @@ import {
   Events,
   IonicPage,
   NavParams,
-  ViewController,
+  ViewController
 } from 'ionic-angular';
 import * as moment from 'moment';
 import Swal from 'sweetalert2';
@@ -31,6 +31,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
+import { PricesProvider } from '../../providers/prices/prices';
 
 @IonicPage()
 @Component({
@@ -58,6 +59,8 @@ export class ModalRestoActivityPage extends ModalPage {
   booking: Bookings;
   personPayingForAll: TableOpening;
   isSuperUser: boolean;
+  totalBilled: number;
+  totalClient: number;
 
   constructor(
     public viewCtrl: ViewController,
@@ -75,7 +78,8 @@ export class ModalRestoActivityPage extends ModalPage {
     public loadingProvider: LoadingProvider,
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
-    public srIntegrationProvider: SRIntegrationProvider
+    public srIntegrationProvider: SRIntegrationProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -102,13 +106,17 @@ export class ModalRestoActivityPage extends ModalPage {
         );
         this.totalToPay = this.tableOpeningFamily.totalToPayWithPropina;
       } else {
+        this.totalBilled = (this.tableOpeningFamily.totalToPayWithSurcharge ? this.tableOpeningFamily.totalToPayWithSurcharge : this.tableOpeningFamily.totalToPayWithPropina).toFixed(2);
+        this.totalBilled -= this.tableOpeningFamily.propina;
+        this.totalClient = (this.tableOpeningFamily.totalPaidByClient ? this.tableOpeningFamily.totalPaidByClient : this.tableOpeningFamily.totalToPay).toFixed(2);
         this.sortTableOpeningsIntoFamily();
         for (let tableOp of this.tableOpeningFamily.tableOpenings) {
           if (tableOp.paymentId) {
             let res = await this.paymentProvider
               .getPaymentItemsFirebase(tableOp.paymentId)
-              .catch((err) => {});
+              .catch((err) => { console.error(err) });
             if (res && res.payment) {
+              tableOp.refunded =res.payment.status == Enums.PaymentStatus.REFUNDED;
               tableOp.paymentText = res.payment.paymentType;
               if (
                 res.payment.payMethod &&
@@ -380,7 +388,7 @@ export class ModalRestoActivityPage extends ModalPage {
       if (
         order.status == Enums.orderStatus.Preparando ||
         order.status == Enums.orderStatus.Servido ||
-        (order.status == Enums.orderStatus.Cancelado &&
+        ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) &&
           order.cancelSource == Enums.cancelSource.system)
       ) {
         for (let it of order.items) {
@@ -541,4 +549,5 @@ export class ModalRestoActivityPage extends ModalPage {
       );
     } else throw CANCEL_ERROR_TYPE;
   }
+
 }

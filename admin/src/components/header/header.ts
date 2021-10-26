@@ -37,13 +37,15 @@ export class HeaderComponent {
     this.events.subscribe('pinUnPin', (value) => {
       this.pinMenu = value;
     });
-    let user = this.userProvider.getCurrentUser();
-    this.isMarket = user.userType == userType.MARKET;
-    if (!this.isMarket) {
-      this.store = this.storeProvider.getCurrent();
-      this.setNotificationsBadge();
-      this.getNewMessages();
-    }
+    this.store = this.storeProvider.getCurrent();
+    setTimeout(()=>{
+      let user = this.userProvider.getCurrentUser();
+      this.isMarket = user.userType == userType.MARKET;
+      if (!this.isMarket) {
+        this.setNotificationsBadge();
+        this.getNewMessages();
+      }
+    }, 3000);
   }
 
   openMenu() {

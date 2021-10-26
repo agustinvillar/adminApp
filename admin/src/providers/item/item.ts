@@ -306,7 +306,6 @@ export class ItemProvider {
   }
   // covert item price to string
   convertPrice(item: Item) {
-    var i;
     item.price *= 1;
     return item;
   }

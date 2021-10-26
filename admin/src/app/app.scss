@@ -50,6 +50,11 @@
   padding: 5px;
 }
 
+.vertical-margin-lg {
+  margin-top: 1.6rem;
+  margin-bottom: 1.6rem;
+}
+
 .round {
   border-radius: 3px;
 }
@@ -92,30 +97,30 @@
   position: relative;
 }
 
-.green-light{
-  position:relative; 
+.green-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
   border-radius: 25px;
   border: 1px solid #c5c2c2;
-  background-color: #75B749;
+  background-color: #75b749;
   display: inline-block;
 }
 
-.yellow-light{
-  position:relative; 
+.yellow-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
   border-radius: 25px;
   border: 1px solid #c5c2c2;
-  background-color: #EF9701;
+  background-color: #ef9701;
   display: inline-block;
 }
 
-.red-light{
-  position:relative; 
+.red-light {
+  position: relative;
   left: 80%;
   flex: 1;
   padding: 12px;
@@ -125,27 +130,26 @@
   display: inline-block;
 }
 
-
-.green-nav{
-  background-color: #75B749;
+.green-nav {
+  background-color: #75b749;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
   width: 100%;
   height: 60%;
 }
-.toolbar-title{
+.toolbar-title {
   color: white;
 }
 
-.yellow-nav{
-  background-color: #EF9701;
+.yellow-nav {
+  background-color: #ef9701;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
   width: 100%;
   height: 60%;
 }
 
-.red-nav{
+.red-nav {
   background-color: #f53d3d;
   border-radius: 10px 10px 10px 10px;
   padding: 1.5%;
@@ -165,7 +169,7 @@
 .align-top {
   position: absolute;
   top: 0;
-  width:100%;
+  width: 100%;
 }
 
 .border-bottom {
@@ -183,9 +187,15 @@
   border-width: thin;
   background: transparent;
 }
-.alert-ios .alert-radio-label{ white-space: pre-line;}
-.alert-md .alert-radio-label{ white-space: pre-line;}
-.alert-wp .alert-radio-label{ white-space: pre-line;}
+.alert-ios .alert-radio-label {
+  white-space: pre-line;
+}
+.alert-md .alert-radio-label {
+  white-space: pre-line;
+}
+.alert-wp .alert-radio-label {
+  white-space: pre-line;
+}
 // badge style
 ion-badge {
   &.square {
@@ -198,19 +208,19 @@ ion-badge {
   border: none;
   background: none;
   -webkit-box-shadow: none;
-	-moz-box-shadow: none;
-	box-shadow: none;
+  -moz-box-shadow: none;
+  box-shadow: none;
 }
 
-.menuIcons{
-  float:right; 
-  margin-right: 6px; 
+.menuIcons {
+  float: right;
+  margin-right: 6px;
   font-size: 2rem;
 }
 
 // card style
 .card {
-  background: #FFF;
+  background: #fff;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
@@ -230,13 +240,12 @@ ion-navbar {
     padding: 0.3rem 0.4rem;
     border-radius: 4px;
     font-size: 1.1rem;
-    font-family: 'Open sans', sans-serif;
+    font-family: "Open sans", sans-serif;
     background-color: color($colors, secondary);
   }
 }
 
 ion-navbar.no-border {
-
   .toolbar-background {
     border: none;
   }
@@ -244,7 +253,6 @@ ion-navbar.no-border {
 
 // transparent nav bar
 .toolbar.nav-transparent {
-
   .toolbar-background {
     background-color: rgba(0, 0, 0, 0.4);
   }
@@ -252,7 +260,6 @@ ion-navbar.no-border {
 
 // list style
 .list-no-border {
-
   .item:first-child {
     border: none;
   }
@@ -284,7 +291,6 @@ ion-navbar.no-border {
 
 // item style
 .item.item-block.no-border {
-
   .item-inner {
     border: none;
   }
@@ -370,7 +376,6 @@ input[type="file"] {
   }
 
   &.list-md {
-
     .item-input,
     .item-inner {
       box-shadow: none !important;
@@ -387,7 +392,7 @@ input[type="file"] {
   margin-left: 300px !important;
 
   .toast-container {
-    background-color: #F14C14 !important
+    background-color: #f14c14 !important;
   }
 }
 
@@ -424,7 +429,6 @@ input[type="file"] {
   filter: alpha(opacity=20);
 }
 
-
 .customSwalBtnGreen {
   background-color: rgb(74, 189, 172);
   border-left-color: rgb(74, 189, 172);
@@ -454,8 +458,8 @@ input[type="file"] {
   padding: 10px 32px;
 }
 
-.modal-order{
-  .modal-wrapper{
+.modal-order {
+  .modal-wrapper {
     height: 80% !important;
   }
 }
@@ -466,7 +470,7 @@ input[type="file"] {
   justify-content: center;
   margin: 1.25em auto 0;
   padding-bottom: 10px;
-  font-family: 'Open sans', sans-serif;
+  font-family: "Open sans", sans-serif;
 }
 
 .custom-modal {
@@ -474,7 +478,6 @@ input[type="file"] {
   width: 100%;
   height: 100%;
   margin-left: 100px;
-
 }
 
 ion-modal ion-backdrop {
@@ -487,13 +490,13 @@ ion-modal ion-backdrop {
 }
 .swal2-popup {
   .swal2-content {
-    font-family: 'Open sans', sans-serif;
+    font-family: "Open sans", sans-serif;
   }
   .swal2-header {
-    font-family: 'Open sans', sans-serif;
+    font-family: "Open sans", sans-serif;
   }
   .swal2-actions {
-    font-family: 'Open sans', sans-serif;
+    font-family: "Open sans", sans-serif;
     background-color: color($colors, white);
     .swal2-styled.swal2-confirm {
       background: none;
@@ -522,27 +525,27 @@ ion-modal ion-backdrop {
   position: unset !important;
 }
 
-.error-not-found{
-  font-family: 'Open sans', sans-serif;
+.error-not-found {
+  font-family: "Open sans", sans-serif;
   font-size: 18px;
   color: orangered;
-  text-align: center; 
+  text-align: center;
 }
 
 .hidden-modal {
-  overflow: hidden; 
+  overflow: hidden;
   height: 0;
 }
 .modal-align-left {
   .modal-wrapper {
     left: 5%;
   }
-} 
+}
 
 ion-fab {
   position: absolute;
-  margin-bottom: 80px; 
-  margin-right: 23px; 
+  margin-bottom: 80px;
+  margin-right: 23px;
 }
 
 .print-div {
@@ -555,7 +558,7 @@ ion-fab {
     margin-bottom: 5%;
   }
   .title {
-    text-align: center;    
+    text-align: center;
     font-size: 90px;
   }
   .content {
@@ -563,8 +566,7 @@ ion-fab {
     margin-left: 5%;
     margin-right: 5%;
   }
-  .top 
-  {
+  .top {
     margin-top: 5%;
   }
   .center {
@@ -572,8 +574,8 @@ ion-fab {
   }
 }
 
-.userTypeModal{
-  .modal-wrapper{
+.userTypeModal {
+  .modal-wrapper {
     position: absolute;
     top: 0 !important;
     left: 0 !important;

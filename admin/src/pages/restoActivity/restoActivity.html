@@ -4,7 +4,7 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content padding>
+<ion-content *ngIf="store" padding>
   <ion-row class="content-row">
     <ion-col *ngIf="store && tablesCollectionFamily" class="square-container">
       <div [attr.id]="i" class="square" (click)="selectTable(table); viewMovement();"

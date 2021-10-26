@@ -16,6 +16,7 @@ import { AngularFireAuthModule } from 'angularfire2/auth';
 import { AngularFireDatabaseModule } from 'angularfire2/database';
 import { AngularFirestoreModule } from 'angularfire2/firestore';
 import { BrMaskerModule } from 'brmasker-ionic-3';
+import { CalendarModule } from 'ion2-calendar';
 import { IonicApp, IonicModule } from 'ionic-angular';
 import { IonicSelectableModule } from 'ionic-selectable';
 // import providers
@@ -42,6 +43,7 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { OrderProvider } from '../providers/order/order';
 import { ParserProvider } from '../providers/parser/parser';
 import { PaymentProvider } from '../providers/payment/payment';
+import { PricesProvider } from '../providers/prices/prices';
 import { PrintProvider } from '../providers/print/print';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
@@ -86,6 +88,7 @@ export const firebaseConfig = {
     BrMaskerModule,
     BrowserAnimationsModule,
     BrowserModule,
+    CalendarModule,
     FormsModule,
     HttpClientModule,
     HttpClientModule,
@@ -142,6 +145,7 @@ export const firebaseConfig = {
     TaxProvider,
     ToastProvider,
     UserProvider,
+    PricesProvider,
   ],
 })
 export class AppModule {}

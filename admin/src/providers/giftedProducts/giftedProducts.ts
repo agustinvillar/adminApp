@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
+import { AngularFirestore } from "angularfire2/firestore";
 import firebase from 'firebase'
-import { Store } from '../../models/store';
-import moment from 'moment';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { GiftedProduct } from '../../models/giftedProduct';
 import { GrantedGift } from '../../models/grantedGift';

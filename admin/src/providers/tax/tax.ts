@@ -10,7 +10,6 @@ import { Injectable } from '@angular/core';
 export class TaxProvider {
 
   constructor() {
-    console.log('Hello TaxProvider Provider');
   }
 
 }

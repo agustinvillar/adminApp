@@ -305,7 +305,6 @@ export class CommonCodeProvider {
 
   validateBookingHours(restaurant: Store) {
     let day;
-    let tomorrowPos;
     let tomorrow;
     let tomorrowBookMin;
     let enteredOnce = false;
@@ -362,7 +361,6 @@ export class CommonCodeProvider {
             if (!restaurant.stay) {
               throw 'Debe marcar una estadía promedio en mesa antes de poder definir horarios';
             }
-            let diff = valueMin.diff(valueMax, 'minutes');
             if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
               throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
             }
@@ -462,7 +460,7 @@ export class CommonCodeProvider {
   }
 
   orderTaken(order: Order) {
-    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || (order.status == Enums.orderStatus.Cancelado && order.cancelSource == Enums.cancelSource.system);
+    return order.status == Enums.orderStatus.Servido || order.status == Enums.orderStatus.Preparando || ((order.status == Enums.orderStatus.Cancelado || order.status == Enums.orderStatus.Reembolsado) && order.cancelSource == Enums.cancelSource.system);
   }
 
   cancelPendingOrders(orders) {
@@ -495,7 +493,7 @@ export class CommonCodeProvider {
   }
 
   sleep(duration) {
-    return new Promise(resolve => {
+    return new Promise<void>(resolve => {
       setTimeout(() => {
         resolve()
       }, duration * 1000)

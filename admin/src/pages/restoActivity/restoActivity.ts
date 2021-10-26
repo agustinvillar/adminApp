@@ -7,7 +7,7 @@ import {
   NavController,
   Select,
   Toast,
-  ToastController,
+  ToastController
 } from 'ionic-angular';
 import * as moment from 'moment';
 import { Subscription } from 'rxjs';
@@ -25,7 +25,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { CAN_SWITCH_TABLE } from '../../providers/constants';
 import {
   ERROR_TABLE_IS_ON_PAY_FLOW,
-  WARNING_TABLE_ALREADY_HAS_WAITER,
+  WARNING_TABLE_ALREADY_HAS_WAITER
 } from '../../providers/errors';
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
@@ -815,7 +815,7 @@ export class RestoActivityPage {
       for (let mov of this.selectedMovement.tableOpenings) {
         if (mov.orders) {
           for (let order of mov.orders) {
-            if (order.status != Enums.orderStatus.Cancelado) {
+            if (order.status != Enums.orderStatus.Cancelado && order.status != Enums.orderStatus.Reembolsado) {
               flag = true;
             }
           }
