@@ -577,7 +577,7 @@ export class MyApp {
       html: text,
       type: 'success',
     });
-    this.storeProvider.updateClosedTable(closedTable.tableId);
+    this.storeProvider.deleteClosedTable(closedTable.id);
   }
 
   checkTakeAwayHours() {

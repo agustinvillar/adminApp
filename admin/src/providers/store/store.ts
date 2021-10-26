@@ -101,16 +101,8 @@ export class StoreProvider {
     });
   }
 
-  updateClosedTable(tableId) {
-    let doc = this.afs.collection('closeTableConfirmations/', ref => ref.where('tableId', '==', tableId));
-    doc.snapshotChanges().
-      map(actions => actions.map(a => {
-        const data = a.payload.doc.data();
-        const id = a.payload.doc.id;
-        return { id, ...data };
-      })).subscribe(data => {
-        this.afs.doc(`closeTableConfirmations/${data[0].id}`).update({ dismissed: true });
-      })
+  deleteClosedTable(confirmationId) {
+    return this.afs.doc('closeTableConfirmations/' + confirmationId).delete();
   }
 
   getCashConfirmations() {
