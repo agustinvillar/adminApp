@@ -12,35 +12,117 @@
    </ion-navbar>
 </ion-header>
 <ion-content padding>
-   <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
-   <ion-list *ngIf="tableOpeningFamily">
-      <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
-         <div
-            *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
-            <ion-item class="tableOpening-name-header">
-               <ion-label *ngIf="fromPending" class="pending-label"> {{ tableOpening.userName }}:</ion-label>
-               <ion-checkbox *ngIf="fromPending" class="pending-check" [(ngModel)]="tableOpening.morose"></ion-checkbox>
-               <h1 *ngIf="!fromPending">
-                  <ion-badge class="blinkBadge" *ngIf="!tableOpeningFamily.closed && tableOpening.closed" color="servido"
-                     style="padding-top:1%; font-size: 1em;"><strong>PAGO</strong></ion-badge>
-                  {{ tableOpening.userName }}:
-               </h1>
-               <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
-               (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right>
-               <div *ngIf="tableOpeningFamily.closed && !fromPending">
-                  <span *ngIf="tableOpening.paidByOther && personPayingForAll">pagado por:
-                  {{personPayingForAll.userName}}</span>
-                  <span *ngIf="tableOpening.payingForAll">pagó por otros
-                  <span *ngIf="tableOpening.paymentText">
-                  - {{tableOpening.paymentText}}</span> </span>
-                  <span *ngIf="!tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí mismo
-                  <span *ngIf="tableOpening.paymentText">
-                  - {{tableOpening.paymentText}}</span></span>
-                  <div *ngIf="tableOpening.refunded" class="refunded">
-                     <ion-badge color="cancelado"> REEMBOLSADO
-                     </ion-badge>
-                  </div>
-               </div>
+  <h5 style="font-size: 1.1em; color: primary;">Pedidos</h5>
+  <ion-list *ngIf="tableOpeningFamily">
+    <div *ngFor="let tableOpening of tableOpeningFamily.tableOpenings; let i = index">
+      <div
+        *ngIf="!fromPending || tableOpening.orders.length>0 && ((!tableOpening.paymentId) || (tableOpening.confirmationCash && !tableOpening.cashPaymentConfirmed))">
+        <ion-item class="tableOpening-name-header">
+          <ion-label *ngIf="fromPending" class="pending-label"> {{ tableOpening.userName }}:</ion-label>
+          <ion-checkbox *ngIf="fromPending" class="pending-check" [(ngModel)]="tableOpening.morose"></ion-checkbox>
+          <h1 *ngIf="!fromPending">
+            <ion-badge class="blinkBadge" *ngIf="!tableOpeningFamily.closed && tableOpening.closed" color="servido"
+              style="padding-top:1%; font-size: 1em;"><strong>PAGO</strong></ion-badge> {{ tableOpening.userName }}:
+          </h1>
+
+          <img *ngIf="!tableOpeningFamily.closed && !tableOpening.closed && !fromPending"
+            (click)="goToOrders(tableOpening)" src="assets/icon/add_icon.svg" item-right>
+          <div *ngIf="tableOpeningFamily.closed && !fromPending">
+            <span *ngIf="tableOpening.paidByOther && personPayingForAll">pagado por:
+              {{personPayingForAll.userName}}</span>
+            <span *ngIf="tableOpening.payingForAll">pagó por otros
+              <span *ngIf="tableOpening.paymentText">
+                - {{tableOpening.paymentText}}</span> </span>
+            <span *ngIf="tableOpening.paymentId && !tableOpening.paidByOther && !tableOpening.payingForAll">pagó por sí
+              mismo
+              <span *ngIf="tableOpening.paymentText">
+                - {{tableOpening.paymentText}}</span></span>
+            <span *ngIf="!tableOpening.paymentId">
+              <ion-badge color="cancelado">CON DEUDA
+              </ion-badge>
+            </span>
+          </div>
+        </ion-item>
+        <div class="tableOpening-name-body">
+          <ion-item *ngIf="hasBookingOrders(tableOpening)">
+            <span><strong>PEDIDOS POR RESERVA:</strong></span>
+          </ion-item>
+          <div *ngFor="let order of tableOpening.orders">
+            <ng-container *ngIf="order.isBooking">
+              <ion-item>
+                <br>
+                <div>
+                  <span class="pull-left" *ngIf="order.items.length > 0">
+                    <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
+                      color="primary">{{ order.items[0].name }} </span>
+                    x {{ order.items[0].quantity }} unidades &nbsp;
+                  </span>
+                  <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
+                  </ion-badge>
+                  <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
+                  </ion-badge>
+                  <ion-badge *ngIf="order.status == 'servido'" color="servido"> {{ order.status.toUpperCase() }}
+                  </ion-badge>
+                  <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado">{{ order.status.toUpperCase() }}
+                  </ion-badge>
+                  <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
+                  <div class="clear"></div>
+                </div>
+              </ion-item>
+              <div *ngIf="!tableOpening.paidByOther && tableOpening.bookingPreOrderSurcharge > 0">
+                <ion-item>
+                  <h5 class="pull-left">Adicional por servicio</h5>
+                  <span class="pull-right">${{ tableOpening.bookingPreOrderSurcharge }}</span>
+                </ion-item>
+              </div>
+              <div *ngIf="order.orderDiscounts && order.orderDiscounts.length > 0">
+                <ion-item *ngFor="let discount of order.orderDiscounts">
+                  <h5 class="pull-left">{{discount.Name}}</h5>
+                  <span class="pull-right">-${{ discount.Amount}}</span>
+                </ion-item>
+              </div>
+              <ion-item *ngIf="order.guestComment">
+                <h5>Comentarios: {{ order.guestComment }}</h5>
+              </ion-item>
+            </ng-container>
+          </div>
+          <ion-item *ngIf="hasActualOrders(tableOpening)">
+            <span><strong>PEDIDOS ACTUALES:</strong></span>
+          </ion-item>
+          <div *ngFor="let order of tableOpening.orders">
+            <ion-item *ngIf="!order.isBooking">
+              <br>
+              <div>
+                <span class="pull-left" *ngIf="order.items.length > 0">
+                  <span style="font-size: 15px;">{{ order.madeAt | datePipe: 'HH:mm' }}</span> - <span ion-text
+                    color="primary">{{ order.items[0].name }} </span>
+                  x {{ order.items[0].quantity }} unidades &nbsp;
+                </span>
+                <ion-badge *ngIf="order.status == 'pendiente'" color="pendiente"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'preparando'" color="preparando"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'servido'" color="servido"> {{ order.status.toUpperCase() }}
+                </ion-badge>
+                <ion-badge *ngIf="order.status == 'cancelado'" color="cancelado">{{ order.status.toUpperCase() }}
+                </ion-badge>
+                <span class="pull-right" *ngIf="order.items.length > 0">${{ order.items[0].total }}</span>
+                <div class="clear"></div>
+              </div>
+              <div class="optional-row">
+                <ion-row *ngIf="order.items[0].options">
+                  <ion-col padding-left>- precio base
+                    <span *ngIf="order.items[0].priceWithDiscount">${{order.items[0].priceWithDiscount}}
+                    </span>
+                    <span *ngIf="!order.items[0].priceWithDiscount">${{order.items[0].price}} </span>
+                  </ion-col>
+                </ion-row>
+                <ion-row *ngFor="let option of order.items[0].options">
+                  <ion-col padding-left>- {{ option.name }} <span *ngIf="option.qty>1">x{{option.qty}}</span>
+                    ${{option.price}}</ion-col>
+                </ion-row>
+              </div>
+
             </ion-item>
             <div class="tableOpening-name-body">
                <ion-item *ngIf="hasBookingOrders(tableOpening)">
