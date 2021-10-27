@@ -64,7 +64,6 @@
              </div>
              <div padding-left *ngIf="order.items.length > 0">
                 <span
-                   class="text-sm"
                    *ngFor="let option of order.items[0].options, let i = index"
                    >
                 <span ion-text color="light-dark">{{option.qty}} x {{ option.name }} - {{option.price | currency:'USD':'symbol':'1.0'}}</span>
@@ -125,16 +124,11 @@
       </div>
       <ion-item>
         <h5 class="pull-left"><strong>TOTAL</strong></h5>
-        <span *ngIf="tableOpening.totalPaidByClient" class="pull-right"
-          ><strong
-            >{{ tableOpening.totalPaidByClient | currency:'USD':'symbol':'1.0' }}</strong
-          ></span
-        >
-        <span *ngIf="!tableOpening.totalPaidByClient" class="pull-right"
-          ><strong
-            >{{ tableOpening.totalToPayWithPropina | currency:'USD':'symbol':'1.0'}}</strong
-          ></span
-        >
+
+        <span  class="pull-right">
+          <strong>{{ tableOpening.totalPaidByClient || tableOpening.totalToPay | currency:'USD':'symbol':'1.0' }}</strong>
+          </span>
+        
       </ion-item>
     </ion-list>
     <div
