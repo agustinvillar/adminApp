@@ -24,14 +24,13 @@
          <div>
             <span class="pull-left">{{ item.quantity }} x {{ item.name }}</span>
             <span class="pull-right">
-               <div
-                  class="price-base"
-                  *ngIf="
+               <div class="price-base" *ngIf="
                   (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
-                  (item.price*item.quantity) != priceServ.recalculateSubtotal(item)"
-                  >
-                  <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
-                  <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity | currency:'USD':'symbol':'1.0' }}</span>
+                  (item.price*item.quantity) != priceServ.recalculateSubtotal(item)">
+                  <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity |
+                     currency:'USD':'symbol':'1.0' }}</span>
+                  <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity |
+                     currency:'USD':'symbol':'1.0' }}</span>
                </div>
                {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0'}}
             </span>
@@ -39,14 +38,14 @@
             <div class="clear"></div>
          </div>
          <div padding-left>
-            <span class="text-sm" *ngFor="let option of item.options, let i = index">
+            <div *ngFor="let option of item.options, let i = index">
                <span ion-text color="light-dark">
-                  {{option.qty}} x {{ option.name }} 
-                  <div *ngIf="option.price>0">
+                  {{option.qty}} x {{ option.name }}
+                  <span *ngIf="option.price>0">
                      {{option.price | currency:'USD':'symbol':'1.0'}}
-                  </div>
+                  </span>
                </span>
-            </span>
+            </div>
          </div>
       </ion-item>
       <ion-item *ngFor="let extra of order.extras">
@@ -59,7 +58,8 @@
       <ion-item>
          <h6 class="pull-left">TOTAL</h6>
          <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
-         <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) | currency:'USD':'symbol':'1.0'}}</span>
+         <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) |
+            currency:'USD':'symbol':'1.0'}}</span>
       </ion-item>
       <ion-item>
          <span class="pull-left">Fecha de pedido:</span>
@@ -84,22 +84,22 @@
       </ion-item>
       <ion-item text-center class="order-buttons">
          <button class="status-btn"
-         *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')"
-         ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
+            *ngIf="order.orderType == 'TakeAway' && (order.status != 'aceptado' && order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')"
+            ion-button color="aceptado" (click)="changeOrderStatus('aceptado', order)">aceptar orden</button>
          <br>
          <button class="status-btn"
-         *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente' && order.status != 'reembolsado')"
-         ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
+            *ngIf="order.orderType == 'TakeAway' && (order.status != 'pronto' && order.status != 'servido' && order.status != 'cancelado' && order.status != 'pendiente' && order.status != 'reembolsado')"
+            ion-button color="pronto" (click)="changeOrderStatus('pronto', order)">pasar a pronto</button>
          <br>
          <button class="status-btn"
-         *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')" ion-button
-         color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
+            *ngIf="order.orderType != 'TakeAway' && (order.status != 'servido' && order.status != 'cancelado' && order.status != 'reembolsado')"
+            ion-button color="servido" (click)="changeOrderStatus('servido', order)">pasar a servido</button>
          <br>
          <button class="status-btn"
-         *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado' && order.status != 'reembolsado')"
-         ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
-         <button *ngIf="!user.isSuperUser" class="status-btn reprint-button"
-         ion-button color="primary" (click)="reprintOrder(order)">reimprimir orden</button>
+            *ngIf="(order.status != 'pronto' && (order.status != 'servido'|| order.orderType == 'Reserva') && order.status != 'cancelado' && order.status != 'reembolsado')"
+            ion-button color="cancelado" (click)="changeOrderStatus('cancelado', order)">cancelar orden</button>
+         <button *ngIf="!user.isSuperUser" class="status-btn reprint-button" ion-button color="primary"
+            (click)="reprintOrder(order)">reimprimir orden</button>
       </ion-item>
    </ion-list>
 </ion-content>
