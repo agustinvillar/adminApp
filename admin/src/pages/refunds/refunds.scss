@@ -3,6 +3,21 @@ page-refunds {
     overflow-x: auto;
   }
 
+  .button-res{
+    background: #ffffff;
+    border-radius: 3px;
+    min-width: 140px;
+    max-width: 160px;
+    height: 33px;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 13px;
+    line-height: 15px;
+    text-align: center;
+    color: #f14c13;
+    margin: 0 5px;
+  }
+
   .table-container .mat-table.mat-table {
     min-width: 1000px;
   }

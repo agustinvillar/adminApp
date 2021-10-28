@@ -41,12 +41,12 @@
     <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
   </ion-card>
 
-  <ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
+  <!-- <ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
     <ion-col>
       <img src="../assets/img/unavailabe_image.svg" />
       <div class="error-not-found">No se han encontrado pagos.</div>
     </ion-col>
-  </ion-row>
+  </ion-row> -->
 
   <ion-row *ngIf="this.hasError" text-center>
     <ion-col>
@@ -103,10 +103,10 @@
       <ng-container matColumnDef="ShowItems">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Consumo</mat-header-cell>
         <mat-cell *matCellDef="let element">
-          <button class="button-r" (click)="showItems(element.PaymentId)">
+          <button class="button-res" (click)="showItems(element.PaymentId)">
             <ion-icon name="cart"></ion-icon>
           </button>
-          <button class="button-r" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
+          <button class="button-res" (click)="showUser(element.User)" [matTooltip]="element.User.Email">
             <ion-icon name="person" color="primary"></ion-icon>
           </button>
         </mat-cell>
