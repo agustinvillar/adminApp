@@ -1,11 +1,27 @@
 /* -------------------------------------- */
 /* ---------- Principal Section --------- */
 /* -------------------------------------- */
+.bar-button-md ion-icon{
+  color: #fff;
+}
+
+ion-calendar-week .week-title li{
+  color: #fff;
+}
+
+.toolbar-md-primary{
+  .ng-star-inserted{
+    color: #fff;
+  }
+}
+
 .ion-content-booking-new{
   padding: 30px 40px;
   max-width: 1000px;
   width: 1000px;
   min-width: auto;
+
+  
 
   .ion-button-add{
     width: 173px;
