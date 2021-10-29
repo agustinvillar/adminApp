@@ -1,6 +1,12 @@
 /* -------------------------------------- */
 /* ---------- Principal Section --------- */
 /* -------------------------------------- */
+.new-scroll-disply{
+  .scroll-content{
+    display: block !important;
+  }
+}
+
 .ion-card-cash{
   background-color: transparent;
   margin: 0;
@@ -8,6 +14,9 @@
   border: none;
   width: 100%;
   box-shadow: none;
+  display: flex;
+  flex-flow: wrap;
+  justify-content: flex-start;
 
   .ion-card-button{    
     border-radius: 5px;
@@ -64,10 +73,6 @@
     .ion-card-button{
       margin-top: 16px;
     }
-  }
-
-  .ion-card-cash-item:last-child{
-    margin-right: 0px;
   }
 
   .ion-card-row-justify{
