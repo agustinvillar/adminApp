@@ -7,20 +7,20 @@ import { CartItem } from "../../models/cart-item";
 export class PricesProvider{
 
     /**
-     * recalcultate subtotal item
+     * recalcultate total item
      * @param item 
      * @returns 
      */
     recalculateSubtotal = (item: CartItem) => {
         let extraAmount = 0;
         if (!item.options) {
-            return item.subTotal;
+            return item.total;
         } else {
             if (item.options.length > 0) {
                 item.options.map(extra => extraAmount += extra.price);
             }
         }
-        return item.subTotal - extraAmount;
+        return item.total - extraAmount;
     }
 
 }
