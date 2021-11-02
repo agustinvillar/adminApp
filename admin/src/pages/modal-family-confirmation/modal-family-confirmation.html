@@ -50,10 +50,9 @@
                     *ngIf="
                       (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0]) 
                       && (order.items[0].price*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0])">
-                    <span *ngIf="order.items[0].itemIsTA" class="original-price"> {{
-                      (order.items[0].priceTA*order.items[0].quantity) | currency:'USD':'symbol':'1.0' }}</span>
-                    <span *ngIf="!order.items[0].itemIsTA"
-                      class="original-price">{{(order.items[0].price*order.items[0].quantity) |
+                    <span *ngIf="order.items[0].itemIsTA" class="original-price"> {{ order.items[0].priceTA |
+                      currency:'USD':'symbol':'1.0' }}</span>
+                    <span *ngIf="!order.items[0].itemIsTA" class="original-price">{{order.items[0].price |
                       currency:'USD':'symbol':'1.0' }}</span>
                   </div>
                   {{ priceServ.recalculateSubtotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}

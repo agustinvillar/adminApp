@@ -27,10 +27,10 @@
                <div class="price-base" *ngIf="
                   (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
                   (item.price*item.quantity) != priceServ.recalculateSubtotal(item)">
-                  <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA*item.quantity |
-                     currency:'USD':'symbol':'1.0' }}</span>
-                  <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price*item.quantity |
-                     currency:'USD':'symbol':'1.0' }}</span>
+                  <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA | currency:'USD':'symbol':'1.0'
+                     }}</span>
+                  <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price | currency:'USD':'symbol':'1.0'
+                     }}</span>
                </div>
                {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0'}}
             </span>
