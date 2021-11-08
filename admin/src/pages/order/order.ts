@@ -4,7 +4,7 @@ import {
   IonicPage,
   LoadingController,
   ModalController,
-  NavParams
+  NavParams,
 } from 'ionic-angular';
 import moment from 'moment';
 import { DragulaService, Group } from 'ng2-dragula';
@@ -21,7 +21,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   AUTO_ACCEPT_INTERVAL,
   BOOKING_ORDER_SERVE_LIMIT,
-  TAKE_AWAY_SOUND_TIME
+  TAKE_AWAY_SOUND_TIME,
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -35,7 +35,6 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { PaymentProvider } from './../../providers/payment/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
@@ -88,7 +87,7 @@ export class OrderPage {
   tableFamiliesWithWaiter: Array<TableOpeningFamily>;
   statusUpdateInProgress: boolean = false;
   autoAcceptOrders: string[] = [];
-  itemsDecuento: any[];
+
   constructor(
     public modalCtrl: ModalController,
     public navParams: NavParams,
@@ -109,11 +108,10 @@ export class OrderPage {
     public pushNotificationProvider: PushNotificationProvider,
     public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider,
-    public loadingProvider: LoadingProvider,
-    public serviceItemsCondimentos: ItemsCondimentosService
+    public loadingProvider: LoadingProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-    this.itemsDecuento = [];
+
     this.store = this.storeProvider.getCurrent();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
@@ -367,18 +365,6 @@ export class OrderPage {
                   true
                 )
                 .then((res) => {
-
-                  this.itemsDecuento.push(value.item.items[0].id);
-                  if (value.item.items[0].options) {
-                    value.item.items[0].options.forEach(element => {
-                      this.itemsDecuento.push(element.id);
-                    });
-                  }
-                  const json = {
-                    StoreIdAux: this.store.id,
-                    ListItemId: this.itemsDecuento
-                  };
-                  this.GetRebajaCondimentos(json);
                   this.finishSucces(loader);
                   this.events.publish('statusFinished');
                 });
@@ -584,17 +570,6 @@ export class OrderPage {
                   true
                 )
                 .then((res) => {
-                  this.itemsDecuento.push(value.item.items[0].id);
-                  if (value.item.items[0].options) {
-                    value.item.items[0].options.forEach(element => {
-                      this.itemsDecuento.push(element.id);
-                    });
-                  }
-                  const json = {
-                    StoreIdAux: this.store.id,
-                    ListItemId: this.itemsDecuento
-                  };
-                  this.GetRebajaCondimentos(json);
                   this.finishSucces(loader);
                   this.events.publish('statusFinished');
                 });
@@ -1041,11 +1016,6 @@ export class OrderPage {
       });
     }
     return total;
-  }
-
-  async GetRebajaCondimentos(BodyJson: any) {
-    await this.serviceItemsCondimentos.OndenesDescuento(BodyJson).then(data => {
-    });
   }
 
   async checkPassword() {

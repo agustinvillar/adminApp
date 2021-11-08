@@ -87,25 +87,6 @@
           </ion-item>
         </div>
       </ion-list>
-      <ion-list class="list-full-border" style="margin-top: -1em; margin-bottom: 0em;">
-        <div *ngIf="submenuStock && submenuStock.length>0 ">
-          <ion-item text-wrap (click)="toggleGroupStock(i)" [ngClass]="{active: isGroupShown(i)}">
-            <ion-row>
-              <ion-col col-11 style="font-size: 16px; margin-left: -0.3em;">Stock<ion-icon style="float: right;"
-                  [name]="isGroupShownStock(i) ?'arrow-dropup' : 'arrow-dropdown'"></ion-icon>
-              </ion-col>
-              <ion-col col-1 *ngIf="sublevel"></ion-col>
-            </ion-row>
-            <ion-row *ngIf="isGroupShownStock(i)">
-              <ion-list style="width: 100%;">
-                <button menuClose ion-item *ngFor="let pp of submenuStock" (click)="openPageStock(pp)">
-                  {{pp.title}}
-                </button>
-              </ion-list>
-            </ion-row>
-          </ion-item>
-        </div>
-      </ion-list>
       <button ion-item menuClose (click)="logoutBtnClick()">
         <!--<ion-icon item-left name="ios-exit-outline"></ion-icon>-->
         Salir

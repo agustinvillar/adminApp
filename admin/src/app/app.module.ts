@@ -57,12 +57,6 @@ import { TableMovementsProvider } from '../providers/tableMovements/tableMovemen
 import { TaxProvider } from '../providers/tax/tax';
 import { ToastProvider } from '../providers/toast/toast';
 import { UserProvider } from '../providers/user/user';
-import { FormsService } from '../service/forms/forms.service';
-import { IngredientsService } from '../service/ingredients/ingredients.service';
-import { ItemsCondimentosService } from '../service/item-condimentos/item-condimento.service';
-import { LoadDetailService } from '../service/loadDetail/loaddetail.service';
-import { LoadIngredientsService } from '../service/LoadIngredients/loadingredients.service';
-import { MeasurementsService } from '../service/measurements/measurements.service';
 import { MyApp } from './app.component';
 
 // export const firebaseConfig = {
@@ -152,12 +146,6 @@ export const firebaseConfig = {
     ToastProvider,
     UserProvider,
     PricesProvider,
-    IngredientsService,
-    MeasurementsService,
-    FormsService,
-    LoadIngredientsService,
-    LoadDetailService,
-    ItemsCondimentosService
   ],
 })
 export class AppModule {}
