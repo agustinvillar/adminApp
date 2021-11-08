@@ -27,9 +27,7 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import {
-  AUTH_ERROR_NO_PERMISSION,
-  DEPLOY_VERSION,
-  PAGE_ICON,
+  APP_VERSION, AUTH_ERROR_NO_PERMISSION, PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
   TAKE_AWAY_SOUND_TIME
 } from '../providers/constants';
@@ -302,7 +300,7 @@ export class MyApp {
 
           this.user = user;
           this.userProvider.setCurrent(user);
-          this.deployVersion = DEPLOY_VERSION;
+          this.deployVersion = APP_VERSION;
 
           if (user.userType == Enums.userType.MARKET) {
             this.userLoginMarket();

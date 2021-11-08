@@ -1,4 +1,12 @@
-export const DEPLOY_VERSION = '1.0.44';
+
+
+//VERSIONS CHANGES
+export const APP_VERSION = '1.0.44';
+
+//RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
+export let BUILD_TYPE = 'PRODUCTION';
+
+
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
 export let DEFAULT_ITEM_THUMB = 'assets/img/default-thumbnail.jpg';
@@ -95,8 +103,11 @@ export const ALPHA_NUMERIC_ALPHABET =
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export let PAGE_ICON = 'ios-home-outline';
 
-//export const API_URL = 'https://menooservices.com/';
-export const API_URL = 'https://testing.menooservices.com/';
+/**
+ * API url
+ */
+ export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
+
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
@@ -147,3 +158,24 @@ export const category_images = [
   { fileName: 'vinos.png' },
   { fileName: 'wraps.png' },
 ];
+
+
+/**
+ * Firebase config
+ */
+ export const firebaseConfig = BUILD_TYPE =='TESTING' ? {
+  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
+  authDomain: 'menootest-9fa5a.firebaseapp.com',
+  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
+  projectId: 'menootest-9fa5a',
+  storageBucket: 'menootest-9fa5a.appspot.com',
+  messagingSenderId: '152369353977',
+  appId: '1:152369353977:web:713eecbc2f9db9786d3e28',
+}: {
+  apiKey: "AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo",
+  authDomain: "comemosya.firebaseapp.com",
+  databaseURL: "https://comemosya.firebaseio.com",
+  projectId: "comemosya",
+  storageBucket: "comemosya.appspot.com",
+  messagingSenderId: "713407117701"
+};
