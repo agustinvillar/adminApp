@@ -1,0 +1,157 @@
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup } from '@angular/forms';
+import { IonicPage, NavController, ToastController } from 'ionic-angular';
+import { ADMIN_PAGES } from '../../../providers/pages';
+import { StoreProvider } from '../../../providers/store/store';
+import { Forms, IForms } from '../../../service/forms/forms.interface';
+import { FormsService } from '../../../service/forms/forms.service';
+import { IngredientsService } from '../../../service/ingredients/ingredients.service';
+import { MeasurementsService } from '../../../service/measurements/measurements.service';
+
+@IonicPage()
+@Component({
+    selector: 'page-formscreate',
+    templateUrl: 'formscreate.html',
+})
+
+export class FormscreatePage {
+    mMedidas: any;
+    mCondimentos: any;
+    submitted = false;
+    mForma: FormGroup;
+    mFormasSelect: IForms;
+    idStore: any
+    Unidadvalidator: boolean = false;
+    CondimentoValidator: boolean = false;
+    MedidaValidator: boolean = false;
+    UniMinvalidator: boolean = false;
+    mMedidasMinimas = [];
+    mMedidasSingle = [];
+    constructor(
+        private formBuilder: FormBuilder,
+        private service: FormsService,
+        private serviceMedidas: MeasurementsService,
+        private serviceCondimentos: IngredientsService,
+        private toastr: ToastController,
+        public nav: NavController,
+        public storeProvider: StoreProvider,
+
+    ) {
+        this.mMedidas = [];
+        this.mCondimentos = [];
+        this.idStore = this.storeProvider.getCurrent().id;
+        this.mFormasSelect = Forms.empy();
+        this.mForma = this.generarFormulario();
+        this.getxCondimentos();
+        this.getAllMedidas();
+        this.mMedidasMinimas = [];
+    }
+
+
+    generarFormulario() {
+        return this.formBuilder.group({
+            MedidasId: [""],
+            CondimentoId: [""],
+            Unidad: [0],
+            Cantidad: [0],
+            Totalidad: [0],
+            FormaVentaFkId: [""],
+            MedidaMinimaId: [""],
+        });
+
+    }
+
+    getAllMedidas() {
+        this.serviceMedidas.AllPage(this.idStore).then(data => {
+            this.mMedidas = data;
+        });
+    }
+
+    getxCondimentos() {
+        this.serviceCondimentos.AllPage(this.idStore).then(data => {
+            this.mCondimentos = data;
+        });
+    }
+
+    onSubmit() {
+
+        for (let i = 0; i < this.mForma.value.MedidasId.length; i++) {
+            const TCDocumentonuevo = this.mForma.value.MedidasId[i].split('*');
+            const id: string = TCDocumentonuevo[0];
+            this.mMedidasSingle.push(id)
+        }
+        this.mForma.value.MedidasId = this.mMedidasSingle;
+
+        if (this.mForma.value.CondimentoId === "" && this.mForma.value.MedidasId === "" && this.mForma.value.MedidaMinimaId === "") {
+            this.CondimentoValidator = true;
+            this.MedidaValidator = true;
+        } if (this.mForma.value.MedidasId === "") {
+            this.MedidaValidator = true;
+            return;
+        } if (this.mForma.value.CondimentoId === "") {
+            this.CondimentoValidator = true;
+            return;
+        } else {
+            this.UniMinvalidator = false;
+            this.CondimentoValidator = false;
+            this.MedidaValidator = false;
+        }
+        this.submitted = true;
+        if (this.mForma.invalid) {
+            return;
+        } else {
+            this.mFormasSelect = this.mForma.value as IForms;
+            this.guardar();
+        }
+    }
+
+    llenarUnidadMinima() {
+        this.mMedidasMinimas = [];
+        const mMedidasMinimastemp = this.mForma.value.MedidasId;
+        for (let i = 0; i < mMedidasMinimastemp.length; i++) {
+            const TCDocumentonuevo = mMedidasMinimastemp[i].split('*');
+            const Nombre: string = TCDocumentonuevo[1];
+            const id: string = TCDocumentonuevo[0];
+            const json = {
+                MedidaMinimaId: id,
+                Nombre: Nombre,
+            };
+            this.mMedidasMinimas.push(json)
+        }
+    }
+
+    guardar() {
+        this.mFormasSelect.StoreIdAux = this.idStore;
+        this.service.New(this.mFormasSelect).then(data => {
+            this.nav.push(ADMIN_PAGES.FORMS_PAGE);
+            this.presentToast();
+        }).catch(error => {
+            this.presentToastError();
+        });
+    }
+
+    presentToast() {
+        let toast = this.toastr.create({
+            message: 'Forma Guardado Exitosamente',
+            duration: 3000,
+            position: 'top'
+        });
+
+        toast.onDidDismiss(() => {});
+
+        toast.present();
+    }
+
+    presentToastError() {
+        let toast = this.toastr.create({
+            message: 'Error en Forma',
+            duration: 3000,
+            position: 'top'
+        });
+
+        toast.onDidDismiss(() => {});
+
+        toast.present();
+    }
+
+}

@@ -357,7 +357,7 @@
             <ion-item *ngFor="let opt of option.options, let j = index">
               <ion-grid no-padding>
                 <ion-row>
-                  <ion-col col-5>
+                  <ion-col col-4>
                     <ion-item>
                       <ion-input
                         [disabled]="!opt.active"
@@ -368,7 +368,7 @@
                       ></ion-input>
                     </ion-item>
                   </ion-col>
-                  <ion-col col-5>
+                  <ion-col col-4>
                     <ion-item>
                       <ion-input
                         [disabled]="!opt.active"
@@ -389,6 +389,15 @@
                       (click)="removeSubOption(i,j)"
                     >
                       <ion-icon name="close" color="white"></ion-icon>
+                    </button>
+                  </ion-col>
+                  <ion-col col-2>
+                    <!-- <button ion-button no-margin color="primary" (click)="addOptionCondimeto(0)">
+                      <ion-icon name="add" color="white"></ion-icon>
+                    </button> -->
+
+                    <button ion-button no-margin color="primary" (click)="verCondimentos(opt)">
+                      <ion-icon name="add" color="white"></ion-icon>
                     </button>
                   </ion-col>
                   <ion-col col-6>
@@ -413,6 +422,9 @@
                       placeholder="Descripción de la opción"
                     ></ion-textarea>
                   </ion-item>
+
+
+
                 </ion-row>
               </ion-grid>
             </ion-item>
@@ -495,7 +507,50 @@
         >
           <ion-icon name="add" color="white"></ion-icon>
         </button>
+
+
+        <ion-list class="list-no-border list-form">
+          <ion-list-header>
+            Ingredientes
+          </ion-list-header>
+          <ion-item *ngFor="let customExtradosAdicional of DatosDetalleItemAdicional, let i = index">
+            <ion-grid no-padding>
+              <ion-row>
+                <ion-col col-8>
+                  <ion-item>
+                    <ion-select [(ngModel)]="customExtradosAdicional.FormaVentaId">
+                      <ion-option *ngFor="let x of DatosCondimentosFormasVenta" [value]="x.FormaVentaId">
+                        {{x.Condimento}}
+                      </ion-option>
+                    </ion-select>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <ion-item>
+                    <ion-input type="number" [(ngModel)]="customExtradosAdicional.Cantidad" placeholder="Cantidad">
+                    </ion-input>
+                  </ion-item>
+                </ion-col>
+                <ion-col col-2>
+                  <button ion-button no-margin color="danger"
+                    (click)="Eliminar(customExtradosAdicional.ItemCondimentoId,1)">
+                    <ion-icon name="close" color="white"></ion-icon>
+                  </button>
+                </ion-col>
+              </ion-row>
+            </ion-grid>
+          </ion-item>
+        </ion-list>
+        <button *ngIf="validatorAdicional" ion-button no-margin color="primary" (click)="addOptionCondimeto(1)">
+          <ion-icon name="add" color="white"></ion-icon>
+        </button>
+        <button *ngIf="validatorAdicional" ion-button no-margin color="primary" (click)="actualizar(1)">
+          Guardar
+        </button>
       </ion-col>
     </ion-row>
   </ion-grid>
+
+  <!-- nuevo -->
+
 </ion-content>

@@ -14,19 +14,20 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   BOOKING_ORDER_SERVE_LIMIT,
-  CANCEL_ERROR_TYPE,
+  CANCEL_ERROR_TYPE
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrderProvider } from '../../providers/order/order';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { PricesProvider } from '../../providers/prices/prices';
 import { PrintProvider } from '../../providers/print/print';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { PricesProvider } from '../../providers/prices/prices';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { ModalPage } from '../abstracts/modal';
 
 @IonicPage()
@@ -42,6 +43,7 @@ export class ModalOrderPage extends ModalPage {
   userUsername: string;
   store: Store;
   user: User;
+  itemsDecuento: any[];
 
   constructor(
     public viewCtrl: ViewController,
@@ -60,13 +62,15 @@ export class ModalOrderPage extends ModalPage {
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
     public printProvider: PrintProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider,
+    public serviceItemsCondimentos: ItemsCondimentosService
   ) {
     super(viewCtrl, events);
     this.order = navParams.get('order');
     this.userUsername = this.order.userName;
     this.store = storeProvider.getCurrent();
     this.user = this.userProvider.getCurrentUser();
+    this.itemsDecuento = [];
 
     let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
       subs.unsubscribe();
@@ -204,7 +208,7 @@ export class ModalOrderPage extends ModalPage {
                 this.finishFailure(
                   msg.ERROR_CANT_CANCEL_BOOKING_UNTIL,
                   this.settingsProvider.getConstantBookingCancelLimit() +
-                    msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
                 );
               }
             });
@@ -305,8 +309,8 @@ export class ModalOrderPage extends ModalPage {
               this.finishFailure(
                 'Error',
                 msg.ERROR_CANT_SERVE_BOOKING_UNTIL +
-                  BOOKING_ORDER_SERVE_LIMIT +
-                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                BOOKING_ORDER_SERVE_LIMIT +
+                msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
               );
             }
           });
@@ -380,9 +384,32 @@ export class ModalOrderPage extends ModalPage {
         this.acceptOrder(order, incremental);
         break;
       case Enums.orderStatus.Pronto:
+        this.itemsDecuento.push(order.items[0].id);
+        if (order.items[0].options) {
+          order.items[0].options.forEach(element => {
+            this.itemsDecuento.push(element.id);
+          });
+        }
+        const jsonBody = {
+          StoreIdAux: this.store.id,
+          ListItemId: this.itemsDecuento
+        };
+        this.GetRebajaCondimentos(jsonBody);
+
         this.finishOrder(order, incremental);
         break;
       case Enums.orderStatus.Servido:
+        this.itemsDecuento.push(order.items[0].id);
+        if (order.items[0].options) {
+          order.items[0].options.forEach(element => {
+            this.itemsDecuento.push(element.id);
+          });
+        }
+        const json = {
+          StoreIdAux: this.store.id,
+          ListItemId: this.itemsDecuento
+        };
+        this.GetRebajaCondimentos(json);
         this.serveOrder(order, incremental);
         break;
     }
@@ -407,6 +434,11 @@ export class ModalOrderPage extends ModalPage {
         type: 'error',
       });
     }
+  }
+
+  async GetRebajaCondimentos(BodyJson: any) {
+    await this.serviceItemsCondimentos.OndenesDescuento(BodyJson).then(data => {
+    });
   }
 
   async checkPassword() {

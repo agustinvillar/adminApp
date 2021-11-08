@@ -1,0 +1,66 @@
+<ion-header color="primary">
+  <ion-navbar color="primary">
+    <header [pageTitle]="'Ingredientes'" [submitAction]="'saveItemDetails'" [showMenuButton]="false"></header>
+  </ion-navbar>
+</ion-header>
+
+<ion-content padding>
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="cog" color="primary" style="font-size: 30px;"></ion-icon>
+        Condimentos de Extras
+      </ion-card-title>
+    </ion-card-header>
+
+    <button style="margin: 50px" ion-button no-margin color="primary" (click)="addOptionCondimeto(0)">
+      <ion-icon name="add" color="white"></ion-icon>
+    </button>
+
+    <ion-card-content>
+      <ion-list>
+        <ion-grid>
+          <!-- inicio -->
+          <ion-list *ngIf="validatorCondimento" class="list-no-border list-form">
+            <ion-item *ngFor="let customExtrados of DatosDetalleItem, let i = index">
+              <ion-grid no-padding>
+                <ion-row>
+                  <ion-col col-8>
+                    <ion-item>
+                      <ion-select [(ngModel)]="customExtrados.FormaVentaId">
+                        <ion-option *ngFor="let x of DatosCondimentosFormasVenta" [value]="x.FormaVentaId">
+                          {{x.Condimento}}
+                        </ion-option>
+                      </ion-select>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col col-2>
+                    <ion-item>
+                      <ion-input type="number" [(ngModel)]="customExtrados.Cantidad" placeholder="Cantidad">
+                      </ion-input>
+                    </ion-item>
+                  </ion-col>
+                  <ion-col col-2>
+                    <button ion-button no-margin color="danger" (click)="Eliminar(customExtrados.ItemCondimentoId,0)">
+                      <ion-icon name="close" color="white"></ion-icon>
+                    </button>
+                  </ion-col>
+                </ion-row>
+              </ion-grid>
+            </ion-item>
+          </ion-list>
+          <!-- fin -->
+
+        </ion-grid>
+      </ion-list>
+
+    </ion-card-content>
+  </ion-card>
+
+
+  <ion-fab right bottom>
+    <button ion-fab color="primary" (click)="addCat()">
+      <ion-icon name="add"></ion-icon>
+    </button>
+  </ion-fab>
+</ion-content>

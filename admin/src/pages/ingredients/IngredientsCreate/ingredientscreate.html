@@ -1,0 +1,34 @@
+<ion-header color="primary">
+    <ion-navbar color="primary">
+        <header [pageTitle]="'Formulario de Ingrediente'"></header>
+    </ion-navbar>
+</ion-header>
+<ion-content>
+    <ion-grid>
+        <ion-row>
+            <ion-col col-6 col-lg-6>
+                <ion-list class="list-no-border list-form">
+                    <form [formGroup]="mForma" (ngSubmit)="onSubmit()" style="align-content: center;">
+                        <ion-item>
+                            <ion-label color="primary" stacked>Nombre del Ingrediente</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Nombre" placeholder="Nombre de Ingrediente"></ion-input>
+                        </ion-item>
+                       
+                        <ion-item>
+                            <ion-label color="primary" stacked>Descripción</ion-label>
+                            <ion-input spellcheck=“true” maxlength="25" type="text" formControlName="Descripcion"
+                                placeholder="Descripción"></ion-input>
+                        </ion-item>
+
+                        <br>
+                        <button style="align-content: center;" ion-button style="margin: 5px">
+                            <i class="fa fa-save"></i>
+                            <span> Guardar </span>
+                        </button>
+                    </form>
+                </ion-list>
+            </ion-col>
+        </ion-row>
+    </ion-grid>
+
+</ion-content>

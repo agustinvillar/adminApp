@@ -3,8 +3,9 @@ import {
   FormBuilder,
   FormControl,
   FormGroup,
-  Validators,
+  Validators
 } from '@angular/forms';
+import { AngularFirestore } from 'angularfire2/firestore';
 import * as firebase from 'firebase';
 import {
   DomController,
@@ -12,13 +13,14 @@ import {
   IonicPage,
   Navbar,
   NavController,
-  NavParams,
+  NavParams, ToastController
 } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
 import { CategoryStore } from '../../models/categoryStore';
 import { Item } from '../../models/item';
+import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { NewCategory } from '../../models/newCategory';
 import { Promotion } from '../../models/promotion';
 import { Store } from '../../models/store';
@@ -29,6 +31,7 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import * as errors from '../../providers/errors';
+import { ExtraProvider } from "../../providers/extra/extra";
 import { ItemProvider } from '../../providers/item/item';
 import { LogProvider } from '../../providers/log/log';
 import { NewCategoryProvider } from '../../providers/newCategory/newCategory';
@@ -36,8 +39,10 @@ import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
+import { FormsService } from '../../service/forms/forms.service';
+import { IItemsCondimentos } from '../../service/item-condimentos/item-condimento.interface';
+import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
 import { LoadingProvider } from './../../providers/loading/loading';
-
 @IonicPage()
 @Component({
   selector: 'page-item-detail',
@@ -79,6 +84,19 @@ export class ItemDetailPage {
   amDeleting: boolean = false;
   prevItem: Item;
   priceTA: number;
+  DatosDetalleItem: any;
+  DatosDetalleItemAdicional: any;
+  DatosAdicionalesItem: any;
+  mForma: FormGroup;
+  idStore: any
+  DatosCondimentos: any;
+  ItemIdVar: string;
+  validatorCondimento: boolean = false;
+  validatorAdicional: boolean = false;
+  DatosExtras: any;
+  BanderaOpcion: number;
+  DatosCondimentosFormasVenta: any;
+  restaurant: Store;
 
   constructor(
     public nav: NavController,
@@ -90,6 +108,7 @@ export class ItemDetailPage {
     public userProvider: UserProvider,
     public events: Events,
     public toastProvider: ToastProvider,
+    public serviceCoFormas: FormsService,
     public logProvider: LogProvider,
     public customCategoryProvider: CustomCategoryProvider,
     public categoryProvider: CategoryProvider,
@@ -97,10 +116,25 @@ export class ItemDetailPage {
     public generalProvider: GeneralProvider,
     public commonCodeProvider: CommonCodeProvider,
     public loadingProvider: LoadingProvider,
+    private serviceItemsCondimentos: ItemsCondimentosService,
+    public afs: AngularFirestore,
+    public extraProvider: ExtraProvider,
+    private toastr: ToastController,
     public domController: DomController
+
   ) {
+    this.DetalleItemsById();
+    this.BanderaOpcion = 0;
+    this.idStore = this.storeProvider.getCurrent().id;
+    this.DatosDetalleItem = [];
+    this.DatosDetalleItemAdicional = [];
+    this.DatosAdicionalesItem = [];
+    this.ItemIdVar = '';
     this.store = storeProvider.getCurrent();
     this.user = userProvider.getCurrentUser();
+    this.getAllCondimentosFormas();
+    this.filterExtrasToShow();
+    this.DetalleItemsAdicionalesById();
     // define form validator
     this.itemForm = formBuilder.group({
       name: new FormControl('', Validators.compose([Validators.required])),
@@ -873,6 +907,7 @@ export class ItemDetailPage {
       name: undefined,
       price: 0,
       active: true,
+      stockId: '',
       softId:
         this.store.softIntegrated &&
         this.store.softName == Enums.SoftwareIntegration.SOFT_RESTAURANT
@@ -932,6 +967,7 @@ export class ItemDetailPage {
 
     return porcentaje;
   }
+
   ionViewWillEnter() {
     this.amDeleting = false;
   }
@@ -1011,6 +1047,7 @@ export class ItemDetailPage {
             (!option.optionalSelect || opt.price == prevOpt.price);
         }
       } else {
+
         return isSame;
       }
     }
@@ -1032,9 +1069,168 @@ export class ItemDetailPage {
           if (opt.active != prevOpt.active) return false;
         }
       } else {
+
         return false;
       }
     }
     return true;
   }
+
+  //codigo
+
+  DetalleItemsById() {
+    this.BanderaOpcion = 0;
+    let ItemId = this.navParams.get('item')
+    //rpeubas
+    // this.item = this.navParams.get('item');
+    if (ItemId === undefined) {
+      this.validatorCondimento = false;
+    } else {
+      this.validatorCondimento = true;
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
+        this.DatosDetalleItem = data;
+        if (this.DatosDetalleItem.length == 0) {
+          this.validatorCondimento = false;
+        } else {
+          this.validatorCondimento = true;
+        }
+      });
+    }
+  }
+
+  DetalleItemsAdicionalesById() {
+    this.BanderaOpcion = 1;
+    let ItemId = this.navParams.get('item');
+    if (ItemId === undefined) {
+      this.validatorAdicional = false;
+    } else {
+      this.validatorAdicional = true;
+      this.serviceItemsCondimentos.AllxIdDetallesItems(ItemId.id, this.BanderaOpcion).then(data => {
+        this.DatosDetalleItemAdicional = data;
+      });
+    }
+  }
+
+
+
+  filterExtrasToShow() {
+    this.restaurant = this.storeProvider.getCurrent();
+    this.DatosExtras = this.restaurant.extras;
+  }
+
+
+  getAllCondimentosFormas() {
+    this.serviceCoFormas.FormaVentCondimentosUnidad(this.idStore).then(data => {
+      this.DatosCondimentosFormasVenta = data;
+    });
+  }
+
+
+  addOptionCondimeto(opcion) {
+    let ItemId = this.navParams.get('item');
+    let option = {
+      Adicional: opcion,
+      ItemId: ItemId.id,
+      FormaVentaId: (this.DatosDetalleItem.length > 0 ? this.DatosDetalleItem[0].FormaVentaId : -1),
+      Cantidad: 0,
+      StoreIdAux: this.idStore,
+    };
+    if (opcion === 0) {
+      this.serviceItemsCondimentos.NewSingle(option).then(data => {
+        this.DatosDetalleItem.push(data);
+        if (this.DatosDetalleItem.length == 0) {
+          this.validatorCondimento = false;
+        } else {
+          this.validatorCondimento = true;
+        }
+        this.presentToastCondimentoAdd();
+      });
+    } else {
+      this.serviceItemsCondimentos.NewSingle(option).then(data => {
+        this.DatosDetalleItemAdicional.push(data);
+        this.presentToastCondimentoAdd();
+      });
+    }
+
+
+  }
+
+
+  Eliminar(ItemCondimentoId: string, opcion: number) {
+    Swal({
+      title: 'Eliminar',
+      html: '¿Está seguro de que desea eliminar ?' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnGreen">' + 'Aceptar' + '</button>' +
+        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' + 'Cancelar' + '</button>',
+      showConfirmButton: false
+    });
+    let btn = document.getElementById('btnGiveOptionsAccept');
+    btn.addEventListener('click', () => {
+      Swal.close();
+      if (opcion === 0) {
+        this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
+          this.DatosDetalleItem = this.DatosDetalleItem.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
+          if (this.DatosDetalleItem.length == 0) {
+            this.validatorCondimento = false;
+          } else {
+            this.validatorCondimento = true;
+          }
+        });
+      } else {
+        this.serviceItemsCondimentos.Delete(ItemCondimentoId).then(data => {
+          this.DatosDetalleItemAdicional = this.DatosDetalleItemAdicional.filter((object: IItemsCondimentos) => object.ItemCondimentoId !== ItemCondimentoId);
+        });
+      }
+    })
+    let btn2 = document.getElementById('btnGiveOptionsCancel');
+    btn2.addEventListener('click', () => {
+      Swal.close();
+    })
+  }
+
+
+  actualizar(opcion: number) {
+
+    let Datos: any;
+    if (opcion === 0) {
+      Datos = this.DatosDetalleItem;
+    } else {
+      Datos = this.DatosDetalleItemAdicional;
+    }
+    this.serviceItemsCondimentos.UpdateArray(Datos).then(data => {
+      this.presentToast();
+    });
+  }
+
+  presentToast() {
+    let toast = this.toastr.create({
+      message: ' Actualizado Exitosamente',
+      duration: 3000,
+      position: 'top'
+    });
+    toast.onDidDismiss(() => {});
+    toast.present();
+  }
+
+
+
+  presentToastCondimentoAdd() {
+    let toast = this.toastr.create({
+      message: 'Agregado Exitosamente',
+      duration: 3000,
+      position: 'top'
+    });
+    toast.onDidDismiss(() => {});
+    toast.present();
+  }
+
+  verCondimentos(obj: ItemVariableDetail) {
+    this.item = this.navParams.get('item');
+    if (!obj.stockId) {
+      let ref = this.afs.collection<Item>('itemsVariableDetails').ref.doc().id;
+      obj.stockId = ref;
+    }
+    this.nav.push(ADMIN_PAGES.ADICIONAL_EXTRA_PAGE, { Datos: this.item, StockId: obj.stockId });
+  }
+
 }
