@@ -22,8 +22,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
-var jsPDF = require('jspdf');
-require('jspdf-autotable');
+import { jsPDF } from "jspdf";
 
 @IonicPage()
 @Component({
