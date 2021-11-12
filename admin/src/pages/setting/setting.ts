@@ -705,6 +705,7 @@ export class SettingPage {
         Swal.close();
       });
     } else {
+      this.checkForUndefinedValues();
       this.loadingProvider.present(
         'Actualizando restaurante, por favor no cierre esta ventana ...'
       );
@@ -1117,6 +1118,7 @@ export class SettingPage {
   }
 
   openCloseResto() {
+    this.checkForUndefinedValues();
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(
       this.prevStore,
@@ -1140,6 +1142,7 @@ export class SettingPage {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings();
           } else {
+            this.checkForUndefinedValues();
             this.loadingProvider.present(
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );

@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.0.44';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
