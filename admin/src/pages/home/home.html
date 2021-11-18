@@ -95,19 +95,19 @@
     <ion-row>
       <ion-col class="total" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">LIQUIDACIÓN TOTAL</span>
-        <span class="report-numb">${{ total }}</span>
+        <span class="report-numb">{{ total | currency:'USD':'symbol':'1.0'}}</span>
       </ion-col>
       <ion-col class="year" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">ANUAL</span>
-        <span class="report-numb">${{ thisYear }}</span>
+        <span class="report-numb">{{ thisYear | currency:'USD':'symbol':'1.0'}}</span>
       </ion-col>
       <ion-col class="month" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">MENSUAL</span>
-        <span class="report-numb">${{ thisMonth }}</span>
+        <span class="report-numb">{{ thisMonth | currency:'USD':'symbol':'1.0'}}</span>
       </ion-col>
       <ion-col class="today" col-6 col-sm-6 col-md-6 col-lg-3>
         <span class="report-label">DEL DÍA</span>
-        <span class="report-numb">${{ today }}</span>
+        <span class="report-numb">{{ today | currency:'USD':'symbol':'1.0'}}</span>
       </ion-col>
     </ion-row>
     <ion-row>

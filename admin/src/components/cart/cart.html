@@ -41,7 +41,7 @@
               <img (click)="addQuantity(i)" class="icon-form" src="assets/icons/add.svg">
             </ion-col>
             <ion-col class="item-price-col">
-              <span class="pull-right">${{ item.total }}</span>
+              <span class="pull-right">{{ item.total | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
             <div class="clear"></div>
           </ion-row>
@@ -57,7 +57,7 @@
           <b class="pull-right">Total: </b>
         </ion-col>
         <ion-col class="item-price-col">
-          <b class="pull-right pull-rig">${{ total }}</b>
+          <b class="pull-right pull-rig">{{ total | currency:'USD':'symbol':'1.0'}}</b>
         </ion-col>
       </ion-row>
     </div>

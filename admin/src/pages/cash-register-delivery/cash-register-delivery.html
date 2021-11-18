@@ -18,12 +18,12 @@
     <ion-row class="totals">
       <ion-col>
         <ion-row>
-          <h1>Total a entregar: ${{totalToReturn}} </h1>
+          <h1>Total a entregar: {{totalToReturn | currency:'USD':'symbol':'1.0'}} </h1>
         </ion-row>
       </ion-col>
       <ion-col>
         <ion-row>
-          <span> Generado diario: ${{totalDaily}}</span>
+          <span> Generado diario: {{totalDaily | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
       </ion-col>
     </ion-row>

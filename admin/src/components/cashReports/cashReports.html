@@ -120,8 +120,8 @@
     <ng-container matColumnDef="Total">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
       <mat-cell *matCellDef="let element">
-        <span *ngIf="element.isDevolution" style="color: red">-${{ element.amount }}</span>
-        <span *ngIf="!element.isDevolution">${{ element.amount }}</span>
+        <span *ngIf="element.isDevolution" style="color: red">-{{ element.amount| currency:'USD':'symbol':'1.0'}}</span>
+        <span *ngIf="!element.isDevolution">{{ element.amount | currency:'USD':'symbol':'1.0'}}</span>
       </mat-cell>
     </ng-container>
 

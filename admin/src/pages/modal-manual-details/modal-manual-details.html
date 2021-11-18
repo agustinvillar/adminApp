@@ -44,16 +44,16 @@
     </ion-row>
     <ion-row *ngIf="adminTableOrder && adminTableOrder.total">
       <ion-col *ngIf="adminTableOrder.totalArtisticCutlery">
-        Cubierto artístico: ${{adminTableOrder.totalArtisticCutlery}}
+        Cubierto artístico: {{adminTableOrder.totalArtisticCutlery | currency:'USD':'symbol':'1.0'}}
       </ion-col>
       <ion-col *ngIf="adminTableOrder.totalCutlery">
-        Costo Cubierto: ${{adminTableOrder.totalCutlery}}
+        Costo Cubierto: {{adminTableOrder.totalCutlery | currency:'USD':'symbol':'1.0'}}
       </ion-col>
       <ion-col *ngIf="adminTableOrder.totalDiscounts">
-        Total en Descuentos: ${{adminTableOrder.totalDiscounts}}
+        Total en Descuentos: {{adminTableOrder.totalDiscounts | currency:'USD':'symbol':'1.0'}}
       </ion-col>
       <ion-col class="total-text">
-        Total: ${{adminTableOrder.total}}
+        Total: {{adminTableOrder.total | currency:'USD':'symbol':'1.0'}}
       </ion-col>
     </ion-row>
 
@@ -98,7 +98,7 @@
                 x{{ item.quantity }}
               </ion-col>
               <ion-col class="item-price-col">
-                <span class="pull-right">${{ item.total }}</span>
+                <span class="pull-right">{{ item.total | currency:'USD':'symbol':'1.0'}}</span>
               </ion-col>
             </ion-row>
             <ion-row *ngFor="let option of item.options"
@@ -116,7 +116,7 @@
               x{{ payment.cutlery }}
             </ion-col>
             <ion-col class="item-price-col">
-              <span class="pull-right">${{ payment.totalCutlery }}</span>
+              <span class="pull-right">{{ payment.totalCutlery | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
           </ion-row>
           <ion-row *ngIf="payment.totalArtisticCutlery" class="item cutlery">
@@ -129,12 +129,12 @@
               x{{ payment.artisticCutlery }}
             </ion-col>
             <ion-col class="item-price-col">
-              <span class="pull-right">${{ payment.totalArtisticCutlery }}</span>
+              <span class="pull-right">{{ payment.totalArtisticCutlery | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
           </ion-row>
           <div *ngIf="payment.totalDiscounts" class="subTotal-card">
             <ion-row>
-              SUBTOTAL: ${{ payment.subTotal }}
+              SUBTOTAL: {{ payment.subTotal | currency:'USD':'symbol':'1.0'}}
             </ion-row>
           </div>
           <div *ngIf="payment.totalDiscounts" class="discounts">
@@ -148,13 +148,13 @@
                 </span>
               </ion-col>
               <ion-col *ngIf="discount.total" class="other-total-col discount">
-                <span class="pull-right">-${{ discount.total }}</span>
+                <span class="pull-right">-{{ discount.total | currency:'USD':'symbol':'1.0'}}</span>
               </ion-col>
             </ion-row>
           </div>
           <div class="total-card">
             <ion-row>
-              TOTAL: ${{ payment.total }}
+              TOTAL: {{ payment.total | currency:'USD':'symbol':'1.0'}}
             </ion-row>
           </div>
         </ion-card-content>

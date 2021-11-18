@@ -31,7 +31,7 @@
           </thead>
           <tbody>
             <tr *ngFor="let gift of giftList">
-              <td>${{ gift.value }}</td>
+              <td>{{ gift.value | currency:'USD':'symbol':'1.0'}}</td>
               <td>{{ gift.active | booleanText }}</td>
               <td>
                 {{ gift.startDate | datePipe: 'DD/MM/YYYY' }} &nbsp;-&nbsp; {{
@@ -42,7 +42,7 @@
                 <span
                   *ngIf="gift.quarterSum != null && gift.quarterSum != undefined"
                 >
-                  ${{ gift.quarterSum }}</span
+                  {{ gift.quarterSum | currency:'USD':'symbol':'1.0'}}</span
                 >
                 <span
                   *ngIf="gift.quarterSum == null || gift.quarterSum == undefined"

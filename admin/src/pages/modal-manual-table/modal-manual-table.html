@@ -55,16 +55,16 @@
     </ion-row>
     <ion-row *ngIf="adminTableOrder && adminTableOrder.total">
       <div *ngIf="artisticCutleryTotal">
-        Cubierto artístico: ${{artisticCutleryTotal}}
+        Cubierto artístico: {{artisticCutleryTotal | currency:'USD':'symbol':'1.0'}}
       </div>
       <div *ngIf="cutleryTotal">
-        Costo Cubierto: ${{cutleryTotal}}
+        Costo Cubierto: {{cutleryTotal | currency:'USD':'symbol':'1.0'}}
       </div>
       <div *ngIf="discountTotal">
-        Total en Descuentos: ${{discountTotal}}
+        Total en Descuentos: {{discountTotal | currency:'USD':'symbol':'1.0'}}
       </div>
       <div class="total-text">
-        Total: ${{adminTableOrder.total}}
+        Total: {{adminTableOrder.total | currency:'USD':'symbol':'1.0'}}
       </div>
     </ion-row>
   </div>

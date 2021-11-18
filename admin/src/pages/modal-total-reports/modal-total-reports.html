@@ -26,18 +26,18 @@
     <ion-card-content>
       <ion-row>
         <ion-col>
-          <ion-label>Pagos: ${{payMethod.totalPayment}}</ion-label>
+          <ion-label>Pagos: {{payMethod.totalPayment | currency:'USD':'symbol':'1.0'}}</ion-label>
         </ion-col>
         <ion-col>
-          <ion-label>Pagos devolucion: ${{payMethod.totalPaymentDevolution}}</ion-label>
+          <ion-label>Pagos devolucion: {{payMethod.totalPaymentDevolution | currency:'USD':'symbol':'1.0'}}</ion-label>
         </ion-col>
       </ion-row>
       <ion-row>
         <ion-col>
-          <ion-label>Ingresos: ${{payMethod.totalDeposit}}</ion-label>
+          <ion-label>Ingresos: {{payMethod.totalDeposit | currency:'USD':'symbol':'1.0'}}</ion-label>
         </ion-col>
         <ion-col>
-          <ion-label>Retiros: ${{payMethod.totalWithdrawal}}</ion-label>
+          <ion-label>Retiros: {{payMethod.totalWithdrawal | currency:'USD':'symbol':'1.0'}}</ion-label>
         </ion-col>
       </ion-row>
     </ion-card-content>

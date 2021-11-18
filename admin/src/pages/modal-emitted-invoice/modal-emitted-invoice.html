@@ -61,7 +61,7 @@
               x{{ item.quantity }}
             </ion-col>
             <ion-col class="item-price-col">
-              <span class="pull-right">${{ item.total }}</span>
+              <span class="pull-right">{{ item.total | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
           </ion-row>
           <ion-row *ngFor="let option of item.options"
@@ -79,7 +79,7 @@
             x{{ payment.cutlery }}
           </ion-col>
           <ion-col class="item-price-col">
-            <span class="pull-right">${{ payment.totalCutlery }}</span>
+            <span class="pull-right">{{ payment.totalCutlery | currency:'USD':'symbol':'1.0'}}</span>
           </ion-col>
         </ion-row>
         <ion-row *ngIf="payment.totalArtisticCutlery" class="item cutlery">
@@ -92,12 +92,12 @@
             x{{ payment.artisticCutlery }}
           </ion-col>
           <ion-col class="item-price-col">
-            <span class="pull-right">${{ payment.totalArtisticCutlery }}</span>
+            <span class="pull-right">{{ payment.totalArtisticCutlery | currency:'USD':'symbol':'1.0'}}</span>
           </ion-col>
         </ion-row>
         <div *ngIf="payment.totalDiscounts" class="subTotal-card">
           
-            Subtotal: ${{ payment.subTotal }}
+            Subtotal: {{ payment.subTotal | currency:'USD':'symbol':'1.0'}}
           
         </div>
         <div *ngIf="payment.totalDiscounts" class="discounts">
@@ -111,13 +111,13 @@
               </span>
             </ion-col>
             <ion-col *ngIf="discount.total" class="other-total-col discount">
-              <span class="pull-right">-${{ discount.total }}</span>
+              <span class="pull-right">-{{ discount.total | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
           </ion-row>
         </div>
         <div class="total-card">
           
-            Total: ${{ payment.total }}
+            Total: {{ payment.total | currency:'USD':'symbol':'1.0'}}
           
         </div>
       </ion-card-content>

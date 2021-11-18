@@ -37,7 +37,7 @@
                 {{ item.quantity }}
               </ion-col>
               <ion-col class="item-price-col">
-                <span class="pull-right">${{ item.total }}</span>
+                <span class="pull-right">{{ item.total | currency:'USD':'symbol':'1.0'}}</span>
 
               </ion-col>
               <ion-icon color="primary" name="arrow-forward" (click)="transferItemFoward(item, i)"></ion-icon>
@@ -69,7 +69,7 @@
               {{ item.quantity }}
             </ion-col>
             <ion-col class="item-price-col">
-              <span class="pull-right">${{ item.total }}</span>
+              <span class="pull-right">{{ item.total | currency:'USD':'symbol':'1.0'}}</span>
             </ion-col>
             <div class="clear"></div>
           </ion-row>

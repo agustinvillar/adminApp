@@ -155,7 +155,7 @@
           <mat-header-cell *matHeaderCellDef mat-sort-header>
             TOTAL
           </mat-header-cell>
-          <mat-cell *matCellDef="let element"> ${{ element.total }} </mat-cell>
+          <mat-cell *matCellDef="let element"> {{ element.total | currency:'USD':'symbol':'1.0'}} </mat-cell>
         </ng-container>
   
         <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>

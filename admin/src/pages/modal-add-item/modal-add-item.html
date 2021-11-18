@@ -28,7 +28,7 @@
         <img (click)="addQuantity()" class="icon-form" src="assets/icons/add.svg">
       </ion-col>
       <ion-col class="item-price-col">
-        <h4>Total: ${{priceTotal}}</h4>
+        <h4>Total: {{priceTotal | currency:'USD':'symbol':'1.0'}}</h4>
       </ion-col>
     </ion-row>
 
@@ -47,7 +47,7 @@
                 <ion-item *ngIf="!option.selectMultiple" [(ngModel)]="option.selectedUnique" radio-group
                   class="option-row">
                   <ion-label>
-                    <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></span>
+                    <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+{{ opt.price | currency:'USD':'symbol':'1.0'}})</span></span>
                     <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                   </ion-label>
                   <ion-radio [value]="{ name:opt.name, price:opt.price, softId:opt.softId }"
@@ -57,7 +57,7 @@
                 <div *ngIf="option.selectMultiple && option.allowsRepetition" class="option-container">
                   <div class="option-col-left">
                     <ion-label>
-                      <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></span>
+                      <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+{{ opt.price | currency:'USD':'symbol':'1.0'}})</span></span>
                       <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
                   </div>
@@ -70,7 +70,7 @@
                 <div *ngIf="option.selectMultiple && !option.allowsRepetition">
                   <ion-row class="checkbox-option">
                     <ion-label>
-                      <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+${{ opt.price }})</span></span>
+                      <span>{{opt.name}} <span *ngIf="opt.price != 0" class="price-col"> (+{{ opt.price | currency:'USD':'symbol':'1.0'}})</span></span>
                       <p *ngIf="opt.description && opt.description !=''">{{opt.description}}</p>
                     </ion-label>
                     <ion-checkbox color="white" [(ngModel)]="opt.checked" (click)="addRemoveToList(opt, option)"

@@ -22,38 +22,38 @@
     <ion-row class="totals">
       <ion-col>
         <ion-row>
-          <h1>Efectivo: ${{cashRegisterTotal}} </h1>
+          <h1>Efectivo: {{cashRegisterTotal | currency:'USD':'symbol':'1.0'}} </h1>
         </ion-row>
         <ion-row>
           <h1>
-            Total absoluto: ${{total}}
+            Total absoluto: {{total | currency:'USD':'symbol':'1.0'}}
           </h1>
         </ion-row>
         <ion-row *ngFor="let card of allPayMethodTotals">
           <div *ngIf="!card.cash">
             <span> {{card.acquirer}}<span *ngIf="card.cardName"> - {{card.cardName}}</span> - {{card.method}}:
-              ${{card.total?card.total:0}}</span>
+              {{card.total?card.total:0 | currency:'USD':'symbol':'1.0'}}</span>
           </div>
         </ion-row>
         <ion-row>
-          <span> Monto en devoluciones: ${{devolutionTotal}}</span>
+          <span> Monto en devoluciones: {{devolutionTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
       </ion-col>
       <ion-col>
         <ion-row>
-          <span> Mesas: ${{tableTotal}}</span>
+          <span> Mesas: {{tableTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
         <ion-row>
-          <span> Take Away: ${{taTotal}}</span>
+          <span> Take Away: {{taTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
         <ion-row>
-          <span> Delivery: ${{deliveryTotal}}</span>
+          <span> Delivery: {{deliveryTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
         <ion-row>
-          <span> Retiros: ${{withDrawalTotal}}</span>
+          <span> Retiros: {{withDrawalTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
         <ion-row>
-          <span> Ingresos: ${{depositTotal}}</span>
+          <span> Ingresos: {{depositTotal | currency:'USD':'symbol':'1.0'}}</span>
         </ion-row>
       </ion-col>
       <ion-col>
@@ -63,7 +63,7 @@
           </button>
         </ion-row>
         <ion-row class="warning">
-          <h2> Deuda de subcajas: ${{totalToReturn}}</h2>
+          <h2> Deuda de subcajas: {{totalToReturn | currency:'USD':'symbol':'1.0'}}</h2>
         </ion-row>
         <ion-row>
           <button class="button-r" (click)="seeDeliveryCash()">

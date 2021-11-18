@@ -36,7 +36,7 @@
   </div>
   <div *ngIf="addByUnit">
     <ion-row>
-      <h2>Total: ${{total}}</h2>
+      <h2>Total: {{total | currency:'USD':'symbol':'1.0'}}</h2>
     </ion-row>
     <ion-row *ngIf="currencyArray" class="currencyRow">
       <ion-col *ngFor="let currency of currencyArray" class="col-left">

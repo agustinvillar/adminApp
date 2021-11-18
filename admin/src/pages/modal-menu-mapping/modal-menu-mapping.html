@@ -212,7 +212,7 @@
             pull-left
             >{{item.name}}</ion-label
           >
-          <ion-label pull-right>${{item.price}}</ion-label>
+          <ion-label pull-right>{{item.price | currency:'USD':'symbol':'1.0'}}</ion-label>
         </ion-item>
       </div>
     </div>
