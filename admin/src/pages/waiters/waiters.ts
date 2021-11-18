@@ -4,7 +4,7 @@ import {
   IonicPage,
   ModalController,
   NavController,
-  NavParams,
+  NavParams
 } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
@@ -57,7 +57,6 @@ export class WaitersPage {
   }
 
   segmentChanged() {
-
     if (this.userTypeList == Enums.userType.waiter) {
       this.filteredUsers = this.users.filter((us) => {
         return us.userType == Enums.userType.waiter;

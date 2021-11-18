@@ -27,6 +27,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
 import { ItemsCondimentosService } from '../../service/item-condimentos/item-condimento.service';
+import { PricesProvider } from '../../providers/prices/prices';
 import { ModalPage } from '../abstracts/modal';
 
 @IonicPage()
@@ -61,7 +62,8 @@ export class ModalOrderPage extends ModalPage {
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
     public printProvider: PrintProvider,
-    public serviceItemsCondimentos: ItemsCondimentosService
+    public serviceItemsCondimentos: ItemsCondimentosService,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.order = navParams.get('order');

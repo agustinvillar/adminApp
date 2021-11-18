@@ -33,7 +33,7 @@ export class SuperLoginPage {
     await this.loading.present('Cargando...');
     this.storeProvider.all().subscribe((snapshot) => {
       this.emptyRestoListText = 'No se encontraron restaurantes';
-      this.storeList = snapshot;
+      this.storeList = snapshot.filter(item=>{ if(item.name) return item });
       this.storeList.sort(function (a, b) {
         if (a.name > b.name) {
           return 1;

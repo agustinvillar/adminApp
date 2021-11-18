@@ -45,3 +45,23 @@
     line-height: 15px;
   }
 }
+page-modalBooking {
+  .badge-status, .badge-md-preparando, .badge-md-servido{
+        margin-left:10px;
+      }
+      .price-base {
+        position: absolute;
+        float: right;
+        right: 5vw;
+        top: 0.58vw;
+        .original-price {
+          color: #979797;
+          text-align: right;
+          width: 100%;
+          font-size: 1.5rem;
+          line-height: 2.7rem;
+          float: right;
+          text-decoration: line-through;
+        }
+      }
+}

@@ -29,9 +29,7 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import {
-  AUTH_ERROR_NO_PERMISSION,
-  DEPLOY_VERSION,
-  PAGE_ICON,
+  APP_VERSION, AUTH_ERROR_NO_PERMISSION, PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
   TAKE_AWAY_SOUND_TIME
 } from '../providers/constants';
@@ -293,11 +291,13 @@ export class MyApp {
     });
 
     try {
-      await this.loading.present('Iniciando...');
+    
       const res = await this.generalProvider.getServerTime();
       this.generalProvider.setServerTime(res);
       this.firstLoad = true;
+      if(this.platform.is('cordova')){
       this.statusBar.styleDefault();
+      }
       this.generalProvider.setServerTime(res);
       this.settingsProvider.getConstantsOnce();
 
@@ -314,7 +314,7 @@ export class MyApp {
       );
 
       this.subscribeForceLogout();
-      await this.loading.dismiss();
+     
 
       // check auth on init
       this.afAuth.authState.take(1).subscribe(async (authData) => {
@@ -323,6 +323,7 @@ export class MyApp {
         if (authData) {
           await this.loading.present('Iniciando...');
           this.userProvider.initProviders(authData);
+          await this.loading.dismiss();
         } else {
           this.nav.setRoot(ADMIN_PAGES.LOGIN_PAGE);
         }
@@ -347,7 +348,7 @@ export class MyApp {
 
           this.user = user;
           this.userProvider.setCurrent(user);
-          this.deployVersion = DEPLOY_VERSION;
+          this.deployVersion = APP_VERSION;
 
           if (user.userType == Enums.userType.MARKET) {
             this.userLoginMarket();
@@ -397,6 +398,8 @@ export class MyApp {
             }
             //subscribes normal user to notifications and initializes badges
           }
+
+          await this.loading.dismiss();
 
           this.settingsProvider.adminStatus();
 
@@ -616,7 +619,7 @@ export class MyApp {
       html: text,
       type: 'success',
     });
-    this.storeProvider.updateClosedTable(closedTable.tableId);
+    this.storeProvider.deleteClosedTable(closedTable.id);
   }
 
   checkTakeAwayHours() {

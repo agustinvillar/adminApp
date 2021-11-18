@@ -36,6 +36,7 @@ import { BookingProvider } from '../providers/booking/booking';
 import { CashRegisterProvider } from '../providers/cashRegister/cashRegister';
 import { CategoryProvider } from '../providers/category/category';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
+import { firebaseConfig } from '../providers/constants';
 import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 import { ExtraProvider } from '../providers/extra/extra';
@@ -52,6 +53,7 @@ import { NotificationBadgesProvider } from '../providers/notificationBadges/noti
 import { OrderProvider } from '../providers/order/order';
 import { ParserProvider } from '../providers/parser/parser';
 import { PaymentProvider } from '../providers/payment/payment';
+import { PricesProvider } from '../providers/prices/prices';
 import { PrintProvider } from '../providers/print/print';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
@@ -73,26 +75,6 @@ import { ItemsCondimentosService } from '../service/item-condimentos/item-condim
 import { MedidasService } from '../service/medidas/medidas.service';
 import { MyApp } from './app.component';
 
-
-
-
-// export const firebaseConfig = {
-//   apiKey: 'AIzaSyDolanUYZSAV6r2sY0Uta4nCPihHyk0iFo',
-//   authDomain: 'comemosya.firebaseapp.com',
-//   databaseURL: 'https://comemosya.firebaseio.com',
-//   projectId: 'comemosya',
-//   storageBucket: 'comemosya.appspot.com',
-//   messagingSenderId: '713407117701',
-// };
-
-export const firebaseConfig = {
-  apiKey: 'AIzaSyCr5efpQ1cIpJmFw1Yjx6j2Wrm61q85h-M',
-  authDomain: 'menootest-9fa5a.firebaseapp.com',
-  databaseURL: 'https://menootest-9fa5a.firebaseio.com',
-  projectId: 'menootest-9fa5a',
-  storageBucket: 'menootest-9fa5a.appspot.com',
-  messagingSenderId: '152369353977',
-};
 
 @NgModule({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -187,6 +169,7 @@ export const firebaseConfig = {
     InvoiceProvider,
     CashRegisterProvider,
     ParserProvider,
+    PricesProvider,
   ],
 })
 export class AppModule {}

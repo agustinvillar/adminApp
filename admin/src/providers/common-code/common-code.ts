@@ -14,7 +14,7 @@ import {
 } from "./../../providers/constants";
 import { Order } from "../../models/order";
 import * as Enums from "../../app/enums";
-import { firebaseConfig } from "../../app/app.module";
+import { firebaseConfig } from "./../../providers/constants";
 import Swal, { SweetAlertResult } from "sweetalert2";
 import { LoadingProvider } from "../loading/loading";
 import { AdminTableOrder } from "../../models/adminTableOrder";
@@ -547,7 +547,6 @@ export class CommonCodeProvider {
             if (!restaurant.stay) {
               throw "Debe marcar una estadía promedio en mesa antes de poder definir horarios";
             }
-
             if (valueMax.diff(valueMin, 'minutes') < restaurant.stay) {
               throw 'La diferencia entre los horarios para el ' + day.name + ' tiene que ser mayor a la estadía promedio en mesa';
             }

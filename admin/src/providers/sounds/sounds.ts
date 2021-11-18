@@ -9,16 +9,13 @@ import { BatchesProvider } from '../batches/batches';
 import * as sounds from '../soundsConstants';
 
 @Injectable()
+
 export class SoundsProvider {
-  private tableSound;
-  private tAsound;
+  public tableSound;
+  public tAsound;
   private tAsoundToSendEveryMinute;
-  private bookSound;
-  private chosenTableSound: string = '../assets/music/notificacionTable.mp3';
-  private chosenBookSound: string = '../assets/music/notificacionBook.mp3';
-  private chosenTaSound: string = '../assets/music/notificacionTa.mp3';
-  private chosenTAsoundToSendEveryMinute: string =
-    '../assets/music/notificacionTaSendEveryMinute.mp3';
+  public bookSound;
+
 
   private storeId: string;
   private onOff: boolean = true;
@@ -33,7 +30,7 @@ export class SoundsProvider {
   constructor(
     private afs: AngularFirestore,
     private batchesProvider: BatchesProvider
-  ) {}
+  ) { }
 
   init(user: User, storeId) {
     this.storeId = storeId;
@@ -80,11 +77,11 @@ export class SoundsProvider {
 
   loadSounds() {
     this.tAsoundToSendEveryMinute = new Audio(
-      this.chosenTAsoundToSendEveryMinute
+      sounds.CHOSEN_TA_SOUNDTOSENDEVERYMINUTE
     );
-    this.tAsound = new Audio(this.chosenTaSound);
-    this.tableSound = new Audio(this.chosenTableSound);
-    this.bookSound = new Audio(this.chosenBookSound);
+    this.tAsound = new Audio(sounds.CHOSEN_TA_SOUND);
+    this.tableSound = new Audio(sounds.CHOSEN_TABLE_SOUND);
+    this.bookSound = new Audio(sounds.CHOSEN_BOOK_SOUND);
   }
 
   addSoundNotification(storeId, type, date, tableNumber) {
@@ -102,50 +99,69 @@ export class SoundsProvider {
   evaluateSoundType(notification: SoundNotification) {
     switch (notification.type) {
       case SoundNotificationType.CANCELED_BOOKING:
-        this.playSpeechSound(sounds.CANCELED_BOOKING, 1000, () => {
-          this.soundStopped();
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.CANCELED_BOOKING, 1000, () => {
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.NEW_BOOKING:
-        this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
-          this.soundStopped();
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.NEW_ORDER:
-        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
-          this.soundStopped();
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.SIMPLE_ALARM, 1700, () => {
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.CANCELED_ORDER:
-        this.playSpeechSound(sounds.AN_ORDER_FROM_TABLE, 1500, () => {
-          this.playTableOrderCanceled(notification.tableNumber);
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.AN_ORDER_FROM_TABLE, 1700, () => {
+            this.playTableOrderCanceled(notification.tableNumber);
+          });
         });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_CASH:
-        this.playSpeechSound(sounds.LONGER_ALARM, 2100, () => {
-          this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 3000, () => {
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.CONFIRMATION_CASH_SOUND, 1700, () => {
             this.playTableAudio(notification.tableNumber);
+            this.soundStopped();
           });
         });
         break;
       case SoundNotificationType.PAYMENT_CONFIRMATION_NEEDED_POS:
-        this.playSpeechSound(sounds.CONFIRMATION_POS_SOUND, 3000, () => {
-          this.playTableAudio(notification.tableNumber);
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.CONFIRMATION_POS_SOUND, 1700, () => {
+            this.playTableAudio(notification.tableNumber);
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.PAYMENT_RECIEVED:
-        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
-          this.soundStopped();
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.SIMPLE_ALARM, 1700, () => {
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.TABLE_OPENED:
-        this.playSpeechSound(sounds.SIMPLE_ALARM, 3000, () => {
-          this.soundStopped();
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.SIMPLE_ALARM, 1700, () => {
+            this.soundStopped();
+          });
         });
         break;
       case SoundNotificationType.WAITER_CALLED:
-        this.playSpeechSound(sounds.WAITER_REQUIRED, 1500, () => {
-          this.playTableAudio(notification.tableNumber);
+        this.playSpeechSound(sounds.MENOO_SOUND, 1500, () => {
+          this.playSpeechSound(sounds.WAITER_REQUIRED, 1700, () => {
+            this.playTableAudio(notification.tableNumber);
+            this.soundStopped();
+          });
         });
         break;
     }
@@ -160,7 +176,7 @@ export class SoundsProvider {
   playPendingTaSound() {
     if (this.onOff) {
       this.tAsoundToSendEveryMinute = new Audio(
-        this.chosenTAsoundToSendEveryMinute
+        sounds.CHOSEN_TA_SOUNDTOSENDEVERYMINUTE
       );
       this.tAsoundToSendEveryMinute.play();
     }

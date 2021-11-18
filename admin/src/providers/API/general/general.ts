@@ -5,7 +5,7 @@ import { Events } from 'ionic-angular';
 import moment from 'moment';
 import { JsonWebToken } from '../../../models/jwt';
 import { API_URL } from './../../constants';
- 
+
 
 @Injectable()
 export class GeneralProvider {
@@ -101,7 +101,7 @@ export class GeneralProvider {
 
           let isExpired = true;
           if (jwt && jwt.Expires)
-            isExpired = moment(jwt.DateExpires).diff(this.getCalculatedTime(), 'seconds') <= 10
+          isExpired = moment(jwt.DateExpires).diff(this.getCalculatedTime(), 'seconds') <= 10
 
           if (isExpired) {
             const url = API_URL + 'api/Login/RefreshToken';

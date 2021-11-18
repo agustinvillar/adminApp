@@ -63,8 +63,8 @@ export class PhotoRestoUploadPage {
       }
     });
     this.store.photos = [];
-    this.photoArray.forEach(photo => {
-      this.store.photos.push(photo.photoUrl)
+    this.photoArray.forEach((photo) => {
+      this.store.photos.push(photo.photoUrl);
     });
     this.storeProvider.updatePhotos(this.store);
   }

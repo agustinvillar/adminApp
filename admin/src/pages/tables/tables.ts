@@ -9,7 +9,6 @@ import {
   NavController,
   PopoverController,
 } from 'ionic-angular';
-import * as jsPDF from 'jspdf';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 import { userType } from '../../app/enums';
@@ -23,6 +22,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
+import { jsPDF } from "jspdf";
 
 @IonicPage()
 @Component({

@@ -4,52 +4,59 @@
   </ion-navbar>
 </ion-header>
 
-<ion-content class="ion-content-general-new" >
-  <div class="ion-content-order-online-new">
-    <div id="stickyHeader">
-      <div class="menuSticky">
-  
-        <ion-segment  class="ion-menu-table-select" [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()">
-          <ion-segment-button class="ion-menu-text-select" [value]="orderTypes.Mesa"
-            *ngIf="typeOfRestaurant=='onlyTo'|| typeOfRestaurant=='allButTa'|| typeOfRestaurant=='allButBook'|| typeOfRestaurant=='all'">
-            Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
-          </ion-segment-button>
-          <ion-segment-button class="ion-menu-text-select" [value]="orderTypes.TakeAway"
-            *ngIf="typeOfRestaurant=='onlyTa'|| typeOfRestaurant=='allButBook'|| typeOfRestaurant=='all'">
-            Pedidos <ion-badge danger item-right *ngIf="badgeTa>0">{{ badgeTa }}</ion-badge>
-          </ion-segment-button>
-          <ion-segment-button class="ion-menu-text-select" [value]="orderTypes.Reserva" *ngIf="typeOfRestaurant=='allButTa'|| typeOfRestaurant=='all'">
-            Reservas <ion-badge danger item-right *ngIf="badgeBook>0">{{ badgeBook }}</ion-badge>
-          </ion-segment-button>
-        </ion-segment>
-  
-      </div>
-      <div *ngIf="orderType !== orderTypes.TakeAway" style="width:100%;  display: flex;" class="orderHeader">
-        <ion-badge color="preparando" style="width:33%;">
-          Preparando
-        </ion-badge>
-        <ion-badge color="servido" style="width:33%;">
-          Servido
-        </ion-badge>
-        <ion-badge color="cancelado" style="width:33%;">
-          Cancelado
-        </ion-badge>
-      </div>
-      <div *ngIf="orderType === orderTypes.TakeAway" style="width:100%;  display: flex;" class="orderHeader">
-        <ion-badge color="pendiente" style="width: 25%;">
-          Pendiente
-        </ion-badge>
-        <ion-badge color="preparando" style="width:25%;">
-          Aceptado
-        </ion-badge>
-        <ion-badge color="servido" style="width:25%;">
-          Pronto
-        </ion-badge>
-        <ion-badge color="cancelado" style="width:25%;">
-          Cancelado
-        </ion-badge>
-      </div>
-      <br>
+<ion-content padding>
+  <div id="stickyHeader">
+    <div class="orderMenuSticky">
+
+      <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()" value="Mesas">
+        <ion-segment-button value="Mesas"
+          *ngIf="
+          typeOfRestaurant=='onlyTo'|| 
+          typeOfRestaurant=='allButTa'|| 
+          typeOfRestaurant=='allButBook'|| 
+          typeOfRestaurant=='all'">
+          Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
+        </ion-segment-button>
+        <ion-segment-button value="TakeAway"
+          *ngIf="
+          typeOfRestaurant=='allButTa'|| 
+          typeOfRestaurant=='onlyTa'|| 
+          typeOfRestaurant=='allButBook'|| 
+          typeOfRestaurant=='all'">
+          Take Away <ion-badge danger item-right *ngIf="badgeTa>0">{{ badgeTa }}</ion-badge>
+        </ion-segment-button>
+
+        <ion-segment-button value="Reserva" 
+        *ngIf="typeOfRestaurant=='allButTa'|| typeOfRestaurant=='all'">
+          Reservas <ion-badge danger item-right *ngIf="badgeBook>0">{{ badgeBook }}</ion-badge>
+        </ion-segment-button>
+      </ion-segment>
+
+    </div>
+    <div *ngIf="orderType != 'TakeAway'" style="width:100%;  display: flex;" class="orderHeader">
+      <ion-badge color="preparando" style="width:33%;">
+        Preparando
+      </ion-badge>
+      <ion-badge color="servido" style="width:33%;">
+        Servido
+      </ion-badge>
+      <ion-badge color="cancelado" style="width:33%;">
+        Cancelado
+      </ion-badge>
+    </div>
+    <div *ngIf="orderType == 'TakeAway'" style="width:100%;  display: flex;" class="orderHeader">
+      <ion-badge color="pendiente" style="width: 25%;">
+        Pendiente
+      </ion-badge>
+      <ion-badge color="preparando" style="width:25%;">
+        Aceptado
+      </ion-badge>
+      <ion-badge color="servido" style="width:25%;">
+        Pronto
+      </ion-badge>
+      <ion-badge color="cancelado" style="width:25%;">
+        Cancelado
+      </ion-badge>
     </div>
     <div>
       <div id="orderColumnNone" class="orderColumn">

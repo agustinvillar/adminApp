@@ -38,6 +38,7 @@ import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegrati
 import { Store } from "../../models/store";
 import { LoadingProvider } from "../../providers/loading/loading";
 import { CashRegisterProvider } from "../../providers/cashRegister/cashRegister";
+import { PricesProvider } from "../../providers/prices/prices";
 
 @IonicPage()
 @Component({
@@ -83,7 +84,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public srIntegrationProvider: SRIntegrationProvider,
     public tableMovementsProvider: TableMovementsProvider,
     public loadingProvider: LoadingProvider,
-    private cashRegisterProvider: CashRegisterProvider
+    private cashRegisterProvider: CashRegisterProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.isWaiter =

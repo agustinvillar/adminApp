@@ -36,7 +36,7 @@ export class BookingProvider {
   private bookingCollection: AngularFirestoreCollection<Bookings>;
   private storeId: string;
   private intervalArray: Array<Interval>;
-  private tableArrays: number[];
+  public tableArrays: number[];
   dayOpenStatusText: any;
   public bookingsSubject: BehaviorSubject<Array<Bookings>> = new BehaviorSubject<Array<Bookings>>([]);
 
@@ -122,6 +122,7 @@ export class BookingProvider {
         lat: store.lat,
         long: store.long,
         photo: store.logoImage,
+        availableCredits: store.availableCredits,
         rating: store.rating
       },
       orders: orders
@@ -375,6 +376,7 @@ export class BookingProvider {
   }
 
   generateIntervalsArray(startTime: string, endTime: string, intervalArray) {
+  
     let dateStartTime = moment(startTime, "HH:mm");
     let dateEndTime = moment(endTime, "HH:mm");
     let currentTime = dateStartTime;

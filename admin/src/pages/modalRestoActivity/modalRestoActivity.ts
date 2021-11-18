@@ -30,6 +30,7 @@ import { GeneralProvider } from "../../providers/API/general/general";
 import { BookingProvider } from "../../providers/booking/booking";
 import { Bookings } from "../../models/bookings";
 import { SRIntegrationProvider } from "../../providers/SRIntegration/SRIntegration";
+import { PricesProvider } from '../../providers/prices/prices';
 import {
   ERROR_CASH_REGISTER_IS_CLOSING,
   ERROR_NO_CASH_REGISTER_PAY,
@@ -85,7 +86,8 @@ export class ModalRestoActivityPage extends ModalPage {
     public bookingProvider: BookingProvider,
     public modalCtrl: ModalController,
     private cashRegisterProvider: CashRegisterProvider,
-    public srIntegrationProvider: SRIntegrationProvider
+    public srIntegrationProvider: SRIntegrationProvider,
+    public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
@@ -120,7 +122,7 @@ export class ModalRestoActivityPage extends ModalPage {
           if (tableOp.paymentId) {
             let res = await this.paymentProvider
               .getPaymentItemsFirebase(tableOp.paymentId)
-              .catch((err) => { console.log(err) });
+              .catch((err) => { console.error(err) });
             if (res && res.payment) {
               tableOp.refunded =res.payment.status == Enums.PaymentStatus.REFUNDED;
               tableOp.paymentText = res.payment.paymentType;
@@ -576,4 +578,5 @@ export class ModalRestoActivityPage extends ModalPage {
       );
     } else throw CANCEL_ERROR_TYPE;
   }
+
 }

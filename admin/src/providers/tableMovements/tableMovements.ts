@@ -504,7 +504,6 @@ export class TableMovementsProvider {
   SCRIPT init openedAtNumber
   */
   initOpenedAtNumber() {
-    console.log("--------- START BATCH INIT openedAtNumber ------------");
     firebase
       .firestore()
       .collection("tableOpeningFamily")
@@ -528,7 +527,6 @@ export class TableMovementsProvider {
         });
         batch.commit().catch((err) => console.error(err));
       });
-    console.log("--------- END BATCH INIT openedAtNumber ------------");
   }
 
   updateFirebaseIdTableOpeningPayment(data: {

@@ -59,6 +59,11 @@
             <p
               >{{ movement.family.openedAt }}</p>
             <!-- <div class="clear"></div> -->
+    
+          <div class="pull-right" text-right>
+            <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
+              Total {{ movement.family.totalToPay | currency:'USD':'symbol':'1.0' }}
+            </span>
           </div>
         </div>
       </ion-col>

@@ -78,6 +78,7 @@ export class Store {
   price?: number;
   printHostNumber?: number;
   promotions?: Array<Promotions>;
+  availableCredits: boolean=false;
   publicInPlace?: string;
   rating?: number;
   services?: Array<string>;

@@ -133,6 +133,26 @@ export class SearchPage {
         this.getManualTables();
       }
 
+      this.tableMovementsProvider
+        .getTableMovementsByDates(
+          moment(this.dateFrom).unix(),
+          moment(this.dateTo).unix()
+        )
+        .then((tables) => {
+          this.tablesCollectionFamily =
+            this.commonCodeProvider.cloneArray(tables);
+          this.tablesCollectionFamily = this.tablesCollectionFamily.filter(t => {
+            return !t.pending;
+          })
+          this.waiting = false;
+          if (this.tablesCollectionFamily.length == 0) {
+            this.hasResults = false;
+          } else {
+            this.hasResults = true;
+          }
+          this.loadingProvider.present('Cargando datos...');
+          this.getBookingTotalWithPreOrders();
+        });
     } catch (e) {
       const error: ErrorLog = {
         error: JSON.stringify(e),
@@ -204,7 +224,7 @@ export class SearchPage {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
       tableOpeningFamily: movement,
     });
-    modal.onDidDismiss((data) => {});
+    modal.onDidDismiss((data) => { });
     modal.present();
   }
 
@@ -241,34 +261,34 @@ export class SearchPage {
                 }
               }
               movement.totalToPayWithSurcharge != null &&
-              movement.totalToPayWithSurcharge != undefined
+                movement.totalToPayWithSurcharge != undefined
                 ? (movement.totalToPayWithSurcharge += ord.total)
                 : (movement.totalToPayWithPropina += ord.total);
               movement.totalPaidByClient != null &&
-              movement.totalPaidByClient != undefined
+                movement.totalPaidByClient != undefined
                 ? (movement.totalPaidByClient += ord.total)
                 : (movement.totalToPay += ord.total);
               if (ord.orderDiscounts) {
                 ord.orderDiscounts.forEach((ordD) => {
                   if (tableOp) {
                     tableOp.totalPaidByClient != null &&
-                    tableOp.totalPaidByClient != undefined
+                      tableOp.totalPaidByClient != undefined
                       ? (tableOp.totalPaidByClient -= ordD.Amount)
                       : (tableOp.totalToPay -= ordD.Amount);
                     if (ordD.Type == 1) {
                       tableOp.totalToPayWithSurcharge != null &&
-                      tableOp.totalToPayWithSurcharge != undefined
+                        tableOp.totalToPayWithSurcharge != undefined
                         ? (tableOp.totalToPayWithSurcharge -= ordD.Amount)
                         : (tableOp.totalToPayWithPropina -= ordD.Amount);
                     }
                   }
                   movement.totalPaidByClient != null &&
-                  movement.totalPaidByClient != undefined
+                    movement.totalPaidByClient != undefined
                     ? (movement.totalPaidByClient -= ordD.Amount)
                     : (movement.totalToPay -= ordD.Amount);
                   if (ordD.Type == 1) {
                     movement.totalToPayWithSurcharge != null &&
-                    movement.totalToPayWithSurcharge != undefined
+                      movement.totalToPayWithSurcharge != undefined
                       ? (movement.totalToPayWithSurcharge -= ordD.Amount)
                       : (movement.totalToPayWithPropina -= ordD.Amount);
                   }
@@ -279,19 +299,19 @@ export class SearchPage {
           if (tableOp) {
             tableOp.bookingPreOrderSurcharge = surcharge;
             tableOp.totalToPayWithSurcharge != null &&
-            tableOp.totalToPayWithSurcharge != undefined
+              tableOp.totalToPayWithSurcharge != undefined
               ? (tableOp.totalToPayWithSurcharge += surcharge)
               : (tableOp.totalToPayWithPropina += surcharge);
             tableOp.totalPaidByClient != null &&
-            tableOp.totalPaidByClient != undefined
+              tableOp.totalPaidByClient != undefined
               ? (tableOp.totalPaidByClient += surcharge)
               : (tableOp.totalToPay += surcharge);
             movement.totalToPayWithSurcharge != null &&
-            movement.totalToPayWithSurcharge != undefined
+              movement.totalToPayWithSurcharge != undefined
               ? (movement.totalToPayWithSurcharge += surcharge)
               : (movement.totalToPayWithPropina += surcharge);
             movement.totalPaidByClient != null &&
-            movement.totalPaidByClient != undefined
+              movement.totalPaidByClient != undefined
               ? (movement.totalPaidByClient += surcharge)
               : (movement.totalToPay += surcharge);
           }
@@ -302,8 +322,13 @@ export class SearchPage {
   }
 
   setPreOrdersToTableOp(tableOp, ord) {
-    tableOp.totalToPayWithSurcharge != null && tableOp.totalToPayWithSurcharge != undefined ? tableOp.totalToPayWithSurcharge += ord.total : tableOp.totalToPayWithPropina += ord.total;
-    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined ? tableOp.totalPaidByClient += ord.total : tableOp.totalToPay += ord.total;
+    tableOp.totalToPayWithSurcharge != null &&
+      tableOp.totalToPayWithSurcharge != undefined
+      ? (tableOp.totalToPayWithSurcharge += ord.total)
+      : (tableOp.totalToPayWithPropina += ord.total);
+    tableOp.totalPaidByClient != null && tableOp.totalPaidByClient != undefined
+      ? (tableOp.totalPaidByClient += ord.total)
+      : (tableOp.totalToPay += ord.total);
   }
 
   alert(mensaje) {
