@@ -113,7 +113,6 @@ export class CargaCondimentosPage {
       position: 'top'
     });
     toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
     });
     toast.present();
   }
@@ -125,7 +124,6 @@ export class CargaCondimentosPage {
       position: 'top'
     });
     toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
     });
     toast.present();
   }
@@ -137,7 +135,6 @@ export class CargaCondimentosPage {
       position: 'top'
     });
     toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
     });
     toast.present();
   }

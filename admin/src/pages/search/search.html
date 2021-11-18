@@ -1,163 +1,142 @@
 <ion-header class="ion-header-new">
   <ion-navbar>
-    <header [pageTitle]="'Historial de mesas'"></header>
+     <header [pageTitle]="'Historial de mesas'"></header>
   </ion-navbar>
 </ion-header>
-
 <ion-content class="ion-content-general-new">
-
   <div class="ion-content-search-new">
-    <div class="ion-card-search">
-
-      <h4 class="ion-card-title">Búsqueda de actividad en mesas</h4>
-
-      <div class="ion-form-row">
-        <mat-slide-toggle [(ngModel)]="until" class="title-toggle" (change)='changeUntil()'>
-          Filtrar por período
-        </mat-slide-toggle>
-
-
-
-       <div class="form-item" *ngIf="until == false || until == undefined" >
-        <span class="date-form" *ngIf="until == false || until == undefined" >Fecha:</span>
-          <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width" (click)="picker.open()">
-            <input matInput [matDatepicker]="picker"  [(ngModel)]="dateFrom" [min]='minDateFrom'
+     <div class="ion-card-search">
+        <h4 class="ion-card-title">Búsqueda de actividad en mesas</h4>
+        <div class="ion-form-row">
+           <mat-slide-toggle [(ngModel)]="until" class="title-toggle" (change)='changeUntil()'>
+           Filtrar por período
+           </mat-slide-toggle>
+           <div class="form-item" *ngIf="until == false || until == undefined" >
+              <span class="date-form" *ngIf="until == false || until == undefined" >Fecha:</span>
+              <mat-form-field *ngIf="until == false || until == undefined" class="example-full-width" (click)="picker.open()">
+              <input matInput [matDatepicker]="picker"  [(ngModel)]="dateFrom" [min]='minDateFrom'
               [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
-            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-            <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-          </mat-form-field>
-       </div>
-
-       <div class="form-item" *ngIf="until">
-        <span class="date-form" *ngIf="until">Fecha desde:</span>
-        <mat-form-field *ngIf="until" class="example-full-width" (click)="picker.open()">
-          <input matInput [matDatepicker]="picker" [(ngModel)]="dateFrom" [min]='minDateFrom'
-            [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
-          <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-          <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-        </mat-form-field>
-       </div>
-
-       <div class="form-item" *ngIf="until">
-        <span class="date-form" *ngIf='until'>Fecha hasta:</span>
-        <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
-          <input matInput [matDatepicker]="picker2"  [(ngModel)]="dateTo" [min]='minDateTo'
-            [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>
-          <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
-          <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
-        </mat-form-field>
-       </div>
-      </div>
-
-      <div class="ion-form-row">
-        <mat-slide-toggle [(ngModel)]="hour" class="title-toggle">Filtrar por hora</mat-slide-toggle>
-
-        <div class="form-item">
-          <span class="date-form">Hora desde:</span>
-        <mat-form-field >
-          <mat-label>Hora desde</mat-label>
-          <mat-select [disabled]="!hour" [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
-            <mat-option *ngFor="let h of fromHours" [value]="h.value">
-              {{h.text}}
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+              </mat-form-field>
+           </div>
+           <div class="form-item" *ngIf="until">
+              <span class="date-form" *ngIf="until">Fecha desde:</span>
+              <mat-form-field *ngIf="until" class="example-full-width" (click)="picker.open()">
+              <input matInput [matDatepicker]="picker" [(ngModel)]="dateFrom" [min]='minDateFrom'
+              [max]='maxDateFrom' (dateChange)='dateFromChange($event.value);' disabled>
+              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+              <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+              </mat-form-field>
+           </div>
+           <div class="form-item" *ngIf="until">
+              <span class="date-form" *ngIf='until'>Fecha hasta:</span>
+              <mat-form-field class="example-full-width" *ngIf='until' (click)="picker2.open()">
+              <input matInput [matDatepicker]="picker2"  [(ngModel)]="dateTo" [min]='minDateTo'
+              [max]='maxDateTo' (dateChange)='dateToChange($event.value)' disabled>
+              <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+              <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+              </mat-form-field>
+           </div>
         </div>
-
-        <div class="form-item">
-          <span class="date-form">Hora hasta:</span>
-          <mat-form-field >
-            <mat-label>Hora hasta</mat-label>
-            <mat-select [disabled]="!hour" [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
-              <mat-option *ngFor="let h of toHours" [value]="h.value">
-                {{h.text}}
-              </mat-option>
-            </mat-select>
-          </mat-form-field>
+        <div class="ion-form-row">
+           <mat-slide-toggle [(ngModel)]="hour" class="title-toggle">Filtrar por hora</mat-slide-toggle>
+           <div class="form-item">
+              <span class="date-form">Hora desde:</span>
+              <mat-form-field >
+                 <mat-label>Hora desde</mat-label>
+                 <mat-select [disabled]="!hour" [(ngModel)]="fromHour" (selectionChange)='hourFromChange($event.value)'>
+                 <mat-option *ngFor="let h of fromHours" [value]="h.value">
+                 {{h.text}}
+                 </mat-option>
+                 </mat-select>
+              </mat-form-field>
+           </div>
+           <div class="form-item">
+              <span class="date-form">Hora hasta:</span>
+              <mat-form-field >
+                 <mat-label>Hora hasta</mat-label>
+                 <mat-select [disabled]="!hour" [(ngModel)]="toHour" (selectionChange)='hourToChange($event.value)'>
+                 <mat-option *ngFor="let h of toHours" [value]="h.value">
+                 {{h.text}}
+                 </mat-option>
+                 </mat-select>
+              </mat-form-field>
+           </div>
         </div>
-      </div>
-
-      <div class="ion-form-row margin-extra" *ngIf='this.hasResults'>
-        <div class="buttons">
-          <button class="ion-search-form" (click)="search()" default>Buscar</button>
-          <button class="ion-clean-form" (click)="clean()" default>Limpiar</button>
+        <div class="ion-form-row margin-extra" *ngIf='this.hasResults'>
+           <div class="buttons">
+              <button class="ion-search-form" (click)="search()" default>Buscar</button>
+              <button class="ion-clean-form" (click)="clean()" default>Limpiar</button>
+           </div>
         </div>
-      </div>
-
-      <div class="ion-form-row extra-text margin-extra" *ngIf='!this.hasResults'>
-        <ion-item >
-          <ion-label>No se encontraron resultados</ion-label>
-        </ion-item>
-        <div class="buttons-small">
-          <button class="ion-search-form" (click)="search()" default>Buscar</button>
-          <button class="ion-clean-form" (click)="clean()" default>Limpiar</button>
+        <div class="ion-form-row extra-text margin-extra" *ngIf='!this.hasResults'>
+           <ion-item >
+              <ion-label>No se encontraron resultados</ion-label>
+           </ion-item>
+           <div class="buttons-small">
+              <button class="ion-search-form" (click)="search()" default>Buscar</button>
+              <button class="ion-clean-form" (click)="clean()" default>Limpiar</button>
+           </div>
         </div>
-      </div>
-
-
-      <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
-    </div>
-
-    <ion-segment [(ngModel)]="selectedTableType" (click)="search()" class="ion-menu-table-select">
-      <ion-segment-button class="ion-menu-text-select"  [value]="tableType.manual">
-        Mesas manuales
-      </ion-segment-button>
-      <ion-segment-button class="ion-menu-text-select"  [value]="tableType.online">
-        Mesas Online
-      </ion-segment-button>
-    </ion-segment>
-
         <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
-      </ion-card>
-    </ion-col>
-  </ion-row>
-
+     </div>
+     <ion-segment [(ngModel)]="selectedTableType" (click)="search()" class="ion-menu-table-select">
+     <ion-segment-button class="ion-menu-text-select" [value]="tableType.manual">
+        Mesas manuales
+     </ion-segment-button>
+     <ion-segment-button class="ion-menu-text-select" [value]="tableType.online">
+        Mesas Online
+     </ion-segment-button>
+     </ion-segment>
+     <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
+  </div>
   <ion-row>
-    <ion-item>
-      <ion-label>Ocultar mesas sin consumos</ion-label>
-      <ion-toggle [(ngModel)]="notShowNoConsumption"></ion-toggle>
-    </ion-item>
-    <ion-col>
-      <div class="card white-bg" margin-top>
-        <ion-list *ngFor="let movement of tablesCollectionFamily">
-          <ion-item *ngIf="movement.closed && ((notShowNoConsumption && ((movement.totalToPayWithPropina && movement.totalToPayWithPropina>0)||(movement.totalPaidByClient && movement.totalPaidByClient>0)) )|| !notShowNoConsumption)" style="background-color:#d02c39;" (click)="viewMovement(movement)">
-            <div>
-              <div class="pull-left">
-                <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
-                  &bull;
-                </h3>
-                <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
-                  Se abrió {{ movement.openedAt }}
-                </span>
+     <ion-item>
+        <ion-label>Ocultar mesas sin consumos</ion-label>
+        <ion-toggle [(ngModel)]="notShowNoConsumption"></ion-toggle>
+     </ion-item>
+     <ion-col>
+        <div class="card white-bg" margin-top>
+           <ion-list *ngFor="let movement of tablesCollectionFamily">
+              <ion-item *ngIf="movement.closed && ((notShowNoConsumption && ((movement.totalToPayWithPropina && movement.totalToPayWithPropina>0)||(movement.totalPaidByClient && movement.totalPaidByClient>0)) )|| !notShowNoConsumption)" style="background-color:#d02c39;" (click)="viewMovement(movement)">
+              <div>
+                 <div class="pull-left">
+                    <h3 style="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement | tableNumberPipe }}
+                       &bull;
+                    </h3>
+                    <span color="tunned-gray" style="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
+                    Se abrió {{ movement.openedAt }}
+                    </span>
+                 </div>
+                 <div class="pull-right" text-right>
+                    <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
+                    SubT {{(movement.totalToPayWithSurcharge - movement.propina)| currency:'USD':'symbol':'1.0'}}
+                    </span>
+                    <span *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay" class="pull-right price" ion-text color="white">
+                    SubT {{movement.totalToPay| currency:'USD':'symbol':'1.0'}}
+                    </span>
+                    <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
+                       style="margin-right: 1em;">
+                    Propina {{movement.propina| currency:'USD':'symbol':'1.0'}}
+                    </span>
+                    <span *ngIf="!movement.propina" class="pull-right price" ion-text color="white"
+                       style="margin-right: 1em;">
+                    Propina {{getTotalTip(movement)| currency:'USD':'symbol':'1.0'}}
+                    </span>
+                 </div>
+                 <br>
+                 <br>
+                 <span *ngIf="movement.totalPaidByClient!= null  && movement.totalPaidByClient!= undefined " class="pull-right price" ion-text color="white">
+                 Total {{movement.totalPaidByClient| currency:'USD':'symbol':'1.0'}}
+                 </span>
+                 <span *ngIf="(movement.totalPaidByClient== null || movement.totalPaidByClient== undefined) && movement.totalToPayWithPropina" class="pull-right price" ion-text color="white">
+                 Total{{movement.totalToPayWithPropina| currency:'USD':'symbol':'1.0'}}
+                 </span>
               </div>
-              <div class="pull-right" text-right>
-                <span *ngIf="movement.totalToPayWithSurcharge!= null && movement.totalToPayWithSurcharge!=undefined" class="pull-right price" ion-text color="white">
-                  SubT {{(movement.totalToPayWithSurcharge - movement.propina)| currency:'USD':'symbol':'1.0'}}
-                </span>
-                <span *ngIf="(movement.totalToPayWithSurcharge== null || movement.totalToPayWithSurcharge==undefined) && movement.totalToPay" class="pull-right price" ion-text color="white">
-                  SubT {{movement.totalToPay| currency:'USD':'symbol':'1.0'}}
-                </span>
-                <span *ngIf="movement.propina" class="pull-right price" ion-text color="white"
-                  style="margin-right: 1em;">
-                  Propina {{movement.propina| currency:'USD':'symbol':'1.0'}}
-                </span>
-                <span *ngIf="!movement.propina" class="pull-right price" ion-text color="white"
-                  style="margin-right: 1em;">
-                  Propina {{getTotalTip(movement)| currency:'USD':'symbol':'1.0'}}
-                </span>
-              </div>
-              <br>
-              <br>
-              <span *ngIf="movement.totalPaidByClient!= null  && movement.totalPaidByClient!= undefined " class="pull-right price" ion-text color="white">
-                Total {{movement.totalPaidByClient| currency:'USD':'symbol':'1.0'}}
-              </span>
-              <span *ngIf="(movement.totalPaidByClient== null || movement.totalPaidByClient== undefined) && movement.totalToPayWithPropina" class="pull-right price" ion-text color="white">
-                Total{{movement.totalToPayWithPropina| currency:'USD':'symbol':'1.0'}}
-              </span>
-            </div>
-          </ion-item>
-        </ion-list>
-      </div>
-    </ion-col>
+              </ion-item>
+           </ion-list>
+        </div>
+     </ion-col>
   </ion-row>
 </ion-content>

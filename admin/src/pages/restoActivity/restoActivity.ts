@@ -252,9 +252,11 @@ export class RestoActivityPage {
 
   ionViewWillLoad() {
     let usr: User = this.userProvider.getCurrentUser();
+    if(usr){
     this.canBillAndClose =
       usr.userType == Enums.userType.admin ||
       usr.userType == Enums.userType.cahseer;
+    }
   }
 
   ionViewDidEnter() {
@@ -1136,8 +1138,8 @@ export class RestoActivityPage {
         }
       }
     }
-
-    if(this.selectedMovement.comment == undefined){
+    
+    if(!this.selectedMovement){
       localStorage.setItem("CommentTable", '');
     }else{
       localStorage.setItem("CommentTable", this.selectedMovement.comment);

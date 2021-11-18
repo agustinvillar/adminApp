@@ -91,7 +91,7 @@ export class MedidasviewPage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();
@@ -105,7 +105,7 @@ export class MedidasviewPage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();

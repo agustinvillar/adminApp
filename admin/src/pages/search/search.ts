@@ -184,7 +184,6 @@ export class SearchPage {
       moment(this.dateFrom).unix(),
       moment(this.dateTo).unix()
     ).then(tables => {
-      console.log(tables);
       this.tablesCollectionFamily = this.commonCodeProvider.cloneArray(tables);
       this.waiting = false;
       this.hasResults = this.tablesCollectionFamily.length > 0;

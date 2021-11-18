@@ -129,7 +129,7 @@ export class CategoryAdminPage {
   updateStoreCustomCategories() {
     try {
       this.commonCodeProvider.showConfirmationSwal(
-        '¿Desea proseguir con los cambios?',
+        '¿Desea continuar con los cambios?',
         () => {
           if (this.isEditing) {
             if (

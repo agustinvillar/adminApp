@@ -587,7 +587,7 @@ export class OnlineSettingsComponent {
       Swal({
         type: 'info',
         title: 'Atencion!',
-        html: 'Ha cambiado campos que impactan las reservas, de proseguir puede que se cancelen reservas si las mismas ya no quedan comprendidas en los nuevos cambios ' +
+        html: 'Ha cambiado campos que impactan las reservas, de continuar puede que se cancelen reservas si las mismas ya no quedan comprendidas en los nuevos cambios ' +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed roundedButton">' + 'Cancelar' + '</button>' +
           '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen roundedButton">' + 'Seguir con los cambios' + '</button><br></div>',
         showCancelButton: false,
@@ -952,7 +952,7 @@ export class OnlineSettingsComponent {
                   this.loadingProvider.dismiss();
                 })
               }, err => {
-                console.log(err);
+                console.error(err);
               })
             } catch (error) {
               if (error != CANCEL_ERROR_TYPE) {

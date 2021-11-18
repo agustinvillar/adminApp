@@ -1183,10 +1183,7 @@ export class ItemDetailPage {
       Swal.close();
     })
   }
-
-
   actualizar(opcion: number) {
-    console.log(111)
     let Datos: any;
     if (opcion === 0) {
       Datos = this.DatosDetalleItem;
@@ -1205,7 +1202,7 @@ export class ItemDetailPage {
       position: 'top'
     });
     toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
+      
     });
     toast.present();
   }
@@ -1219,7 +1216,7 @@ export class ItemDetailPage {
       position: 'top'
     });
     toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
+      
     });
     toast.present();
   }

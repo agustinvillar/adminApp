@@ -119,9 +119,7 @@ export class AdicionalextraPage {
       position: 'top'
     });
 
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
 
     toast.present();
   }
@@ -140,9 +138,7 @@ export class AdicionalextraPage {
       position: 'top'
     });
 
-    toast.onDidDismiss(() => {
-      console.log('Dismissed toast');
-    });
+    toast.onDidDismiss(() => {});
 
     toast.present();
   }

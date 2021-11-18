@@ -90,7 +90,7 @@ export class CondimentosviewPage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();
@@ -104,7 +104,7 @@ export class CondimentosviewPage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();

@@ -113,32 +113,7 @@ export class PrintProvider {
     }
 
     jspmWSStart(callback) {
-        console.log(':::: jspmWSStart()')
-        this.isPrinting = true;
-        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            console.log(':::: JSPM Already Open')
-            return callback();
-        }
-
-        JSPM.JSPrintManager.license_url = this.LICENSE_URL;
-        JSPM.JSPrintManager.auto_reconnect = true;
-        JSPM.JSPrintManager.start();
-
-        JSPM.JSPrintManager.WS.onStatusChanged = () => {
-            try {
-                if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
-                    throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
-                else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
-                    throw ('JSPM has blocked this website!');
-                else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
-                    throw ('JSPM error');
-                else {
-                    this.print();
-                }
-            } catch (error) {
-                this.printError(error);
-            }
-        }
+        
     }
 
 
@@ -238,7 +213,7 @@ export class PrintProvider {
     }
 
     printErrorNoRetry(error) {
-        console.log('Print error: ', error);
+
         this.showErrorMsg();
     }
 

@@ -137,7 +137,7 @@ export class FormascreatePage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();
@@ -151,7 +151,7 @@ export class FormascreatePage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();

@@ -230,7 +230,7 @@ export class ModalMenuMappingPage {
           'Cancelar' +
           '</button>' +
           '<button id="btnCashConfirmationOk" type="button" role="button" class="customSwalBtnGreen" >' +
-          'Proseguir' +
+          'Continuar' +
           '</button><br></div>',
         showCancelButton: false,
         allowOutsideClick: false,

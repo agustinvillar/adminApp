@@ -76,7 +76,7 @@ export class MedidascreatePage {
             position: 'top'
         });
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
         toast.present();
     }
@@ -88,7 +88,7 @@ export class MedidascreatePage {
             position: 'top'
         });
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
         toast.present();
     }

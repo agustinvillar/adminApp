@@ -75,7 +75,7 @@ export class CondimentoscreatePage {
         });
 
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
 
         toast.present();
@@ -88,7 +88,7 @@ export class CondimentoscreatePage {
             position: 'top'
         });
         toast.onDidDismiss(() => {
-            console.log('Dismissed toast');
+            
         });
         toast.present();
     }

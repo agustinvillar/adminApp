@@ -249,7 +249,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
             throw ERROR_NO_CASH_REGISTER_PAY;
           }
         }
-        console.log("doing the cash payment");
         const total = this.originalPayByClient;
         const cardBin = this.cardDiscounts[this.discountPicked]
           ? this.cardDiscounts[this.discountPicked].number
@@ -463,7 +462,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
 
   showConfirmationSwal(title, callback) {
     this.commonCodeProvider.showConfirmationSwal(
-      "¿Seguro que desea proseguir " + title + "?",
+      "¿Seguro que desea continuar " + title + "?",
       callback
     );
   }
