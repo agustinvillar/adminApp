@@ -57,7 +57,7 @@
 
             <ng-container matColumnDef="Total">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
-              <mat-cell *matCellDef="let element">$ {{ element.TotalAmount }}</mat-cell>
+              <mat-cell *matCellDef="let element">{{ element.TotalAmount | currency:'USD':'symbol':'1.0'}}</mat-cell>
             </ng-container>
 
             <ng-container matColumnDef="Cantidad">
@@ -101,12 +101,12 @@
 
             <ng-container matColumnDef="Amount">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
-              <mat-cell *matCellDef="let element">$ {{ element.Amount }}</mat-cell>
+              <mat-cell *matCellDef="let element">{{ element.Amount | currency:'USD':'symbol':'1.0'}}</mat-cell>
             </ng-container>
 
             <ng-container matColumnDef="ClientAmount">
               <mat-header-cell *matHeaderCellDef mat-sort-header>Monto pagado</mat-header-cell>
-              <mat-cell *matCellDef="let element">$ {{ element.ClientAmount }}</mat-cell>
+              <mat-cell *matCellDef="let element">{{ element.ClientAmount | currency:'USD':'symbol':'1.0'}}</mat-cell>
             </ng-container>
 
             <ng-container matColumnDef="CardBrand">

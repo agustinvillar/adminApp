@@ -111,12 +111,12 @@
 
       <ng-container matColumnDef="Billed">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Total Facturado</mat-header-cell>
-        <mat-cell *matCellDef="let element"><span class="billed"> $ {{element.TotalBilled}} </span></mat-cell>
+        <mat-cell *matCellDef="let element"><span class="billed"> {{element.TotalBilled | currency:'USD':'symbol':'1.0'}} </span></mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="Total">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Pago por Cliente</mat-header-cell>
-        <mat-cell *matCellDef="let element"> $ {{element.TotalPayedByClient}} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{element.TotalPayedByClient | currency:'USD':'symbol':'1.0'}} </mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>

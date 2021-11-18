@@ -36,10 +36,10 @@
             <tbody>
               <tr *ngFor="let coupon of couponList">
                 <td><b>{{ coupon.code }}</b></td>
-                <td>$ {{ coupon.discountNumber }}</td>
+                <td>{{ coupon.discountNumber | currency:'USD':'symbol':'1.0'}}</td>
                 <td>{{ coupon.usedInStore }}</td>
                 <td>{{ coupon.payments.quantity }}</td>
-                <td>$ {{ coupon.payments.amount }}</td>
+                <td>{{ coupon.payments.amount | currency:'USD':'symbol':'1.0'}}</td>
                 <td>{{ coupon.quantity - coupon.used }} / {{ coupon.quantity }}</td>
                 <td>{{ coupon.active | booleanText }}</td>
                 <td>

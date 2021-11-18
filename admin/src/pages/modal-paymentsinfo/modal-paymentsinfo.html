@@ -83,7 +83,7 @@
 
     <ng-container matColumnDef="TransactionAmount">
       <mat-header-cell *matHeaderCellDef mat-sort-header>Precio</mat-header-cell>
-      <mat-cell *matCellDef="let element" class="amount"> $ {{element.TransactionAmount}} </mat-cell>
+      <mat-cell *matCellDef="let element" class="amount"> {{element.TransactionAmount | currency:'USD':'symbol':'1.0'}} </mat-cell>
     </ng-container>
 
     <ng-container matColumnDef="CustomerEmail">

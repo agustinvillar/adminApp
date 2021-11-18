@@ -243,50 +243,43 @@
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Pago en efectivo</span> <span>
-            $ 
-            {{ this.billingInfo.TotalCash }}
+            {{ this.billingInfo.TotalCash | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Pago POS</span> <span>
-            $ 
-            {{ this.billingInfo.TotalPOS }}
+            {{ this.billingInfo.TotalPOS | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Pago online</span> <span>
-            $ 
-            {{ this.billingInfo.TotalOnline }}
+            {{ this.billingInfo.TotalOnline | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Consumo en mesa</span> <span>
-            $ 
-            {{ this.billingInfo.TotalTableOpenings }}
+            {{ this.billingInfo.TotalTableOpenings | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-new">
           <span>Take Away</span> <span>
-            $ 
-            {{ this.billingInfo.TotalTakeAway }}
+            {{ this.billingInfo.TotalTakeAway | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new">
           <span>Servicios</span> <span>
-            $ 
-            {{ this.billingInfo.TotalTips }}
+            {{ this.billingInfo.TotalTips | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
 
         <ion-item class="ion-total-item-new strong-item-total-new">
           <span>Total diario</span> <span>
-            $ 
-            {{ this.billingInfo.TotalDay }}
+            {{ this.billingInfo.TotalDay | currency:'USD':'symbol':'1.0'}}
           </span>
         </ion-item>
       </ion-row>

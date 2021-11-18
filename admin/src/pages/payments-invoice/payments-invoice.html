@@ -30,7 +30,7 @@
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto Consumo</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            $ {{element.TotalAmount}}
+            {{element.TotalAmount | currency:'USD':'symbol':'1.0'}}
             <span *ngIf="element.Discounts && element.Discounts.length > 0" style="cursor: pointer;">
               <ion-icon name="pricetag" color="primary" (click)="showDiscounts(element.Discounts)"
                 title="Descuentos de Bancos"></ion-icon>
@@ -43,7 +43,7 @@
         <mat-header-cell *matHeaderCellDef mat-sort-header>Propina</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            $ {{element.Tip}}
+            {{element.Tip | currency:'USD':'symbol':'1.0'}}
           </div>
         </mat-cell>
       </ng-container>
@@ -52,7 +52,7 @@
         <mat-header-cell *matHeaderCellDef mat-sort-header>Recargo al usuario</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            $ {{element.Surcharge}}
+            {{element.Surcharge | currency:'USD':'symbol':'1.0'}}
           </div>
         </mat-cell>
       </ng-container>
@@ -81,7 +81,7 @@
         <mat-header-cell *matHeaderCellDef>Comisión IVA Inc</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            $ {{element.FeeAmount}}
+            {{element.FeeAmount | currency:'USD':'symbol':'1.0'}}
           </div>
         </mat-cell>
       </ng-container>
@@ -90,7 +90,7 @@
         <mat-header-cell *matHeaderCellDef>Monto a Facturar</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            $ {{element.AmountToBill}}
+            {{element.AmountToBill | currency:'USD':'symbol':'1.0'}}
           </div>
         </mat-cell>
       </ng-container>
@@ -99,8 +99,8 @@
         <mat-header-cell *matHeaderCellDef>Saldo</mat-header-cell>
         <mat-cell *matCellDef="let element">
           <div [class]="isFooter(element) ? 'bold' : ''">
-            <span *ngIf="element.Balance >= 0" style="color: green;">$ {{element.Balance}}</span>
-            <span *ngIf="element.Balance < 0" style="color: red;">$ {{element.Balance}}</span>
+            <span *ngIf="element.Balance >= 0" style="color: green;">{{element.Balance | currency:'USD':'symbol':'1.0'}}</span>
+            <span *ngIf="element.Balance < 0" style="color: red;">{{element.Balance | currency:'USD':'symbol':'1.0'}}</span>
           </div>
         </mat-cell>
       </ng-container>
