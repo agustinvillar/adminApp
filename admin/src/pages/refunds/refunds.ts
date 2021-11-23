@@ -8,14 +8,14 @@ import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
-  MethodEnum,
-  PaymentDto,
-  StatusEnum,
+    MethodEnum,
+    PaymentDto,
+    StatusEnum
 } from '../../providers/API/model/PaymentDto';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
-  ERROR_REFOUND_NOT_AVAILABLE,
-  WARNING_REFUND_QUESTION,
+    ERROR_REFOUND_NOT_AVAILABLE,
+    WARNING_REFUND_QUESTION
 } from '../../providers/errors';
 import { LogProvider } from '../../providers/log/log';
 import { OrderProvider } from '../../providers/order/order';
@@ -182,7 +182,7 @@ export class RefundsPage {
         subtotal +=item.total;
           html += `<tr>
                   <td>${item.quantity} x ${item.name}</td>
-                  <td  style="text-align:right">$ ${Number(this.priceServ.recalculateSubtotal(item)).toFixed(2)}</td>
+                  <td  style="text-align:right">$ ${Number(this.priceServ.recalculateSubtotal(item)).toFixed(2).toLocaleString()}</td>
              </tr>`;
           if (item.options) {
               let optionalsHtml = '';
@@ -192,7 +192,7 @@ export class RefundsPage {
                   if (optional.price <= 0) {
                       optionalsHtml += `<td> </td>`;
                   } else {
-                      optionalsHtml += `<td  style="text-align:right"> $ ${Number(optional.price).toFixed(2)}  </td>`;
+                      optionalsHtml += `<td  style="text-align:right"> $ ${Number(optional.price).toFixed(2).toLocaleString()}  </td>`;
                   }
                   optionalsHtml += `</tr>`;
               }
@@ -202,25 +202,25 @@ export class RefundsPage {
 
       html += `<tr>
       <td>Subtotal</td>
-      <td  style="text-align:right">$ ${Number(subtotal).toFixed(2)} </td>
+      <td  style="text-align:right">$ ${Number(subtotal).toFixed(2).toLocaleString()} </td>
  </tr>`;
      
       for (const extra of extras) {
           html += `<tr>
                   <td>${extra.name}</td>
-                  <td>$ ${Number(extra.price).toFixed(2)} </td>
+                  <td>$ ${Number(extra.price).toFixed(2).toLocaleString()} </td>
              </tr>`;
       }
       if (tOpening.propina) {
           html += `<tr>
   <td>Propina:</td>
-  <td  style="text-align:right">$ ${tOpening.propina.toFixed(2)}</td>
+  <td  style="text-align:right">$ ${tOpening.propina.toFixed(2).toLocaleString()}</td>
  </tr>`;
       }
       if (tOpening.artisticCutleryTotal && tOpening.artisticCutleryTotal > 0) {
           html += `<tr>
   <td>${tOpening.artisticCutleryNumber} x Cubiertos artisticos: </td>
-  <td  style="text-align:right">$ ${tOpening.artisticCutleryTotal.toFixed(2)}</td>
+  <td  style="text-align:right">$ ${tOpening.artisticCutleryTotal.toFixed(2).toLocaleString()}</td>
  </tr>`;
       }
       if (
@@ -229,20 +229,20 @@ export class RefundsPage {
       ) {
           html += `<tr>
   <td>${tOpening.culteryPriceAmount} x Cubiertos:</td>
-  <td  style="text-align:right">$ ${tOpening.cutleryPriceTotal.toFixed(2)}</td>
+  <td  style="text-align:right">$ ${tOpening.cutleryPriceTotal.toFixed(2).toLocaleString()}</td>
  </tr>`;
       }
       if (payment.surcharge && payment.surcharge > 0) {
           html += `<tr>
   <td>Adicional por servicio:</td>
-  <td  style="text-align:right">$ ${payment.surcharge.toFixed(2)}</td>
+  <td  style="text-align:right">$ ${payment.surcharge.toFixed(2).toLocaleString()}</td>
  </tr>`;
       }
       if (payment.discounts) {
           for (const discount of payment.discounts) {
               html += `<tr>
     <td>${discount.name}:</td>
-    <td style="text-align:right">-$${discount.amount.toFixed(2)}</td>
+    <td style="text-align:right">-$${discount.amount.toFixed(2).toLocaleString()}</td>
     </tr>`;
           }
       }
@@ -250,12 +250,12 @@ export class RefundsPage {
       if (discount) {
           html += `<tr>
   <td>Cupón ${discount.code}:</td>
-  <td  style="text-align:right" >-$ ${discount.amount.toFixed(2)}</td>
+  <td  style="text-align:right" >-$ ${discount.amount.toFixed(2).toLocaleString()}</td>
  </tr>`;
       }
       html += `<tr>
 <td>Total:</td>
-<td  style="text-align:right">$ ${payment.totalToPay.toFixed(2)}</td>
+<td  style="text-align:right">$ ${payment.totalToPay.toFixed(2).toLocaleString()}</td>
 </tr>`;
       html += '</table>';
       Swal({
