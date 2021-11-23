@@ -1,9 +1,14 @@
 {
-  "name": "ion_restaurant_admin",
+  "name": "menoo",
   "integrations": {
     "cordova": {}
   },
   "type": "ionic-angular",
-  "pro_id": "b251fbcf",
-  "id": "b251fbcf"
+  "id": "84dd66c3",
+  "proxies": [
+    {
+      "path": "/api",
+      "proxyUrl": "https://delivery.emestudio.com.uy:8443/SROrdenesWeb"
+    }
+  ]
 }
