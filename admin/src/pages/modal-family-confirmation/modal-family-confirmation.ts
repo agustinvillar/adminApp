@@ -273,6 +273,13 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               this.dismiss();
               this.loading.dismiss();
             }
+            
+            let timer = setTimeout(() => {
+              location.reload();
+              console.log('Pago aceptado')
+              clearTimeout(timer);
+            }, 7000);
+
           },
           (err) => {
             this.listenToSubscription = true;
