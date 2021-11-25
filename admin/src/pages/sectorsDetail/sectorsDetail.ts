@@ -35,6 +35,7 @@ export class SectorsDetailPage {
     printEvents: [],
     printQR: true,
     copies: 1,
+    formatHtml: true,
   };
   store: Store;
   formGroup: FormGroup;
@@ -76,6 +77,7 @@ export class SectorsDetailPage {
       printQR: new FormControl(this.sector.printQR),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents),
+      formatHtml: new FormControl(this.sector.formatHtml),
     });
 
     this.getPrinters();
@@ -119,6 +121,7 @@ export class SectorsDetailPage {
       this.sector.printQR = controls.printQR.value;
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;
+      this.sector.formatHtml = controls.formatHtml.value;
     }
   }
 
