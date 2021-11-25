@@ -24,15 +24,16 @@
          <div>
             <span class="pull-left">{{ item.quantity }} x {{ item.name }}</span>
             <span class="pull-right">
-               <div class="price-base" *ngIf="
-                  (item.priceTA*item.quantity) != priceServ.recalculateSubtotal(item) &&
-                  (item.price*item.quantity) != priceServ.recalculateSubtotal(item)">
-                  <span *ngIf="item.itemIsTA" class="original-price"> {{ item.priceTA | currency:'USD':'symbol':'1.0'
-                     }}</span>
-                  <span *ngIf="!item.itemIsTA" class="original-price">{{ item.price | currency:'USD':'symbol':'1.0'
-                     }}</span>
-               </div>
-               {{ priceServ.recalculateSubtotal(item) | currency:'USD':'symbol':'1.0'}}
+               <span *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
+                  class="original-price">
+                  {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
+               </span>
+               <span *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
+                  class="original-price">
+                  {{ item.price | currency:'USD':'symbol':'1.0' }}
+               </span>
+               <span class="price-base"> {{ priceServ.recalculateTotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
+               </span>
             </span>
             <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
             <div class="clear"></div>

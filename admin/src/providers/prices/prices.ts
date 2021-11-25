@@ -11,7 +11,7 @@ export class PricesProvider{
      * @param item 
      * @returns 
      */
-    recalculateSubtotal = (item: CartItem) => {
+     recalculateTotal = (item: CartItem) => {
         let extraAmount = 0;
         if (!item.options) {
             return item.total;

@@ -97,19 +97,25 @@
                   <ion-item *ngIf="!order.isBooking">
                      <div>
                         <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
-                              color="primary">{{order.items[0].quantity }} x {{ order.items[0].name }} </span>
+                              color="primary">{{order.items[0].quantity }} x
+                              {{ order.items[0].name }} </span>
                         </span>
                         <ion-badge *ngIf="order.status" [color]="order.status">{{ order.status.toUpperCase() }}
                         </ion-badge>
                         <span class="pull-right" *ngIf="order.items.length > 0">
-                           <div class="price-base"
-                              *ngIf="
-                              (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0]) 
-                              && (order.items[0].price*order.items[0].quantity) != priceServ.recalculateSubtotal(order.items[0])">
-                              <span *ngIf="order.items[0].itemIsTA" class="original-price"> {{ order.items[0].priceTA | currency:'USD':'symbol':'1.0' }}</span>
-                              <span *ngIf="!order.items[0].itemIsTA" class="original-price">{{ order.items[0].price | currency:'USD':'symbol':'1.0' }}</span>
-                           </div>
-                           {{ priceServ.recalculateSubtotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
+                           <span
+                              *ngIf="order.items[0].itemIsTA && (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateTotal(order.items[0]) "
+                              class="original-price">
+                              {{ order.items[0].priceTA | currency:'USD':'symbol':'1.0' }}
+                           </span>
+                           <span
+                              *ngIf="!order.items[0].itemIsTA && (order.items[0].price*order.items[0].quantity) != priceServ.recalculateTotal(order.items[0])"
+                              class="original-price">
+                              {{ order.items[0].price | currency:'USD':'symbol':'1.0' }}
+                           </span>
+                           <span class="price-base"> {{ priceServ.recalculateTotal(order.items[0]) |
+                              currency:'USD':'symbol':'1.0'}}
+                           </span>
                         </span>
                         <div class="clear"></div>
                      </div>
