@@ -24,6 +24,7 @@ import { CANCEL_ERROR_TYPE } from '../../providers/constants';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrderProvider } from '../../providers/order/order';
 import { PaymentProvider } from '../../providers/payment/payment';
+import { PricesProvider } from '../../providers/prices/prices';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../../providers/store/store';
@@ -31,7 +32,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
-import { PricesProvider } from '../../providers/prices/prices';
+
 
 @IonicPage()
 @Component({
