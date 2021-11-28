@@ -182,7 +182,7 @@ export class RefundsPage {
         subtotal +=item.total;
           html += `<tr>
                   <td>${item.quantity} x ${item.name}</td>
-                  <td  style="text-align:right">$ ${Number(this.priceServ.recalculateSubtotal(item)).toFixed(2).toLocaleString()}</td>
+                  <td  style="text-align:right">$ ${Number(this.priceServ.recalculateTotal(item)).toFixed(2).toLocaleString()}</td>
              </tr>`;
           if (item.options) {
               let optionalsHtml = '';
