@@ -276,7 +276,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
             
             let timer = setTimeout(() => {
               location.reload();
-              console.log('Pago aceptado')
               clearTimeout(timer);
             }, 7000);
 
