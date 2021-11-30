@@ -119,7 +119,7 @@
                         </span>
                         <div class="clear"></div>
                      </div>
-                     <div padding-left *ngIf="order.items[0].options.length > 0">
+                     <div padding-left *ngIf="order.items[0].options">
                         <div *ngFor="let option of order.items[0].options, let i = index">
                            <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}
                               <span *ngIf="option.price>0">
