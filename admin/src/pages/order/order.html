@@ -10,14 +10,24 @@
 
       <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()" value="Mesas">
         <ion-segment-button value="Mesas"
-          *ngIf="typeOfRestaurant=='onlyTo'|| typeOfRestaurant=='allButTa'|| typeOfRestaurant=='allButBook'|| typeOfRestaurant=='all'">
+          *ngIf="
+          typeOfRestaurant=='onlyTo'|| 
+          typeOfRestaurant=='allButTa'|| 
+          typeOfRestaurant=='allButBook'|| 
+          typeOfRestaurant=='all'">
           Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
         </ion-segment-button>
         <ion-segment-button value="TakeAway"
-          *ngIf="typeOfRestaurant=='onlyTa'|| typeOfRestaurant=='allButBook'|| typeOfRestaurant=='all'">
+          *ngIf="
+          typeOfRestaurant=='allButTa'|| 
+          typeOfRestaurant=='onlyTa'|| 
+          typeOfRestaurant=='allButBook'|| 
+          typeOfRestaurant=='all'">
           Take Away <ion-badge danger item-right *ngIf="badgeTa>0">{{ badgeTa }}</ion-badge>
         </ion-segment-button>
-        <ion-segment-button value="Reserva" *ngIf="typeOfRestaurant=='allButTa'|| typeOfRestaurant=='all'">
+
+        <ion-segment-button value="Reserva" 
+        *ngIf="typeOfRestaurant=='allButTa'|| typeOfRestaurant=='all'">
           Reservas <ion-badge danger item-right *ngIf="badgeBook>0">{{ badgeBook }}</ion-badge>
         </ion-segment-button>
       </ion-segment>

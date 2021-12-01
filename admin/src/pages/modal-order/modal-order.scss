@@ -1,32 +1,46 @@
 page-modal-order {
-.userName:first-letter{
-    text-transform: capitalize
-}
-.userName{
-    display: inline-block !important;
-}
-.userPhone{
-    margin-left: 25em !important;
-    margin-top: -0.15em !important;
-    color: orangered;
-    font-size: medium;
-}
-
-.status-btn{
-    width: 28em !important;
-    height: 4em !important;
-
-}
-
-.reprint-button{
-    margin-top: 0.5em;
-}
-
-.order-buttons{
-    ion-label{
-        white-space: normal;
-        padding: 1em;
+    .userName:first-letter {
+        text-transform: capitalize
     }
-}
-
+    .userName {
+        display: inline-block !important;
+    }
+    .userPhone {
+        margin-left: 25em !important;
+        margin-top: -0.15em !important;
+        color: orangered;
+        font-size: medium;
+    }
+    .status-btn {
+        width: 28em !important;
+        height: 4em !important;
+    }
+    .reprint-button {
+        margin-top: 0.5em;
+    }
+    .order-buttons {
+        ion-label {
+            white-space: normal;
+            padding: 1em;
+        }
+    }
+    .price-base {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .original-price {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: #9B9B9B;
+        text-decoration: line-through;
+    }
 }

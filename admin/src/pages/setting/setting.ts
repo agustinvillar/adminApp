@@ -705,6 +705,7 @@ export class SettingPage {
         Swal.close();
       });
     } else {
+      this.checkForUndefinedValues();
       this.loadingProvider.present(
         'Actualizando restaurante, por favor no cierre esta ventana ...'
       );
@@ -1117,6 +1118,7 @@ export class SettingPage {
   }
 
   openCloseResto() {
+    this.checkForUndefinedValues();
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(
       this.prevStore,
@@ -1140,6 +1142,7 @@ export class SettingPage {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings();
           } else {
+            this.checkForUndefinedValues();
             this.loadingProvider.present(
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );
@@ -1381,6 +1384,7 @@ export class SettingPage {
     if (this.restaurant.isHyperTense == undefined) this.restaurant.isHyperTense = false;
     if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
     if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
+    if (this.restaurant.isMarket == undefined) this.restaurant.isMarket = false;
     if (this.restaurant.isDiabetic == undefined) this.restaurant.isDiabetic = false;
     if (this.restaurant.culteryPrice == undefined) this.restaurant.culteryPrice = 0;
     if (this.restaurant.class == undefined) this.restaurant.class = "A";
