@@ -119,7 +119,7 @@
                         </span>
                         <div class="clear"></div>
                      </div>
-                     <div padding-left *ngIf="order.items.length > 0">
+                     <div padding-left *ngIf="order.items[0].options.length > 0">
                         <div *ngFor="let option of order.items[0].options, let i = index">
                            <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}
                               <span *ngIf="option.price>0">
@@ -129,8 +129,8 @@
                         </div>
                      </div>
                   </ion-item>
-                  <ion-item *ngIf="order.guestComment">
-                     <h5>Comentarios: {{ order.guestComment }}</h5>
+                  <ion-item *ngIf="order.items[0].guestComment">
+                     <h5>Comentarios: {{ order.items[0].guestComment }}</h5>
                   </ion-item>
                </div>
                <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders">

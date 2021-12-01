@@ -35,18 +35,19 @@
                <span class="price-base"> {{ priceServ.recalculateTotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
                </span>
             </span>
-            <p *ngIf="item.guestComment" text-wrap class="pull-left">Comentario: {{ item.guestComment }}</p>
-            <div class="clear"></div>
          </div>
-         <div padding-left>
+         <div padding-left style="clear: both;">
             <div *ngFor="let option of item.options, let i = index">
-               <span ion-text color="light-dark">
+               <div ion-text color="light-dark">
                   {{option.qty}} x {{ option.name }}
                   <span *ngIf="option.price>0">
                      {{option.price | currency:'USD':'symbol':'1.0'}}
                   </span>
-               </span>
+               </div>
             </div>
+         </div>
+         <div padding-left style="clear: both;">
+            <p *ngIf="item.guestComment" class="pull-left"><br/>Comentario: {{ item.guestComment }}</p>
          </div>
       </ion-item>
       <ion-item *ngFor="let extra of order.extras">
