@@ -14,6 +14,8 @@ import {
 } from '../../providers/API/model/PaymentDto';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
+    ERROR_NOT_LOAD_PAYMENT_DATA,
+    ERROR_NOT_REFUND,
     WARNING_REFUND_QUESTION,
 } from '../../providers/errors';
 import { LogProvider } from '../../providers/log/log';
@@ -26,6 +28,7 @@ import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { PricesProvider } from './../../providers/prices/prices';
 import { SwalProvider } from '../../providers/swall/swall';
+import { RETURN_IN_PROCESS, SUCCESS_REFUND } from '../../providers/message';
 
 @IonicPage()
 @Component({
@@ -131,7 +134,7 @@ export class RefundsPage {
                 this.waiting = false;
                 Swal({
                     type: 'error',
-                    title: 'No se pudo cargar los datos del pago',
+                    title: ERROR_NOT_LOAD_PAYMENT_DATA,
                     confirmButtonClass: 'swal-ok',
                 });
             });
@@ -144,8 +147,14 @@ export class RefundsPage {
         this.commonProvider.showConfirmationSwal(WARNING_REFUND_QUESTION, () => {
             let sub = this.userProvider.getCurrent().subscribe(async (user) => {
                 if (user.isSuperUser) {
+                    /**
+                     * Check password super admin
+                     */
                      await this.checkPassword(payment);
                 }else{
+                    /**
+                     * Return payment
+                     */
                     await this.refundFlow(payment);
                 };
                 sub.unsubscribe();
@@ -155,7 +164,7 @@ export class RefundsPage {
     async refundFlow(payment) {
 
         try {
-            this.loading.present('Devolución en proceso ...');
+            this.loading.present(RETURN_IN_PROCESS);
             await this.paymentProvider.refund(payment.PaymentId);
             this.storeProvider.updateTakeAwayStatus(
                 payment.EntityFirebaseId,
@@ -190,7 +199,7 @@ export class RefundsPage {
             });
             this.loading.dismiss();
             Swal({
-                title: 'La devolución se ha generado correctamente.',
+                title: SUCCESS_REFUND,
                 type: 'success',
                 showConfirmButton: true,
             });
@@ -198,7 +207,7 @@ export class RefundsPage {
         } catch (e) {
             this.loading.dismiss();
             Swal({
-                title: 'No se ha generado la devolución.',
+                title: ERROR_NOT_REFUND,
                 type: 'warning',
                 showConfirmButton: true,
             });
@@ -245,8 +254,17 @@ export class RefundsPage {
                         if (res && res.password) {
                             this.settingsProvider.checkPassword(res.password, 'discountCreation').then(() => {
                                 alert.dismiss();
+
+                                /**
+                                 * Return payment
+                                 */
                                 this.refundFlow(payment);
+
                             }).catch((e) => {
+
+                                /**
+                                 * Hide modal
+                                 */
                                 this.showErrorMsg(e);
                                 alert.dismiss();
                                 this.find();
