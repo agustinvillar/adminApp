@@ -58,7 +58,7 @@ export class CategoriesPage {
       public commonCodeProvider: CommonCodeProvider,
       public auditProvider: AuditProvider,
       private dragulaService: DragulaService,
-      private loadingProvider: LoadingProvider
+      private loadingProvider: LoadingProvider,
   ) {
       this.store = storeProvider.getCurrent();
       this.categoriesSubscription = this.newCategoryProvider
@@ -261,23 +261,5 @@ export class CategoriesPage {
       if (this.subscription) this.subscription.unsubscribe();
       this.categoryStore = this.storeProvider.getCategories();
       this.events.unsubscribe('saveCategoryOrder');
-  }
-  /**
-   * get Icon image
-   * @param image 
-   * @returns 
-   */
-  getIcon(image) {
-      let background = {};
-      if (!image) {
-          background = {
-              'background-image': 'url(assets/img/categories/plato_cubiertos.png)'
-          };
-      } else {
-          background = {
-              'background-image': 'url(assets/img/categories/' + image + ')'
-          };
-      }
-      return background;
   }
 }
