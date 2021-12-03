@@ -3,7 +3,10 @@
     //"target": "admin",
     //"target": "testadminprod",
     //"target": "testadminintegrations",
-    "target": "testadmin", 
+    //"target": "testingadminmenooSistemaGestion",
+    //"target": "adminMenooStaging",
+    "target": "testadmin",
+
 
     "public": "www",
     "ignore": [
