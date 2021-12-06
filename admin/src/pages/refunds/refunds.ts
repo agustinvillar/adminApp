@@ -4,7 +4,7 @@ import { AlertController, Events, IonicPage } from 'ionic-angular';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import Swal from 'sweetalert2';
-import { Order } from '../../models/order';
+//import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
@@ -142,7 +142,7 @@ export class RefundsPage {
     highlight(row) {
         this.selectedIndex = row.PaymentId;
     }
-    
+
     async refund(payment: PaymentDto) {
         this.commonProvider.showConfirmationSwal(WARNING_REFUND_QUESTION, () => {
             let sub = this.userProvider.getCurrent().subscribe(async (user) => {
@@ -150,8 +150,8 @@ export class RefundsPage {
                     /**
                      * Check password super admin
                      */
-                     await this.checkPassword(payment);
-                }else{
+                    await this.checkPassword(payment);
+                } else {
                     /**
                      * Return payment
                      */
@@ -166,44 +166,27 @@ export class RefundsPage {
         try {
             this.loading.present(RETURN_IN_PROCESS);
             await this.paymentProvider.refund(payment.PaymentId);
+
             this.storeProvider.updateTakeAwayStatus(
                 payment.EntityFirebaseId,
                 Enums.orderStatus.Reembolsado
             );
-            let order: Order =
-                await this.orderProvider.getOrderByTableOpeningId(
-                    payment.EntityFirebaseId
-                );
-            if (order.orderType == Enums.orderType.Mesa)
-                await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(
-                    order.tableOpeningFamilyId
-                );
-            const payments = await this.paymentProvider.getPaymentsByStore({
-                from: this.from,
-                to: this.to,
-            });
-            payments.sort(function (a, b) {
-                if (
-                    moment(a.DateCreated, 'DD/MM/YYYY HH:mm') <
-                    moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                ) {
-                    return 1;
+
+            /*let order: Order = await this.orderProvider.getOrderByTableOpeningId(payment.EntityFirebaseId);
+            if (order) {
+                if (order.orderType == Enums.orderType.Mesa) {
+                    await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(order.tableOpeningFamilyId);
                 }
-                if (
-                    moment(a.DateCreated, 'DD/MM/YYYY HH:mm') >
-                    moment(b.DateCreated, 'DD/MM/YYYY HH:mm')
-                ) {
-                    return -1;
-                }
-                return 0;
-            });
+            }*/
+            
             this.loading.dismiss();
             Swal({
                 title: SUCCESS_REFUND,
                 type: 'success',
                 showConfirmButton: true,
             });
-            this.dataSource = new MatTableDataSource(payments);
+            this.find();
+
         } catch (e) {
             this.loading.dismiss();
             Swal({
@@ -269,7 +252,7 @@ export class RefundsPage {
                                 alert.dismiss();
                                 this.find();
                             })
-                        }else{
+                        } else {
                             alert.present();
                         }
                     }
