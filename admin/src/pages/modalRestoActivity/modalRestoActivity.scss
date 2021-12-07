@@ -1,77 +1,73 @@
 page-modalRestoActivity {
   .userName:first-letter {
-    text-transform: capitalize
+      text-transform: capitalize
   }
-
-  .refunded{
-    text-align: center;
-    margin-top: 6px;
-    ion-badge {
-      font-size: 2rem;
-    }
+  .refunded {
+      text-align: center;
+      margin-top: 6px;
+      ion-badge {
+          font-size: 2rem;
+      }
   }
-
   .noOrders {
-    color: color($colors, primary);
+      color: color($colors, primary);
   }
-
   @keyframes blinkingBadge {
-    100% {
-      background-color: white;
-    }
-
-    50% {
-      background-color: #79AA00;
-    }
+      100% {
+          background-color: white;
+      }
+      50% {
+          background-color: #79AA00;
+      }
   }
-
   .blinkBadge {
-    /* NAME | TIME | ITERATION */
-    animation: blinkingBadge 1s infinite;
+      /* NAME | TIME | ITERATION */
+      animation: blinkingBadge 1s infinite;
   }
-
   .tableOpening-name-header {
-    border: 1px orangered dotted;
+      border: 1px orangered dotted;
   }
-
   .tableOpening-name-body {
-    border: 1px orangered dotted;
-    margin-bottom: 5%;
+      border: 1px orangered dotted;
+      margin-bottom: 5%;
   }
-  .item-inner{
-    float:left;
-    margin-left:0px;
+  .item-inner {
+      float: left;
+      margin-left: 0px;
   }
   .pending-label {
-    float: left;
-    font-size: 2rem;
-    z-index: 3;
+      float: left;
+      font-size: 2rem;
+      z-index: 3;
   }
-
-  .item.item-md .checkbox-md{
-    max-width: 5%;
+  .item.item-md .checkbox-md {
+      max-width: 5%;
   }
-
-  .optional-row{
-    font-size: 1.4rem;
+  .optional-row {
+      font-size: 1.4rem;
   }
-
-  .badge-status, .badge-md-preparando, .badge-md-servido{
-    margin-left:10px;
+  .badge-status,
+  .badge-md-preparando,
+  .badge-md-servido {
+      margin-left: 10px;
   }
   .price-base {
-    position: absolute;
-    float: right;
-    right: 7vw;
-    top: 0.58vw;
-    .original-price {
-      color: #979797;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 21px;
+      letter-spacing: 0px;
       text-align: right;
-      width: 100%;
-      font-size: 1.45rem;
-      line-height: 2.7rem;
-      float: right;
+  }
+  .original-price {
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 21px;
+      letter-spacing: 0px;
+      text-align: right;
+      margin-right: 4px;
+      color: #9B9B9B;
       text-decoration: line-through;
-    }
   }
 }
