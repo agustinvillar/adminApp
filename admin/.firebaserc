@@ -22,6 +22,9 @@
         ],
         "adminStaging": [
           "adminmenoostaging"
+        ],
+        "adminmenoostaging": [
+          "adminStaging"
         ]
       }
     }

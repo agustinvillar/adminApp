@@ -4,8 +4,8 @@
     //"target": "testadminprod",
     //"target": "testadminintegrations",
     //"target": "testingadminmenooSistemaGestion",
-    //"target": "adminMenooStaging",
-    "target": "testadmin",
+    "target": "adminStaging",
+    //"target": "testadmin",
 
 
     "public": "www",

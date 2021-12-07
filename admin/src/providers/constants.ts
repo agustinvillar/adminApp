@@ -103,6 +103,9 @@ export const ALPHA_NUMERIC_ALPHABET =
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export let PAGE_ICON = 'ios-home-outline';
 
+export const DS1_APP_KEY = "fab1eea08354e5b";
+export const DS1_APP_NAME = "Menoo";
+
 /**
  * API url
  */
