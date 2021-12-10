@@ -30,8 +30,7 @@ import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   CANCEL_ERROR_TYPE,
-  DEFAULT_ITEM_THUMB,
-  MIN_COST_PER_PERSON
+  DEFAULT_ITEM_THUMB, DS1_APP_KEY, DS1_APP_NAME, MIN_COST_PER_PERSON
 } from '../../providers/constants';
 import {
   CANT_CREATE_MARKET,
@@ -705,6 +704,7 @@ export class SettingPage {
         Swal.close();
       });
     } else {
+      this.checkForUndefinedValues();
       this.loadingProvider.present(
         'Actualizando restaurante, por favor no cierre esta ventana ...'
       );
@@ -1117,6 +1117,7 @@ export class SettingPage {
   }
 
   openCloseResto() {
+    this.checkForUndefinedValues();
     this.restaurant.availability = !this.restaurant.availability;
     let impactTimeTable = this.bookingProvider.checkChangesInSchedules(
       this.prevStore,
@@ -1140,6 +1141,7 @@ export class SettingPage {
           if (impactTimeTable) {
             this.updateIntervalsAndCheckBookings();
           } else {
+            this.checkForUndefinedValues();
             this.loadingProvider.present(
               'Actualizando restaurante, por favor no cierre esta ventana o los cambios se interrumpirán ...'
             );
@@ -1380,7 +1382,7 @@ export class SettingPage {
     if (this.restaurant.notShowPriceBooking == undefined) this.restaurant.notShowPriceBooking = false;
     if (this.restaurant.isHyperTense == undefined) this.restaurant.isHyperTense = false;
     if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
-    if (this.restaurant.isCeliac == undefined) this.restaurant.isCeliac = false;
+    if (this.restaurant.isMarket == undefined) this.restaurant.isMarket = false;
     if (this.restaurant.isDiabetic == undefined) this.restaurant.isDiabetic = false;
     if (this.restaurant.culteryPrice == undefined) this.restaurant.culteryPrice = 0;
     if (this.restaurant.class == undefined) this.restaurant.class = "A";
@@ -1392,6 +1394,36 @@ export class SettingPage {
     if (this.restaurant.marketAskTableNumber == undefined) this.restaurant.marketAskTableNumber = false;
     if (this.restaurant.artisticCutleryFlag == undefined) this.restaurant.artisticCutleryFlag = false;
     if (this.restaurant.availableCredits == undefined) this.restaurant.availableCredits = false;
+    if (this.restaurant.open24Hours == undefined) this.restaurant.open24Hours = false;
+    if (this.restaurant.ds1_claveApp == undefined) this.restaurant.ds1_claveApp = DS1_APP_KEY;
+    if (this.restaurant.ds1_idApp == undefined) this.restaurant.ds1_idApp = DS1_APP_NAME;
+    if (this.restaurant.ds1_claveComercio == undefined) this.restaurant.ds1_claveComercio = "";
+    if (this.restaurant.ds1_idComercio  == undefined) this.restaurant.ds1_idComercio = "";
+    if (this.restaurant.automaticTableAssignment == undefined) this.restaurant.automaticTableAssignment = false;
+    if (this.restaurant.collapseCategories == undefined) this.restaurant.collapseCategories = true;
+    if (this.restaurant.locality == undefined) this.restaurant.locality = null;
+    if (this.restaurant.credentials == undefined) this.restaurant.credentials = false;
+    if (this.restaurant.notShowPriceBooking == undefined) this.restaurant.notShowPriceBooking = false;
+    if (this.restaurant.class == undefined) this.restaurant.class = "D";
+    if (this.restaurant.IMMAuthorization == undefined) this.restaurant.IMMAuthorization = "";
+    if (this.restaurant.takeAwayCode == undefined) this.restaurant.takeAwayCode = "";
+    if (this.restaurant.takeAwayQR == undefined) this.restaurant.takeAwayQR = "";
+    if (this.restaurant.isMarket == undefined) this.restaurant.isMarket = false;
+    if (this.restaurant.stay == undefined) this.restaurant.stay = 60;
+    if (this.restaurant.merchantId == undefined) this.restaurant.merchantId = "";
+    if (this.restaurant.speciality == undefined) this.restaurant.speciality = "";
+    if (this.restaurant.takeAwayBeforeClose == undefined) this.restaurant.takeAwayBeforeClose = 15;
+    if (this.restaurant.takeAwayMargin == undefined) this.restaurant.takeAwayMargin = 30;
+    if (this.restaurant.cutlery == undefined) this.restaurant.cutlery = false;
+    if (this.restaurant.culteryPrice == undefined) this.restaurant.culteryPrice = 100;
+    if (this.restaurant.softIntegrated == undefined) this.restaurant.softIntegrated = false;
+    if (this.restaurant.publicInPlace == undefined) this.restaurant.publicInPlace = "";
+    if (this.restaurant.price == undefined) this.restaurant.price = 500;
+    if (this.restaurant.description == undefined) this.restaurant.description = "";
+    if (this.restaurant.credentials == undefined) this.restaurant.credentials = false;
+
+
+
 
   }
 

@@ -7,7 +7,7 @@ import {
   LoadingController,
   NavController,
   NavParams,
-  PopoverController,
+  PopoverController
 } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -23,7 +23,7 @@ import {
   ERROR_PROMOTION_TYPE_UNDEFINED,
   ERROR_PROMOTION_UNDEFINED,
   ERROR_PROMO_DISCOUNT_NOT_VALID,
-  ERROR_PROMO_NAME_NOT_VALID,
+  ERROR_PROMO_NAME_NOT_VALID
 } from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -377,4 +377,23 @@ export class CategoryDetailPage {
       }
     }
   }
+
+  /**
+   * get Icon image
+   * @param image 
+   * @returns 
+   */
+   getIcon(image) {
+    let background = {};
+    if (!image) {
+        background = {
+            'background-image': 'url(assets/img/categories/plato_cubiertos.png)'
+        };
+    } else {
+        background = {
+            'background-image': 'url(assets/img/categories/' + image + ')'
+        };
+    }
+    return background;
+}
 }
