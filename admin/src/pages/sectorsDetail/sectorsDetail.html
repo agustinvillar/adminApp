@@ -37,13 +37,9 @@
         <ion-col col-lg-8></ion-col>
         <ion-col col-12 col-lg-4>
           <ion-item>
-            <ion-label *ngIf="formGroup.controls.formatHtml.value"
-              >Con formato HTML</ion-label
-            >
-            <ion-label *ngIf="!formGroup.controls.formatHtml.value"
-              >Sin formato HTML</ion-label
-            >
-            <ion-toggle formControlName="formatHtml"></ion-toggle>
+            <ion-label *ngIf="formGroup.controls.isHTML.value">Con formato</ion-label>
+            <ion-label *ngIf="!formGroup.controls.isHTML.value">Sólo texto</ion-label>
+            <ion-toggle formControlName="isHTML" ></ion-toggle>
           </ion-item>
         </ion-col>
       </ion-row>

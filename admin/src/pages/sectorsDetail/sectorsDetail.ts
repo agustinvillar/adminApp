@@ -5,7 +5,7 @@ import {
   FormControl,
   FormGroup,
   ValidatorFn,
-  Validators,
+  Validators
 } from '@angular/forms';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import Swal from 'sweetalert2';
@@ -35,7 +35,7 @@ export class SectorsDetailPage {
     printEvents: [],
     printQR: true,
     copies: 1,
-    formatHtml: true,
+    isHTML: true
   };
   store: Store;
   formGroup: FormGroup;
@@ -77,7 +77,7 @@ export class SectorsDetailPage {
       printQR: new FormControl(this.sector.printQR),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents),
-      formatHtml: new FormControl(this.sector.formatHtml),
+      isHTML: new FormControl(this.sector.isHTML),
     });
 
     this.getPrinters();
@@ -121,7 +121,7 @@ export class SectorsDetailPage {
       this.sector.printQR = controls.printQR.value;
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;
-      this.sector.formatHtml = controls.formatHtml.value;
+      this.sector.isHTML = controls.isHTML.value;
     }
   }
 
