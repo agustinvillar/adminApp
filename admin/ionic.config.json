@@ -10,5 +10,6 @@
       "path": "/api",
       "proxyUrl": "https://delivery.emestudio.com.uy:8443/SROrdenesWeb"
     }
-  ]
+  ],
+  "app_id": ""
 }
