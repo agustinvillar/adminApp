@@ -8,15 +8,15 @@
   <div id="stickyHeader">
     <div class="orderMenuSticky">
 
-      <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()" value="Mesas">
-        <ion-segment-button value="Mesas"
+      <ion-segment [(ngModel)]="orderType" (ionChange)="segmentChanged($event);" (click)="resetBadge()" value="TakeAway">
+        <!-- <ion-segment-button value="Mesas"
           *ngIf="
           typeOfRestaurant=='onlyTo'|| 
           typeOfRestaurant=='allButTa'|| 
           typeOfRestaurant=='allButBook'|| 
           typeOfRestaurant=='all'">
           Mesas <ion-badge danger item-right *ngIf="badgeTo>0">{{ badgeTo }}</ion-badge>
-        </ion-segment-button>
+        </ion-segment-button> -->
         <ion-segment-button value="TakeAway"
           *ngIf="
           typeOfRestaurant=='allButTa'|| 
@@ -33,7 +33,7 @@
       </ion-segment>
 
     </div>
-    <div *ngIf="orderType != 'TakeAway'" style="width:100%;  display: flex;" class="orderHeader">
+    <div *ngIf="orderType == 'Reserva'" style="width:100%;  display: flex;" class="orderHeader">
       <ion-badge color="preparando" style="width:33%;">
         Preparando
       </ion-badge>
@@ -130,7 +130,7 @@
       </div>
     </div>
     <div id="orderColumnNtwo" class="orderColumn">
-      <div *ngIf="orderType == 'Mesas'">
+      <!-- <div *ngIf="orderType == 'Mesas'">
         <ion-list id="PrepTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListPrep">
           <ion-card *ngFor="let order of orderTOListPrep" (click)="viewOrder(order)">
             <div class="cardDiv">
@@ -189,7 +189,7 @@
             </div>
           </ion-card>
         </ion-list>
-      </div>
+      </div> -->
       <div *ngIf="orderType == 'Reserva'">
         <ion-list id="PrepBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListPrep">
 
@@ -316,7 +316,7 @@
       </div>
     </div>
     <div id="orderColumnNthree" class="orderColumn">
-      <div *ngIf="orderType == 'Mesas'">
+      <!-- <div *ngIf="orderType == 'Mesas'">
         <ion-list id="ServTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListServ">
           <ion-card *ngFor="let order of orderTOListServ" (click)="viewOrder(order)">
             <div class="cardDiv">
@@ -379,7 +379,7 @@
             <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
           </ion-card>
         </ion-list>
-      </div>
+      </div> -->
       <div *ngIf="orderType == 'Reserva'">
         <ion-list id="ServBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListServ">
           <ion-card *ngFor="let order of orderBookListServ" (click)="viewOrder(order)">
@@ -508,7 +508,7 @@
       </div>
     </div>
     <div id="orderColumnNfour" class="orderColumn">
-      <div *ngIf="orderType == 'Mesas'">
+      <!-- <div *ngIf="orderType == 'Mesas'">
         <ion-list id="CancTo" [dragula]='"dragAndDropLists"' [dragulaModel]="orderTOListCanc">
           <ion-card *ngFor="let order of orderTOListCanc" (click)="viewOrder(order)">
             <div class="cardDiv">
@@ -572,7 +572,7 @@
             <ion-label style="color:darkslategrey; text-align: center;"></ion-label>
           </ion-card>
         </ion-list>
-      </div>
+      </div> -->
       <div *ngIf="orderType == 'Reserva'">
         <ion-list id="CancBook" [dragula]='"dragAndDropLists"' [dragulaModel]="orderBookListCanc">
           <ion-card *ngFor="let order of orderBookListCanc" (click)="viewOrder(order)">

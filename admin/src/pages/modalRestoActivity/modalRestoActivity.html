@@ -96,14 +96,15 @@
                <div *ngFor="let order of tableOpening.orders">
                   <ion-item *ngIf="!order.isBooking">
                      <div>
-                        <span class="pull-left" *ngIf="order.items.length > 0"><span ion-text
-                              color="primary">{{order.items[0].quantity }} x
-                              {{ order.items[0].name }} </span>
-                        </span>
+                        <span class="pull-left" *ngIf="order.items.length > 0">{{ order.orderDate | date:"shortTime"}} - <span ion-text
+                              color="primary">
+                              {{ order.items[0].name }}</span>
+                              x {{order.items[0].quantity }} unidades
+                        </span> 
                         <ion-badge *ngIf="order.status" [color]="order.status">{{ order.status.toUpperCase() }}
                         </ion-badge>
                         <span class="pull-right" *ngIf="order.items.length > 0">
-                           <span
+                           <span 
                               *ngIf="order.items[0].itemIsTA && (order.items[0].priceTA*order.items[0].quantity) != priceServ.recalculateTotal(order.items[0]) "
                               class="original-price">
                               {{ order.items[0].priceTA | currency:'USD':'symbol':'1.0' }}
@@ -113,24 +114,34 @@
                               class="original-price">
                               {{ order.items[0].price | currency:'USD':'symbol':'1.0' }}
                            </span>
-                           <span class="price-base"> {{ priceServ.recalculateTotal(order.items[0]) |
+                           <span class="price-base" ion-text
+                           color="primary"> {{ priceServ.recalculateTotal(order.items[0]) |
                               currency:'USD':'symbol':'1.0'}}
                            </span>
                         </span>
                         <div class="clear"></div>
                      </div>
                      <div padding-left *ngIf="order.items[0].options">
-                        <div *ngFor="let option of order.items[0].options, let i = index">
-                           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}
+                        <div padding-left class="detail-style" *ngFor="let option of order.items[0].options, let i = index">
+                           <span ion-text style="color: #7B7B7B;">· {{option.qty}} x {{ option.name }} 
                               <span *ngIf="option.price>0">
                                  {{option.price | currency:'USD':'symbol':'1.0'}}
                               </span>
                            </span>
                         </div>
+                        
                      </div>
-                  </ion-item>
-                  <ion-item *ngIf="order.items[0].guestComment">
-                     <h5>Comentarios: {{ order.items[0].guestComment }}</h5>
+                     <div *ngIf="order.items[0].guestComment">
+                        <h5 class="comment-order">Comentarios: {{ order.items[0].guestComment }}</h5>
+                     </div>
+                     <div *ngIf="order.status == 'preparando'" class="buttons-order">
+                        <button (click)="changeOrderStatus('servido', order)" class="button-true">
+                           Pedido servido
+                        </button>
+                        <button (click)="changeOrderStatus('cancelado', order)" class="button-false">
+                           Cancelar pedido
+                        </button>
+                     </div>
                   </ion-item>
                </div>
                <ion-item *ngIf="!tableOpening.orders || tableOpening.orders.length == 0" class="noOrders">
