@@ -164,3 +164,7 @@ export enum PrintEvents {
 export enum paymentType{
   GEO_PAY='GEO Pay'
 }
+export enum fileType {
+  JPG ='image/jpeg',
+  PNG='image/png'
+}

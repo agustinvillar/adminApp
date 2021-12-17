@@ -164,28 +164,15 @@ export class StoreProvider {
     return this.storeSubject;
   }
 
-  removePhoto(photo) {
-    return this.generalProvider.getServerIncremental().then(time => {
-      let removeIndex = this.currentStore.photos.map(function (photo) { return photo; })
-        .indexOf(photo);
-      this.currentStore.photos.splice(removeIndex, 1);
-      if (this.currentStore.services == undefined) {
-        this.currentStore.services = [];
-      }
-      this.logProvider.addError({
-        newStore: this.currentStore,
-        storeId: this.getCurrent().id,
-        userMail: this.user.email,
-        timeStamp: new Date(),
-        page: 'storepROVIDER removePhoto',
-        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
-      });
-      return this.updatePhotos(this.currentStore);
-    })
-  }
-  updatePhotos(store) {
+  updatePhotos(store, photos) {
+    let gallery = []
+    for (let photo of photos) {
+      gallery.push(photo.photoUrl);
+    }
+    console.log(gallery);
+    console.log(store);
     return this.afs.doc('stores/' + store.id).update({
-      photos: store.photos,
+      photos: gallery,
     });
   }
 

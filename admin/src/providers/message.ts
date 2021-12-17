@@ -16,3 +16,6 @@ export const SOLUTION_DAY_CUTLERY='Puede solucionarlo llenando el campo para dic
 export const SOLUTION_ZERO_DAY_CUTLERY='Si no desea reservar mesas para ese día, por favor marque el boton de deshabilitar la reserva en dicho día';
 export const QUESTION_CHANGE_RESTO='Usted ha realizado cambios en los ajustes del restaurante, ¿está seguro de que desea salir de esta página? Dichos cambios no se guardarán';
 export const CHANGE_RESTO_TABLE='Ha cambiado campos que impactan las reservas, de proseguir puede que se cancelen reservas si las mismas ya no quedan comprendidas en los nuevos cambios';
+export const TITLE_ERROR_IMAGE='Eror al subir imagenes';
+export const SUCCESS_UPLOAD='Subida con éxito!';
+export const SUCCESS_REMOVAL='Eliminacion con exito!';
