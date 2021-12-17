@@ -1,18 +1,16 @@
 export const UNSECIFIED_SYSTEM_ERROR = 'Ha ocurrido un error, por favor contáctese con el soporte técnico de Menoo'
-
 export const ITEM_EDITING_SUCCESS_MSG = '¡Solicitúd en proceso. El equipo de Menoo procesará los cambios proximamente!'
 export const PRINT_ERROR = '¡Error de impresión! Verifique la conexión de su impresora.';
-
 export const CANT_CREATE_MARKET = 'No se ha podido generar el código QR, contáctese con soporte técnico'
-
 export const INVALID_NAME = 'Nombre no es válido';
+export const INVALID_ADDRESS = 'Dirección no es válida';
+export const INVALID_PHONE = 'Dirección no es válida';
 export const INVALID_DESCRIPTION = 'Descripción no es válida';
 export const INVALID_PRICE = 'Precio es incorrecto';
 export const INVALID_TA_PRICE = 'Precio de take away es incorrecto';
 export const INVALID_FORM = 'Formulario inválido';
 export const PICK_CATEGORY = 'Ingrese una categoría';
 export const INVALID_SOFTID = 'Ingrese un identificador de software';
-
 export const RECOMMENDED_DISH_NEED_PHOTO = '¡Debe ingresar una foto para el plato si quiere recomendarlo!';
 export const PRICE_CANT_BE_ZERO = 'El precio debe ser un número mayor a cero.';
 export const OPTIONS_MIN_QTY_BIGGER_THAN_LENGTH = 'La cantidad de opciones agregadas debe ser igual a la cantidad mínima seleccionada.';
@@ -35,34 +33,24 @@ export const OPTIONS_MAX_QTY_OVER_ZERO = 'El máximo debe ser mayor a cero.';
 export const OPTIONS_NEED_MIN = 'Ingrese un mínimo.';
 export const OPTIONS_NEED_OPTION_CONFIGURATION = 'Debe elegir una configuración para la lista de extras.';
 export const WARNING_DELETE_OPTIONAL = '¿Seguro que desea eliminar?'
-
 export const PAY_WITH_CASH_CONTACT_SUPPORT = 'Hubo un problema para procesar el pago en efectivo. Por favor contáctese con soporte técnico';
 export const PAY_WITH_CASH_PAYMENT_ALREADY_EXISTS = 'El pago ya fue concretado por otro usuario.';
-
 export const CATEGORY_CANNOT_BE_THE_SAME = 'La categoría de origen no puede ser igual que la de destino.';
 export const CANT_EDIT_TABLE_WHEN_BUSY = 'No puede editar una mesa mientras la misma esté ocupada';
-
 export const ERROR_CART_ADD_ITEM_STORE = 'Tiene productos de otro restaurante.';
-
 export const ERROR_CANT_ADD_ORDER = 'No puede agregarle órdenes a la mesa porque está en proceso de pago o cerrada.';
 export const CALENDAR_WARNING = 'Al marcar un día como cerrado, cualquier reserva hecha para el mismo será cancelada y en el caso de haber un pre pedido se hará una devolución. Revise sus Take Away del día si desea cancelarlos. ';
-
 export const MSG_MENU_MISSING_ITEMS = 'Algunos productos o categorías fueron eliminados y por lo tanto ya no aparecerán en el menú';
 export const MSG_MENU_DELTE_ITEM_WARNING = 'Este ítem está incluido en alguna de sus cartas personalizadas, borrarlo implica que ya no esté disponible en la misma. ¿Seguro que desea borrarlo?'
 export const MSG_MENU_DELTE_CAT_WARNING = 'Esta categoría está incluida en alguna de sus cartas personalizadas, borrarla implica que ya no esté disponible en la misma. ¿Seguro que desea borrarla?'
-
 export const MY_CATEGORY_TITLE = 'Mis categorías';
 export const SYSTEM_CATEGORY_TITLE = 'Categorías Menoo';
-
 export const CATEGORY_DELETED = 'Una categoría ha sido borrada de platos';
 export const ERROR_PICK_IMAGE = 'Por favor elija una imagen para poder guardar'
-
 export const ERROR_TABLE_IS_ON_PAY_FLOW = 'Hay un proceso de pago en efectivo pendiente! confirmelo o rechazelo antes de cerrar la mesa';
 export const WARNING_TABLE_ALREADY_HAS_WAITER = 'La mesa ya tiene un mozo asignado. ¿Desea cambiarlo?'
-
 export const ERROR_PERMISSION_CANCEL_PREORDER = 'No se pudieron cancelar las reservas y pre-pedidos pendientes del día por no tener permisos suficiente'
 export const INVALID_CVV = "Token no válido o expirado.";
-
 export const ERROR_CANT_CANCEL_REFUND_ISSUES = 'No se puede cancelar, hubo un problema al procesar la devolución';
 export const ERROR_CANT_CONFIRM_CLIENT_PAYMENT = 'El método de pago del usuario fue rechazado, la orden ha sido cancelada. Motivo: '
 export const ERROR_CANT_SERVE_ORDER_TIME = 'Para poder pasar la orden a servido, se debe estar a 15 minutos o menos de la hora de retiro'
@@ -79,10 +67,8 @@ export const ERROR_CATEGORY_NAME_UNDEFINED = "Por favor, ingrese un nombre de ca
 export const ERROR_PROMO_NAME_NOT_VALID = "Nombre de promoción incorrecto: ";
 export const ERROR_PROMO_DISCOUNT_NOT_VALID = "Promoción tiene un descuento no valido."
 export const WARNING_REFUND_QUESTION = '¿Seguro que desea realizar la devolución?'
-
 //COMMON_PROVIDER ERRORS
 export const ERROR_REFOUND_NOT_AVAILABLE = 'No es posible realizar devoluciones pasadas las 24 horas del pago. Por favor, contacte al equipo de soporte de Menoo si desea continuar con la operación. (Tel: 29044928)';
-
 //TABLE WAITER ERRORS
 export const ERROR_UNSPECIFIED_DAY = 'Debe especificar al menos un día';
 export const ERROR_UNSPECIFIED_HOUR_START = 'Debe especificar una hora para hora inicial';
@@ -92,7 +78,41 @@ export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora
 export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
 export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
 export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';
-
-
-export const ERROR_NOT_LOAD_PAYMENT_DATA='No se pudo cargar los datos del pago';
+export const ERROR_NOT_LOAD_PAYMENT_DATA = 'No se pudo cargar los datos del pago';
 export const ERROR_NOT_REFUND = 'No se ha generado la devolución.';
+export const ERROR_ENTER_ID_DELISOFT = 'Debe ingresar un id de comercio para Delisoft 1';
+export const ERROR_ENTER_ID_SOFTRESTAURANT = 'Debe ingresar el id externo para SoftRestaurant';
+export const ERROR_PRICE_CUTLERY = 'Ingrese costo por cubiertos.';
+export const ERROR_PRICE_ARTISTIC_CUTLERY = 'Ingrese costo por cubierto artístico.';
+export const ERROR_USER_TABLE_OPENING = 'Ingrese un número máximo de usuarios para reserva';
+export const ERROR_USER_LEES_TO_ZERO = 'Debe ingresar un número de personas mayor a 0 para el número máximo de usuarios para reserva';
+export const ERROR_CODE_GEOPAY = 'Debe ingresar el código de comercio registrado en GEO Pay';
+export const ERROR_PAYMENT_SUPPLIER = 'Información de procesador de pagos incompleta. Por favor contacte soporte técnico al respecto';
+export const INVALID_INPUT = 'Invalid input';
+export const ERROR_CANCEL = 'cancel';
+export const ERROR_AMOUNT_PERSON = 'Ingrese costo por persona.';
+export const ERROR_MIN_TIME_OPEN_TABLE = 'Ingrese tiempo mínimo para abrir una mesa.';
+export const ERROR_MIN_TIME_TA = 'Ingrese tiempo mínimo para preparar un Take Away.';
+export const ERROR_SPECIFY_PAYMENT_SUPPLIER = 'Debe especificar un procesador de Pagos';
+export const ERROR_QUANTITY_PERSON_CUTLERY = 'La cantidad máxima de personas por reserva no puede ser mayor al número de cubiertos para reservar';
+export const ERROR_DATABASE = 'Error al conectarse con la base de datos. Intente mas tarde';
+export const ERROR_IMAGES='La imagen sólo puede ser del tipo JPEG, JPG o PNG';
+export const ERROR_PUBLIC='Publico Objetivo no es válido';
+
+export const ERROR_PRINTING_NUMBER='Ingrese un número de impresión correcto';
+export const ERROR_INVALID_SERVICES='Servicios no son válidos';
+export const ERROR_MARGIN_OPEN_TABLE='Margen de Apertura de Mesa no es válida';
+export const ERROR_ARTISTIC_CUTLERY='Precio de cubierto artístico no es válido';
+export const ERROR_CUTLERY='Precio de cubiertos no es válido';
+export const ERROR_INVALID_DESCRIPTION='Descripción no es válida';
+export const ERROR_NUMBER_CUTLERY='El número de cubiertos para reservas no es válido';
+export const ERROR_INVALID_SPECIALITY='Especialidades no son válidas';
+export const ERROR_INVALID_PHONE='Teléfono no es válido';
+export const ERROR_INVALID_LOCALITY='Localidad no es válida';
+export const ERROR_INVALID_CITY='Ciudad no es válida';
+export const ERROR_INVAID_NEIGHBORHOOD='Barrio no es válido';
+export const ERROR_PRICE_PERSON='Precio por persona no es válido, debe ser un número mayor a';
+export const ERROR_UPDATE_RESTO='Error al actualizar restaurante';
+export const ERROR_OPEN_DAY='Debe elegir al menos un día de apertura para el restaurante';
+export const ERROR_QUANTITY_DAY_CUTLERY='No especificó una cantidad de cubiertos para reservar para el día';
+export const ERROR_ZERO_DAY_CUTLERY='No puede dejar en 0 la cantidad de cubiertos para el día ';

@@ -160,3 +160,7 @@ export enum PrintEvents {
   ORDER_CANCELLED = "ORDER_CANCELLED",
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
 }
+
+export enum paymentType{
+  GEO_PAY='GEO Pay'
+}

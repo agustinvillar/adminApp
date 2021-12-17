@@ -1,33 +1,32 @@
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/firestore";
-import { PrintSettings, Store } from "../../models/store";
-import { ItemProvider } from "../../providers/item/item";
-import { Item } from "../../models/item";
-import { Table } from "../../models/table";
-import { CategoryStore } from "../../models/categoryStore";
-import { Observable } from 'rxjs/Observable';
-import { Promotions } from '../../models/promotions';
 import firebase from 'firebase';
-import { RestoCloseReasons } from '../../models/restoCloseReasons';
+import { Events } from 'ionic-angular';
 import moment from 'moment';
-import { GeneralProvider } from '../API/general/general';
-import { LogProvider } from '../log/log';
+import { BehaviorSubject } from 'rxjs';
+import { Observable } from 'rxjs/Observable';
+import * as uuid from 'uuid';
 import * as Enums from '../../app/enums';
 import { BlacklistedCustomer } from '../../models/blacklistedCustomer';
-import { BehaviorSubject } from 'rxjs';
-import { CommonCodeProvider } from '../common-code/common-code';
-import { Order } from '../../models/order';
-import { Events } from 'ionic-angular';
-import { ZERO_HOURS, QR_ACTION_OPEN_TABLE, MENOO_DOWNLOAD_URL, QR_ACTION_TAKE_AWAY_ON_DEMAND, ALPHA_NUMERIC_ALPHABET } from './../../providers/constants';
-import { TWENTY_THREE_FORTY_FIVE } from './../../providers/constants';
 import { CashConfirmation } from '../../models/cashConfirmation';
-import { User } from '../../models/user';
+import { CategoryStore } from "../../models/categoryStore";
 import { ClosedTables } from '../../models/closedTables';
-import { Market } from '../../models/market';
-import { SettingProvider } from '../setting/setting';
-import { Sector } from '../../models/sector';
-import * as uuid from 'uuid';
 import { GrantedGift } from '../../models/grantedGift';
+import { Item } from "../../models/item";
+import { Market } from '../../models/market';
+import { Order } from '../../models/order';
+import { Promotions } from '../../models/promotions';
+import { RestoCloseReasons } from '../../models/restoCloseReasons';
+import { Sector } from '../../models/sector';
+import { PrintSettings, Store } from "../../models/store";
+import { Table } from "../../models/table";
+import { User } from '../../models/user';
+import { ItemProvider } from "../../providers/item/item";
+import { GeneralProvider } from '../API/general/general';
+import { CommonCodeProvider } from '../common-code/common-code';
+import { LogProvider } from '../log/log';
+import { SettingProvider } from '../setting/setting';
+import { ALPHA_NUMERIC_ALPHABET, MENOO_DOWNLOAD_URL, QR_ACTION_OPEN_TABLE, QR_ACTION_TAKE_AWAY_ON_DEMAND, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS } from './../../providers/constants';
 
 @Injectable()
 export class StoreProvider {
@@ -1064,12 +1063,9 @@ export class StoreProvider {
   }
 
   setStoreEditing(storeId: string, editing: boolean) {
-    return this.generalProvider.getServerIncremental().then(time => {
       return this.afs.doc('stores/' + storeId).update({
-        isEditing: editing,
-        updatedAt: time,
+        isEditing: editing
       });
-    });
   }
 
   evaluateAndPush(day, closedDaysArray, num) {
