@@ -7,7 +7,7 @@ export class Sector {
   copies: number;
   printQR: boolean;
   updatedAt?: string;
-  isHTML: boolean;
+  isHTML: boolean = true;
 
   constructor() {}
 }
