@@ -39,6 +39,10 @@ export const CAN_SWITCH_TABLE = false;
 export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
 export const CANCEL_ERROR_TYPE = 'cancel';
 
+export const DURATION_INTERVAL_CASH = 15000;
+
+export const DURATION_INTERVAL_CHECK = 5000 * 60;
+
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;

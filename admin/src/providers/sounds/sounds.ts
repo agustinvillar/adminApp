@@ -16,6 +16,8 @@ export class SoundsProvider {
   private tAsoundToSendEveryMinute;
   public bookSound;
 
+  audioToPlay= new Audio();
+
 
   private storeId: string;
   private onOff: boolean = true;
@@ -221,8 +223,9 @@ export class SoundsProvider {
   }
 
   playSound(soundUrl) {
-    let audioToPlay = new Audio(soundUrl);
-    audioToPlay.play();
+    this.audioToPlay.src=soundUrl;
+    this.audioToPlay.play();
+
   }
 
   playSpeechSound(sound, duration, callback) {
@@ -257,6 +260,7 @@ export class SoundsProvider {
 
   soundStopped() {
     this.soundPlaying = false;
+    this.audioToPlay.remove();
   }
 
   turnOnOff(value) {

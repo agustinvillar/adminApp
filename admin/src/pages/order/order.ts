@@ -63,7 +63,7 @@ export class OrderPage {
   emptyTAPron: boolean;
   emptyServTo: boolean;
   order: Order;
-  orderType: string;
+  orderType: string = Enums.orderType.TakeAway;
   orderStatus: Enums.orderStatus;
   closed: boolean;
   dragulaGroup: Group;
@@ -688,6 +688,9 @@ export class OrderPage {
       }, 0);
     });
     this.resetBadge();
+
+    this.orderType = Enums.orderType.TakeAway;
+    this.segmentChanged();
   }
 
   statusInProgress() {
