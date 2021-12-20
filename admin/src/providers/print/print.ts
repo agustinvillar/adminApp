@@ -15,8 +15,6 @@ import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
 
-
-
 declare var JSPM: any;
 
 @Injectable()
@@ -45,7 +43,6 @@ export class PrintProvider {
     ) { }
 
     init() {
-
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
 
@@ -57,7 +54,10 @@ export class PrintProvider {
                 .where('expired', '==', false)
         );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
-            if (store) this.store = store;
+            if (store)
+            {
+                this.store = store;
+            }
             this.checkPrinting();
         });
     }
@@ -132,29 +132,16 @@ export class PrintProvider {
     async print() {
         try {
             this.hideErrorMsg();
-            let ticketsToPrint = [];
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
                 let now = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
                 if (ticket.printBefore < now) {
                     this.markAsExpired(ticket);
                 } else if (!ticket.printed && await this.printerInstalled(ticket.printer)) {
-                    ticketsToPrint.push(ticket);
-                }
-            }
-
-            if (!ticketsToPrint.length) {
-                this.retryWithDelay();
-            } else {
-                //convert html to images
-                this.events.publish('imageToPrint', ticketsToPrint);
-
-                this.events.subscribe("printTicket", async tickets => {
-                    this.events.unsubscribe("printTicket");
-                    await this.printImages(tickets);
+                    await this.printImage(ticket);
                     this.isPrinting = false;
                     this.checkPrinting();
-                });
+                }
             }
         } catch (error) {
             this.printError(error);
@@ -173,9 +160,8 @@ export class PrintProvider {
         try {
             for (let index = 0; index < tickets.length; index++) {
                 const data = tickets[index];
-
                 const cpj = new JSPM.ClientPrintJob();
-                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.URL, this.TICKET_FILENAME);
+                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
 
                 for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
                 cpj.clientPrinter = this.getPrinter(data.ticket.printer);
@@ -190,6 +176,24 @@ export class PrintProvider {
             this.printError(error);
         }
     }
+
+    async printImage(ticket) {
+        try {
+            const cpj = new JSPM.ClientPrintJob();
+            const myImageFile = new JSPM.PrintFile(ticket.printData, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
+            for (let j = 0; j < ticket.copies; j++)
+            { 
+                cpj.files.push(myImageFile); 
+            }
+            cpj.clientPrinter = this.getPrinter(ticket.printer);
+            //print ticket
+            await cpj.sendToClient();
+            // mark as printed
+            await this.markAsPrinted(ticket);
+        } catch (error) {
+            this.printError(error);
+        }
+    }   
 
     getPrinter(printer: string) {
         return printer !== this.DEFAULT_PRINTER ?

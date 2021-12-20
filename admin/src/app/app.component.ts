@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { StatusBar } from '@ionic-native/status-bar';
 // import providers
 import { AngularFireAuth } from 'angularfire2/auth/auth';
@@ -45,7 +45,6 @@ import { StoreProvider } from '../providers/store/store';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { UserProvider } from '../providers/user/user';
 
-declare var html2canvas: any;
 // end import pages
 
 @Component({
@@ -55,8 +54,6 @@ declare var html2canvas: any;
   },
 })
 export class MyApp {
-  @ViewChild('html2canvas') html2canvas: ElementRef;
-
   public firstLoad: boolean;
   public rootPage: any;
   public nav: any;
@@ -391,8 +388,6 @@ export class MyApp {
         this.nav.setRoot(this.homePage.component, {
           restoTypeFormat: this.orderPageNav,
         });
-        this.suscribeToPrinting();
-
         this.events.subscribe('updateMyBadges', (res) => {
           this.updateBadge(res);
         });
@@ -968,26 +963,6 @@ export class MyApp {
       }
       this.userProvider.setTypeOfRestaurant(this.orderPageNav);
     }
-  }
-
-  suscribeToPrinting() {
-    this.events.subscribe('imageToPrint', async (tickets) => {
-      let ticketsToPrint = [];
-
-      //convert html to images
-      for (let index = 0; index < tickets.length; index++) {
-        this.ticketToPrint = tickets[index].printData;
-        //delay 4secs to render html
-        await this.commonCodeProvider.sleep(4);
-        let canvas = await html2canvas(this.html2canvas.nativeElement);
-        ticketsToPrint.push({
-          ticket: tickets[index],
-          image: canvas.toDataURL('image / png', 1),
-        });
-      }
-      //send to print
-      this.events.publish('printTicket', ticketsToPrint);
-    });
   }
 
   unsubscribeAll() {
