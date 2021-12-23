@@ -451,6 +451,10 @@ export class SettingPage {
       if (!this.restaurant.softId || this.restaurant.softId == '')
         throw 'Debe ingresar el id externo para SoftRestaurant';
     }
+    else if (this.restaurant.softName == this.storeIntegration.ICG) {
+      if (!this.restaurant.softId || this.restaurant.softId == '')
+        throw 'Debe ingresar el id externo para ICG';
+    }
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';
     if (
