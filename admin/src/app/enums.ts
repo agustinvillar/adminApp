@@ -162,12 +162,13 @@ export enum PrintEvents {
 }
 
 export enum PaymentsICG {
-  MASTER_CARD = "Master Card",
+  MASTER_CARD_DEBIT = "Master Card",
   VISA = "Visa",
   DINER = 'Diner',
   OCA = "Oca",
   AMERICAN = "American",
   CABAL = "Cabal",
+  CASH = "Efectivo"
 }
 
 export enum paymentType{
