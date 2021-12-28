@@ -53,6 +53,7 @@ import { SettingProvider } from '../providers/setting/setting';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../providers/store/store';
+import { SwalProvider } from '../providers/swall/swall';
 import { TableProvider } from '../providers/table/table';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { TaxProvider } from '../providers/tax/tax';
@@ -130,6 +131,7 @@ import { MyApp } from './app.component';
     ToastProvider,
     UserProvider,
     PricesProvider,
+    SwalProvider
   ],
 })
 export class AppModule {}

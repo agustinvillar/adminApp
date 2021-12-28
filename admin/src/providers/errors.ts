@@ -92,3 +92,7 @@ export const ERROR_UNSPECIFIED_MINUTES_END = 'Debe especificar minutos para hora
 export const ERROR_WRONG_TIME_ORDER = 'El horario de fin de turno no puede ser menor al horario inicial';
 export const ERROR_SHIFT_CONFLICT = 'El turno actual no puede superponerse con el turno del día ';
 export const ERROR_SHIFT_TABLE_CONFLICT = 'El turno que está modificando tiene mesas asignadas que ya estan asignadas a ';
+
+
+export const ERROR_NOT_LOAD_PAYMENT_DATA='No se pudo cargar los datos del pago';
+export const ERROR_NOT_REFUND = 'No se ha generado la devolución.';
