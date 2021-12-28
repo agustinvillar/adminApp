@@ -17,11 +17,14 @@
         "testadminintegrations": [
           "testingadminmenoointegrations"
         ],
+        "testadmininSistemaGestion": [
+          "testingadminmenoosg"
+        ],
         "adminStaging": [
           "adminmenoostaging"
         ],
-        "adminmenoostaging": [
-          "adminStaging"
+        "testadminsistemagestion": [
+          "testingadminmenoosg"
         ]
       }
     }
