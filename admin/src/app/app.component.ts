@@ -27,7 +27,11 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import {
-  APP_VERSION, AUTH_ERROR_NO_PERMISSION, PAGE_ICON,
+  APP_VERSION, 
+  AUTH_ERROR_NO_PERMISSION, 
+  DURATION_INTERVAL_CASH, 
+  DURATION_INTERVAL_CHECK,
+  PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
   TAKE_AWAY_SOUND_TIME
 } from '../providers/constants';
@@ -316,13 +320,15 @@ export class MyApp {
               }
             }, TAKE_AWAY_SOUND_TIME);
             //DO CLEAR
+
             setInterval(() => {
               this.checkTakeAwayHours();
               this.checkBookingHours();
-            }, 5000 * 60);
+            }, DURATION_INTERVAL_CHECK);
 
             setInterval(() => {
-              if (this.confirmationCashOpenings) {
+              const cashOpenings = this.storeProvider.getCashConfirmations() ;
+              if (cashOpenings.length>0) {
                 for (let cashConfirmation of this.confirmationCashOpenings) {
                   this.soundsProvider.addSoundNotification(
                     this.storeProvider.getCurrent().id,
@@ -334,8 +340,11 @@ export class MyApp {
                       : cashConfirmation.tableNumber
                   );
                 }
+              }else{
+                this.soundsProvider.soundStopped();
               }
-            }, 1000 * 15);
+            }, DURATION_INTERVAL_CASH);
+
             if (user.isSuperUser) {
               this.isSuperUser = true;
               this.pagesBuilder(Enums.userType.admin, true, true, true);

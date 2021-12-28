@@ -23,8 +23,8 @@
         "adminStaging": [
           "adminmenoostaging"
         ],
-        "adminmenoostaging": [
-          "adminStaging"
+        "testadminsistemagestion": [
+          "testingadminmenoosg"
         ]
       }
     }

@@ -899,6 +899,45 @@
                  >
                </ion-select>
              </ion-item>
+
+
+             <!-- ICG -->
+             <div
+               *ngIf="this.settingsForm.controls.softwareIntegration 
+                      && this.settingsForm.controls.softwareIntegration.value == storeIntegration.ICG"
+             >
+               <ion-item>
+                 <ion-label style="color: rgb(0, 0, 0)" stacked
+                   >Id externo de restaurante</ion-label
+                 >
+                 <ion-input
+                   [(ngModel)]="restaurant.softId"
+                   type="text"
+                   formControlName="softId"
+                 ></ion-input>
+               </ion-item>
+               <ion-item>
+                 <ion-label style="color: rgb(0, 0, 0)" stacked
+                   >Id externo de cubiertos</ion-label
+                 >
+                 <ion-input
+                   [(ngModel)]="restaurant.softCutleryId"
+                   type="text"
+                   formControlName="softCutleryId"
+                 ></ion-input>
+               </ion-item>
+               <ion-item>
+                 <ion-label style="color: rgb(0, 0, 0)" stacked
+                   >Id externo de fee</ion-label
+                 >
+                 <ion-input
+                   [(ngModel)]="restaurant.softFeeId"
+                   type="text"
+                   formControlName="softFeeId"
+                 ></ion-input>
+               </ion-item>
+             </div>
+             <!-- END ISG -->
  
              <!-- SOFTRESTORAN -->
              <div
@@ -990,6 +1029,6 @@
        </ion-col>
      </ion-row>
    </ion-grid>
-   <button ion-button block color="primary" (click)="save()">GUARDAR</button>
+   <button ion-button block color="primary" (click)="save()" [disabled]="disabledButton">GUARDAR</button>
  </ion-content>
  
