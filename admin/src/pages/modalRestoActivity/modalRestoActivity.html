@@ -134,7 +134,7 @@
                      <div *ngIf="order.items[0].guestComment">
                         <h5 class="comment-order">Comentarios: {{ order.items[0].guestComment }}</h5>
                      </div>
-                     <div *ngIf="order.status == orderStatusNew" class="buttons-order">
+                     <div *ngIf="order.status == preparingOrder" class="buttons-order">
                         <button (click)="changeOrderStatus('servido', order)" class="button-true">
                            Pedido servido
                         </button>

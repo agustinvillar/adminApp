@@ -67,7 +67,7 @@ export class ModalRestoActivityPage extends ModalPage {
   isSuperUser: boolean;
   totalBilled: number;
   totalClient: number;
-  public orderStatusNew = Enums.orderStatus.Preparando;
+  public preparingOrder = Enums.orderStatus.Preparando;
 
   constructor(
     public viewCtrl: ViewController,
