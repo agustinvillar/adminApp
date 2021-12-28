@@ -16,6 +16,7 @@ import { Order } from '../../models/order';
 import { ItemVariableDetail } from '../../models/itemVariableDetail';
 import { CartItem } from '../../models/cart-item';
 import { PaymentMethod, orderType, UpdateType, StoreIntegration } from '../../app/enums';
+import { ClosedBy } from '../../models/closedBy';
 
 @Injectable()
 export class SRIntegrationProvider {
@@ -126,13 +127,20 @@ export class SRIntegrationProvider {
          */
         let user = this.userProvider.getCurrentUser();
 
+        let closedBy: ClosedBy = {
+          id: user.id, 
+          email: user.email, 
+          name: user.name
+        }
+
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
+
         this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
           closed: true,
           closedAt: closedAt,
-          closedBy: user.id,
-          emailClosedBy: user.email,
+          closedBy: closedBy
         });
+        
       }
 
     } catch (e) {
