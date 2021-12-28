@@ -3,6 +3,7 @@ import { AngularFirestore, AngularFirestoreCollection } from "angularfire2/fires
 import { ApiStoreProvider } from '../API/apiStoreProvider';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { UserProvider } from '../user/user';
 import { LogProvider } from '../log/log';
 import { ExternalTableOpening } from "../../models/ExternalTableOpening";
 import { Store } from '../../models/store';
@@ -28,7 +29,7 @@ export class SRIntegrationProvider {
 
   constructor(
     public afs: AngularFirestore, public apiStoreProvider: ApiStoreProvider, public generalProvider: GeneralProvider,
-    public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider
+    public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public userProvider: UserProvider
   ) {
     this.externalTableOpeningCollection = this.afs.collection<ExternalTableOpening>('externalTableOpening');
     this.externalOrderCollection = this.afs.collection<ExternalOrder>('externalOrder');
@@ -118,12 +119,19 @@ export class SRIntegrationProvider {
         if (consumption) { await this.sendCutlery(store, tableOpeningFamily); }
 
         const tableNumber = this.commonCodeProvider.getTableNumberToShow(tableOpeningFamily);
-        await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id)
-        
+        await this.apiStoreProvider.sendTableClosedSR(store, tableNumber, tableOpeningFamily.id);
+
+        /**
+         * get current user
+         */
+        let user = this.userProvider.getCurrentUser();
+
         let closedAt = await this.generalProvider.getServerMoment('YYYY-MM-DD HH:mm');
         this.externalTableOpeningCollection.doc(tableOpeningFamily.id).update({
           closed: true,
-          closedAt: closedAt
+          closedAt: closedAt,
+          closedBy: user.id,
+          emailClosedBy: user.email,
         });
       }
 

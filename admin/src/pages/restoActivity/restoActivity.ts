@@ -638,7 +638,7 @@ export class RestoActivityPage {
             .transactionFreeTable(this.selectedMovement, false, false)
             .then((res) => {
               this.tableMovementsProvider
-                .closeTableOpeningTransaction(this.selectedMovement)
+                .closeTableOpeningTransaction(this.selectedMovement, this.userProvider.getCurrentUser())
                 .then((res) => {
                   try {
                     this.tableMovementsProvider
@@ -674,6 +674,7 @@ export class RestoActivityPage {
       }
     });
   }
+
 
   closeTable() {
     let isPayingForAll = false;

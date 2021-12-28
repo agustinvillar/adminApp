@@ -45,4 +45,6 @@ export class TableOpeningFamily {
     offerCupon?: OfferCupon;
     discountAmmount?: number;
     giftsQty?:number;
+    closedBy?: string;
+    emailClosedBy?: string;
 }

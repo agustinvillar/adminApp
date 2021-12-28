@@ -14,8 +14,7 @@ import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { SoundsProvider } from '../sounds/sounds';
 import { StoreProvider } from '../store/store';
-
-
+import { User } from '../../models/user';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -473,7 +472,7 @@ export class TableMovementsProvider {
     });
   }
 
-  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily) {
+  closeTableOpeningTransaction(tableOpeningFamily: TableOpeningFamily, user: User) {
     // running the transaction
     return firebase.firestore().runTransaction(t => {
       const tFReference = this.afs.doc<TableOpeningFamily>('tableOpeningFamily/' + tableOpeningFamily.id)
@@ -494,6 +493,8 @@ export class TableMovementsProvider {
             await t.update(tFReference.ref, {
               closedAt: closedAt,
               closed: true,
+              closedBy: user.id,
+              emailClosedBy: user.email,
               tableOpenings: tableOpeningFamily.tableOpenings,
               totalToPay: tableOpeningFamily.totalToPay,
               totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
