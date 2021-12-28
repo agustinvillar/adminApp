@@ -5,6 +5,7 @@ import { DaySchedule } from './daySchedule';
 import { Extra } from './extra';
 import { GiftedProduct } from './giftedProduct';
 import { Locality } from './locality';
+import { paymentMethodsICG } from './paymentMethodsICG';
 import { Market } from './market';
 import { OfferCupon } from './offerCupon';
 import { Promotion } from './promotion';
@@ -116,6 +117,7 @@ export class Store {
   ds1_idApp?: string;
   ds1_claveApp?: string;
   open24Hours?: boolean;
+  paymentMethodsICG?: paymentMethodsICG[]
 
   constructor() {}
 }

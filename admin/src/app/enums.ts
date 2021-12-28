@@ -161,6 +161,15 @@ export enum PrintEvents {
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
 }
 
+export enum PaymentsICG {
+  MASTER_CARD = "Master Card",
+  VISA = "Visa",
+  DINER = 'Diner',
+  OCA = "Oca",
+  AMERICAN = "American",
+  CABAL = "Cabal",
+}
+
 export enum paymentType{
   GEO_PAY='GEO Pay'
 }

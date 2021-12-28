@@ -116,5 +116,6 @@ export const ERROR_UPDATE_RESTO='Error al actualizar restaurante';
 export const ERROR_OPEN_DAY='Debe elegir al menos un día de apertura para el restaurante';
 export const ERROR_QUANTITY_DAY_CUTLERY='No especificó una cantidad de cubiertos para reservar para el día';
 export const ERROR_ZERO_DAY_CUTLERY='No puede dejar en 0 la cantidad de cubiertos para el día ';
-
+export const ERROR_ENTER_CODE_MAPPING ='Ingresa un código para ';
+export const ERROR_ENTER_ICG='Debe ingresar el id externo para ICG'; 
 export const ERROR_IMAGE_FORMAT='Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG';
