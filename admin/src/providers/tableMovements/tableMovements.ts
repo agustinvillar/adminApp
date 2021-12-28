@@ -14,6 +14,7 @@ import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { SoundsProvider } from '../sounds/sounds';
 import { StoreProvider } from '../store/store';
+import { ClosedBy } from '../../models/closedBy';
 import { User } from '../../models/user';
 
 @Injectable()
@@ -490,11 +491,17 @@ export class TableMovementsProvider {
             if (tableOp && tableOp.paymentId) to.paymentId = tableOp.paymentId;
           }
           return this.calculateTotalToPayFamily(tableOpeningFamily).then(async res => {
+
+            let closedBy: ClosedBy = {
+              id: user.id, 
+              email: user.email, 
+              name: user.name
+            }
+
             await t.update(tFReference.ref, {
               closedAt: closedAt,
               closed: true,
-              closedBy: user.id,
-              emailClosedBy: user.email,
+              closedBy: closedBy,
               tableOpenings: tableOpeningFamily.tableOpenings,
               totalToPay: tableOpeningFamily.totalToPay,
               totalToPayWithPropina: tableOpeningFamily.totalToPayWithPropina,
