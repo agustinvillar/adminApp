@@ -638,7 +638,7 @@ export class RestoActivityPage {
             .transactionFreeTable(this.selectedMovement, false, false)
             .then((res) => {
               this.tableMovementsProvider
-                .closeTableOpeningTransaction(this.selectedMovement)
+                .closeTableOpeningTransaction(this.selectedMovement, this.userProvider.getCurrentUser())
                 .then((res) => {
                   try {
                     this.tableMovementsProvider
@@ -652,7 +652,8 @@ export class RestoActivityPage {
                   } catch (err) {
                     this.listenToSubscription = true;
                     this.tableMovementsProvider.rollBackcloseTableOpeningTransaction(
-                      this.selectedMovement
+                      this.selectedMovement,
+                      this.userProvider.getCurrentUser()
                     );
                   }
                 });
@@ -674,6 +675,7 @@ export class RestoActivityPage {
       }
     });
   }
+
 
   closeTable() {
     let isPayingForAll = false;
@@ -830,7 +832,7 @@ export class RestoActivityPage {
           this.selectedMovement
         );
         this.tableMovementsProvider
-          .flagTableAsPending(this.selectedMovement)
+          .flagTableAsPending(this.selectedMovement, this.userProvider.getCurrentUser())
           .then((res) => {
             this.tableMovementsProvider
               .addPendingTable(this.selectedMovement)
