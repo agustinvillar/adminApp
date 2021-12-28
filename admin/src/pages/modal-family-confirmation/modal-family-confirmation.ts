@@ -36,6 +36,7 @@ import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PricesProvider } from '../../providers/prices/prices';
 import { SettingProvider } from './../../providers/setting/setting';
+import { SoundsProvider } from '../../providers/sounds/sounds';
 
 @IonicPage()
 @Component({
@@ -81,7 +82,8 @@ export class ModalFamilyConfirmationPage extends ModalPage {
     public srIntegrationProvider: SRIntegrationProvider,
     public tableMovementsProvider: TableMovementsProvider,
     public loadingProvider: LoadingProvider,
-    public priceServ: PricesProvider
+    public priceServ: PricesProvider,
+    public soundsProv: SoundsProvider
   ) {
     super(viewCtrl, events);
     this.isWaiter =
@@ -253,6 +255,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                     );
                     this.dismiss();
                     this.loading.dismiss();
+
                   },
                   () => {
                     this.listenToSubscription = true;
@@ -273,6 +276,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
               this.dismiss();
               this.loading.dismiss();
             }
+            this.soundsProv.soundStopped();
           },
           (err) => {
             this.listenToSubscription = true;
@@ -346,7 +350,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         );
         this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.tableMovementProvider
-          .flagTableAsPending(this.tableFamily)
+          .flagTableAsPending(this.tableFamily, this.userProvider.getCurrentUser())
           .then((res) => {
             this.tableMovementProvider.addPendingTable(this.tableFamily).then(
               (res) => {

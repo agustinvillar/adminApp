@@ -3,7 +3,10 @@
     //"target": "admin",
     //"target": "testadminprod",
     //"target": "testadminintegrations",
-    "target": "testadmin", 
+    //"target": "testadminsistemagestion",
+    "target": "adminStaging",
+    //"target": "testadmin",
+
 
     "public": "www",
     "ignore": [

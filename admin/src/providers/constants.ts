@@ -1,11 +1,13 @@
 
 
 //VERSIONS CHANGES
-export const APP_VERSION = '1.0.44';
+export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
 export let BUILD_TYPE = 'TESTING';
 
+
+export const PATH_IMG='/images/';
 
 export let DEFAULT_AVATAR = 'https://i.imgur.com/NvB4Mhc.png';
 // export let DEFAULT_CAT_THUMB = 'assets/imgs/default-thumbnail.jpg';
@@ -38,6 +40,12 @@ export const MIN_COST_PER_PERSON = 100;
 export const CAN_SWITCH_TABLE = false;
 export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
 export const CANCEL_ERROR_TYPE = 'cancel';
+
+export const SWAL_TIMER=2000;
+
+export const DURATION_INTERVAL_CASH = 15000;
+
+export const DURATION_INTERVAL_CHECK = 5000 * 60;
 
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
@@ -102,6 +110,9 @@ export const ALPHA_NUMERIC_ALPHABET =
 
 export const MENOO_DOWNLOAD_URL = 'https://www.menoo.com.uy/download.html?';
 export let PAGE_ICON = 'ios-home-outline';
+
+export const DS1_APP_KEY = "fab1eea08354e5b";
+export const DS1_APP_NAME = "Menoo";
 
 /**
  * API url

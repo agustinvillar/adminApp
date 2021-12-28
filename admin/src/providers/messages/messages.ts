@@ -40,7 +40,8 @@ export class MessagesProvider {
   }
   
   getStoreNewMessages(){
-    return this.afs.collection<MenooMessages>('MenooMessages', ref=> ref.where('storeId', '==', this.storeId).where('read', '==', false))
+    return this.afs.collection<MenooMessages>('MenooMessages', ref=>
+     ref.where('storeId', '==', this.storeId).where('read', '==', false))
     .snapshotChanges().map(actions =>{
       return actions.map(a =>{
         const data = a.payload.doc.data() as MenooMessages

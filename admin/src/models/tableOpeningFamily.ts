@@ -1,8 +1,8 @@
 import { TableOpening } from "./tableOpening";
 import { ActivityLog } from "./activityLog";
-
-import { User } from "./user";
 import { OfferCupon } from "./offerCupon";
+import { ClosedBy } from "./closedBy";
+import { User } from "./user";
 
 export class TableOpeningFamily {
     id?:string;
@@ -45,4 +45,5 @@ export class TableOpeningFamily {
     offerCupon?: OfferCupon;
     discountAmmount?: number;
     giftsQty?:number;
+    closedBy?: ClosedBy;
 }
