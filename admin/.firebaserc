@@ -17,6 +17,9 @@
         "testadminintegrations": [
           "testingadminmenoointegrations"
         ],
+        "testadmininSistemaGestion": [
+          "testingadminmenoosg"
+        ],
         "adminStaging": [
           "adminmenoostaging"
         ],
