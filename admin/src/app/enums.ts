@@ -167,8 +167,3 @@ export enum fileType {
   JPG ='image/jpeg',
   PNG='image/png'
 }
-
-export enum CardType {
-  CREDIT = 'Crédito',
-  DEBIT= 'Débito',
-}

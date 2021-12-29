@@ -5,7 +5,7 @@ import Swal from 'sweetalert2';
 import { paymentMethodsICG } from '../../models/paymentMethodsICG';
 import { Store } from '../../models/store';
 import { ERROR_ENTER_CODE_MAPPING } from '../../providers/errors';
-import { getPaymentsICG } from '../../providers/paymentsICG';
+import { SettingProvider } from '../../providers/setting/setting';
 
 /**
  * Generated class for the ModalPaymentMethodsPage page.
@@ -47,7 +47,8 @@ export class ModalPaymentMethodsPage {
       public viewCtrl: ViewController,
       public navCtrl: NavController,
       public navParams: NavParams,
-      private formBuilder: FormBuilder) {
+      private formBuilder: FormBuilder,
+      public settingsProv: SettingProvider) {
       this.restaurant = this.navParams.get('restaurant');
       this.form = this.formBuilder.group({
           methods: this.formBuilder.array([]),
@@ -58,20 +59,27 @@ export class ModalPaymentMethodsPage {
    * Set payment methods and form
    */
   setPaymentMethods() {
-     this.paymentsICG = getPaymentsICG();
-     this.paymentsICG.map((item)=>{
-        this.addItemForm(item.code);
-     });
+
+    this.settingsProv.getPaymentsICG().then(res => {
+
+        this.paymentsICG = res;
+        /**
+         * go through items and reset form
+         */
+        this.paymentsICG.map((item) => {
+            this.addItemForm(item.id);
+        });
+    });
   }
   /**
    * Get the code of the type of payment loaded in the restaurant
-   * @param type 
+   * @param id
    * @returns 
    */
-  getCode(type: string) {
+  getCode(id: string) {
       if (this.restaurant.paymentMethodsICG) {
           let item = this.restaurant.paymentMethodsICG.filter(data =>
-              data.type == type ? data : false
+              data.id == id ? data : false
           )[0];
           if(item){
             return item.code || ''
@@ -85,17 +93,19 @@ export class ModalPaymentMethodsPage {
    */
   save() {
     this.mapping=[];
-      for (let i = 0; i<this.form.value.methods.length; i++) {
+      for (let i = 0; i < this.form.value.methods.length; i++) {
           if (!this.form.value.methods[i].code) {
               Swal({
                   type: 'error',
-                  title: ERROR_ENTER_CODE_MAPPING + ' ' + this.paymentsICG[i].label+ ' ' + this.paymentsICG[i].type,
+                  title: ERROR_ENTER_CODE_MAPPING + ' ' + this.paymentsICG[i].label,
                   confirmButtonClass: 'swal-ok',
               });
               return false;
-          }
+            }
           this.mapping.push({
-              type: this.paymentsICG[i].code,
+              payMethod: this.paymentsICG[i].paymethod,
+              type: this.paymentsICG[i].type,
+              id: this.paymentsICG[i].id,
               code: this.form.value.methods[i].code
           });
       }
@@ -104,7 +114,6 @@ export class ModalPaymentMethodsPage {
         restaurant: this.restaurant
     });
  
-
   }
   /**
    * Close the modal

@@ -188,5 +188,19 @@ export class SettingProvider {
     });
   }
 
+  /**
+   * get payments methods ICG
+   * @returns 
+   */
+  getPaymentsICG() {
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('ICG');
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        resolve(doc.data().paymentsMethods);
+      })
+    })
+  }
+
 
 }

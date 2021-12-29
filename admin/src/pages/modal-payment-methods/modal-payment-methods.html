@@ -22,7 +22,7 @@
         *ngFor="let method of getItemsArray.controls; let i=index" 
         [formGroupName]="i">
           <ion-item>
-            <ion-label stacked>{{paymentsICG[i].label}} {{paymentsICG[i].type}}</ion-label>
+            <ion-label stacked>{{paymentsICG[i].label}}</ion-label>
             <ion-input type="text" formControlName="code"></ion-input>
           </ion-item>
         </div>
