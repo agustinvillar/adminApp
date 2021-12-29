@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import Swal from 'sweetalert2';
 import { Events, Platform } from 'ionic-angular';
+import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { PricesProvider } from '../prices/prices';
-import { UserModel } from './../../providers/API/model/PaymentDto';
 import { LoadingProvider } from '../loading/loading';
+import { PricesProvider } from '../prices/prices';
 import { UserProvider } from '../user/user';
+import { UserModel } from './../../providers/API/model/PaymentDto';
 
 @Injectable()
 export class SwalProvider {
@@ -41,9 +41,11 @@ export class SwalProvider {
                 }
             }
         });
+        let i=0;
         let html =
             '<table class="items-table">';
         for (const item of items) {
+            i=i+1;
             subtotal += item.total;
             html += `<tr>
               <td>${item.quantity} x ${item.name}</td>
@@ -70,7 +72,7 @@ export class SwalProvider {
                 let optionalsHtml = '';
                 for (let optional of item.options) {
                     optionalsHtml += `<tr>
-            <td> ${optional.qty} x  ${optional.name} </td>`;
+            <td class="optionals"> ${optional.qty} x  ${optional.name} </td>`;
                     if (optional.price <= 0) {
                         optionalsHtml += `<td> </td>`;
                     } else {
@@ -81,12 +83,20 @@ export class SwalProvider {
                 }
                 html += optionalsHtml;
             }
+if(i!=items.length){
+            html += `<tr class="h10">
+            <td colspan="2"></td>
+            </tr>
+            <tr class="sw-lined">
+        <td colspan="2"></td>
+        </tr>`;
         }
-        html += `<tr>
-        <td colspan="2"><br></td>
+        }
+        html += `<tr class="h10">
+        <td colspan="2"></td>
         </tr>
-        <tr  style="    border-top: 1px dashed #000;">
-        <td colspan="2"><br></td>
+        <tr  class="sw-dashed">
+        <td colspan="2"></td>
         </tr>
         <tr>
   <td><strong>Subtotal:</strong></td>

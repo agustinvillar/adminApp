@@ -71,7 +71,7 @@ export class ModalPaymentMethodsPage {
   getCode(type: string) {
       if (this.restaurant.paymentMethodsICG) {
           let item = this.restaurant.paymentMethodsICG.filter(data =>
-              data.issuer == type ? data : false
+              data.type == type ? data : false
           )[0];
           if(item){
             return item.code || ''
@@ -95,7 +95,7 @@ export class ModalPaymentMethodsPage {
               return false;
           }
           this.mapping.push({
-              issuer: this.paymentsICG[i].code,
+              type: this.paymentsICG[i].code,
               code: this.form.value.methods[i].code
           });
       }
