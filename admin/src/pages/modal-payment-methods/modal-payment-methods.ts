@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { IonicPage, NavController, NavParams, ViewController } from 'ionic-angular';
 import Swal from 'sweetalert2';
-import { PaymentsICG } from '../../app/enums';
 import { paymentMethodsICG } from '../../models/paymentMethodsICG';
 import { Store } from '../../models/store';
 import { ERROR_ENTER_CODE_MAPPING } from '../../providers/errors';
+import { getPaymentsICG } from '../../providers/paymentsICG';
 
 /**
  * Generated class for the ModalPaymentMethodsPage page.
@@ -25,9 +25,9 @@ export class ModalPaymentMethodsPage {
    */
   public restaurant: Store;
   /**
-   * Delcare payment method
+   * Delcare payments ICG
    */
-  public paymentMethod: any;
+  public paymentsICG: any;
   /**
    * Declare form
    */
@@ -58,10 +58,10 @@ export class ModalPaymentMethodsPage {
    * Set payment methods and form
    */
   setPaymentMethods() {
-      this.paymentMethod = Object.keys(PaymentsICG).map((key) => {
-          this.addItemForm(PaymentsICG[key]);
-          return PaymentsICG[key]
-      });
+     this.paymentsICG = getPaymentsICG();
+     this.paymentsICG.map((item)=>{
+        this.addItemForm(item.code);
+     });
   }
   /**
    * Get the code of the type of payment loaded in the restaurant
@@ -71,7 +71,7 @@ export class ModalPaymentMethodsPage {
   getCode(type: string) {
       if (this.restaurant.paymentMethodsICG) {
           let item = this.restaurant.paymentMethodsICG.filter(data =>
-              data.type == type ? data : false
+              data.issuer == type ? data : false
           )[0];
           if(item){
             return item.code || ''
@@ -89,13 +89,13 @@ export class ModalPaymentMethodsPage {
           if (!this.form.value.methods[i].code) {
               Swal({
                   type: 'error',
-                  title: ERROR_ENTER_CODE_MAPPING + ' ' + this.paymentMethod[i],
+                  title: ERROR_ENTER_CODE_MAPPING + ' ' + this.paymentsICG[i].label+ ' ' + this.paymentsICG[i].type,
                   confirmButtonClass: 'swal-ok',
               });
               return false;
           }
           this.mapping.push({
-              type: this.paymentMethod[i],
+              issuer: this.paymentsICG[i].code,
               code: this.form.value.methods[i].code
           });
       }

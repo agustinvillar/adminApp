@@ -160,21 +160,15 @@ export enum PrintEvents {
   ORDER_CANCELLED = "ORDER_CANCELLED",
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
 }
-
-export enum PaymentsICG {
-  MASTER_CARD_DEBIT = "Master Card",
-  VISA = "Visa",
-  DINER = 'Diner',
-  OCA = "Oca",
-  AMERICAN = "American",
-  CABAL = "Cabal",
-  CASH = "Efectivo"
-}
-
 export enum paymentType{
   GEO_PAY='GEO Pay'
 }
 export enum fileType {
   JPG ='image/jpeg',
   PNG='image/png'
+}
+
+export enum CardType {
+  CREDIT = 'Crédito',
+  DEBIT= 'Débito',
 }
