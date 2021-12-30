@@ -1,3 +1,4 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
@@ -9,8 +10,10 @@ import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
+import { API_URL } from '../constants';
 import { PRINT_ERROR } from '../errors';
 import { ItemProvider } from '../item/item';
+import { LogProvider } from '../log/log';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
@@ -36,6 +39,7 @@ export class PrintProvider {
     printers: string[];
 
     constructor(
+        private http: HttpClient, private logProvider: LogProvider,
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
@@ -156,11 +160,32 @@ export class PrintProvider {
         }
     }
 
+    async printImage(ticket) {
+        try {
+            const response = await this.downloadTicket(ticket.printData);
+            let ticketBase64 = response;
+            const cpj = new JSPM.ClientPrintJob();
+            const myImageFile = new JSPM.PrintFile(ticketBase64, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
+            for (let j = 0; j < ticket.copies; j++)
+            { 
+                cpj.files.push(myImageFile); 
+            }
+            cpj.clientPrinter = this.getPrinter(ticket.printer);
+            //print ticket
+            await cpj.sendToClient();
+            // mark as printed
+            await this.markAsPrinted(ticket);
+        } catch (error) {
+            this.printError(error);
+        }
+    }
+
     async printImages(tickets) {
         try {
             for (let index = 0; index < tickets.length; index++) {
                 const data = tickets[index];
                 const cpj = new JSPM.ClientPrintJob();
+
                 const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
 
                 for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
@@ -176,24 +201,6 @@ export class PrintProvider {
             this.printError(error);
         }
     }
-
-    async printImage(ticket) {
-        try {
-            const cpj = new JSPM.ClientPrintJob();
-            const myImageFile = new JSPM.PrintFile(ticket.printData, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-            for (let j = 0; j < ticket.copies; j++)
-            { 
-                cpj.files.push(myImageFile); 
-            }
-            cpj.clientPrinter = this.getPrinter(ticket.printer);
-            //print ticket
-            await cpj.sendToClient();
-            // mark as printed
-            await this.markAsPrinted(ticket);
-        } catch (error) {
-            this.printError(error);
-        }
-    }   
 
     getPrinter(printer: string) {
         return printer !== this.DEFAULT_PRINTER ?
@@ -298,7 +305,31 @@ export class PrintProvider {
             console.error('Print error: ', err);
             this.commonProvider.showErrorMsg(err);
         }
+    }
 
+    private async downloadTicket(urlTicket: string) {
+        return new Promise<string>(async (resolve, reject) => {
+            const token = await this.generalProvider.getJsonWebToken();
+            const url = API_URL + 'api/print/ticket';
+            const body = { 
+                url: urlTicket 
+            };
+            const options = {
+                headers: new HttpHeaders()
+                  .append('Content-Type', 'application/json')
+                  .append('Authorization', token)
+            };
+            this.http.post<any>(url, body, options).subscribe(response => {
+              return resolve(response.file);
+            }, error => {
+                this.logProvider.logErrors({
+                    error: JSON.stringify(error),
+                    function: 'downloadTicket',
+                    module: 'adminApp',
+                    page: 'Print Ticket'
+                });
+            })
+        });
     }
 }
 
