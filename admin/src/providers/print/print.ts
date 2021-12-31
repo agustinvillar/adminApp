@@ -307,9 +307,8 @@ export class PrintProvider {
         }
     }
 
-    private async downloadTicket(urlTicket: string) {
-        return new Promise<string>(async (resolve, reject) => {
-            const token = await this.generalProvider.getJsonWebToken();
+    private downloadTicket(urlTicket: string) {
+        return new Promise<string>((resolve, reject) => {
             const url = API_URL + 'api/print/ticket';
             const body = { 
                 url: urlTicket 
@@ -317,7 +316,6 @@ export class PrintProvider {
             const options = {
                 headers: new HttpHeaders()
                   .append('Content-Type', 'application/json')
-                  .append('Authorization', token)
             };
             this.http.post<any>(url, body, options).subscribe(response => {
               return resolve(response.file);
