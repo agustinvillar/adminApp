@@ -121,9 +121,9 @@
                      </div>
                      <div padding-left *ngIf="order.items[0].options">
                         <div *ngFor="let option of order.items[0].options, let i = index">
-                           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}
+                           <span ion-text color="light-dark">{{priceServ.getQuantityOption(option)}} {{ option.name }}
                               <span *ngIf="option.price>0" class="span-right">
-                                 {{option.price | currency:'USD':'symbol':'1.0'}}
+                                 {{option.price*order.items[0].quantity | currency:'USD':'symbol':'1.0'}}
                               </span>
                            </span>
                         </div>

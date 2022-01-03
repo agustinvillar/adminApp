@@ -24,24 +24,26 @@
          <div>
             <span class="pull-left">{{ item.quantity }} x {{ item.name }}</span>
             <span class="pull-right">
-               <span *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
+               <span *ngIf="item.itemIsTA && 
+               (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
                   class="original-price">
-                  {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
+                  {{ item.priceTA | currency:'USD':'symbol':'1.0' }} AAA
                </span>
-               <span *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
+               <span *ngIf="!item.itemIsTA && 
+               (item.price*item.quantity) != priceServ.recalculateTotal(item)"
                   class="original-price">
-                  {{ item.price | currency:'USD':'symbol':'1.0' }}
+                  {{ item.price | currency:'USD':'symbol':'1.0' }}  {{item.quantity}}
                </span>
-               <span class="price-base"> {{ priceServ.recalculateTotal(order.items[0]) | currency:'USD':'symbol':'1.0'}}
+               <span class="price-base"> {{ priceServ.recalculateTotal(item) | currency:'USD':'symbol':'1.0'}}
                </span>
             </span>
          </div>
          <div padding-left style="clear: both;">
             <div *ngFor="let option of item.options, let i = index">
                <div ion-text color="light-dark">
-                  {{option.qty}} x {{ option.name }}
+                  {{priceServ.getQuantityOption(option)}} {{ option.name }}
                   <span *ngIf="option.price>0" class="span-right">
-                     {{option.price | currency:'USD':'symbol':'1.0'}}
+                     {{option.price*item.quantity | currency:'USD':'symbol':'1.0'}}
                   </span>
                </div>
             </div>
