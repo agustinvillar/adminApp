@@ -8,6 +8,6 @@ export class Sector {
   printQR: boolean;
   updatedAt?: string;
   isHTML: boolean = true;
-
+  allowLogo: boolean = true;
   constructor() {}
 }

@@ -35,7 +35,8 @@ export class SectorsDetailPage {
     printEvents: [],
     printQR: true,
     copies: 1,
-    isHTML: true
+    isHTML: true,
+    allowLogo: true
   };
   store: Store;
   formGroup: FormGroup;
@@ -78,6 +79,7 @@ export class SectorsDetailPage {
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents),
       isHTML: new FormControl(this.sector.isHTML),
+      allowLogo: new FormControl(this.sector.allowLogo)
     });
 
     this.getPrinters();
@@ -122,6 +124,7 @@ export class SectorsDetailPage {
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;
       this.sector.isHTML = controls.isHTML.value;
+      this.sector.allowLogo = controls.allowLogo.value;
     }
   }
 
