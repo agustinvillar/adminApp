@@ -105,7 +105,7 @@ export class SectorsDetailPage {
     }
   }
 
-  validateForm(): void {
+  validateForm() : void {
     const controls = this.formGroup.controls;
     if (controls.name.hasError('nameExists'))
       throw 'Ya existe un sector con ese nombre.';
@@ -116,6 +116,11 @@ export class SectorsDetailPage {
     else if (controls.copies.hasError('min') || controls.copies.hasError('max'))
       throw 'La cantidad de copias debe ser entre 1 y 5.';
 
+    if (!controls.isHTML.value)
+    {
+      throw 'Actualmente la funcionalidad de impresión sólo texto NO está disponible';
+    }
+
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
       this.sector.copies = controls.copies.value;
@@ -125,7 +130,7 @@ export class SectorsDetailPage {
       this.sector.printEvents = controls.printEvents.value;
       this.sector.isHTML = controls.isHTML.value;
       this.sector.allowLogo = controls.allowLogo.value;
-    }
+    }    
   }
 
   async getPrinters() {
