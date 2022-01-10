@@ -735,6 +735,11 @@ export class SettingPage {
               if (this.notificationChange != this.restaurant.allowNotifications) {
                   this.events.publish('notiAllowChange');
               }
+          }).catch(()=>{
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
+            this.loadingProvider.dismiss();
+              this.disabledButton=false;
+            
           });
       }
   }
@@ -832,6 +837,10 @@ export class SettingPage {
                   }).catch(()=>{
                     this.storeProvider.setStoreEditing(this.restaurant.id, false);
                   });
+          }).catch(()=>{
+            this.loadingProvider.dismiss();
+            this.disabledButton=false;
+            this.storeProvider.setStoreEditing(this.restaurant.id, false);
           });
       } catch (e) {
           const error: ErrorLog = {
@@ -1181,7 +1190,9 @@ export class SettingPage {
                                       });
                               },
                               (err) => {
-                                  console.error(err);
+                                this.storeProvider.setStoreEditing(this.restaurant.id, false);
+                                this.loadingProvider.dismiss();
+                                this.disabledButton=false;
                               }
                           );
                       } catch (error) {
@@ -1347,6 +1358,8 @@ export class SettingPage {
               Swal.close();
               resolve(false);
           });
+
+          this.storeProvider.setStoreEditing(this.restaurant.id, false);
       });
   }
   openCalendar() {

@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'TESTING';
+export let BUILD_TYPE = 'PRODUCTION';
 
 
 export const PATH_IMG='/images/';
@@ -23,7 +23,7 @@ export let ORDER_STATUS_cancelado = 'cancelado';
 export let AUTH_ERROR_NO_PERMISSION = 'Sin permiso. Consulta al administrador.';
 export let SECONDS_TO_CLOSE_NOTIFICATION = 15;
 export let MOROSE_PENALTY = 25;
-export let TAKEAWAY_CANCEL_LIMIT = 30;
+export let TAKEAWAY_CANCEL_LIMIT = 30
 export let TAKEAWAY_SERV_TIME = 15;
 export let TAKEAWAY_CANCEL_GRACE = 15;
 export let BOOKING_ORDER_CANCEL_LIMIT = 60;
