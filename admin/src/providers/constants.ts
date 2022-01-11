@@ -148,6 +148,7 @@ export const category_images = [
   { fileName: 'meriendas.png' },
   { fileName: 'Mexicana.png' },
   { fileName: 'minutas.png' },
+  { fileName: 'milanesas.png' },
   { fileName: 'panchos.png' },
   { fileName: 'parrilla.png' },
   { fileName: 'pasta.png' },
