@@ -119,3 +119,4 @@ export const ERROR_ZERO_DAY_CUTLERY='No puede dejar en 0 la cantidad de cubierto
 export const ERROR_ENTER_CODE_MAPPING ='Ingresa un código para ';
 export const ERROR_ENTER_ICG='Debe ingresar el id externo para ICG'; 
 export const ERROR_IMAGE_FORMAT='Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG';
+export const ERROR_SELECT_PAYMENT_METHOD='Este método de pago ya se encuentra registrado';

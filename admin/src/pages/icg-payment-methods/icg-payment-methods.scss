@@ -1,0 +1,72 @@
+page-icg-payment-methods {
+    .label-md[stacked] {
+        color: black!important;
+        font-weight: bold!important;
+        font-size: 14px;
+    }
+    .item-label-stacked .select-md {
+        color: black!important;
+        font-size: 14px;
+    }
+    .table {
+        width: 100%;
+        max-width: 100%;
+        margin-bottom: 1rem;
+        background-color: transparent;
+    }
+    thead {
+        display: table-header-group;
+        vertical-align: middle;
+        border-color: inherit;
+    }
+    .table td,
+    .table th {
+        padding: 1rem;
+        vertical-align: top;
+        border-bottom: 1px solid color($colors, border-color);
+    }
+    .table th {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 15px;
+        letter-spacing: 0em;
+        text-align: left;
+        color: color($colors, grayOne);
+    }
+    .table td {
+        font-size: 14px;
+        font-style: normal;
+        text-transform: capitalize;
+        font-weight: 400;
+        line-height: 16px;
+        letter-spacing: 0em;
+        text-align: left;
+        vertical-align: middle;
+    }
+    .card {
+        border: 1px solid color($colors, border-color);
+        border-radius: 0.3rem;
+    }
+    .item-md .item-button {
+        height: 3.6rem;
+        box-shadow: none;
+    }
+
+    .edit{
+        background: color($colors, aceptada);
+        color: color($colors, white);
+        padding: 7px;
+        border-radius: 0.3rem;
+        cursor: pointer;
+    }
+
+    .remove{
+        background: color($colors, cancelado);
+        margin-left: 10px;
+        color: color($colors, white);
+        padding: 7px;
+        border-radius: 0.3rem;
+        cursor: pointer;
+    }
+}

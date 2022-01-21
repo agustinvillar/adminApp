@@ -1468,18 +1468,12 @@ export class SettingPage {
           this.loadingProvider.dismiss();
       }
   }
-
+  /**
+   * Go to mapping Payment method
+   */
   mappingPaymentMethod() {
-    let modal = this.modalController
-      .create(ADMIN_PAGES.MAPPING_PAYMENT_METHOD, {
-        restaurant: this.restaurant
-      });
-
-    modal.onDidDismiss((data) => {
-      if (data) {
-        this.restaurant = data.restaurant;
-      }
+    this.nav.push(ADMIN_PAGES.MAPPING_PAYMENT_METHOD, {
+        storeId: this.restaurant.id
     });
-    modal.present();
   }
 }

@@ -63,5 +63,5 @@ export let ADMIN_PAGES = {
   TABLES_PAGE: 'TablesPage',
   TABLE_POPOVER_PAGE: 'TablepopoverPage',
   WAITERS_PAGE: 'WaitersPage',
-  MAPPING_PAYMENT_METHOD: 'ModalPaymentMethodsPage'
+  MAPPING_PAYMENT_METHOD: 'IcgPaymentMethodsPage'
 };

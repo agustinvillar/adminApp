@@ -1,6 +1,6 @@
 export class paymentMethodsICG {
-    id?: string;
-    type?: string;
-    payMethod?: string;
-    code: string;
+    id?: any;
+    storeId?: string;
+    paymentMethod?: string;
+    code?: string;
 }
