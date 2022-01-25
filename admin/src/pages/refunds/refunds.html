@@ -4,28 +4,52 @@
   </ion-navbar>
 </ion-header>
 <ion-content padding>
-  <ion-card>
+  <ion-card class="panel">
      <ion-row>
-        <ion-col>
+      <ion-col col-3 >
+         <ion-item>
+            <p>Fecha hasta:</p>
+            </ion-item>
+            <ion-item>
            <mat-form-field (click)="picker.open()">
-              <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
+              <input matInput [matDatepicker]="picker" [(ngModel)]="this.from">
               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
               <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
            </mat-form-field>
+           </ion-item>
         </ion-col>
-        <ion-col>
+        <ion-col col-3 >
+         <ion-item>
+            <p>Fecha Desde:</p>
+            </ion-item>
+            <ion-item>
            <mat-form-field (click)="picker2.open()">
-              <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
+              <input matInput [matDatepicker]="picker2" [(ngModel)]="this.to">
               <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
               <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
            </mat-form-field>
+           </ion-item>
         </ion-col>
-        <ion-col>
-           <button ion-button color="primary" (click)="this.find()">Buscar</button>
+        <ion-col col-3 >
+         <ion-item>
+            <p>Estado:</p>
+         </ion-item>
+
+         <ion-item >
+            <ion-select [(ngModel)]="filterStatus" multiple="false" okText="Ok" cancelText="Cancelar" placeholder="Seleccione">
+            <ion-label position="fixed">Seleccione un estado</ion-label>
+            <ion-option value="">Todos los estados</ion-option>
+            <ion-option *ngFor="let status of statusConsumption" value="{{status.id}}">{{status.label}}
+            </ion-option>
+            </ion-select>
+         </ion-item>
+         </ion-col>
+         <ion-col col-3 >
+           <button ion-button class="btn-search" color="primary" (click)="this.find()">Buscar</button>
         </ion-col>
      </ion-row>
      <ion-row *ngIf="this.lastUpdated && this.lastUpdated.length >0">
-        <ion-col>
+        <ion-col class="updated">
            <ion-label>
               Última actualización: {{this.lastUpdated}}
               <ion-icon name="md-refresh-circle" (click)="this.find()" color="primary"
