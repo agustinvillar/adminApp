@@ -13,11 +13,16 @@ import { PRINT_ERROR } from '../errors';
 import { ItemProvider } from '../item/item';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
-import { UserProvider } from '../user/user';
-
+import { UserProvider } from '../user/user';    
+import { API_URL } from '../constants';
 
 
 declare var JSPM: any;
+
+/**
+ * Define endpoint
+ */
+ const URL_PRINT = `${API_URL}api/print/send`;
 
 @Injectable()
 export class PrintProvider {

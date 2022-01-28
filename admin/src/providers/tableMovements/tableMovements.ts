@@ -16,6 +16,7 @@ import { SoundsProvider } from '../sounds/sounds';
 import { StoreProvider } from '../store/store';
 import { ClosedBy } from '../../models/closedBy';
 import { User } from '../../models/user';
+import { PrintEventProvider } from '../printEvent/printEvent';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -29,7 +30,7 @@ export class TableMovementsProvider {
 
   constructor(public afs: AngularFirestore, public orderProvider: OrderProvider,
     public storeProvider: StoreProvider, public generalProvider: GeneralProvider, public soundsProvider: SoundsProvider,
-    public commonCodeProvider: CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider, public printEventProvider: PrintEventProvider) {
 
   }
   // find orders by userId, sort by created time
@@ -509,13 +510,7 @@ export class TableMovementsProvider {
               totalToPayWithSurcharge: tableOpeningFamily.totalToPayWithSurcharge,
               propina: tableOpeningFamily.totalToPayWithPropina - tableOpeningFamily.totalToPay,
             });
-            let printRef = this.afs.collection('printEvent').ref.doc();
-            await t.set(printRef, {
-              event: Enums.PrintEvents.TABLE_CLOSED,
-              entityId: tableOpeningFamily.id,
-              entityIdArray: null,
-              read: false,
-            })
+            await this.printEventProvider.add(Enums.PrintEvents.TABLE_CLOSED,tableOpeningFamily.id,null);
             return t;
           })
         });
@@ -597,13 +592,7 @@ export class TableMovementsProvider {
             }
             let data = JSON.parse(JSON.stringify(family));
             await t.update(documentReference.ref, data);
-            let printRef = this.afs.collection('printEvent').ref.doc();
-            await t.set(printRef, {
-              event: Enums.PrintEvents.TABLE_CLOSED,
-              entityId: family.id,
-              entityIdArray: null,
-              read: false,
-            })
+            await this.printEventProvider.add(Enums.PrintEvents.TABLE_CLOSED,family.id,null);
             return family;
           });
         });
