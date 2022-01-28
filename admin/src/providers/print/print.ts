@@ -166,14 +166,6 @@ export class PrintProvider {
         }
     }
 
-    async reprint(orderId) {
-        try {
-            await this.afs.collection<Reprint>('rePrint').add({ orderId: orderId });
-        } catch (e) {
-            throw (e);
-        }
-    }
-
     async printImages(tickets) {
         try {
             for (let index = 0; index < tickets.length; index++) {
