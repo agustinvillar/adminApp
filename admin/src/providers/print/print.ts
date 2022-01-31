@@ -4,7 +4,6 @@ import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
-import { Reprint } from '../../models/reprint';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../API/general/general';
