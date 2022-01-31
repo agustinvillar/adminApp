@@ -20,6 +20,7 @@ import { TWELVE_NUMBER } from '../constants';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { LogProvider } from '../log/log';
 import { PaymentProvider } from '../payment/payment';
+import { PrintEventProvider } from '../printEvent/printEvent';
 import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { TableProvider } from '../table/table';
 const FOUR_HOURS = 4;
@@ -43,7 +44,7 @@ export class OrderProvider {
     public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
     public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
-    public paymentProvider: PaymentProvider, public tableProvider: TableProvider
+    public paymentProvider: PaymentProvider, public tableProvider: TableProvider, public printEventProvider: PrintEventProvider
   ) { }
 
   init(storeId) {
@@ -475,7 +476,7 @@ export class OrderProvider {
       }
     });
   }
-  updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
+ async updateStatusCancel(order: Order, status: Enums.orderStatus, incremental, userId: string, cancelMotive: string, cancelSource: Enums.cancelSource) {
     return this.afs.doc<Order>('orders/' + order.id).update({
       status: status,
       updatedAt: incremental,
@@ -484,12 +485,9 @@ export class OrderProvider {
     }).then(() => {
       order.status = status;
       this.updateTableOrders(order);
-      firebase.firestore().collection("printEvent").add({
-        event: Enums.PrintEvents.ORDER_CANCELLED,
-        entityId: order.id,
-        entityIdArray: null,
-        read: false
-      });
+      
+      this.printEventProvider.add(Enums.PrintEvents.ORDER_CANCELLED, order.id, null);
+
       if (cancelMotive != null) {
         try {
           let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
@@ -559,15 +557,7 @@ export class OrderProvider {
       };
       await this.afs.collection<Order>('orders').add(order);
       this.updateTableOrders(order);
-      await firebase
-      .firestore()
-      .collection("printEvent")
-      .add({
-        event: Enums.PrintEvents.NEW_TABLE_ORDER,
-        entityId: null,
-        entityIdArray: [orderRef.id],
-        read: false
-      });
+      await this.printEventProvider.add(Enums.PrintEvents.NEW_TABLE_ORDER, null, [orderRef.id]);
       return Promise.resolve(order);
     } catch (e) {
       const error: ErrorLog = {
