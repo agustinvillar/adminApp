@@ -118,3 +118,4 @@ export const ERROR_QUANTITY_DAY_CUTLERY='No especificó una cantidad de cubierto
 export const ERROR_ZERO_DAY_CUTLERY='No puede dejar en 0 la cantidad de cubiertos para el día ';
 
 export const ERROR_IMAGE_FORMAT='Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG';
+export const PLAIN_TEXT_NOT_AVAILABLE='Actualmente la funcionalidad de impresión sólo texto NO está disponible'

@@ -5,17 +5,17 @@ import moment from 'moment';
 import { BehaviorSubject } from 'rxjs';
 import * as Enums from '../../app/enums';
 import { CashConfirmation } from '../../models/cashConfirmation';
+import { ClosedBy } from '../../models/closedBy';
 import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { TableOpening } from "../../models/tableOpening";
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
 import { OrderProvider } from "../../providers/order/order";
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { SoundsProvider } from '../sounds/sounds';
 import { StoreProvider } from '../store/store';
-import { ClosedBy } from '../../models/closedBy';
-import { User } from '../../models/user';
 
 @Injectable()
 export class TableMovementsProvider {
@@ -514,7 +514,7 @@ export class TableMovementsProvider {
               event: Enums.PrintEvents.TABLE_CLOSED,
               entityId: tableOpeningFamily.id,
               entityIdArray: null,
-              read: false,
+              read: false
             })
             return t;
           })
@@ -602,7 +602,7 @@ export class TableMovementsProvider {
               event: Enums.PrintEvents.TABLE_CLOSED,
               entityId: family.id,
               entityIdArray: null,
-              read: false,
+              read: false
             })
             return family;
           });

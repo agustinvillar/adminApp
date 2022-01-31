@@ -488,7 +488,7 @@ export class OrderProvider {
         event: Enums.PrintEvents.ORDER_CANCELLED,
         entityId: order.id,
         entityIdArray: null,
-        read: false,
+        read: false
       });
       if (cancelMotive != null) {
         try {
@@ -566,7 +566,7 @@ export class OrderProvider {
         event: Enums.PrintEvents.NEW_TABLE_ORDER,
         entityId: null,
         entityIdArray: [orderRef.id],
-        read: false,
+        read: false
       });
       return Promise.resolve(order);
     } catch (e) {
