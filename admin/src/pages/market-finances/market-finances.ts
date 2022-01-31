@@ -4,6 +4,7 @@ import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { Store } from '../../models/store';
 import { PaymentDto, StatusEnum } from '../../providers/API/model/PaymentDto';
+import { DISCOUNT_MENOO } from '../../providers/constants';
 import { MarketProvider } from '../../providers/market/market';
 import { PaymentProvider } from '../../providers/payment/payment';
 
@@ -22,12 +23,12 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'Total'];
+  displayedColumns = ['Key', 'Count', 'Total', 'TotalBank', 'TotalMenoo'];
   error: any;
   cardName: string;
 
   dataSourcePayments: MatTableDataSource<any>;
-  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'Total'];
+  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'Total', 'TotalBank', 'TotalMenoo'];
   subscription: Subscription;
   storeIds: Array<string>;
   stores: Array<Store>;
@@ -70,7 +71,6 @@ export class MarketFinancesPage {
         p.Key = this.stores.find((store) => {
           return store.id == p.Key;
         }).name;
-        p.Total = this.paymentProvider.toCurrency(p.Total);
       });
       this.dataSource = new MatTableDataSource(this.paymentsGroup);
     } catch (error) {
@@ -80,11 +80,43 @@ export class MarketFinancesPage {
   }
 
   seePayments(payments: any[], cardName: string): void {
-    payments.forEach((p) => {
-      p.TotalCurrency = this.paymentProvider.toCurrency(p.TotalBilled);
-      p.PaymentInfo = p.MethodName;
-    });
     this.dataSourcePayments = new MatTableDataSource(payments);
     this.cardName = cardName;
   }
+
+  /**
+ * get amount without % Menoo
+ * @param payment 
+ * @returns 
+ */
+  amountWithMenoo = (payment: any) => Math.round(payment.TransactionAmount * DISCOUNT_MENOO);
+  /**
+   * get amount without % Bank
+   * @param payment 
+   * @returns 
+   */
+  amountWithBank = (payment: any) => payment.TransactionAmount;
+  /**
+   * Calculate total without % Menoo
+   * @param payments 
+   * @returns 
+   */
+  totalWithMenoo = (payments: any[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.amountWithMenoo(payment));
+    return total;
+  }
+  /**
+   * Calculate total without % Bank
+   * @param payments 
+   * @returns 
+   */
+  totalWithBank = (payments: any[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.amountWithBank(payment));
+    return total;
+  }
+
+
+
 }
