@@ -485,7 +485,7 @@ export class OrderProvider {
     }).then(() => {
       order.status = status;
       this.updateTableOrders(order);
-
+      
       this.printEventProvider.add(Enums.PrintEvents.ORDER_CANCELLED, order.id, null);
 
       if (cancelMotive != null) {

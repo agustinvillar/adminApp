@@ -5,7 +5,7 @@ import {
   FormControl,
   FormGroup,
   ValidatorFn,
-  Validators,
+  Validators
 } from '@angular/forms';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import Swal from 'sweetalert2';
@@ -13,6 +13,7 @@ import * as Enums from '../../app/enums';
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
+import { PLAIN_TEXT_NOT_AVAILABLE } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
@@ -35,6 +36,8 @@ export class SectorsDetailPage {
     printEvents: [],
     printQR: true,
     copies: 1,
+    isHTML: true,
+    allowLogo: true
   };
   store: Store;
   formGroup: FormGroup;
@@ -76,6 +79,8 @@ export class SectorsDetailPage {
       printQR: new FormControl(this.sector.printQR),
       printer: new FormControl(this.sector.printer),
       printEvents: new FormControl(this.sector.printEvents),
+      isHTML: new FormControl(this.sector.isHTML),
+      allowLogo: new FormControl(this.sector.allowLogo)
     });
 
     this.getPrinters();
@@ -101,7 +106,7 @@ export class SectorsDetailPage {
     }
   }
 
-  validateForm(): void {
+  validateForm() : void {
     const controls = this.formGroup.controls;
     if (controls.name.hasError('nameExists'))
       throw 'Ya existe un sector con ese nombre.';
@@ -112,6 +117,11 @@ export class SectorsDetailPage {
     else if (controls.copies.hasError('min') || controls.copies.hasError('max'))
       throw 'La cantidad de copias debe ser entre 1 y 5.';
 
+    if (!controls.isHTML.value)
+    {
+      throw PLAIN_TEXT_NOT_AVAILABLE;
+    }
+
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
       this.sector.copies = controls.copies.value;
@@ -119,7 +129,9 @@ export class SectorsDetailPage {
       this.sector.printQR = controls.printQR.value;
       this.sector.printer = controls.printer.value;
       this.sector.printEvents = controls.printEvents.value;
-    }
+      this.sector.isHTML = controls.isHTML.value;
+      this.sector.allowLogo = controls.allowLogo.value;
+    }    
   }
 
   async getPrinters() {
