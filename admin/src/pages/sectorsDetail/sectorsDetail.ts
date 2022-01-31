@@ -13,6 +13,7 @@ import * as Enums from '../../app/enums';
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
+import { PLAIN_TEXT_NOT_AVAILABLE } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
@@ -118,7 +119,7 @@ export class SectorsDetailPage {
 
     if (!controls.isHTML.value)
     {
-      throw 'Actualmente la funcionalidad de impresión sólo texto NO está disponible';
+      throw PLAIN_TEXT_NOT_AVAILABLE;
     }
 
     if (this.formGroup.valid) {
