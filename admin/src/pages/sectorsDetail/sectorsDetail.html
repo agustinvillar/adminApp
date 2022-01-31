@@ -38,8 +38,8 @@
         <ion-col col-lg-8></ion-col>
         <ion-col col-12 col-lg-4 *ngIf="formGroup.controls.allowPrinting.value">
           <ion-item>
-            <ion-label *ngIf="formGroup.controls.isHTML.value">Con formato</ion-label>
-            <ion-label *ngIf="!formGroup.controls.isHTML.value">Sólo texto</ion-label>
+            <ion-label *ngIf="formGroup.controls.isHTML.value" title="Con formato">Con formato</ion-label>
+            <ion-label *ngIf="!formGroup.controls.isHTML.value" title="Sólo texto">Sólo texto</ion-label>
             <ion-toggle formControlName="isHTML"></ion-toggle>
           </ion-item>
         </ion-col>
@@ -79,12 +79,8 @@
           <ion-col col-1></ion-col>
           <ion-col col-6 col-lg-2>
             <ion-item>
-              <ion-label *ngIf="formGroup.controls.printQR.value"
-                >Imprimir QR</ion-label
-              >
-              <ion-label *ngIf="!formGroup.controls.printQR.value"
-                >No imprimir QR</ion-label
-              >
+              <ion-label *ngIf="formGroup.controls.printQR.value" title="Imprimir QR">Imprimir QR</ion-label>
+              <ion-label *ngIf="!formGroup.controls.printQR.value" title="No imprimir QR">No imprimir QR</ion-label>
               <ion-toggle formControlName="printQR"></ion-toggle>
             </ion-item>
           </ion-col>
@@ -113,10 +109,8 @@
           <ion-col col-1></ion-col>
           <ion-col col-6 col-lg-2>
             <ion-item>
-              <ion-label *ngIf="formGroup.controls.allowLogo.value"
-                >Imprimir con logo</ion-label>
-              <ion-label *ngIf="!formGroup.controls.allowLogo.value"
-                >Imprimir sin logo</ion-label>
+              <ion-label *ngIf="formGroup.controls.allowLogo.value" title="Imprimir con logo">Imprimir con logo</ion-label>
+              <ion-label *ngIf="!formGroup.controls.allowLogo.value" title="Imprimir sin logo">Imprimir sin logo</ion-label>
               <ion-toggle formControlName="allowLogo"></ion-toggle>
             </ion-item>
           </ion-col>
