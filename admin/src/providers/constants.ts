@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'TESTING';
+export let BUILD_TYPE = 'PRODUCTION';
 
 
 export const PATH_IMG='/images/';
@@ -40,13 +40,10 @@ export const MIN_COST_PER_PERSON = 100;
 export const CAN_SWITCH_TABLE = false;
 export const TAKE_AWAY_SOUND_TIME = 1000 * 30;
 export const CANCEL_ERROR_TYPE = 'cancel';
-
+export const DISCOUNT_MENOO = 1.667;
 export const SWAL_TIMER=2000;
-
 export const DURATION_INTERVAL_CASH = 15000;
-
 export const DURATION_INTERVAL_CHECK = 5000 * 60;
-
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
@@ -122,49 +119,83 @@ export const DS1_APP_NAME = "Menoo";
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
+  { fileName: 'Alfajores.png' },
+  { fileName: 'Almuerzos.png' },
   { fileName: 'americana.png' },
   { fileName: 'armenia.png' },
-  { fileName: 'bebidas_alcoholicas.png' },
+  { fileName: 'bebidafria.png' },
   { fileName: 'bebidas.png' },
+  { fileName: 'bebidas_alcoholicas.png' },
+  { fileName: 'Bizcocheria.png' },
+  { fileName: 'Botellas.png' },
   { fileName: 'brunch.png' },
   { fileName: 'cafe.png' },
   { fileName: 'calzone.png' },
   { fileName: 'carnes.png' },
   { fileName: 'Cena.png' },
   { fileName: 'cerveza.png' },
+  { fileName: 'chivito.png' },
+  { fileName: 'combos.png' },
   { fileName: 'comida_congelada.png' },
+  { fileName: 'comida-02.png' },
+  { fileName: 'comida-17.png' },
+  { fileName: 'Croquetas.png' },
+  { fileName: 'default.png' },
   { fileName: 'Desayuno.png' },
   { fileName: 'empanadas.png' },
   { fileName: 'ensaladas.png' },
   { fileName: 'Entrada.png' },
   { fileName: 'falafel.png' },
+  { fileName: 'guarniciones.png' },
   { fileName: 'hamburguesas.png' },
   { fileName: 'helados.png' },
   { fileName: 'hindú.png' },
+  { fileName: 'Hungaras.png' },
+  { fileName: 'imagen_de_carga.png' },
   { fileName: 'internacional.png' },
   { fileName: 'lemenyun.png' },
+  { fileName: 'Licuados.png' },
+  { fileName: 'Masas.png' },
   { fileName: 'Mediteranea.png' },
+  { fileName: 'Mediterranea.png' },
   { fileName: 'menu_infantil.png' },
+  { fileName: 'MenuDelDia.png' },
   { fileName: 'meriendas.png' },
   { fileName: 'Mexicana.png' },
+  { fileName: 'milanesas.png' },
   { fileName: 'minutas.png' },
+  { fileName: 'pancho.png' },
+  { fileName: 'Panes.png' },
   { fileName: 'panchos.png' },
+  { fileName: 'PapasFritas.png' },
   { fileName: 'parrilla.png' },
   { fileName: 'pasta.png' },
   { fileName: 'peruano.png' },
   { fileName: 'pescadosYmariscos.png' },
   { fileName: 'picada.png' },
   { fileName: 'pizzas.png' },
+  { fileName: 'plato_cubiertos.png' },
+  { fileName: 'PlatoPrincipal.png' },
   { fileName: 'pollo.png' },
   { fileName: 'postres.png' },
+  { fileName: 'Principal.png' },
+  { fileName: 'promociones.png' },
+  { fileName: 'Quesadillas.png' },
   { fileName: 'ramen_asiatica.png' },
+  { fileName: 'Recomendados.png' },
   { fileName: 'sandwiches.png' },
+  { fileName: 'SandwichCaliente.png' },
   { fileName: 'shushi.png' },
   { fileName: 'sin_gluten.png' },
+  { fileName: 'sushi.png' },
+  { fileName: 'Tablas.png' },
   { fileName: 'tapas.png' },
   { fileName: 'tartas.png' },
   { fileName: 'tortillas.png' },
+  { fileName: 'tragos.png' },
+  { fileName: 'TragosSinAlcohol.png' },
   { fileName: 'vegano.png' },
+  { fileName: 'Vegetariana.png' },
   { fileName: 'venezolana.png' },
   { fileName: 'vinos.png' },
   { fileName: 'wraps.png' },
