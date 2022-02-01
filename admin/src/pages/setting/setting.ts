@@ -234,6 +234,7 @@ export class SettingPage {
       availableCredits: new FormControl(this.restaurant.availableCredits),
       isResto: new FormControl(this.restaurant.isResto),
       isMarket: new FormControl(this.restaurant.isMarket),
+      acceptsTips: new FormControl(this.restaurant.acceptsTips),
       marketTableNum: new FormControl(
         this.restaurant.marketAskTableNumber ? true : false
       ),
@@ -1412,7 +1413,7 @@ export class SettingPage {
     if (this.restaurant.IMMAuthorization == undefined) this.restaurant.IMMAuthorization = "";
     if (this.restaurant.takeAwayCode == undefined) this.restaurant.takeAwayCode = "";
     if (this.restaurant.takeAwayQR == undefined) this.restaurant.takeAwayQR = "";
-    if (this.restaurant.isMarket == undefined) this.restaurant.isMarket = false;
+    if (this.restaurant.acceptsTips == undefined) this.restaurant.acceptsTips = false;
     if (this.restaurant.stay == undefined) this.restaurant.stay = 60;
     if (this.restaurant.merchantId == undefined) this.restaurant.merchantId = "";
     if (this.restaurant.speciality == undefined) this.restaurant.speciality = "";

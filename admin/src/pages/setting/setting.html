@@ -524,6 +524,21 @@
                formControlName="isMarket"
                ></ion-toggle>
             </ion-item>
+
+            <ion-item *ngIf="isSuper && restaurant.isMarket">
+              <ion-label style="color: rgb(0, 0, 0)" stacked
+                >Aceptar propina en mercado
+                <ion-icon
+                  (click)="informationBtn('Es restaurante', 'Si se marca como restaurante, el mismo aparecerá para los usuarios visible en la opción de abrir mesa y se habilitarán opciones de crear mesas, y de aceptar reservas.')"
+                  name="information-circle"
+                ></ion-icon>
+              </ion-label>
+              <ion-toggle
+                [(ngModel)]="restaurant.acceptsTips"
+                formControlName="acceptsTips"
+              ></ion-toggle>
+            </ion-item>
+            
              <ion-item *ngIf="restaurant.isMarket">
                <ion-label style="color: rgb(0, 0, 0)" stacked
                  >Pedir número de mesa
@@ -555,6 +570,8 @@
                  Ver codigo QR
                </button>
              </ion-item>
+
+
              <ion-item>
                <ion-label style="color: rgb(0, 0, 0)" stacked
                  >Tiene Take Away
@@ -568,6 +585,9 @@
                  formControlName="isTakeAway"
                ></ion-toggle>
              </ion-item>
+
+            
+
              <ion-item>
                <ion-label style="color: rgb(0, 0, 0)" stacked
                  >Aceptar Take Away Automáticamente
