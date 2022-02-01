@@ -68,15 +68,15 @@
                 </ion-badge>
                 <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
                 <ion-row>
-                  <ion-col style="padding: 5px 5px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
-                    <h4 ion-text color="primary" style="float:left;">Hora de retiro</h4>
+                  <ion-col style="padding: 5px 0px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
+                    <h2 ion-text style="float:left;"><strong>Hora de retiro</strong></h2>
                   </ion-col>
                   <ion-col style="padding: 5px 5px 0px 5px;">
-                    <h4 ion-text color="primary" style="float:right;">{{ order.orderDate|date: "HH:mm" }}</h4>
+                    <h2 ion-text style="float:right;"><strong>{{ order.orderDate|date: "HH:mm" }}</strong></h2>
                   </ion-col>
                 </ion-row>
                 <ion-row>
-                  <div *ngIf="order.userName" ion-text color="primary" style="float:left; font-size: 0.8em">Cliente: {{
+                  <div *ngIf="order.userName" ion-text style="float:left; padding: 5px 0px 0px 0px; font-size: 0.8em">Cliente: {{
                     order.userName }}</div>
                 </ion-row>
                 <ion-item style="padding-left: 0px;" *ngFor="let item of order.items">

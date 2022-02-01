@@ -560,7 +560,13 @@ ion-fab {
     height: 30% !important;
   }
 }
-
+.items-table{
+  width: 100%;
+}
+.items-table td, .items-table th {
+  text-align: left;
+  font-size: 14px;
+}
 .price-base {
   font-size: 14px;
   font-style: normal;
@@ -579,4 +585,23 @@ ion-fab {
   margin-right: 4px;
   color: #9B9B9B;
   text-decoration: line-through;
+}
+.optionals{
+  padding-left: 2vw!important;
+  font-size: 14px;
+  line-height: 24px;
+}
+.sw-dashed{
+  border-top: 1px dashed #000;
+  height: 10px;
+}
+.sw-lined{
+   border-top: 1px solid #e1e1e1;
+   height: 10px;
+}
+.h10{
+  height: 10px;
+}
+.swal-order{
+  width: 42rem!important;
 }

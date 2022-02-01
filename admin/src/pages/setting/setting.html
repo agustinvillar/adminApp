@@ -914,7 +914,7 @@
                  cancelText="Cancelar"
                >
                  <ion-option
-                   *ngFor="let integration of storeIntegrationIterable()"
+                   *ngFor="let integration of storeIntegrationIterable()" 
                    >{{integration}}</ion-option
                  >
                </ion-select>
@@ -923,8 +923,10 @@
 
              <!-- ICG -->
              <div
-               *ngIf="this.settingsForm.controls.softwareIntegration 
-                      && this.settingsForm.controls.softwareIntegration.value == storeIntegration.ICG"
+               *ngIf="
+               this.settingsForm.controls.softwareIntegration && 
+               this.settingsForm.controls.softwareIntegration.value == storeIntegration.ICG &&
+               this.restaurant.paymentProvider == 2" 
              >
                <ion-item>
                  <ion-label style="color: rgb(0, 0, 0)" stacked
@@ -955,6 +957,10 @@
                    type="text"
                    formControlName="softFeeId"
                  ></ion-input>
+               </ion-item>
+
+               <ion-item>
+                 <a href="#" (click)="mappingPaymentMethod()">Administrar códigos de medios de pago</a>
                </ion-item>
              </div>
              <!-- END ISG -->

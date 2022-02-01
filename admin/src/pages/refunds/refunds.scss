@@ -1,71 +1,125 @@
 page-refunds {
+  .panel {
+      height: auto;
+      box-shadow: none;
+      border: 1px solid color($colors, borderLight);
+      border-radius: 10px;
+      p {
+          font-size: 13px;
+          font-style: normal;
+          font-weight: bold;
+          line-height: 15px;
+          letter-spacing: 0em;
+          text-align: left;
+          color: color($colors, grayOne);
+      }
+  }
+  .mat-form-field {
+      float: left;
+      width: 100%;
+  }
+  .mat-form-field-flex {
+      -webkit-box-shadow: none;
+      box-shadow: none;
+      width: 100%;
+      border: 1px solid color($colors, borderLight);
+      padding-left: 10px;
+      font-size: 13px;
+      color: color($colors, grayOne);
+  }
+  .select-md {
+      box-shadow: none;
+      width: 100%;
+      max-width: 100%;
+      border: 1px solid color($colors, borderLight);
+      padding: 10px;
+      margin: -3px 0px 0px 0px;
+      font-size: 13px;
+      color: color($colors, grayOne);
+  }
+  .btn-search {
+      box-shadow: none;
+      text-transform: unset;
+      margin-top: 3.3vw;
+      padding: 1.6vw;
+      font-size: 13px;
+      width: 80%;
+  }
   .table-container {
-    overflow-x: auto;
+      overflow-x: auto;
   }
-
   .table-container .mat-table.mat-table {
-    min-width: 1000px;
+      min-width: 1000px;
   }
-
   .search {
-    margin: 0px 20px;
+      margin: 0px 20px;
   }
-
   .status {
-    color: white;
-    padding: 10px;
-    border-radius: 100%;
+      color: color($colors, white);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      width: 100%;
+      margin: 0 auto;
   }
-
-  .highlighted{
-    background-color: #ffcc66;
+  .label-md {
+      margin: 0px;
   }
-
+  .highlighted {
+      background-color: color($colors, highlighted);
+  }
   .billed {
-    font-weight: bold;
-    font-size: 15px;
+      font-weight: bold;
+      font-size: 15px;
   }
-
   .mailIcon {
-    margin-top: -2em;
-    color: white;
+      margin-top: -2em;
+      color: color($colors, white);
   }
-
   .ngx-pagination .current {
-    background: #f14c13;
-    border-radius: 5px;
+      background: color($colors, primary);
+      border-radius: 5px;
   }
-
   .ngx-pagination {
-    font-size: 15px;
+      font-size: 15px;
   }
-
   .approved {
-    background-color: #27ae60;
+      background-color: color($colors, pronto);
   }
-
   .refunded {
-    background-color: #FF6F61;
+      background-color: color($colors, refunded);
   }
-
   .pending {
-    background-color: #00758F;
+      background-color: color($colors, pendiente);
   }
+  .swal-ok {
+      width: 150px;
+      height: 30px;
+  }
+  .items-table {
+      width: 100%;
+      font-size: 15px;
+      text-align: justify;
+      margin: 20px 0px;
+  }
+  .swal2-popup {
+      width: 35%!important;
+  }
+  .mat-cell {
+      font-size: 13px;
+      color: color($colors, grayOne);
+      text-align: center;
+  }
+  .mat-header-cell {
+    font-size: 13px;
+    font-weight: bold;
+    text-align: center;
+    color: color($colors, grayOne);
 }
-
-page-refunds,
-.swal-ok {
-  width: 150px;
-  height: 30px;
-}
-
-.items-table {
-  width: 100%;
-  font-size: 15px;
-  text-align: justify;
-  margin: 20px 0px;
-}
-
-.swal2-popup{
-  width: 35%!important;
+  .updated{
+    padding: 10px;
+    border-top: 2px solid color($colors, borderLight);
+    color: color($colors, grayOne);
+    font-size: 14px;
+  }
 }

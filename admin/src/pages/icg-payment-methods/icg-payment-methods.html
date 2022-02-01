@@ -1,0 +1,59 @@
+<ion-header color="primary">
+   <ion-navbar color="primary">
+      <ion-title>Métodos de pago ICG</ion-title>
+   </ion-navbar>
+</ion-header>
+<ion-content padding>
+   <ion-grid>
+      <ion-row>
+         <ion-col col-5>
+            <form [formGroup]="form">
+               <ion-card>
+                  <ion-card-content>
+                     <h3>Administra tus códigos de medios de pago aquí </h3>
+                     <ion-item>
+                        <ion-label stacked>Medio de Pago</ion-label>
+                        <ion-select [(ngModel)]="paymentMethod" formControlName="paymentMethod" multiple="false"
+                           okText="Ok" cancelText="Cancelar" placeholder="Seleccionar">
+                           <ion-option *ngFor="let payment of paymentsICG" value="{{payment.id}}">{{payment.label}}
+                           </ion-option>
+                        </ion-select>
+                     </ion-item>
+                     <ion-item>
+                        <ion-label stacked>Código</ion-label>
+                        <ion-input type="text" formControlName="code" [(ngModel)]="code"></ion-input>
+                     </ion-item>
+                     <ion-item>
+                        <button ion-button block color="primary" [disabled]="!form.valid" (click)="save(form.value)">{{button}}</button>
+                     </ion-item>
+                  </ion-card-content>
+               </ion-card>
+            </form>
+         </ion-col>
+         <ion-col col-7>
+            <ion-card>
+               <ion-card-content>
+                  <table class="table">
+                     <tr>
+                        <th>Medio de Pago</th>
+                        <th>Código</th>
+                        <th>Opciones</th>
+                     </tr>
+                     <tr *ngFor="let item of mapping; let i=index">
+                        <td>{{getLabel(item)}}</td>
+                        <td>{{item.code}}</td>
+                        <td>
+                           <a (click)="edit(item)" class="edit">Editar</a>
+                           <a (click)="remove(item.id)" class="remove">Eliminar</a>
+                        </td>
+                     </tr>
+                     <tr *ngIf="mapping.length==0">
+                        <td colspan="3">No hay resultados disponibles</td>
+                     </tr>
+                  </table>
+               </ion-card-content>
+            </ion-card>
+         </ion-col>
+      </ion-row>
+   </ion-grid>
+</ion-content>

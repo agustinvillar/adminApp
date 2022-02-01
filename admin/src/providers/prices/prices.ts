@@ -17,10 +17,22 @@ export class PricesProvider{
             return item.total;
         } else {
             if (item.options.length > 0) {
-                item.options.map(extra => extraAmount += extra.price);
+                item.options.map(extra => extraAmount += extra.price * item.quantity);
             }
         }
         return item.total - extraAmount;
+    }
+    
+    /**
+     * get text options orders items
+     * @param option 
+     * @returns 
+     */
+    getQuantityOption(option){
+        if(option.qty<=1){
+            return 'Opción';
+        }
+        return option.qty + 'x';
     }
 
 }

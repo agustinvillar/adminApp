@@ -161,11 +161,15 @@ export enum PrintEvents {
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
   REPRINT_ORDER = "REPRINT_ORDER"
 }
-
 export enum paymentType{
   GEO_PAY='GEO Pay'
 }
 export enum fileType {
   JPG ='image/jpeg',
   PNG='image/png'
+}
+
+export enum methodName {
+  TARJETA = 'Tarjeta de Crédito',
+  ONLINE = 'Pago Online'
 }
