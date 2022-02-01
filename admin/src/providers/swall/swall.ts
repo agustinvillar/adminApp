@@ -158,6 +158,7 @@ if(i!=items.length){
         Swal({
             html: html,
             title: 'Detalle',
+            customClass: "swal-order",
             confirmButtonClass: 'swal-ok',
         });
     }
