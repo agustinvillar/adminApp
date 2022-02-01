@@ -32,6 +32,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
+import { SUCCESS_CHANGE_ORDEN } from "../../providers/message";
 import {
   BOOKING_ORDER_SERVE_LIMIT,
   CANCEL_ERROR_TYPE,
@@ -66,6 +67,7 @@ export class ModalRestoActivityPage extends ModalPage {
   isSuperUser: boolean;
   totalBilled: number;
   totalClient: number;
+  public preparingOrder = Enums.orderStatus.Preparando;
 
   constructor(
     public viewCtrl: ViewController,
@@ -556,7 +558,7 @@ export class ModalRestoActivityPage extends ModalPage {
   }
 
   async changeOrderStatus(status, order) {
-    this.loadingProvider.present('procesando orden...');
+    this.loadingProvider.present('Procesando orden...');
     let incremental = await this.generalProvider.getServerIncremental();
     switch (status) {
       case Enums.orderStatus.Cancelado:
@@ -771,7 +773,7 @@ export class ModalRestoActivityPage extends ModalPage {
   finishSucces() {
     this.loadingProvider.dismiss();
     swal({
-      title: 'Estado de orden cambiado con éxito!',
+      title: SUCCESS_CHANGE_ORDEN,
       timer: 2000,
       type: 'success',
     });

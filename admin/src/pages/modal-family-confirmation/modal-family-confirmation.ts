@@ -350,7 +350,7 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         );
         this.tableMovementProvider.calculateTotalToPayFamily(this.tableFamily);
         this.tableMovementProvider
-          .flagTableAsPending(this.tableFamily)
+          .flagTableAsPending(this.tableFamily, this.userProvider.getCurrentUser())
           .then((res) => {
             this.tableMovementProvider.addPendingTable(this.tableFamily).then(
               (res) => {

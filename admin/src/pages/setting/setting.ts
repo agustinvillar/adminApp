@@ -1,19 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Component, ViewChild } from '@angular/core';
 import {
-  AbstractControl,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ValidatorFn,
-  Validators
+    AbstractControl,
+    FormBuilder,
+    FormControl,
+    FormGroup,
+    ValidatorFn,
+    Validators
 } from '@angular/forms';
 import * as firebase from 'firebase';
 import {
-  Events,
-  IonicPage,
-  ModalController,
-  NavController
+    Events,
+    IonicPage,
+    ModalController,
+    NavController
 } from 'ionic-angular';
 import moment from 'moment';
 import { FileUploader } from 'ng2-file-upload';
@@ -29,12 +29,12 @@ import { AuditProvider } from '../../providers/audit/audit';
 import { BookingProvider } from '../../providers/booking/booking';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
-  CANCEL_ERROR_TYPE,
-  DEFAULT_ITEM_THUMB, DS1_APP_KEY, DS1_APP_NAME, MIN_COST_PER_PERSON
+    CANCEL_ERROR_TYPE,
+    DEFAULT_ITEM_THUMB, DS1_APP_KEY, DS1_APP_NAME, MIN_COST_PER_PERSON
 } from '../../providers/constants';
 import {
-  CANT_CREATE_MARKET,
-  ERROR_PERMISSION_CANCEL_PREORDER
+    CANT_CREATE_MARKET,
+    ERROR_PERMISSION_CANCEL_PREORDER
 } from '../../providers/errors';
 import { ItemProvider } from '../../providers/item/item';
 import { LoadingProvider } from '../../providers/loading/loading';
@@ -450,6 +450,10 @@ export class SettingPage {
     } else if (this.restaurant.softName == this.storeIntegration.SOFTRESTORAN) {
       if (!this.restaurant.softId || this.restaurant.softId == '')
         throw 'Debe ingresar el id externo para SoftRestaurant';
+    }
+    else if (this.restaurant.softName == this.storeIntegration.ICG) {
+      if (!this.restaurant.softId || this.restaurant.softId == '')
+        throw 'Debe ingresar el id externo para ICG';
     }
     if (controls.isTakeAway.value && !controls.takeAwayMargin.value)
       throw 'Ingrese tiempo mínimo para preparar un Take Away.';

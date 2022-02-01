@@ -122,9 +122,9 @@
                         <div class="clear"></div>
                      </div>
                      <div padding-left *ngIf="order.items[0].options">
-                        <div padding-left class="detail-style" *ngFor="let option of order.items[0].options, let i = index">
-                           <span ion-text style="color: #7B7B7B;">· {{option.qty}} x {{ option.name }} 
-                              <span *ngIf="option.price>0">
+                        <div *ngFor="let option of order.items[0].options, let i = index">
+                           <span ion-text color="light-dark">{{option.qty}} x {{ option.name }}
+                              <span *ngIf="option.price>0" class="span-right">
                                  {{option.price | currency:'USD':'symbol':'1.0'}}
                               </span>
                            </span>
@@ -134,7 +134,7 @@
                      <div *ngIf="order.items[0].guestComment">
                         <h5 class="comment-order">Comentarios: {{ order.items[0].guestComment }}</h5>
                      </div>
-                     <div *ngIf="order.status == 'preparando'" class="buttons-order">
+                     <div *ngIf="order.status == preparingOrder" class="buttons-order">
                         <button (click)="changeOrderStatus('servido', order)" class="button-true">
                            Pedido servido
                         </button>
