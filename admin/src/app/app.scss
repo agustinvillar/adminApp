@@ -560,7 +560,13 @@ ion-fab {
     height: 30% !important;
   }
 }
-
+.items-table{
+  width: 100%;
+}
+.items-table td, .items-table th {
+  text-align: left;
+  font-size: 14px;
+}
 .price-base {
   font-size: 14px;
   font-style: normal;
@@ -581,8 +587,8 @@ ion-fab {
   text-decoration: line-through;
 }
 .optionals{
-  padding-left: 2vw;
-  font-size: 13.5px;
+  padding-left: 2vw!important;
+  font-size: 14px;
   line-height: 24px;
 }
 .sw-dashed{
@@ -595,4 +601,7 @@ ion-fab {
 }
 .h10{
   height: 10px;
+}
+.swal-order{
+  width: 42rem!important;
 }
