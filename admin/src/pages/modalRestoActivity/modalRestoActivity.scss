@@ -1,109 +1,77 @@
 page-modalRestoActivity {
-  .detail-style{
-    padding: 5px;
-    margin-left: 40px;
-    font-size: 14px;
-  }
-  .buttons-order{
-      margin-top: 10px;
-      .button-true{
-        border: 1px solid #00A642;
-        box-sizing: border-box;
-        border-radius: 2px;
-        font-style: normal;
-        font-weight: 500;
-        font-size: 12px;
-        line-height: 14px;
-        background-color: transparent;
-        color: #00A642;
-        padding: 5px 10px;
-      }
-
-      .button-false{
-        border: 1px solid #AE001B;
-        box-sizing: border-box;
-        border-radius: 2px;
-        font-style: normal;
-        font-weight: 500;
-        font-size: 12px;
-        line-height: 14px;
+    .userName:first-letter {
+        text-transform: capitalize
+    }
+    .refunded {
         text-align: center;
-        background-color: transparent;
-        color: #AE001B;
-        padding: 5px 10px;
-      }
-  }
-  .comment-order{
-    margin-top: 10px !important;
-  }
-  .userName:first-letter {
-      text-transform: capitalize
-  }
-  .refunded {
-      text-align: center;
-      margin-top: 6px;
-      ion-badge {
-          font-size: 2rem;
-      }
-  }
-  .noOrders {
-      color: color($colors, primary);
-  }
-  @keyframes blinkingBadge {
-      100% {
-          background-color: white;
-      }
-      50% {
-          background-color: #79AA00;
-      }
-  }
-  .blinkBadge {
-      /* NAME | TIME | ITERATION */
-      animation: blinkingBadge 1s infinite;
-  }
-  .tableOpening-name-body {
-      margin-bottom: 5%;
-  }
-  .item-inner {
-      float: left;
-      margin-left: 0px;
-  }
-  .pending-label {
-      float: left;
-      font-size: 2rem;
-      z-index: 3;
-  }
-  .item.item-md .checkbox-md {
-      max-width: 5%;
-  }
-  .optional-row {
-      font-size: 1.4rem;
-  }
-  .badge-status,
-  .badge-md-preparando,
-  .badge-md-servido {
-      margin-left: 10px;
-  }
-  .price-base {
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 21px;
-      letter-spacing: 0px;
-      text-align: right;
-  }
-  .original-price {
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 21px;
-      letter-spacing: 0px;
-      text-align: right;
-      margin-right: 4px;
-      color: #9B9B9B;
-      text-decoration: line-through;
-  }
-  .span-right{
-    float: right;
-}
+        margin-top: 6px;
+        ion-badge {
+            font-size: 2rem;
+        }
+    }
+    .noOrders {
+        color: color($colors, primary);
+    }
+    @keyframes blinkingBadge {
+        100% {
+            background-color: white;
+        }
+        50% {
+            background-color: #79AA00;
+        }
+    }
+    .blinkBadge {
+        /* NAME | TIME | ITERATION */
+        animation: blinkingBadge 1s infinite;
+    }
+    .tableOpening-name-header {
+        border: 1px orangered dotted;
+    }
+    .tableOpening-name-body {
+        border: 1px orangered dotted;
+        margin-bottom: 5%;
+    }
+    .item-inner {
+        float: left;
+        margin-left: 0px;
+    }
+    .pending-label {
+        float: left;
+        font-size: 2rem;
+        z-index: 3;
+    }
+    .item.item-md .checkbox-md {
+        max-width: 5%;
+    }
+    .optional-row {
+        font-size: 1.4rem;
+    }
+    .badge-status,
+    .badge-md-preparando,
+    .badge-md-servido {
+        margin-left: 10px;
+    }
+    .price-base {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .original-price {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: #9B9B9B;
+        text-decoration: line-through;
+    }
+    .span-right {
+        float: right;
+        font-size: 14px;
+    }
 }
