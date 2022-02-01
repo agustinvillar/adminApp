@@ -68,7 +68,17 @@
 
       <ng-container matColumnDef="Total">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Total</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.Total}} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{element.Total  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalBank">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Total sin % banco</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{totalWithBank(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalMenoo">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Total sin % Menoo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{totalWithMenoo(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
@@ -92,7 +102,7 @@
 
       <ng-container matColumnDef="CardNumber">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.PaymentInfo }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{ element.MethodName }} </mat-cell>
       </ng-container>
 
       <ng-container matColumnDef="TypeName">
@@ -102,7 +112,17 @@
 
       <ng-container matColumnDef="Total">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.TotalCurrency }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{ element.TotalBilled  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalBank">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Monto sin % banco</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ amountWithBank(element)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+      </ng-container>
+
+      <ng-container matColumnDef="TotalMenoo">
+        <mat-header-cell *matHeaderCellDef mat-sort-header>Monto sin % Menoo</mat-header-cell>
+        <mat-cell *matCellDef="let element"> {{ amountWithMenoo(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
       </ng-container>
 
       <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
