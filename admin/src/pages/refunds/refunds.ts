@@ -4,7 +4,6 @@ import { AlertController, Events, IonicPage } from 'ionic-angular';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import Swal from 'sweetalert2';
-//import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
@@ -29,6 +28,7 @@ import { PaymentProvider } from './../../providers/payment/payment';
 import { PricesProvider } from './../../providers/prices/prices';
 import { SwalProvider } from '../../providers/swall/swall';
 import { RETURN_IN_PROCESS, SUCCESS_REFUND } from '../../providers/message';
+import { statusConsumption } from '../../models/statusConsumption';
 
 @IonicPage()
 @Component({
@@ -42,8 +42,8 @@ export class RefundsPage {
     get paymentMethod() {
         return MethodEnum;
     }
-    from: Date;
-    to: Date;
+    public from = moment().subtract(1, 'days').toDate();
+    public to = moment().toDate();
     store: Store;
     hasError: boolean;
     lastUpdated: string;
@@ -52,6 +52,9 @@ export class RefundsPage {
     searchTerm: string;
     orders: any;
     dataSource: MatTableDataSource<PaymentDto>;
+    public filterStatus: string = '';
+    public statusConsumption: statusConsumption[] = [];
+
     displayedColumns = [
         'Method',
         'Card',
@@ -79,13 +82,22 @@ export class RefundsPage {
         public settingsProvider: SettingProvider,
         public priceServ: PricesProvider,
         public swalProv: SwalProvider
-    ) {
-        this.store = storeProvider.getCurrent();
-        this.from = new Date();
-        this.to = new Date();
+    ) { }
+
+    async ionViewDidLoad() {
+        this.store = this.storeProvider.getCurrent();
         this.find();
+        this.getStatus();
     }
-    find() {
+    /**
+     * Bring list of means of payment
+     */
+    async getStatus() {
+        this.settingsProvider.getStatusConsumption().then(res => {
+            this.statusConsumption = res;
+        });
+    }
+    async find() {
         this.waiting = true;
         this.paymentProvider
             .getPaymentsByStore({
@@ -108,6 +120,10 @@ export class RefundsPage {
                     }
                     return 0;
                 });
+
+                if (this.filterStatus) {
+                    payments = payments.filter(item => item.Status == this.filterStatus ? item : false);
+                }
                 this.dataAux = payments;
                 this.dataSource = new MatTableDataSource(payments);
                 this.waiting = false;
@@ -172,13 +188,6 @@ export class RefundsPage {
                 Enums.orderStatus.Reembolsado
             );
 
-            /*let order: Order = await this.orderProvider.getOrderByTableOpeningId(payment.EntityFirebaseId);
-            if (order) {
-                if (order.orderType == Enums.orderType.Mesa) {
-                    await this.tableMovementsProvider.updateCancelTableOpeningFamilyStatus(order.tableOpeningFamilyId);
-                }
-            }*/
-            
             this.loading.dismiss();
             Swal({
                 title: SUCCESS_REFUND,
@@ -267,4 +276,17 @@ export class RefundsPage {
             heightAuto: false,
         });
     }
+
+    /**
+     * set name payment method
+     * @param type 
+     * @returns 
+     */
+    setPaymentMethod(type: string){
+        if(type == Enums.methodName.TARJETA){
+            return Enums.methodName.ONLINE;
+        }
+        return type;
+    }
 }
+

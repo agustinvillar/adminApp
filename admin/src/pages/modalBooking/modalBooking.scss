@@ -1,26 +1,30 @@
 page-modalBooking {
-  .badge-status,
-  .badge-md-preparando,
-  .badge-md-servido {
-      margin-left: 10px;
-  }
-  .price-base {
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 21px;
-      letter-spacing: 0px;
-      text-align: right;
-  }
-  .original-price {
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 400;
-      line-height: 21px;
-      letter-spacing: 0px;
-      text-align: right;
-      margin-right: 4px;
-      color: #9B9B9B;
-      text-decoration: line-through;
-  }
+    .badge-status,
+    .badge-md-preparando,
+    .badge-md-servido {
+        margin-left: 10px;
+    }
+    .price-base {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+    }
+    .original-price {
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 21px;
+        letter-spacing: 0px;
+        text-align: right;
+        margin-right: 4px;
+        color: #9B9B9B;
+        text-decoration: line-through;
+    }
+    .span-right {
+        float: right;
+        font-size: 14px;
+    }
 }

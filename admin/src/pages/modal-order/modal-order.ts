@@ -20,7 +20,6 @@ import * as msg from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { OrderProvider } from '../../providers/order/order';
 import { PaymentProvider } from '../../providers/payment/payment';
-import { PrintProvider } from '../../providers/print/print';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
 import { StoreProvider } from '../../providers/store/store';
@@ -28,6 +27,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { PricesProvider } from '../../providers/prices/prices';
 import { ModalPage } from '../abstracts/modal';
+import { PrintEventProvider } from '../../providers/printEvent/printEvent';
 
 @IonicPage()
 @Component({
@@ -59,7 +59,7 @@ export class ModalOrderPage extends ModalPage {
     public userProvider: UserProvider,
     public bookingProvider: BookingProvider,
     public settingsProvider: SettingProvider,
-    public printProvider: PrintProvider,
+    public printEventProvider: PrintEventProvider,
     public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
@@ -346,8 +346,8 @@ export class ModalOrderPage extends ModalPage {
     }
     if (canPrint) {
       this.loadingProvider.present('reimprimiendo...');
-      this.printProvider
-        .reprint(order.id)
+      this.printEventProvider
+        .add(Enums.PrintEvents.REPRINT_ORDER, order.id, null)
         .then(() => {
           this.loadingProvider.dismiss();
           swal({

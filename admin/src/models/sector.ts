@@ -1,4 +1,4 @@
-export class Sector {  
+export class Sector {
   id: string;
   name: string;
   allowPrinting: boolean;
@@ -7,6 +7,7 @@ export class Sector {
   copies: number;
   printQR: boolean;
   updatedAt?: string;
-
+  isHTML: boolean = true;
+  allowLogo: boolean = true;
   constructor() {}
 }

@@ -72,12 +72,12 @@ export class SwalProvider {
                 let optionalsHtml = '';
                 for (let optional of item.options) {
                     optionalsHtml += `<tr>
-            <td class="optionals"> ${optional.qty} x  ${optional.name} </td>`;
+            <td class="optionals"> ${this.priceServ.getQuantityOption(optional)} ${optional.name} </td>`;
                     if (optional.price <= 0) {
                         optionalsHtml += `<td> </td>`;
                     } else {
                         optionalsHtml += `<td  style="text-align:right">  <span class="price-base">
-                        $ ${Number(optional.price).toFixed(2)} </span> </td>`;
+                        $ ${Number(optional.price*item.quantity).toFixed(2)} </span> </td>`;
                     }
                     optionalsHtml += `</tr>`;
                 }

@@ -47,6 +47,7 @@ import { ParserProvider } from '../providers/parser/parser';
 import { PaymentProvider } from '../providers/payment/payment';
 import { PricesProvider } from '../providers/prices/prices';
 import { PrintProvider } from '../providers/print/print';
+import { PrintEventProvider } from '../providers/printEvent/printEvent';
 import { PromotionsProvider } from '../providers/promotions/promotions';
 import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { ReportProvider } from '../providers/report/report';
@@ -133,7 +134,8 @@ import { MyApp } from './app.component';
     UserProvider,
     PricesProvider,
     SwalProvider,
-    ICGProvider
+    ICGProvider,
+    PrintEventProvider
   ],
 })
 export class AppModule {}
