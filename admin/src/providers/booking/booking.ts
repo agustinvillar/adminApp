@@ -155,7 +155,6 @@ export class BookingProvider {
         cancellationDate: this.generalProvider.getCalculatedTime().format("DD-MM-YYYY HH:mm").toString()
       });
     }).then(() => {
-      this.pushProvider.sendPush("Su reserva en " + book.store.name + " ha sido cancelada", "Su reserva para el " + moment(book.bookingDate).format('DD-MM-YYYY HH:mm') + " ha sido cancelada. Motivo: " + reasons.reason, book.userId);
       this.customerNotificationProvider.notifyCustomerBooking(book.userId);
     });
   }
