@@ -32,6 +32,7 @@ import { CustomCategoryProvider } from '../providers/customCategory/customCatego
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
 import { ExtraProvider } from '../providers/extra/extra';
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
+import { ICGProvider } from '../providers/icg/icg';
 import { IntervalsProvider } from '../providers/intervals/intervals';
 import { ItemProvider } from '../providers/item/item';
 import { LoadingProvider } from '../providers/loading/loading';
@@ -133,6 +134,7 @@ import { MyApp } from './app.component';
     UserProvider,
     PricesProvider,
     SwalProvider,
+    ICGProvider,
     PrintEventProvider
   ],
 })

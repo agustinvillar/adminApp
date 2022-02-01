@@ -161,7 +161,6 @@ export enum PrintEvents {
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
   REPRINT_ORDER = "REPRINT_ORDER"
 }
-
 export enum paymentType{
   GEO_PAY='GEO Pay'
 }

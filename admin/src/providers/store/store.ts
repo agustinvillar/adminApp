@@ -650,15 +650,8 @@ export class StoreProvider {
           store.autoTakeAway = false;
         if (store.notShowPriceBooking == undefined)
           store.notShowPriceBooking = false;
-        resolve(this.afs.doc('stores/' + store.id).update(store));
-      });
-      this.logProvider.addError({
-        newStore: store,
-        storeId: store.id,
-        userMail: this.user.email,
-        timeStamp: new Date(),
-        page: 'storeProvider',
-        time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
+          this.afs.doc('stores/' + store.id).update(store)
+        resolve(true);
       });
     }).catch(err => {
       throw err;

@@ -26,7 +26,7 @@ export class SettingProvider {
   private surcharge: number;
   private surchargeEnabled: boolean;
   constructor(public afs: AngularFirestore, public events: Events,
-    public commonCodeProvider:CommonCodeProvider) {
+    public commonCodeProvider: CommonCodeProvider) {
     this.listenConstants();
   }
 
@@ -82,7 +82,7 @@ export class SettingProvider {
     if (this.surchargeEnabled == false) return 0;
     return this.surcharge;
   }
-  
+
   getSurchargeEnabled() {
     return this.surchargeEnabled;
   }
@@ -110,7 +110,7 @@ export class SettingProvider {
   }
   getPublicInPlace() {
     return this.afs.collection('settings').doc<PublicInPlace>('TargetAudience').valueChanges();
-  }  
+  }
   getPrintEvents() {
     return this.afs.collection('settings').doc<PrintEvent>('printEvents').valueChanges();
   }
@@ -164,7 +164,7 @@ export class SettingProvider {
       });
     });
   }
-  
+
   getConstants(): Promise<{ surcharge: number, surchargeEnabled: boolean, IMMAuthoActive: boolean, daysRestoLog: boolean, restoLog: boolean }> {
     return new Promise((resolve, reject) => {
       this.afs.collection("settings").doc("constants").snapshotChanges().subscribe(doc => {
@@ -190,10 +190,22 @@ export class SettingProvider {
   }
 
   /**
-   * get status consumption
+   * get payments methods ICG
    * @returns 
    */
-   getStatusConsumption() {
+  getPaymentsICG() {
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('ICG');
+    return new Promise((resolve, reject) => {
+      doc.get().then(doc => {
+        resolve(doc.data().paymentsMethods);
+      })
+    })
+  }
+  /* get status consumption
+  * @returns 
+  */
+  getStatusConsumption() {
     const db = firebase.firestore();
     const doc = db.collection('settings').doc('admin');
     return new Promise<statusConsumption[]>((resolve, reject) => {

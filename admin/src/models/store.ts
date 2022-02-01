@@ -22,7 +22,7 @@ export enum PAYMENT_PROVIDER {
 
 export class Store {
   id?: string;
-  address: string;
+  address?: string;
   postalCode?: string;
   allowNotifications?: boolean;
   allowPrinting?: boolean;
@@ -61,11 +61,11 @@ export class Store {
   isResto?: boolean;
   isTakeAway?: boolean;
   itemCount?: number;
-  lat: number;
+  lat?: number;
   logoImage?: string;
   long: number;
   moodInPlace?: string;
-  name: string;
+  name?: string;
   neighborhood?: any;
   openTableMargin?: number;
   penaltyFee?: number;
@@ -76,7 +76,7 @@ export class Store {
   price?: number;
   printHostNumber?: number;
   promotions?: Array<Promotions>;
-  availableCredits: boolean=false;
+  availableCredits?: boolean=false;
   publicInPlace?: string;
   rating?: number;
   services?: Array<string>;
