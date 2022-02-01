@@ -528,10 +528,6 @@
             <ion-item *ngIf="isSuper && restaurant.isMarket">
               <ion-label style="color: rgb(0, 0, 0)" stacked
                 >Aceptar propina en mercado
-                <ion-icon
-                  (click)="informationBtn('Es restaurante', 'Si se marca como restaurante, el mismo aparecerá para los usuarios visible en la opción de abrir mesa y se habilitarán opciones de crear mesas, y de aceptar reservas.')"
-                  name="information-circle"
-                ></ion-icon>
               </ion-label>
               <ion-toggle
                 [(ngModel)]="restaurant.acceptsTips"
