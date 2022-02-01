@@ -251,7 +251,6 @@ export class SettingPage {
           isResto: new FormControl(this.restaurant.isResto),
           acceptsTips: new FormControl(this.restaurant.acceptsTips),
           isMarket: new FormControl(this.restaurant.isMarket),
-          acc: new FormControl(this.restaurant.acceptsTips),
           marketTableNum: new FormControl(
               this.restaurant.marketAskTableNumber ? true : false
           ),
