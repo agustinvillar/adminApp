@@ -47,7 +47,7 @@
      [dataSource]="dataSource">
      <ng-container matColumnDef="Method">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Método de pago</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.MethodName}} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{setPaymentMethod(element.MethodName)}} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="Card">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Tarjeta</mat-header-cell>

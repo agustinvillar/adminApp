@@ -4,7 +4,6 @@ import { AlertController, Events, IonicPage } from 'ionic-angular';
 import * as Enums from '../../app/enums';
 import moment from 'moment';
 import Swal from 'sweetalert2';
-//import { Order } from '../../models/order';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import {
@@ -267,4 +266,17 @@ export class RefundsPage {
             heightAuto: false,
         });
     }
+
+    /**
+     * set name payment method
+     * @param type 
+     * @returns 
+     */
+    setPaymentMethod(type: string){
+        if(type == Enums.methodName.TARJETA){
+            return Enums.methodName.ONLINE;
+        }
+        return type;
+    }
 }
+

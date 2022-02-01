@@ -169,3 +169,8 @@ export enum fileType {
   JPG ='image/jpeg',
   PNG='image/png'
 }
+
+export enum methodName {
+  TARJETA = 'Tarjeta de Crédito',
+  ONLINE = 'Pago Online'
+}
