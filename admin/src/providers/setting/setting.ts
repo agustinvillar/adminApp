@@ -13,6 +13,7 @@ import firebase from 'firebase';
 import { CommonCodeProvider } from '../common-code/common-code';
 import { PrintEvent } from '../../models/printEvent';
 import CryptoJS from 'crypto-js';
+import { statusConsumption } from '../../models/statusConsumption';
 
 
 @Injectable()
@@ -186,6 +187,20 @@ export class SettingProvider {
         return reject(error);
       })
     });
+  }
+
+  /**
+   * get status consumption
+   * @returns 
+   */
+   getStatusConsumption() {
+    const db = firebase.firestore();
+    const doc = db.collection('settings').doc('admin');
+    return new Promise<statusConsumption[]>((resolve, reject) => {
+      doc.get().then(doc => {
+        resolve(doc.data().statusConsumption);
+      })
+    })
   }
 
 
