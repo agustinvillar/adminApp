@@ -1,4 +1,41 @@
 page-modalRestoActivity {
+  .detail-style{
+    padding: 5px;
+    margin-left: 40px;
+    font-size: 14px;
+  }
+  .buttons-order{
+      margin-top: 10px;
+      .button-true{
+        border: 1px solid #00A642;
+        box-sizing: border-box;
+        border-radius: 2px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 14px;
+        background-color: transparent;
+        color: #00A642;
+        padding: 5px 10px;
+      }
+
+      .button-false{
+        border: 1px solid #AE001B;
+        box-sizing: border-box;
+        border-radius: 2px;
+        font-style: normal;
+        font-weight: 500;
+        font-size: 12px;
+        line-height: 14px;
+        text-align: center;
+        background-color: transparent;
+        color: #AE001B;
+        padding: 5px 10px;
+      }
+  }
+  .comment-order{
+    margin-top: 10px !important;
+  }
     .userName:first-letter {
         text-transform: capitalize
     }
@@ -24,11 +61,9 @@ page-modalRestoActivity {
         /* NAME | TIME | ITERATION */
         animation: blinkingBadge 1s infinite;
     }
-    .tableOpening-name-header {
-        border: 1px orangered dotted;
-    }
+
     .tableOpening-name-body {
-        border: 1px orangered dotted;
+
         margin-bottom: 5%;
     }
     .item-inner {
