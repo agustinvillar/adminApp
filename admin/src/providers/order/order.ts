@@ -406,7 +406,6 @@ export class OrderProvider {
       this.updateTableOrders(order);
       if (notify) {
         try {
-          let res = this.textByStatus(order, status);
           let estimated = '';
           if (order.estimatedTimeTA) {
             estimated = order.estimatedTimeTA;
@@ -452,7 +451,6 @@ export class OrderProvider {
       this.updateTableOrders(order);
       if (cancelMotive != null) {
         try {
-          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
           this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
         } catch (error) {
           this.generalProvider.getServerIncremental().then(time => {
@@ -487,8 +485,7 @@ export class OrderProvider {
       this.printEventProvider.add(Enums.PrintEvents.ORDER_CANCELLED, order.id, null);
 
       if (cancelMotive != null) {
-        try {
-          let res = this.textByStatus(order, status, null, cancelSource == Enums.cancelSource.paymentProvider);
+        try {          
           this.customerNotificationProvider.notifyCustomerOrder(userId, status, cancelMotive,null, cancelSource);
         } catch (error) {
           this.generalProvider.getServerIncremental().then(time => {

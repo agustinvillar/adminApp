@@ -777,7 +777,6 @@ export class ModalRestoActivityPage extends ModalPage {
       timer: 2000,
       type: 'success',
     });
-    this.viewCtrl.dismiss();
   }
 
   finishFailure(title, html) {
