@@ -58,15 +58,15 @@
      </ng-container>
      <ng-container matColumnDef="TotalMenoo">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price/Precio Original</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{totalWithMenoo(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{totalFullPrice(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="TotalBank">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Descuento Menoo</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{totalWithMenoo(element.Payments) - totalWithBank(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{totalAmountMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="Total">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto Total con Descuentos</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{element.Total  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{totalDiscount(element.Payments)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="TotalITAU">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto con Descuento ITAU</mat-header-cell>
@@ -95,15 +95,15 @@
      </ng-container>
      <ng-container matColumnDef="TotalMenoo">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price/Precio Original</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ amountWithMenoo(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{ fullPrice(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="TotalBank">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Descuento Menoo</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ amountWithMenoo(element) - amountWithBank(element)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{ amountMenoo(element)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="Total">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto Total con Descuentos</mat-header-cell>
-        <mat-cell *matCellDef="let element"> {{ element.TotalBilled  | currency:'USD':'symbol':'1.0' }} </mat-cell>
+        <mat-cell *matCellDef="let element"> {{ amountDiscounts(element)  | currency:'USD':'symbol':'1.0' }} </mat-cell>
      </ng-container>
      <ng-container matColumnDef="TotalITAU">
         <mat-header-cell *matHeaderCellDef mat-sort-header>Monto con Descuento ITAU</mat-header-cell>

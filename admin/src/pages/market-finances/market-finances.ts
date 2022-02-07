@@ -23,7 +23,7 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'Total','TotalITAU'];
+  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'Total', 'TotalITAU'];
   error: any;
   cardName: string;
 
@@ -85,17 +85,27 @@ export class MarketFinancesPage {
   }
 
   /**
- * get amount without % Menoo
+ * get Full price
  * @param payment 
  * @returns 
  */
-  amountWithMenoo = (payment: any) => Math.round(payment.TransactionAmount * DISCOUNT_MENOO);
+  fullPrice = (payment: any) => Math.round(payment.TransactionAmount * DISCOUNT_MENOO);
+
   /**
-   * get amount without % Bank
+   * get discount menoo
    * @param payment 
    * @returns 
    */
-  amountWithBank = (payment: any) => payment.TransactionAmount;
+  amountMenoo = (payment: any) => Math.round(payment.TransactionAmount * DISCOUNT_MENOO) - payment.TransactionAmount;
+
+  /**
+   * get total discounts
+   * @param payment 
+   * @returns 
+   */
+  amountDiscounts = (payment: any) => {
+    return payment.TotalBilled;
+  }
 
   /**
    * get amount ITAU
@@ -106,42 +116,57 @@ export class MarketFinancesPage {
     var total = 0;
     if (payment.Discounts) {
       total = (payment.TransactionAmount * DISCOUNT_MENOO) - payment.Discounts;
+    }else{
+      total =  (payment.TransactionAmount * DISCOUNT_MENOO);
     }
+    return Math.round(total);
+
+  }
+
+  /**
+   * Calculate total full price
+   * @param payments 
+   * @returns 
+   */
+  totalFullPrice = (payments: any[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.fullPrice(payment));
+    return total;
+  }
+
+  /**
+   * Calculate total discount menoo
+   * @param payments 
+   * @returns 
+   */
+  totalAmountMenoo = (payments: any[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.amountMenoo(payment));
+    return total;
+  }
+
+  /**
+     * Calculate total discounts
+     * @param payments 
+     * @returns 
+     */
+  totalDiscount = (payments: any[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.amountDiscounts(payment));
     return total;
   }
 
 
   /**
-   * Calculate total without % Menoo
-   * @param payments 
-   * @returns 
-   */
-  totalWithMenoo = (payments: any[]) => {
+  * Calculate total ITAU
+  * @param payments 
+  * @returns 
+  */
+  totalITAU = (payments: any[]) => {
     let total = 0;
-    payments.map((payment) => total += this.amountWithMenoo(payment));
+    payments.map((payment) => total += this.amountITAU(payment));
     return total;
   }
-  /**
-   * Calculate total without % Bank
-   * @param payments 
-   * @returns 
-   */
-  totalWithBank = (payments: any[]) => {
-    let total = 0;
-    payments.map((payment) => total += this.amountWithBank(payment));
-    return total;
-  }
-
-   /**
-   * Calculate total without % Bank
-   * @param payments 
-   * @returns 
-   */
-    totalITAU = (payments: any[]) => {
-      let total = 0;
-      payments.map((payment) => total += this.amountITAU(payment));
-      return total;
-    }
 
 
 
