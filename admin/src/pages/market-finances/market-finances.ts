@@ -102,7 +102,15 @@ export class MarketFinancesPage {
    * @param payment 
    * @returns 
    */
-   amountITAU = (payment: any) => Math.round(payment.TransactionAmount-payment.Discounts);
+  amountITAU = (payment: any) => {
+    var total = 0;
+    if (payment.Discounts) {
+      total = (payment.TransactionAmount * DISCOUNT_MENOO) - payment.Discounts;
+    }
+    return total;
+  }
+
+
   /**
    * Calculate total without % Menoo
    * @param payments 
