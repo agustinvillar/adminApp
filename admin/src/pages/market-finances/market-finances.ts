@@ -23,12 +23,12 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'Total', 'TotalBank', 'TotalMenoo'];
+  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'Total','TotalITAU'];
   error: any;
   cardName: string;
 
   dataSourcePayments: MatTableDataSource<any>;
-  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'Total', 'TotalBank', 'TotalMenoo'];
+  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'TotalMenoo', 'TotalBank', 'Total', 'TotalITAU'];
   subscription: Subscription;
   storeIds: Array<string>;
   stores: Array<Store>;
@@ -96,6 +96,13 @@ export class MarketFinancesPage {
    * @returns 
    */
   amountWithBank = (payment: any) => payment.TransactionAmount;
+
+  /**
+   * get amount ITAU
+   * @param payment 
+   * @returns 
+   */
+   amountITAU = (payment: any) => Math.round(payment.TransactionAmount-payment.Discounts);
   /**
    * Calculate total without % Menoo
    * @param payments 
@@ -116,6 +123,17 @@ export class MarketFinancesPage {
     payments.map((payment) => total += this.amountWithBank(payment));
     return total;
   }
+
+   /**
+   * Calculate total without % Bank
+   * @param payments 
+   * @returns 
+   */
+    totalITAU = (payments: any[]) => {
+      let total = 0;
+      payments.map((payment) => total += this.amountITAU(payment));
+      return total;
+    }
 
 
 
