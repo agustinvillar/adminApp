@@ -96,7 +96,7 @@ export class MarketFinancesPage {
    * @param payment 
    * @returns 
    */
-  amountMenoo = (payment: any) => Math.round(payment.TransactionAmount * DISCOUNT_MENOO) - payment.TransactionAmount;
+  amountMenoo = (payment: any) => Math.round((payment.TransactionAmount * DISCOUNT_MENOO) - payment.TransactionAmount);
 
   /**
    * get total discounts
