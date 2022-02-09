@@ -1437,11 +1437,7 @@ export class SettingPage {
       }
   }
   storeIntegrationIterable(): string[] {
-    let soft=Object.keys(StoreIntegration).map((key) => StoreIntegration[key]);
-    if(this.restaurant.paymentProvider!=2){
-      return soft.filter(item=> item == this.storeIntegration.ICG ? false : item);   
-    }
-    return soft;
+      return Object.keys(StoreIntegration).map((key) => StoreIntegration[key]);   
   }
   async generateItemsCSV() {
       try {
