@@ -21,7 +21,6 @@ import { CustomerNotificationProvider } from '../customerNotification/customerNo
 import { LogProvider } from '../log/log';
 import { PaymentProvider } from '../payment/payment';
 import { PrintEventProvider } from '../printEvent/printEvent';
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { TableProvider } from '../table/table';
 const FOUR_HOURS = 4;
 
@@ -41,8 +40,7 @@ export class OrderProvider {
   public bookingOrdersSubject: BehaviorSubject<Array<Order>> = new BehaviorSubject<Array<Order>>([]);
 
   constructor(
-    public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,
-    public pushProvider: PushNotificationProvider, public generalProvider: GeneralProvider,
+    public afs: AngularFirestore, public customerNotificationProvider: CustomerNotificationProvider,public generalProvider: GeneralProvider,
     public logProvider: LogProvider, public commonCodeProvider: CommonCodeProvider, public events: Events,
     public paymentProvider: PaymentProvider, public tableProvider: TableProvider, public printEventProvider: PrintEventProvider
   ) { }

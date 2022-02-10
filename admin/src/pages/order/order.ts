@@ -28,7 +28,6 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
 import { OrderProvider } from '../../providers/order/order';
-import { PushNotificationProvider } from '../../providers/pushNotifications/pushNotifications';
 import { SettingProvider } from '../../providers/setting/setting';
 import { SoundsProvider } from '../../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -105,7 +104,6 @@ export class OrderPage {
     public loadingCtrl: LoadingController,
     public logProvider: LogProvider,
     public settingsProvider: SettingProvider,
-    public pushNotificationProvider: PushNotificationProvider,
     public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider,
     public loadingProvider: LoadingProvider
