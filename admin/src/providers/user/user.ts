@@ -29,7 +29,6 @@ import { NewCategoryProvider } from "../newCategory/newCategory";
 import { NotificationProvider } from "../notification/notification";
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import { OrderProvider } from "../order/order";
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { ReportProvider } from "../report/report";
 import { SoundsProvider } from '../sounds/sounds';
 import { StoreProvider } from "../store/store";
@@ -60,7 +59,7 @@ export class UserProvider {
     public categoryProvider: CategoryProvider, public tableProvider: TableProvider,
     public bookingProvider: BookingProvider, public newCategoryProvider: NewCategoryProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public tableMovementsProvider: TableMovementsProvider,
-    public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider, public pushProvider: PushNotificationProvider,
+    public soundsProvider: SoundsProvider, public events: Events, public logProvider: LogProvider,
     private loading: LoadingProvider, private http: HttpClient, private storage: Storage,
     public customCategoryProvider: CustomCategoryProvider, public messagesProvider: MessagesProvider,
     public marketProvider: MarketProvider
@@ -502,7 +501,7 @@ export class UserProvider {
           });
         });
     }).then(res => {
-      this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
+      //this.pushProvider.sendPush("Deuda generada!", "El restaurante " + storeName + " ha marcado una mesa suya como abandonada. para poder seguir usando la aplicacion por favor salde su deuda", debt.tableOp.userId)
     },
       err => {
         console.error(err)

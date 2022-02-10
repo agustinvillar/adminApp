@@ -49,7 +49,6 @@ import { PricesProvider } from '../providers/prices/prices';
 import { PrintProvider } from '../providers/print/print';
 import { PrintEventProvider } from '../providers/printEvent/printEvent';
 import { PromotionsProvider } from '../providers/promotions/promotions';
-import { PushNotificationProvider } from '../providers/pushNotifications/pushNotifications';
 import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
 import { SoundsProvider } from '../providers/sounds/sounds';
@@ -119,7 +118,6 @@ import { MyApp } from './app.component';
     PaymentProvider,
     PrintProvider,
     PromotionsProvider,
-    PushNotificationProvider,
     ReportProvider,
     SettingProvider,
     SoundsProvider,

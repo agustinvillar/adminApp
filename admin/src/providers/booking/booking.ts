@@ -13,7 +13,6 @@ import { Interval } from '../../models/interval';
 import * as Enums from '../../app/enums';
 import { CustomerNotificationProvider } from '../customerNotification/customerNotification';
 import { DaySchedule } from '../../models/daySchedule';
-import { PushNotificationProvider } from '../pushNotifications/pushNotifications';
 import { NotificationBadgesProvider } from '../notificationBadges/notificationBadges';
 import { BehaviorSubject } from 'rxjs';
 import { DEFAULT_STORE_LOGO, TWENTY_THREE_FORTY_FIVE, ZERO_HOURS, TWENTY_FOUR } from '../constants';
@@ -42,7 +41,7 @@ export class BookingProvider {
 
   constructor(public afs: AngularFirestore, public events: Events, public soundsProvider: SoundsProvider,
     public notificationBadgesProvider: NotificationBadgesProvider, public generalProvider: GeneralProvider,
-    public customerNotificationProvider: CustomerNotificationProvider, public pushProvider: PushNotificationProvider,
+    public customerNotificationProvider: CustomerNotificationProvider,
     public commonCodeProvider: CommonCodeProvider, public storeProvider: StoreProvider,
     public paymentProvider: PaymentProvider, public settingsProvider: SettingProvider) { }
 
