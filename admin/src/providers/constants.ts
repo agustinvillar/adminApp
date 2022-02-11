@@ -199,6 +199,15 @@ export const category_images = [
   { fileName: 'venezolana.png' },
   { fileName: 'vinos.png' },
   { fileName: 'wraps.png' },
+  { fileName: 'ComboEmpanada.png' },
+  { fileName: 'ComboPizza.png' },
+  { fileName: 'ComboPizzetas.png' },
+  { fileName: 'Pizzetas.png' },
+  { fileName: 'DonaDulce.png' },
+  { fileName: 'DonaSalada.png' },
+  { fileName: 'Faina.png' },
+  { fileName: 'SlicePizza.png' },
+  { fileName: 'Stromboli.png' },
 ];
 
 
