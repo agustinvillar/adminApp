@@ -27,7 +27,7 @@
                <span *ngIf="item.itemIsTA && 
                (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
                   class="original-price">
-                  {{ item.priceTA | currency:'USD':'symbol':'1.0' }} AAA
+                  {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
                </span>
                <span *ngIf="!item.itemIsTA && 
                (item.price*item.quantity) != priceServ.recalculateTotal(item)"
