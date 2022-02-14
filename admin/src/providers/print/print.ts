@@ -140,10 +140,8 @@ export class PrintProvider {
                 let now = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
                 if (ticket.printBefore < now) {
                     this.markAsExpired(ticket);
-                } else if (!ticket.printed && await this.printerInstalled(ticket.printer)) {
+                } else if (!ticket.printed ) {
                     await this.printImage(ticket);
-                    this.isPrinting = false;
-                    this.checkPrinting();
                 }
             }
 
@@ -181,9 +179,7 @@ export class PrintProvider {
             for (let index = 0; index < tickets.length; index++) {
                 const data = tickets[index];
                 const cpj = new JSPM.ClientPrintJob();
-
                 const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-
                 for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
                 cpj.clientPrinter = this.getPrinter(data.ticket.printer);
                 await cpj.sendToClient();  //print ticket
