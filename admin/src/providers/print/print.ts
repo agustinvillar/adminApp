@@ -15,7 +15,7 @@ import { ItemProvider } from '../item/item';
 import { LogProvider } from '../log/log';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
-import { UserProvider } from '../user/user';    
+import { UserProvider } from '../user/user';
 
 declare var JSPM: any;
 
@@ -57,8 +57,7 @@ export class PrintProvider {
                 .where('expired', '==', false)
         );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
-            if (store)
-            {
+            if (store) {
                 this.store = store;
             }
             this.checkPrinting();
@@ -67,15 +66,10 @@ export class PrintProvider {
 
     checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
-
         if (this.activeSectors && this.activeSectors.length) {
-            
-            if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) {
-                this.subscribeToPrint();
-            }
-        } else {
-            this.unsubscribeToPrint();
+            this.subscribeToPrint();
         }
+
     }
 
     unsubscribeToPrint() {
@@ -95,7 +89,6 @@ export class PrintProvider {
         }).subscribe(docs => {
             this.printItems = docs;
             if (this.printItems.length > 0) {
-                this.unsubscribeToPrint();
                 try {
                     this.jspmWSStart();
                 } catch (error) {
@@ -146,6 +139,7 @@ export class PrintProvider {
                     this.checkPrinting();
                 }
             }
+            console.log('finalizar')
         } catch (error) {
             this.printError(error);
         }
@@ -157,9 +151,8 @@ export class PrintProvider {
             let ticketBase64 = response;
             const cpj = new JSPM.ClientPrintJob();
             const myImageFile = new JSPM.PrintFile(ticketBase64, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-            for (let j = 0; j < ticket.copies; j++)
-            { 
-                cpj.files.push(myImageFile); 
+            for (let j = 0; j < ticket.copies; j++) {
+                cpj.files.push(myImageFile);
             }
             cpj.clientPrinter = this.getPrinter(ticket.printer);
             //print ticket
@@ -259,11 +252,10 @@ export class PrintProvider {
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
-   
 
         JSPM.JSPrintManager.WS.onStatusChanged = () => {
             try {
-         
+
                 if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                     throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
                 else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
@@ -301,15 +293,15 @@ export class PrintProvider {
     private downloadTicket(urlTicket: string) {
         return new Promise<string>((resolve, reject) => {
             const url = API_URL + 'api/print/ticket';
-            const body = { 
-                url: urlTicket 
+            const body = {
+                url: urlTicket
             };
             const options = {
                 headers: new HttpHeaders()
-                  .append('Content-Type', 'application/json')
+                    .append('Content-Type', 'application/json')
             };
             this.http.post<any>(url, body, options).subscribe(response => {
-              return resolve(response.file);
+                return resolve(response.file);
             }, error => {
                 this.logProvider.logErrors({
                     error: JSON.stringify(error),
