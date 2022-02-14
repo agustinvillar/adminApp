@@ -67,7 +67,9 @@ export class PrintProvider {
     checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         if (this.activeSectors && this.activeSectors.length) {
-            this.subscribeToPrint();
+            if(!localStorage.getItem('printer')){
+                this.subscribeToPrint();
+            }
         }
 
     }
@@ -92,6 +94,7 @@ export class PrintProvider {
                 try {
                     this.jspmWSStart();
                 } catch (error) {
+                    localStorage.removeItem('printer');
                     this.printError(error);
                 }
             }
@@ -120,6 +123,7 @@ export class PrintProvider {
                     this.print();
                 }
             } catch (error) {
+                localStorage.removeItem('printer');
                 this.printError(error);
             }
         }
@@ -128,6 +132,9 @@ export class PrintProvider {
     async print() {
         try {
             this.hideErrorMsg();
+
+            localStorage.setItem('printer', '1');
+
             for (let index = 0; index < this.printItems.length; index++) {
                 let ticket = this.printItems[index];
                 let now = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
@@ -139,8 +146,13 @@ export class PrintProvider {
                     this.checkPrinting();
                 }
             }
-            console.log('finalizar')
+
+            localStorage.removeItem('printer');
+       
         } catch (error) {
+
+            localStorage.removeItem('printer');
+
             this.printError(error);
         }
     }

@@ -408,7 +408,6 @@ export class MyApp {
         new Promise((resolve) => {
           setInterval(async () => {
             this.printProvider.init();
-            console.log('print');
             resolve(true);
           }, INTERVAL_PRINT);
         });
