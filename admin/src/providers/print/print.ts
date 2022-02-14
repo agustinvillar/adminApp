@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
+import firebase from 'firebase';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
@@ -15,7 +16,7 @@ import { ItemProvider } from '../item/item';
 import { LogProvider } from '../log/log';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
-import { UserProvider } from '../user/user';    
+import { UserProvider } from '../user/user';
 
 declare var JSPM: any;
 
@@ -25,7 +26,6 @@ export class PrintProvider {
     readonly RETRY_DELAY = 10000; //10 seconds
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
-
     printCollection: AngularFirestoreCollection<Print>;
     printItems: Array<Print> = [];
     store: Store;
@@ -36,7 +36,6 @@ export class PrintProvider {
     errorToast;
     activeSectors: Sector[];
     printers: string[];
-
     constructor(
         private http: HttpClient, private logProvider: LogProvider,
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
@@ -44,77 +43,63 @@ export class PrintProvider {
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
     ) { }
-
     init() {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
-
         this.store = this.storeProvider.getCurrent();
         this.printCollection = this.afs.collection<Print>(
             'print',
             ref => ref.where('storeId', '==', this.store.id)
                 .where('printed', '==', false)
-                .where('expired', '==', false)
         );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
-            if (store)
-            {
+            if (store) {
                 this.store = store;
             }
             this.checkPrinting();
         });
     }
-
     checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
-
         if (this.activeSectors && this.activeSectors.length) {
-            
-            if (!this.isPrinting && (!this.printSubscription || this.printSubscription.closed)) {
-                this.subscribeToPrint();
-            }
-        } else {
-            this.unsubscribeToPrint();
+            this.getDocuments().then((data) => {
+                if (data.length > 0) {
+                    this.jspmWSStart(data);
+                }
+            });
         }
     }
-
     unsubscribeToPrint() {
         if (this.printSubscription) {
             this.printSubscription.unsubscribe();
             this.printSubscription = null;
         }
     }
-
-    subscribeToPrint() {
-        this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
-            return actions.map(a => {
-                const data = a.payload.doc.data() as Print;
-                const id = a.payload.doc.id;
-                return { id, ...data };
+    getDocuments() {
+        let order;
+        let documents = [];
+        let query = firebase.firestore()
+            .collection('print').where('printed', '==', false)
+            .where('storeId', '==', this.store.id)
+        return new Promise<Print[]>((resolve) => {
+            query.limit(1).get().then(snapshot => {
+                snapshot.forEach(doc => {
+                    order = doc.data();
+                    order.id = doc.id;
+                    documents.push(order);
+                });
+                resolve(documents);
             });
-        }).subscribe(docs => {
-            this.printItems = docs;
-            if (this.printItems.length > 0) {
-                this.unsubscribeToPrint();
-                try {
-                    this.jspmWSStart();
-                } catch (error) {
-                    this.printError(error);
-                }
-            }
         });
     }
-
-    jspmWSStart() {
+    jspmWSStart(items: Print[]) {
         this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            return this.print();
+            return this.print(items);
         }
-
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
-
         JSPM.JSPrintManager.WS.onStatusChanged = () => {
             try {
                 if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
@@ -124,66 +109,60 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-                    this.print();
+                    this.print(items);
                 }
             } catch (error) {
                 this.printError(error);
             }
         }
     }
-
-    async print() {
+    async print(items: Print[]) {
         try {
             this.hideErrorMsg();
-            for (let index = 0; index < this.printItems.length; index++) {
-                let ticket = this.printItems[index];
-                let now = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-                if (ticket.printBefore < now) {
-                    this.markAsExpired(ticket);
-                } else if (!ticket.printed && await this.printerInstalled(ticket.printer)) {
-                    await this.printImage(ticket);
-                    this.isPrinting = false;
-                    this.checkPrinting();
+            for (let index = 0; index < items.length; index++) {
+                let ticket = items[index];
+                if (!ticket.printed) {
+                    await this.printImage(ticket);  
                 }
             }
         } catch (error) {
             this.printError(error);
         }
     }
-
     async printImage(ticket) {
         try {
             const response = await this.downloadTicket(ticket.printData);
             let ticketBase64 = response;
             const cpj = new JSPM.ClientPrintJob();
             const myImageFile = new JSPM.PrintFile(ticketBase64, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-            for (let j = 0; j < ticket.copies; j++)
-            { 
-                cpj.files.push(myImageFile); 
+            for (let j = 0; j < ticket.copies; j++) {
+                cpj.files.push(myImageFile);
             }
             cpj.clientPrinter = this.getPrinter(ticket.printer);
             //print ticket
             await cpj.sendToClient();
             // mark as printed
-            await this.markAsPrinted(ticket);
+            
+            ticket.printed = true;
+            ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
+            await this.updateTicket(ticket);
+
         } catch (error) {
             this.printError(error);
         }
     }
-
     async printImages(tickets) {
         try {
             for (let index = 0; index < tickets.length; index++) {
                 const data = tickets[index];
                 const cpj = new JSPM.ClientPrintJob();
-
                 const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-
-                for (let j = 0; j < data.ticket.copies; j++) { cpj.files.push(myImageFile); }
+                for (let j = 0; j < data.ticket.copies; j++) {
+                    cpj.files.push(myImageFile);
+                }
                 cpj.clientPrinter = this.getPrinter(data.ticket.printer);
-                await cpj.sendToClient();  //print ticket
+                await cpj.sendToClient(); //print ticket
             }
-
             //update tickets
             for (let index = 0; index < tickets.length; index++) {
                 await this.markAsPrinted(tickets[index].ticket);
@@ -192,35 +171,21 @@ export class PrintProvider {
             this.printError(error);
         }
     }
-
     getPrinter(printer: string) {
         return printer !== this.DEFAULT_PRINTER ?
             new JSPM.InstalledPrinter(printer) :
             new JSPM.DefaultPrinter();
     }
-
     async printerInstalled(printer: string) {
         this.printers = this.printers || await JSPM.JSPrintManager.getPrinters();
-
         if (printer === this.DEFAULT_PRINTER && this.printers.length) return true;
         if (this.printers.indexOf(printer) !== -1) return true;
         return false;
     }
-
     printError(error) {
         console.error('Print error: ', error);
         this.showErrorMsg();
-        this.retryWithDelay();
     }
-
-    retryWithDelay() {
-        setTimeout(() => {
-            this.isPrinting = false;
-            this.unsubscribeToPrint();
-            this.checkPrinting();
-        }, this.RETRY_DELAY);
-    }
-
     showErrorMsg() {
         if (!this.errorMsgDisplayed) {
             this.errorMsgDisplayed = true;
@@ -229,41 +194,30 @@ export class PrintProvider {
             })
         }
     }
-
     hideErrorMsg() {
         this.toastProvider.dismiss();
     }
-
     markAsPrinted(ticket) {
         ticket.printed = true;
         ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
         return this.updateTicket(ticket);
     }
-
     markAsExpired(ticket) {
-        ticket.expired = true;
         return this.updateTicket(ticket);
     }
-
-    updateTicket(ticket) {
+    async updateTicket(ticket) {
         return this.afs.doc('print/' + ticket.id).update(ticket);
     }
-
     printTest() {
-
         this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             return this.printPdf();
         }
-
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
-   
-
         JSPM.JSPrintManager.WS.onStatusChanged = () => {
             try {
-         
                 if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
                     throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
                 else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
@@ -271,7 +225,6 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-
                     this.printPdf();
                 }
             } catch (error) {
@@ -279,7 +232,6 @@ export class PrintProvider {
             }
         }
     }
-
     printPdf() {
         try {
             var cpj = new JSPM.ClientPrintJob();
@@ -289,7 +241,6 @@ export class PrintProvider {
             var myPdfFile = new JSPM.PrintFilePDF('https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1', JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
             //add file to print job
             cpj.files.push(myPdfFile);
-
             //Send print job to printer!
             cpj.sendToClient();
         } catch (err) {
@@ -297,19 +248,18 @@ export class PrintProvider {
             this.commonProvider.showErrorMsg(err);
         }
     }
-
     private downloadTicket(urlTicket: string) {
         return new Promise<string>((resolve, reject) => {
             const url = API_URL + 'api/print/ticket';
-            const body = { 
-                url: urlTicket 
+            const body = {
+                url: urlTicket
             };
             const options = {
                 headers: new HttpHeaders()
-                  .append('Content-Type', 'application/json')
+                    .append('Content-Type', 'application/json')
             };
             this.http.post<any>(url, body, options).subscribe(response => {
-              return resolve(response.file);
+                return resolve(response.file);
             }, error => {
                 this.logProvider.logErrors({
                     error: JSON.stringify(error),
@@ -321,4 +271,3 @@ export class PrintProvider {
         });
     }
 }
-

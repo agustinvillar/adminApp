@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 
 export const PATH_IMG='/images/';
@@ -47,6 +47,7 @@ export const DURATION_INTERVAL_CHECK = 5000 * 60;
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
+export const INTERVAL_PRINT =30000;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 
