@@ -2,6 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
+import firebase from 'firebase';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
@@ -26,7 +27,7 @@ export class PrintProvider {
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
     printCollection: AngularFirestoreCollection<Print>;
-    printItems: Array<Print>= [];
+    printItems: Array<Print> = [];
     store: Store;
     printSubscription: Subscription;
     storeSubscription: Subscription;
@@ -41,7 +42,7 @@ export class PrintProvider {
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
-    ) {}
+    ) { }
     init() {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
@@ -49,7 +50,7 @@ export class PrintProvider {
         this.printCollection = this.afs.collection<Print>(
             'print',
             ref => ref.where('storeId', '==', this.store.id)
-            .where('printed', '==', false)
+                .where('printed', '==', false)
         );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
             if (store) {
@@ -61,7 +62,12 @@ export class PrintProvider {
     checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         if (this.activeSectors && this.activeSectors.length) {
-            this.subscribeToPrint();
+            this.getDocuments().then((data) => {
+                console.log(data.length);
+                if (data.length > 0) {
+                    this.jspmWSStart(data);
+                }
+            });
         }
     }
     unsubscribeToPrint() {
@@ -70,21 +76,21 @@ export class PrintProvider {
             this.printSubscription = null;
         }
     }
-    subscribeToPrint() {
-        this.printSubscription = this.printCollection.snapshotChanges().map(actions => {
-            return actions.map(a => {
-                const data = a.payload.doc.data() as Print;
-                const id = a.payload.doc.id;
-                return {
-                    id,
-                    ...data
-                };
+    getDocuments() {
+        let order;
+        let documents = [];
+        let query = firebase.firestore()
+            .collection('print').where('printed', '==', false)
+            .where('storeId', '==', this.store.id)
+        return new Promise<Print[]>((resolve) => {
+            query.limit(1).get().then(snapshot => {
+                snapshot.forEach(doc => {
+                    order = doc.data();
+                    order.id = doc.data().id;
+                    documents.push(order);
+                });
+                resolve(documents);
             });
-        }).subscribe(docs => {
-            console.log(docs.length);
-            if (docs.length>0) {
-                this.jspmWSStart(docs);
-            }
         });
     }
     jspmWSStart(items: Print[]) {
@@ -114,14 +120,11 @@ export class PrintProvider {
     async print(items: Print[]) {
         try {
             this.hideErrorMsg();
-            for (let index = 0; index<items.length; index++) {
+            for (let index = 0; index < items.length; index++) {
                 let ticket = items[index];
                 if (!ticket.printed) {
-                    await this.printImage(ticket);
-                    ticket.printed = true;
-                    ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
+                    await this.printImage(ticket);  
                 }
-                await this.updateTicket(ticket);
             }
         } catch (error) {
             this.printError(error);
@@ -133,32 +136,37 @@ export class PrintProvider {
             let ticketBase64 = response;
             const cpj = new JSPM.ClientPrintJob();
             const myImageFile = new JSPM.PrintFile(ticketBase64, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-            for (let j = 0; j<ticket.copies; j++) {
+            for (let j = 0; j < ticket.copies; j++) {
                 cpj.files.push(myImageFile);
             }
             cpj.clientPrinter = this.getPrinter(ticket.printer);
             //print ticket
+            console.log('print ticket ' + ticket.printed );
             await cpj.sendToClient();
             // mark as printed
-            await this.markAsPrinted(ticket);
+            
+            ticket.printed = true;
+            ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
+            await this.updateTicket(ticket);
+
         } catch (error) {
             this.printError(error);
         }
     }
     async printImages(tickets) {
         try {
-            for (let index = 0; index<tickets.length; index++) {
+            for (let index = 0; index < tickets.length; index++) {
                 const data = tickets[index];
                 const cpj = new JSPM.ClientPrintJob();
                 const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-                for (let j = 0; j<data.ticket.copies; j++) {
+                for (let j = 0; j < data.ticket.copies; j++) {
                     cpj.files.push(myImageFile);
                 }
                 cpj.clientPrinter = this.getPrinter(data.ticket.printer);
                 await cpj.sendToClient(); //print ticket
             }
             //update tickets
-            for (let index = 0; index<tickets.length; index++) {
+            for (let index = 0; index < tickets.length; index++) {
                 await this.markAsPrinted(tickets[index].ticket);
             }
         } catch (error) {
@@ -200,6 +208,7 @@ export class PrintProvider {
         return this.updateTicket(ticket);
     }
     async updateTicket(ticket) {
+        console.log('update')
         return this.afs.doc('print/' + ticket.id).update(ticket);
     }
     printTest() {
