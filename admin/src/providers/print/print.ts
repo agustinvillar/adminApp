@@ -63,7 +63,6 @@ export class PrintProvider {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         if (this.activeSectors && this.activeSectors.length) {
             this.getDocuments().then((data) => {
-                console.log(data.length);
                 if (data.length > 0) {
                     this.jspmWSStart(data);
                 }
@@ -86,7 +85,7 @@ export class PrintProvider {
             query.limit(1).get().then(snapshot => {
                 snapshot.forEach(doc => {
                     order = doc.data();
-                    order.id = doc.data().id;
+                    order.id = doc.id;
                     documents.push(order);
                 });
                 resolve(documents);
@@ -141,7 +140,6 @@ export class PrintProvider {
             }
             cpj.clientPrinter = this.getPrinter(ticket.printer);
             //print ticket
-            console.log('print ticket ' + ticket.printed );
             await cpj.sendToClient();
             // mark as printed
             
@@ -208,7 +206,6 @@ export class PrintProvider {
         return this.updateTicket(ticket);
     }
     async updateTicket(ticket) {
-        console.log('update')
         return this.afs.doc('print/' + ticket.id).update(ticket);
     }
     printTest() {
