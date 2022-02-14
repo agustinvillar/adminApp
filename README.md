@@ -154,3 +154,30 @@ Make also sure you are logged in to firebase in ionic CLI... Then.
 npm run ionic:Build
 firebase deploy
 ```
+  
+  
+# Deploy to a defined instance
+  
+  - Open the project and modify "firebase.json" file, in order to select the proper instance to publish.
+  - Also, check for the target environment, specified within the "constants.ts" file ( [BUILD_TYPE] target)
+  - Make also sure you are logged in to firebase in ionic CLI... Then:
+  -- cd admin
+  -- npm install
+  -- npm run ionic:Build --prod
+  
+√ Considerations:
+  - if any errors related to sass appear, please run the next command:
+   -- npm rebuild node-sass
+  - if any errors related to memory issues appear, please consider the next command:
+   -- export NODE_OPTIONS="--max-old-space-size=8192";
+  
+  -- If so, retry 
+     -- npm run ionic:Build --prod
+  
+√ Do you make a correct build of your branch, using prod flags?? Well, check this out:
+  -- now you are in conditions to go ahead with your publish.
+  --- Are you logged into Firebase Cli?
+  ---- If so, you can just commit your deploy: 
+  ``` firebase deploy ```
+  ---- if not, you may log into Firebase, and then commit the ```firebase deploy```command.
+  
