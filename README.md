@@ -1,4 +1,4 @@
-###How to setup project
+# How to setup project
 
 
 Versions:
@@ -14,7 +14,8 @@ Steps to exec.:
 - Entrar a la carpeta /adminApp/admin
 - Hacer npm install
 - Hacer ionic serve
-
+- 
+```
 node -v
 ```
 The easiest way to update is to install the [latest version of Node.js](https://nodejs.org/en/).
@@ -32,7 +33,7 @@ npm install -g ionic
 ```
 
 
-###Setting up the apps
+# Setting up the apps
 Please follow these step
 
 1. Download .zip file from Gumroad or Sellfy and unzip.
@@ -87,7 +88,7 @@ export const firebaseConfig = {
 
 Import the file DB/rules.json to Firebase rules. This file contains DB security rules to protect your DB.
 
-### Setup firebase functions
+# Setup firebase functions
 [Cloud Functions](https://firebase.google.com/docs/functions/) for Firebase lets you automatically run backend code in response to events triggered by Firebase features and HTTPS requests. Your code is stored in Google’s cloud and runs in a managed environment. There's no need to manage and scale your own servers.
 Go to functions directory and run
 ```
@@ -116,42 +117,10 @@ Deploy your changes
 firebase deploy --only functions
 ```
 
-###Adding a new page
-
-To create a page you can use the following command:
-```
-# ionic g page <PageName>
-ionic g page myPage
-
-√ Create app/pages/my-page/my-page.html
-√ Create app/pages/my-page/my-page.ts
-√ Create app/pages/my-page/my-page.scss
-```
-Read more about ionic generate [here](https://ionicframework.com/docs/v2/cli/generate/).
-
-### Build APK file
-Make sure that you installed Android SDK first.
-Run this command to build .apk file
-```
-ionic cordova build android
-```
-
-### Build APK production mode
-```
-ionic cordova build --prod android
-```
-
-Or run it in your device with:
-```
-ionic cordova run android
-ionic cordova run ios
-ionic cordova run browser
-```
-
-### Deploy to firebase
+# Deploy to firebase
 Make also sure you are logged in to firebase in ionic CLI... Then.
 ```
-npm run ionic:Build
+npm run ionic:Build --prod
 firebase deploy
 ```
 # Deploy to a defined instance
@@ -160,10 +129,11 @@ firebase deploy
   - Also, check for the target environment, specified within the "constants.ts" file ( [BUILD_TYPE] target)
   - Make also sure you are logged in to firebase in ionic CLI... Then:
   ``` 
-  - cd admin
-  - npm install
-  - npm run ionic:Build --prod ```
-  
+   cd admin
+   npm install
+   npm run ionic:Build --prod 
+   ```
+   
 √ Considerations:
   - if any errors related to sass appear, please run the next command:
 
