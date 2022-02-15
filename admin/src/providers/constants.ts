@@ -231,3 +231,6 @@ export const category_images = [
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+
+export const LICENCE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
+export const URL_PDF = 'https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1';
