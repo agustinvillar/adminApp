@@ -154,17 +154,15 @@ Make also sure you are logged in to firebase in ionic CLI... Then.
 npm run ionic:Build
 firebase deploy
 ```
-  
- ```
 # Deploy to a defined instance
   
   - Open the project and modify "firebase.json" file, in order to select the proper instance to publish.
   - Also, check for the target environment, specified within the "constants.ts" file ( [BUILD_TYPE] target)
   - Make also sure you are logged in to firebase in ionic CLI... Then:
-  
-  ```-- cd admin
+  ``` 
+  -- cd admin
   -- npm install
-  -- npm run ionic:Build --prod```
+  -- npm run ionic:Build --prod ```
   
 √ Considerations:
   - if any errors related to sass appear, please run the next command:
