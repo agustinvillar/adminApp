@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
+import { AngularFirestore } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
 import firebase from 'firebase';
 import { Subscription } from 'rxjs';
@@ -10,7 +10,7 @@ import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { API_URL } from '../constants';
+import { API_URL, LICENCE_URL, URL_PDF } from '../constants';
 import { PRINT_ERROR } from '../errors';
 import { ItemProvider } from '../item/item';
 import { LogProvider } from '../log/log';
@@ -22,18 +22,15 @@ declare var JSPM: any;
 
 @Injectable()
 export class PrintProvider {
-    readonly LICENSE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
+    readonly LICENSE_URL = LICENCE_URL;
     readonly RETRY_DELAY = 10000; //10 seconds
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
-    printCollection: AngularFirestoreCollection<Print>;
-    printItems: Array<Print> = [];
+    readonly printCollection ='preprint';
     store: Store;
     printSubscription: Subscription;
     storeSubscription: Subscription;
-    isPrinting: boolean = false;
     errorMsgDisplayed: boolean = false;
-    errorToast;
     activeSectors: Sector[];
     printers: string[];
     constructor(
@@ -47,11 +44,6 @@ export class PrintProvider {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
         this.store = this.storeProvider.getCurrent();
-        this.printCollection = this.afs.collection<Print>(
-            'print',
-            ref => ref.where('storeId', '==', this.store.id)
-                .where('printed', '==', false)
-        );
         this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
             if (store) {
                 this.store = store;
@@ -79,7 +71,7 @@ export class PrintProvider {
         let order;
         let documents = [];
         let query = firebase.firestore()
-            .collection('print').where('printed', '==', false)
+            .collection(this.printCollection).where('printed', '==', false)
             .where('storeId', '==', this.store.id)
         return new Promise<Print[]>((resolve) => {
             query.limit(1).get().then(snapshot => {
@@ -93,7 +85,6 @@ export class PrintProvider {
         });
     }
     jspmWSStart(items: Print[]) {
-        this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             return this.print(items);
         }
@@ -189,7 +180,7 @@ export class PrintProvider {
     showErrorMsg() {
         if (!this.errorMsgDisplayed) {
             this.errorMsgDisplayed = true;
-            this.errorToast = this.toastProvider.show(PRINT_ERROR, 'top', true).onDidDismiss(() => {
+            this.toastProvider.show(PRINT_ERROR, 'top', true).onDidDismiss(() => {
                 this.errorMsgDisplayed = false;
             })
         }
@@ -206,10 +197,9 @@ export class PrintProvider {
         return this.updateTicket(ticket);
     }
     async updateTicket(ticket) {
-        return this.afs.doc('print/' + ticket.id).update(ticket);
+        return this.afs.doc(`${this.printCollection}/${ticket.id}`).update(ticket);
     }
     printTest() {
-        this.isPrinting = true;
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             return this.printPdf();
         }
@@ -238,7 +228,7 @@ export class PrintProvider {
             //Set Printer type (Refer to the help, there many of them!)
             cpj.clientPrinter = this.getPrinter(this.DEFAULT_PRINTER);
             //Set content to print... in this sample, a pdf file
-            var myPdfFile = new JSPM.PrintFilePDF('https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1', JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
+            var myPdfFile = new JSPM.PrintFilePDF(URL_PDF, JSPM.FileSourceType.URL, 'myFileToPrint.pdf', 1);
             //add file to print job
             cpj.files.push(myPdfFile);
             //Send print job to printer!
@@ -249,7 +239,7 @@ export class PrintProvider {
         }
     }
     private downloadTicket(urlTicket: string) {
-        return new Promise<string>((resolve, reject) => {
+        return new Promise<string>((resolve) => {
             const url = API_URL + 'api/print/ticket';
             const body = {
                 url: urlTicket
