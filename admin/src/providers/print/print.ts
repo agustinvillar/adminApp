@@ -1,8 +1,8 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
-import { Events, ModalController } from 'ionic-angular';
 import firebase from 'firebase';
+import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
@@ -26,7 +26,7 @@ export class PrintProvider {
     readonly RETRY_DELAY = 10000; //10 seconds
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
-    readonly printCollection ='preprint';
+    readonly printCollection = 'print';
     store: Store;
     printSubscription: Subscription;
     storeSubscription: Subscription;
@@ -40,7 +40,7 @@ export class PrintProvider {
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
     ) { }
-    init() {
+    async init() {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
         this.store = this.storeProvider.getCurrent();
@@ -51,7 +51,7 @@ export class PrintProvider {
             this.checkPrinting();
         });
     }
-    checkPrinting() {
+    async checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         if (this.activeSectors && this.activeSectors.length) {
             this.getDocuments().then((data) => {
@@ -67,7 +67,7 @@ export class PrintProvider {
             this.printSubscription = null;
         }
     }
-    getDocuments() {
+    async getDocuments() {
         let order;
         let documents = [];
         let query = firebase.firestore()
@@ -84,10 +84,7 @@ export class PrintProvider {
             });
         });
     }
-    jspmWSStart(items: Print[]) {
-        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            return this.print(items);
-        }
+    async jspmWSStart(items: Print[]) {
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
@@ -100,7 +97,7 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-                    this.print(items);
+                    return this.print(items);
                 }
             } catch (error) {
                 this.printError(error);
@@ -110,11 +107,9 @@ export class PrintProvider {
     async print(items: Print[]) {
         try {
             this.hideErrorMsg();
-            for (let index = 0; index < items.length; index++) {
-                let ticket = items[index];
-                if (!ticket.printed) {
-                    await this.printImage(ticket);  
-                }
+            let ticket = items[0];
+            if (!ticket.printed) {
+                await this.printImage(ticket);
             }
         } catch (error) {
             this.printError(error);
@@ -122,56 +117,26 @@ export class PrintProvider {
     }
     async printImage(ticket) {
         try {
-            const response = await this.downloadTicket(ticket.printData);
-            let ticketBase64 = response;
-            const cpj = new JSPM.ClientPrintJob();
-            const myImageFile = new JSPM.PrintFile(ticketBase64, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-            for (let j = 0; j < ticket.copies; j++) {
-                cpj.files.push(myImageFile);
+            let response = await this.downloadTicket(ticket.printData);
+            if (response) {
+                const cpj = new JSPM.ClientPrintJob();
+                const myImageFile = new JSPM.PrintFile(response, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
+                for (let j = 0; j < ticket.copies; j++) {
+                    cpj.files.push(myImageFile);
+                }
+                cpj.clientPrinter = this.getPrinter(ticket.printer);
+                //print ticket
+                await cpj.sendToClient();
+                await this.removeTicket(ticket);
+
             }
-            cpj.clientPrinter = this.getPrinter(ticket.printer);
-            //print ticket
-            await cpj.sendToClient();
-            // mark as printed
-            
-            ticket.printed = true;
-            ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-            await this.updateTicket(ticket);
 
         } catch (error) {
             this.printError(error);
         }
     }
-    async printImages(tickets) {
-        try {
-            for (let index = 0; index < tickets.length; index++) {
-                const data = tickets[index];
-                const cpj = new JSPM.ClientPrintJob();
-                const myImageFile = new JSPM.PrintFile(data.image, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-                for (let j = 0; j < data.ticket.copies; j++) {
-                    cpj.files.push(myImageFile);
-                }
-                cpj.clientPrinter = this.getPrinter(data.ticket.printer);
-                await cpj.sendToClient(); //print ticket
-            }
-            //update tickets
-            for (let index = 0; index < tickets.length; index++) {
-                await this.markAsPrinted(tickets[index].ticket);
-            }
-        } catch (error) {
-            this.printError(error);
-        }
-    }
     getPrinter(printer: string) {
-        return printer !== this.DEFAULT_PRINTER ?
-            new JSPM.InstalledPrinter(printer) :
-            new JSPM.DefaultPrinter();
-    }
-    async printerInstalled(printer: string) {
-        this.printers = this.printers || await JSPM.JSPrintManager.getPrinters();
-        if (printer === this.DEFAULT_PRINTER && this.printers.length) return true;
-        if (this.printers.indexOf(printer) !== -1) return true;
-        return false;
+        return printer !== this.DEFAULT_PRINTER ? new JSPM.InstalledPrinter(printer) : new JSPM.DefaultPrinter();
     }
     printError(error) {
         console.error('Print error: ', error);
@@ -188,16 +153,8 @@ export class PrintProvider {
     hideErrorMsg() {
         this.toastProvider.dismiss();
     }
-    markAsPrinted(ticket) {
-        ticket.printed = true;
-        ticket.printedAt = this.generalProvider.getCalculatedTime().format('YYYY/MM/DD HH:mm');
-        return this.updateTicket(ticket);
-    }
-    markAsExpired(ticket) {
-        return this.updateTicket(ticket);
-    }
-    async updateTicket(ticket) {
-        return this.afs.doc(`${this.printCollection}/${ticket.id}`).update(ticket);
+    async removeTicket(ticket) {
+        return this.afs.doc(`${this.printCollection}/${ticket.id}`).delete()
     }
     printTest() {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
