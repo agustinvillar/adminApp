@@ -126,7 +126,7 @@ export class PrintProvider {
                 }
                 cpj.clientPrinter = this.getPrinter(ticket.printer);
                 //print ticket
-                await cpj.sendToClient();
+                cpj.sendToClient();
                 await this.removeTicket(ticket);
 
             }
