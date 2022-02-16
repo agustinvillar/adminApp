@@ -125,9 +125,9 @@ export class PrintProvider {
                     cpj.files.push(myImageFile);
                 }
                 cpj.clientPrinter = this.getPrinter(ticket.printer);
+                await this.removeTicket(ticket);
                 //print ticket
                 cpj.sendToClient();
-                await this.removeTicket(ticket);
 
             }
 
