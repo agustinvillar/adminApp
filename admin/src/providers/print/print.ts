@@ -109,6 +109,7 @@ export class PrintProvider {
             this.hideErrorMsg();
             let ticket = items[0];
             if (!ticket.printed) {
+                await this.removeTicket(ticket);
                 await this.printImage(ticket);
             }
         } catch (error) {
@@ -125,10 +126,8 @@ export class PrintProvider {
                     cpj.files.push(myImageFile);
                 }
                 cpj.clientPrinter = this.getPrinter(ticket.printer);
-                await this.removeTicket(ticket);
                 //print ticket
                 cpj.sendToClient();
-
             }
 
         } catch (error) {

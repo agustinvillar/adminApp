@@ -47,7 +47,7 @@ export const DURATION_INTERVAL_CHECK = 5000 * 60;
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
-export const INTERVAL_PRINT = 40000;
+export const INTERVAL_PRINT = 10000;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 
