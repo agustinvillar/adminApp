@@ -641,16 +641,20 @@ export class StoreProvider {
       this.generalProvider.getServerIncremental().then(time => {
         store.updatedAt = time;
         store.isEditing = true;
+
         if (store.daysSchedule) {
           store.daysSchedule = JSON.parse(JSON.stringify(store.daysSchedule));
         }
-        if (store.services == undefined)
+        if (store.services == undefined) {
           store.services = [];
-        if (store.autoTakeAway == undefined)
+        }
+        if (store.autoTakeAway == undefined) {
           store.autoTakeAway = false;
-        if (store.notShowPriceBooking == undefined)
+        }
+        if (store.notShowPriceBooking == undefined) {
           store.notShowPriceBooking = false;
-          this.afs.doc('stores/' + store.id).update(store)
+        }
+        this.afs.doc('stores/' + store.id).update(store)
         resolve(true);
       });
     }).catch(err => {
