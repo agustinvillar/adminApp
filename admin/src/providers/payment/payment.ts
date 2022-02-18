@@ -168,7 +168,7 @@ export class PaymentProvider {
     const query = collection.where('paymentId', '==', paymentId);
     return new Promise<{ payment: Payment, entity: any }>((resolve, reject) => {
       return query.get().then(snapshot => {
-        if(snapshot.empty) reject(null)
+        if (snapshot.empty) reject(null)
         snapshot.forEach(doc => {
           let payment = doc.data() as Payment;
           payment.id = doc.id;
@@ -319,5 +319,20 @@ export class PaymentProvider {
     return currencyFormat.format(number);
   }
 
+  /**
+   * Get payments firebase
+   * @param id 
+   * @returns 
+   */
+  async getPayment(id: number) {
+    let query = firebase.firestore().collection('payments').where('paymentId', '==', id)
+    return new Promise<Payment>((resolve) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          resolve(doc.data() as Payment);
+        });
+      });
+    });
+  }
 
 }
