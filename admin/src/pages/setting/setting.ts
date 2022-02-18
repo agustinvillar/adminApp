@@ -720,6 +720,17 @@ export class SettingPage {
           );
           this.checkForUndefinedValues();
           this.disabledButton=true;
+
+          if (this.restaurant.tables) {
+            delete this.restaurant['tables'];
+          }
+          if (this.restaurant.storeFeedbacks) {
+            delete this.restaurant['storeFeedbacks'];
+          }
+          if(this.restaurant.offerCupons){
+            delete this.restaurant['offerCupons'];
+          }
+
           this.storeProvider.update(this.restaurant).then(() => {
               this.storeProvider.setStoreEditing(this.restaurant.id, false);
               this.prevStore = this.commonCodeProvider.cloneObject(this.restaurant);
@@ -801,6 +812,17 @@ export class SettingPage {
       try {
           this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
           this.disabledButton=true;
+
+          if (this.restaurant.tables) {
+            delete this.restaurant['tables'];
+          }
+          if (this.restaurant.storeFeedbacks) {
+            delete this.restaurant['storeFeedbacks'];
+          }
+          if(this.restaurant.offerCupons){
+            delete this.restaurant['offerCupons'];
+          }
+
           this.storeProvider.update(this.restaurant).then(() => {
               let user = this.userProvider.getCurrentUser();
               this.auditProider.saveStoreRecord(this.prevStore, this.restaurant, user);
@@ -1154,6 +1176,17 @@ export class SettingPage {
                               this.restaurant.name
                           );
                           this.disabledButton=true;
+
+                          if (this.restaurant.tables) {
+                            delete this.restaurant['tables'];
+                          }
+                          if (this.restaurant.storeFeedbacks) {
+                            delete this.restaurant['storeFeedbacks'];
+                          }
+                          if(this.restaurant.offerCupons){
+                            delete this.restaurant['offerCupons'];
+                          }
+                          
                           this.storeProvider.update(this.restaurant).then(
                               () => {
                                   let user = this.userProvider.getCurrentUser();
@@ -1437,11 +1470,7 @@ export class SettingPage {
       }
   }
   storeIntegrationIterable(): string[] {
-    let soft=Object.keys(StoreIntegration).map((key) => StoreIntegration[key]);
-    if(this.restaurant.paymentProvider!=2){
-      return soft.filter(item=> item == this.storeIntegration.ICG ? false : item);   
-    }
-    return soft;
+      return Object.keys(StoreIntegration).map((key) => StoreIntegration[key]);   
   }
   async generateItemsCSV() {
       try {

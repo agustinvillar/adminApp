@@ -31,6 +31,7 @@ import {
   AUTH_ERROR_NO_PERMISSION, 
   DURATION_INTERVAL_CASH, 
   DURATION_INTERVAL_CHECK,
+  INTERVAL_PRINT,
   PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
   TAKE_AWAY_SOUND_TIME
@@ -350,7 +351,7 @@ export class MyApp {
               this.pagesBuilder(Enums.userType.admin, true, true, true);
               this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
             } else {
-              this.userLoginSubscribeNotificationsAndBadges();
+              await this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
             }
             //subscribes normal user to notifications and initializes badges
@@ -383,7 +384,7 @@ export class MyApp {
     }
   }
 
-  userLoginSubscribeNotificationsAndBadges() {
+  async userLoginSubscribeNotificationsAndBadges() {
     this.events.subscribe('GotStore', (store) => {
       this.restaurant = store;
       this.pagesBuilder(
@@ -404,8 +405,12 @@ export class MyApp {
         this.updateBadge(
           this.notificationBadgesProvider.getNotificationBadges()
         );
-
-        this.printProvider.init();
+        new Promise((resolve) => {
+          setInterval(async () => {
+            this.printProvider.init();
+            resolve(true);
+          }, INTERVAL_PRINT);
+        });
       }
       this.firstLoad = false;
     });

@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 
 export const PATH_IMG='/images/';
@@ -47,6 +47,7 @@ export const DURATION_INTERVAL_CHECK = 5000 * 60;
 export const QR_ACTION_OPEN_TABLE = 1;
 export const QR_ACTION_JOIN_TABLE = 2;
 export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
+export const INTERVAL_PRINT = 10000;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
 
@@ -199,6 +200,15 @@ export const category_images = [
   { fileName: 'venezolana.png' },
   { fileName: 'vinos.png' },
   { fileName: 'wraps.png' },
+  { fileName: 'ComboEmpanada.png' },
+  { fileName: 'ComboPizza.png' },
+  { fileName: 'ComboPizzetas.png' },
+  { fileName: 'Pizzetas.png' },
+  { fileName: 'DonaDulce.png' },
+  { fileName: 'DonaSalada.png' },
+  { fileName: 'Faina.png' },
+  { fileName: 'SlicePizza.png' },
+  { fileName: 'Stromboli.png' },
 ];
 
 
@@ -221,3 +231,6 @@ export const category_images = [
   storageBucket: "comemosya.appspot.com",
   messagingSenderId: "713407117701"
 };
+
+export const LICENCE_URL = 'https://neodynamic.com/licenses/jspm/v3/menoo';
+export const URL_PDF = 'https://www.factura-e.com.uy/EFactura/tcpdf/cfe.php?idComercio=627&tipoCFE=111&mostrarEnWeb=1&enviarMail=0&serieCFE=SH&nroCFE=153&precioTotal=136.12&digitosSeis=I3FcAU&tipoFormato=1';
