@@ -26,11 +26,11 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'Total', 'TotalITAU'];
+  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'TotalITAU', 'Total'];
   error: any;
   cardName: string;
   dataSourcePayments: MatTableDataSource<any>;
-  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'TotalMenoo', 'TotalBank', 'Total', 'TotalITAU'];
+  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'TotalMenoo', 'TotalBank', 'TotalITAU', 'Total'];
   subscription: Subscription;
   storeIds: Array<string>;
   stores: Array<Store>;
@@ -88,12 +88,20 @@ export class MarketFinancesPage {
     await payments.map((payment) => {
       let total = 0;
       this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
+        if(payment.PaymentId==11070){
+          console.log(data);
+        }
         data.taOpening.orders.map((order) => {
           order.items.map((item) => {
             if (order.type == orderType.TakeAway) {
               total += item.priceTA * item.quantity;
             } else {
               total += item.price * item.quantity;
+            }
+            if (item.options) {
+              item.options.map((opt) => {
+                total += opt.price * item.quantity
+              });
             }
           })
         })
@@ -111,35 +119,31 @@ export class MarketFinancesPage {
    * @param payment 
    * @returns 
    */
-  fullPrice = (payment: PaymentDto) => Math.round(payment.FullPrice);
+  fullPrice = (payment: PaymentDto) => payment.FullPrice ? payment.FullPrice : (payment.TransactionAmount + payment.RestoPercent);
   /**
    * get discount menoo
    * @param payment 
    * @returns 
    */
-  amountMenoo = (payment: PaymentDto) => Math.round(payment.FullPrice - payment.TransactionAmount);
+  amountMenoo = (payment: PaymentDto) =>{
+   
+    let total  = this.fullPrice(payment) - payment.TransactionAmount;
+    if( total < 0 ) { total = 0; }
+    return total;
+
+  };
   /**
    * get total discounts
    * @param payment 
    * @returns 
    */
-  amountDiscounts = (payment: PaymentDto) => {
-    return payment.TotalBilled;
-  }
+  amountDiscounts = (payment: PaymentDto) => payment.TotalBilled;
   /**
    * get amount ITAU
    * @param payment 
    * @returns 
    */
-  amountITAU = (payment: PaymentDto) => {
-    var total = 0;
-    if (payment.Discounts) {
-      total = payment.FullPrice - payment.Discounts;
-    } else {
-      total = payment.FullPrice;
-    }
-    return Math.round(total);
-  }
+  amountITAU = (payment: PaymentDto) => payment.Discounts;
   /**
    * Calculate total full price
    * @param payments 

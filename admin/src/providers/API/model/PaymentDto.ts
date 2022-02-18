@@ -24,7 +24,8 @@ export class PaymentDto {
     User: UserModel;
     TotalBilled: number;
     Discounts?: number;
-    FullPrice?:number;
+    FullPrice:number = 0;
+    RestoPercent?: number;
     TotalPayedByClient: number;
     TotalCommission?: number;
     TotalDiscount?: number;
