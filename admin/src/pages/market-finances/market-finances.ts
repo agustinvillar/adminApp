@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { Store } from '../../models/store';
-import { orderType } from '../../app/enums';
+import { orderType, methodName } from '../../app/enums';
 import { PaymentDto, StatusEnum } from '../../providers/API/model/PaymentDto';
 import { MarketProvider } from '../../providers/market/market';
 import { PaymentProvider } from '../../providers/payment/payment';
@@ -26,11 +26,11 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total','TotalMarket'];
+  displayedColumns = ['Key', 'Count', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total', 'TotalMarket'];
   error: any;
   cardName: string;
   dataSourcePayments: MatTableDataSource<any>;
-  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'FullPrice','TotalMenoo',  'TotalBank', 'Total','TotalMarket'];
+  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total', 'TotalMarket'];
   subscription: Subscription;
   storeIds: Array<string>;
   stores: Array<Store>;
@@ -88,7 +88,7 @@ export class MarketFinancesPage {
     await payments.map((payment) => {
       let total = 0;
       this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
-        if(payment.PaymentId==11070){
+        if (payment.PaymentId == 11070) {
           console.log(data);
         }
         data.taOpening.orders.map((order) => {
@@ -125,10 +125,10 @@ export class MarketFinancesPage {
    * @param payment 
    * @returns 
    */
-  amountMenoo = (payment: PaymentDto) =>{
-   
-    let total  = this.fullPrice(payment) - payment.TransactionAmount;
-    if( total < 0 ) { total = 0; }
+  amountMenoo = (payment: PaymentDto) => {
+
+    let total = this.fullPrice(payment) - payment.TransactionAmount;
+    if (total < 0) { total = 0; }
     return total;
 
   };
@@ -138,18 +138,21 @@ export class MarketFinancesPage {
    * @returns 
    */
   amountDiscounts = (payment: PaymentDto) => payment.TotalBilled;
+  
   /**
    * get amount Bank
    * @param payment 
    * @returns 
    */
   amountBank = (payment: PaymentDto) => payment.Discounts;
+
   /**
    * get amount Market
    * @param payment 
    * @returns 
    */
-   amountMarket = (payment: PaymentDto) => this.fullPrice(payment) - payment.Discounts;
+  amountMarket = (payment: PaymentDto) => this.fullPrice(payment) - payment.Discounts;
+
   /**
    * Calculate total full price
    * @param payments 
@@ -160,6 +163,7 @@ export class MarketFinancesPage {
     payments.map((payment) => total += this.fullPrice(payment));
     return total;
   }
+
   /**
    * Calculate total discount menoo
    * @param payments 
@@ -170,6 +174,7 @@ export class MarketFinancesPage {
     payments.map((payment) => total += this.amountMenoo(payment));
     return total;
   }
+
   /**
    * Calculate total discounts
    * @param payments 
@@ -180,6 +185,7 @@ export class MarketFinancesPage {
     payments.map((payment) => total += this.amountDiscounts(payment));
     return total;
   }
+
   /**
    * Calculate total Bank
    * @param payments 
@@ -196,9 +202,21 @@ export class MarketFinancesPage {
    * @param payments 
    * @returns 
    */
-   totalMarket = (payments: PaymentDto[]) => {
+  totalMarket = (payments: PaymentDto[]) => {
     let total = 0;
     payments.map((payment) => total += this.amountMarket(payment));
     return total;
+  }
+
+  /**
+   * set name payment method
+   * @param type 
+   * @returns 
+   */
+  setPaymentMethod(type: string) {
+    if (type == methodName.TARJETA) {
+      return methodName.ONLINE;
+    }
+    return type;
   }
 }
