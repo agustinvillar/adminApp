@@ -56,7 +56,8 @@ export class PrintProvider {
         if (this.activeSectors && this.activeSectors.length) {
             this.getDocuments().then((data) => {
                 if (data.length > 0) {
-                    this.jspmWSStart(data);
+                    this.removeTicket(data[0]);
+                    this.jspmWSStart(data[0]);
                 }
             });
         }
@@ -84,7 +85,8 @@ export class PrintProvider {
             });
         });
     }
-    async jspmWSStart(items: Print[]) {
+    async jspmWSStart(ticket: Print) {
+
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         JSPM.JSPrintManager.start();
@@ -97,26 +99,17 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-                    return this.print(items);
+                    if (!ticket.printed) {
+                        this.printImage(ticket);
+                    }
                 }
             } catch (error) {
                 this.printError(error);
             }
         }
     }
-    async print(items: Print[]) {
-        try {
-            this.hideErrorMsg();
-            let ticket = items[0];
-            if (!ticket.printed) {
-                await this.removeTicket(ticket);
-                await this.printImage(ticket);
-            }
-        } catch (error) {
-            this.printError(error);
-        }
-    }
-    async printImage(ticket) {
+
+    async printImage(ticket: Print) {
         try {
             let response = await this.downloadTicket(ticket.printData);
             if (response) {
