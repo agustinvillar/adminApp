@@ -26,11 +26,11 @@ export class MarketFinancesPage {
     Key: string;
     Total: any;
   }>;
-  displayedColumns = ['Key', 'Count', 'TotalMenoo', 'TotalBank', 'TotalITAU', 'Total'];
+  displayedColumns = ['Key', 'Count', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total','TotalMarket'];
   error: any;
   cardName: string;
   dataSourcePayments: MatTableDataSource<any>;
-  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'TotalMenoo', 'TotalBank', 'TotalITAU', 'Total'];
+  displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'FullPrice','TotalMenoo',  'TotalBank', 'Total','TotalMarket'];
   subscription: Subscription;
   storeIds: Array<string>;
   stores: Array<Store>;
@@ -139,11 +139,17 @@ export class MarketFinancesPage {
    */
   amountDiscounts = (payment: PaymentDto) => payment.TotalBilled;
   /**
-   * get amount ITAU
+   * get amount Bank
    * @param payment 
    * @returns 
    */
-  amountITAU = (payment: PaymentDto) => payment.Discounts;
+  amountBank = (payment: PaymentDto) => payment.Discounts;
+  /**
+   * get amount Market
+   * @param payment 
+   * @returns 
+   */
+   amountMarket = (payment: PaymentDto) => this.fullPrice(payment) - payment.Discounts;
   /**
    * Calculate total full price
    * @param payments 
@@ -175,13 +181,24 @@ export class MarketFinancesPage {
     return total;
   }
   /**
-   * Calculate total ITAU
+   * Calculate total Bank
    * @param payments 
    * @returns 
    */
-  totalITAU = (payments: PaymentDto[]) => {
+  totalBank = (payments: PaymentDto[]) => {
     let total = 0;
-    payments.map((payment) => total += this.amountITAU(payment));
+    payments.map((payment) => total += this.amountBank(payment));
+    return total;
+  }
+
+  /**
+   * Calculate total Market
+   * @param payments 
+   * @returns 
+   */
+   totalMarket = (payments: PaymentDto[]) => {
+    let total = 0;
+    payments.map((payment) => total += this.amountMarket(payment));
     return total;
   }
 }
