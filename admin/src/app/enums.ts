@@ -102,6 +102,12 @@ export enum SoftwareIntegration {
   OTRO = 'Otro',
 }
 
+
+export enum typeDoc {
+  CCV= 'ccv',
+  XLS = 'xls'
+}
+
 export enum itemAction {
   CREATE_NEW_CATEGORY = 'CreacionConCate',
   CREATE = 'Creacion',

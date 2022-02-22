@@ -3,11 +3,12 @@ import { MatTableDataSource } from '@angular/material';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { Store } from '../../models/store';
-import { orderType, methodName } from '../../app/enums';
+import { orderType, methodName, typeDoc } from '../../app/enums';
 import { PaymentDto, StatusEnum, TypeDiscount } from '../../providers/API/model/PaymentDto';
 import { MarketProvider } from '../../providers/market/market';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { Payment } from '../../models/payment';
+import { ExportProvider } from '../../providers/export/export';
 
 @IonicPage()
 @Component({
@@ -37,12 +38,14 @@ export class MarketFinancesPage {
   public storeIds: Array<string>;
   public stores: Array<Store>;
   public loader: boolean = false;
+  public typeDoc= typeDoc;
 
   constructor(
       public navCtrl: NavController,
       public navParams: NavParams,
       private paymentProvider: PaymentProvider,
-      private marketProvider: MarketProvider
+      private marketProvider: MarketProvider,
+      public exportProv: ExportProvider
   ) {
       this.init();
   }
@@ -213,5 +216,56 @@ export class MarketFinancesPage {
           return methodName.ONLINE;
       }
       return type;
+  }
+
+  /**
+   * export report detail
+   * @param type 
+   */
+   async exportDetail(type: typeDoc) {
+    {
+      let filename = this.cardName.toLowerCase();
+      filename = filename.replace(/ /g, "_");
+      filename = filename.replace('-', "_");
+      let data = [];
+      this.dataSourcePayments.filteredData.map((item) => {
+        data.push({
+          'Fecha/Hora': item.DateCreated,
+          'Método de Pago': this.setPaymentMethod(item.MethodName),
+          'Tipo': item.TypeName,
+          'Full Price': this.fullPrice(item).toFixed(2),
+          'Dto Menoo': this.amountMenoo(item).toFixed(2),
+          'Dto Banco': this.amountBank(item).toFixed(2),
+          'Total con Dto': this.amountDiscounts(item).toFixed(2),
+          'Total Mercado': this.amountMarket(item).toFixed(2)
+        })
+      });
+      (type == typeDoc.XLS) ?
+        await this.exportProv.excel(data, filename):
+        await this.exportProv.ccv(data, filename)
+    }
+  }
+  /**
+   * export report
+   * @param type 
+   */
+  async exportTotal(type: typeDoc) {
+    {
+      let data = [];
+      this.dataSource.filteredData.map((item) => {
+        data.push({
+          'Local': item.Key,
+          'Cantidad de Pagos': item.Payments.length,
+          'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
+          'Dto Menoo': this.totalMenoo(item.Payments).toFixed(2),
+          'Dto Banco': this.totalBank(item.Payments).toFixed(2),
+          'Total con Dto': this.totalDiscounts(item.Payments).toFixed(2),
+          'Total Mercado': this.totalMarket(item.Payments).toFixed(2)
+        })
+      });
+      (type == typeDoc.XLS) ?
+      await this.exportProv.excel(data, 'reporte'):
+      await this.exportProv.ccv(data, 'reporte');
+    }
   }
 }

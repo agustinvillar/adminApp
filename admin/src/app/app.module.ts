@@ -30,6 +30,7 @@ import { CommonCodeProvider } from '../providers/common-code/common-code';
 import { firebaseConfig } from '../providers/constants';
 import { CustomCategoryProvider } from '../providers/customCategory/customCategory';
 import { CustomerNotificationProvider } from '../providers/customerNotification/customerNotification';
+import { ExportProvider } from '../providers/export/export';
 import { ExtraProvider } from '../providers/extra/extra';
 import { GiftedProductsProvider } from '../providers/giftedProducts/giftedProducts';
 import { ICGProvider } from '../providers/icg/icg';
@@ -133,7 +134,8 @@ import { MyApp } from './app.component';
     PricesProvider,
     SwalProvider,
     ICGProvider,
-    PrintEventProvider
+    PrintEventProvider,
+    ExportProvider
   ],
 })
 export class AppModule {}
