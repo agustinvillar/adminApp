@@ -91,9 +91,6 @@ export class MarketFinancesPage {
       await payments.map((payment) => {
           let total = 0;
           this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
-              if (payment.PaymentId == 11070) {
-                  console.log(data);
-              }
               data.taOpening.orders.map((order) => {
                   order.items.map((item) => {
                       if (order.type == orderType.TakeAway) {
