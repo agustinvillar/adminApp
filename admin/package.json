@@ -75,11 +75,13 @@
     "ngx-pagination": "^4.1.0",
     "ngx-qrcode2": "0.0.8",
     "ngx-qrcode3": "^0.3.0",
+    "papaparse": "^5.3.1",
     "print-js": "^1.6.0",
     "promise-polyfill": "6.0.2",
     "rxjs": "5.5.2",
     "sw-toolbox": "3.6.0",
     "sweetalert2": "^7.28.4",
+    "xlsx": "^0.18.2",
     "zone.js": "0.8.18"
   },
   "devDependencies": {

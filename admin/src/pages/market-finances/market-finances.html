@@ -6,22 +6,32 @@
 <ion-content padding>
    <ion-card>
       <ion-row>
-         <ion-col>
+         <ion-col col-3 >
+            <ion-item>
+               <p>Fecha Desde:</p>
+               </ion-item>
+               <ion-item>
             <mat-form-field (click)="picker.open()">
-               <input matInput [matDatepicker]="picker" placeholder="Desde" [(ngModel)]="this.from">
+               <input matInput [matDatepicker]="picker"  [(ngModel)]="this.from">
                <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
                <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
             </mat-form-field>
+            </ion-item>
          </ion-col>
-         <ion-col>
+         <ion-col col-3 >
+            <ion-item>
+               <p>Fecha Hasta:</p>
+               </ion-item>
+               <ion-item>
             <mat-form-field (click)="picker2.open()">
-               <input matInput [matDatepicker]="picker2" placeholder="Hasta" [(ngModel)]="this.to">
+               <input matInput [matDatepicker]="picker2"  [(ngModel)]="this.to">
                <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
                <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
             </mat-form-field>
+            </ion-item>
          </ion-col>
-         <ion-col>
-            <button ion-button color="primary" (click)="this.find()" [disabled]="this.waiting">Buscar</button>
+         <ion-col col-3 >
+            <button ion-button color="primary" class="btn-search" (click)="this.find()" [disabled]="this.waiting">Buscar</button>
          </ion-col>
       </ion-row>
       <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color='warn'></mat-progress-bar>
@@ -78,12 +88,19 @@
          </ng-container>
          <ng-container matColumnDef="TotalMarket">
             <mat-header-cell *matHeaderCellDef mat-sort-header><b>Total Mercado</b></mat-header-cell>
-            <mat-cell *matCellDef="let element"> <b>{{totalMarket(element.Payments) | currency:'USD':'symbol':'1.0' }}</b>
+            <mat-cell *matCellDef="let element"> <b class="label-market">{{totalMarket(element.Payments) | currency:'USD':'symbol':'1.0' }}</b>
             </mat-cell>
          </ng-container>
          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
       </mat-table>
+      <ion-row *ngIf="this.dataSource.data.length > 0">
+         <ion-col col-12>
+            <br>
+            <button ion-button color="secondary"  (click)="exportTotal(typeDoc.XLS)"><ion-icon ios="ios-download" md="md-download"></ion-icon> Exportar Excel</button>
+            <button ion-button color="aceptada" (click)="exportTotal(typeDoc.CSV)"> <ion-icon ios="ios-download" md="md-download"></ion-icon> Exportar csv</button>
+         </ion-col>
+      </ion-row>
    </div>
    <!-- payment details -->
    <div style="margin-top: 50px;"
@@ -121,12 +138,20 @@
          </ng-container>
          <ng-container matColumnDef="TotalMarket">
             <mat-header-cell *matHeaderCellDef mat-sort-header><b>Total Mercado</b></mat-header-cell>
-            <mat-cell *matCellDef="let element"><b>{{ amountMarket(element) | currency:'USD':'symbol':'1.0' }}</b>
+            <mat-cell *matCellDef="let element"><b class="label-market">{{ amountMarket(element) | currency:'USD':'symbol':'1.0' }}</b>
             </mat-cell>
          </ng-container>
          <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
          <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
       </mat-table>
+      <ion-row>
+         <ion-col col-12>
+            <br>
+            <button ion-button color="secondary"  (click)="exportDetail(typeDoc.XLS)"> <ion-icon ios="ios-download" md="md-download"></ion-icon> Exportar Excel</button>
+            <button ion-button color="aceptada"  (click)="exportDetail(typeDoc.CSV)"><ion-icon ios="ios-download" md="md-download"></ion-icon> Exportar csv</button>
+         </ion-col>
+      </ion-row>
+     
    </div>
    <!-- end payment details -->
 </ion-content>
