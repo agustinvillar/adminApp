@@ -15,6 +15,7 @@ export class PaymentDto {
     ExpirationYear: string;
     FirstSixDigits: string;
     LastFourDigits: string;
+    Lines: Lines[];
     Status: StatusEnum;
     Method: MethodEnum;
     Type: TypeEnum;
@@ -83,4 +84,15 @@ export enum ProviderEnum {
     NONE = 0,
     MERCADO_PAGO = 1,
     GEOPAY = 2
+}
+
+export class Lines {
+    Description: string;
+    Amount: number;
+    Type: number;
+}
+
+export enum TypeDiscount {
+    CREDIT_CARD = 1,
+    COUPON = 4
 }
