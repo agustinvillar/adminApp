@@ -242,7 +242,7 @@ export class MarketFinancesPage {
       });
       (type == typeDoc.XLS) ?
         await this.exportProv.excel(data, filename):
-        await this.exportProv.ccv(data, filename)
+        await this.exportProv.csv(data, filename)
     }
   }
   /**
@@ -265,7 +265,7 @@ export class MarketFinancesPage {
       });
       (type == typeDoc.XLS) ?
       await this.exportProv.excel(data, 'reporte'):
-      await this.exportProv.ccv(data, 'reporte');
+      await this.exportProv.csv(data, 'reporte');
     }
   }
 }

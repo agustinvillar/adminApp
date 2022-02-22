@@ -104,7 +104,7 @@ export enum SoftwareIntegration {
 
 
 export enum typeDoc {
-  CCV= 'ccv',
+  CSV= 'csv',
   XLS = 'xls'
 }
 

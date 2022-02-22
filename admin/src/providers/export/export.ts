@@ -19,7 +19,7 @@ export class ExportProvider {
 
   }
 
-  async ccv(data, filename) {
+  async csv(data, filename) {
     let csv = papa.unparse(data);
     var blob = new Blob([csv]);
     var a = window.document.createElement("a");
