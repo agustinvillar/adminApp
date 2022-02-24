@@ -44,7 +44,7 @@ page-order {
 
   .scroll-content {
     padding-top: 0px !important;
-    height: 100% !important;
+    height: calc(100% - 54px) !important;
     padding-bottom: 4% !important;
   }
 
