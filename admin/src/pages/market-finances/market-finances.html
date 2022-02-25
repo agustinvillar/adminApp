@@ -67,7 +67,7 @@
             </mat-cell>
          </ng-container>
          <ng-container matColumnDef="FullPrice">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price/Precio Original</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{totalFullPrice(element.Payments) | currency:'USD':'symbol':'1.0' }}
             </mat-cell>
          </ng-container>
@@ -87,14 +87,14 @@
             </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TotalMarket">
-            <mat-header-cell *matHeaderCellDef mat-sort-header><b>Total Mercado</b></mat-header-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header><b>Ingreso Mercado</b></mat-header-cell>
             <mat-cell *matCellDef="let element"> <b class="label-market">{{totalMarket(element.Payments) | currency:'USD':'symbol':'1.0' }}</b>
             </mat-cell>
          </ng-container>
          <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
          <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
       </mat-table>
-      <ion-row *ngIf="this.dataSource.data.length > 0">
+      <ion-row *ngIf="loader && this.dataSource.data.length > 0">
          <ion-col col-12>
             <br>
             <button ion-button color="secondary"  (click)="exportTotal(typeDoc.XLS)"><ion-icon ios="ios-download" md="md-download"></ion-icon> Exportar Excel</button>
@@ -120,7 +120,7 @@
             <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
          </ng-container>
          <ng-container matColumnDef="FullPrice">
-            <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price/Precio Original</mat-header-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
             <mat-cell *matCellDef="let element"> {{ fullPrice(element) | currency:'USD':'symbol':'1.0'}} </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TotalMenoo">
@@ -137,7 +137,7 @@
             </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TotalMarket">
-            <mat-header-cell *matHeaderCellDef mat-sort-header><b>Total Mercado</b></mat-header-cell>
+            <mat-header-cell *matHeaderCellDef mat-sort-header><b>Ingreso Mercado</b></mat-header-cell>
             <mat-cell *matCellDef="let element"><b class="label-market">{{ amountMarket(element) | currency:'USD':'symbol':'1.0' }}</b>
             </mat-cell>
          </ng-container>

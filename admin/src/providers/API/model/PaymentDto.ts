@@ -15,6 +15,7 @@ export class PaymentDto {
     ExpirationYear: string;
     FirstSixDigits: string;
     LastFourDigits: string;
+    FeeAmount?: number;
     Lines: Lines[];
     Status: StatusEnum;
     Method: MethodEnum;

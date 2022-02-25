@@ -3,7 +3,7 @@ import { MatTableDataSource } from '@angular/material';
 import { IonicPage, NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { Store } from '../../models/store';
-import { orderType, methodName, typeDoc } from '../../app/enums';
+import {  methodName, typeDoc } from '../../app/enums';
 import { PaymentDto, StatusEnum, TypeDiscount } from '../../providers/API/model/PaymentDto';
 import { MarketProvider } from '../../providers/market/market';
 import { PaymentProvider } from '../../providers/payment/payment';
@@ -90,29 +90,20 @@ export class MarketFinancesPage {
       this.loader = true;
       return true;
   }
-  async setFullPrice(payments: PaymentDto[]) {
-      await payments.map((payment) => {
-          let total = 0;
-          this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
-              data.taOpening.orders.map((order) => {
-                  order.items.map((item) => {
-                      if (order.type == orderType.TakeAway) {
-                          total += item.priceTA * item.quantity;
-                      } else {
-                          total += item.price * item.quantity;
-                      }
-                      if (item.options) {
-                          item.options.map((opt) => {
-                              total += opt.price * item.quantity
-                          });
-                      }
-                  })
-              })
-              payment.FullPrice = total;
-          });
-      });
-      return true;
-  }
+    async setFullPrice(payments: PaymentDto[]) {
+        await payments.map((payment) => {
+            let total = 0;
+            this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
+                data.taOpening.orders.map((order) => {
+                    order.items.map((item) => {
+                        total += item.total
+                    })
+                })
+                payment.FullPrice = total;
+            });
+        });
+        return true;
+    }
   seePayments(payments: PaymentDto[], cardName: string): void {
       this.dataSourcePayments = new MatTableDataSource(payments);
       this.cardName = cardName;
@@ -237,7 +228,7 @@ export class MarketFinancesPage {
           'Dto Menoo': this.amountMenoo(item).toFixed(2),
           'Dto Banco': this.amountBank(item).toFixed(2),
           'Total con Dto': this.amountDiscounts(item).toFixed(2),
-          'Total Mercado': this.amountMarket(item).toFixed(2)
+          'Ingreso Mercado': this.amountMarket(item).toFixed(2)
         })
       });
       (type == typeDoc.XLS) ?
@@ -260,7 +251,7 @@ export class MarketFinancesPage {
           'Dto Menoo': this.totalMenoo(item.Payments).toFixed(2),
           'Dto Banco': this.totalBank(item.Payments).toFixed(2),
           'Total con Dto': this.totalDiscounts(item.Payments).toFixed(2),
-          'Total Mercado': this.totalMarket(item.Payments).toFixed(2)
+          'Ingreso Mercado': this.totalMarket(item.Payments).toFixed(2)
         })
       });
       (type == typeDoc.XLS) ?
