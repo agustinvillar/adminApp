@@ -206,7 +206,7 @@ export class ModalOrderPage extends ModalPage {
                 this.finishFailure(
                   msg.ERROR_CANT_CANCEL_BOOKING_UNTIL,
                   this.settingsProvider.getConstantBookingCancelLimit() +
-                    msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
                 );
               }
             });
@@ -307,8 +307,8 @@ export class ModalOrderPage extends ModalPage {
               this.finishFailure(
                 'Error',
                 msg.ERROR_CANT_SERVE_BOOKING_UNTIL +
-                  BOOKING_ORDER_SERVE_LIMIT +
-                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                BOOKING_ORDER_SERVE_LIMIT +
+                msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
               );
             }
           });
@@ -426,5 +426,15 @@ export class ModalOrderPage extends ModalPage {
         'discountCreation'
       );
     } else throw CANCEL_ERROR_TYPE;
+  }
+
+  getDiscountAmount(order) {
+    let total = 0;
+    if (order.orderDiscounts) {
+      order.orderDiscounts.map((item) => {
+        total += item.Amount;
+      })
+    }
+    return total;
   }
 }
