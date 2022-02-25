@@ -20,4 +20,5 @@ export class TakeAwayOpening {
   storeLogoImage?: string;
   paymentId?:string;
   propina?:number;
+  discountByCouponAmount?: number;
 }
