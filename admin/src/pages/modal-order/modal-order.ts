@@ -42,6 +42,7 @@ export class ModalOrderPage extends ModalPage {
   userUsername: string;
   store: Store;
   user: User;
+  tip: any;
 
   constructor(
     public viewCtrl: ViewController,
@@ -71,6 +72,7 @@ export class ModalOrderPage extends ModalPage {
     let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
       subs.unsubscribe();
       this.takeAwayOpening = res;
+      this.tip = this.takeAwayOpening[0].propina;
     });
     let subs2 = this.getCurrentTableOpening(
       this.order.tableOpeningId

@@ -60,9 +60,20 @@
          </div>
       </ion-item>
       <ion-item>
-         <h6 class="pull-left">TOTAL</h6>
+         <span ion-text>Propina</span>
+         <span *ngIf="this.tip != undefined" class="pull-right">{{ this.tip |
+            currency:'USD':'symbol':'1.0'}}</span>
+      </ion-item>
+      <ion-item>
+         <h6 class="pull-left">SUBTOTAL</h6>
          <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
          <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) |
+            currency:'USD':'symbol':'1.0'}}</span>
+      </ion-item>
+      <ion-item>
+         <h6 class="pull-left">TOTAL</h6>
+         <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
+         <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) + this.tip |
             currency:'USD':'symbol':'1.0'}}</span>
       </ion-item>
       <ion-item>
