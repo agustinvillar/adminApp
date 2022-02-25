@@ -16,6 +16,8 @@ export class PaymentDto {
     FirstSixDigits: string;
     LastFourDigits: string;
     FeeAmount?: number;
+    FeeInternalAmount?:number;
+    IVA?:number;
     Lines: Lines[];
     Status: StatusEnum;
     Method: MethodEnum;

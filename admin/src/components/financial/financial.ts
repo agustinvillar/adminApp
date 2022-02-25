@@ -146,7 +146,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
+    amountMenoo = (payment: PaymentDto) => payment.IVA;
     /**
      * get amount Bank
      * @param payment 
@@ -165,7 +165,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-     amountCommision = (payment: PaymentDto) => payment.TotalPayedByClient - payment.TotalResto;
+     amountCommision = (payment: PaymentDto) => payment.FeeInternalAmount;
 
     /**
      * get total payment by Client
