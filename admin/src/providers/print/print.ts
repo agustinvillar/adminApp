@@ -17,6 +17,18 @@ import { LogProvider } from '../log/log';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
+import * as $ from "jquery";
+import * as signalR from "signalr";
+
+
+/* Test Conection */
+const connection = new signalR.HubConnectionBuilder()
+    .withUrl("/hub")
+    .build();
+
+connection.on(() => {
+    
+});
 
 declare var JSPM: any;
 
@@ -33,6 +45,7 @@ export class PrintProvider {
     errorMsgDisplayed: boolean = false;
     activeSectors: Sector[];
     printers: string[];
+    
     constructor(
         private http: HttpClient, private logProvider: LogProvider,
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
@@ -40,6 +53,10 @@ export class PrintProvider {
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
     ) { }
+
+        
+
+
     async init() {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) return;
@@ -50,7 +67,17 @@ export class PrintProvider {
             }
             this.checkPrinting();
         });
+
+        /* Test Conection Init */
+        this.testConection();
     }
+
+
+    /* Test Conection Function */
+    async testConection(){
+
+    }
+
     async checkPrinting() {
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
         if (this.activeSectors && this.activeSectors.length) {
