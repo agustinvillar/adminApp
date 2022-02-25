@@ -4,31 +4,20 @@ import { AngularFirestore } from 'angularfire2/firestore';
 import firebase from 'firebase';
 import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
+import { hubConnection } from 'signalr-no-jquery';
 import { userType } from '../../app/enums';
 import { Print } from '../../models/print';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../API/general/general';
 import { CommonCodeProvider } from '../common-code/common-code';
-import { API_URL, LICENCE_URL, URL_PDF } from '../constants';
+import { API_SIGNALR, API_URL, LICENCE_URL, URL_PDF } from '../constants';
 import { PRINT_ERROR } from '../errors';
 import { ItemProvider } from '../item/item';
 import { LogProvider } from '../log/log';
 import { StoreProvider } from '../store/store';
 import { ToastProvider } from '../toast/toast';
 import { UserProvider } from '../user/user';
-import * as $ from "jquery";
-import * as signalR from "signalr";
-
-
-/* Test Conection */
-const connection = new signalR.HubConnectionBuilder()
-    .withUrl("/hub")
-    .build();
-
-connection.on(() => {
-    
-});
 
 declare var JSPM: any;
 
@@ -52,9 +41,7 @@ export class PrintProvider {
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
-    ) { }
-
-        
+    ) { }    
 
 
     async init() {
@@ -65,17 +52,30 @@ export class PrintProvider {
             if (store) {
                 this.store = store;
             }
-            this.checkPrinting();
+            //this.checkPrinting();
         });
-
-        /* Test Conection Init */
+        // Signal R
         this.testConection();
     }
 
 
     /* Test Conection Function */
     async testConection(){
-
+        const signalrConnection = hubConnection(API_SIGNALR, {
+            logging : true
+        });
+        const hub = signalrConnection.createHubProxy('hubName');
+        hub.on('recieveTicket', (ticket: string): void => {
+            // handle your event here
+            console.log(ticket);
+        });
+        signalrConnection.start()
+        .done(() => {
+            console.log('Now connected, connection ID = ' + signalrConnection.id);
+        })
+        .fail(() => {
+            console.log('Could not entablish connection with Hub');
+        });
     }
 
     async checkPrinting() {
@@ -89,12 +89,14 @@ export class PrintProvider {
             });
         }
     }
+
     unsubscribeToPrint() {
         if (this.printSubscription) {
             this.printSubscription.unsubscribe();
             this.printSubscription = null;
         }
     }
+
     async getDocuments() {
         let order;
         let documents = [];
@@ -112,6 +114,7 @@ export class PrintProvider {
             });
         });
     }
+
     async jspmWSStart(ticket: Print) {
 
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
@@ -154,13 +157,16 @@ export class PrintProvider {
             this.printError(error);
         }
     }
+
     getPrinter(printer: string) {
         return printer !== this.DEFAULT_PRINTER ? new JSPM.InstalledPrinter(printer) : new JSPM.DefaultPrinter();
     }
+
     printError(error) {
         console.error('Print error: ', error);
         this.showErrorMsg();
     }
+
     showErrorMsg() {
         if (!this.errorMsgDisplayed) {
             this.errorMsgDisplayed = true;
@@ -169,12 +175,15 @@ export class PrintProvider {
             })
         }
     }
+
     hideErrorMsg() {
         this.toastProvider.dismiss();
     }
+
     async removeTicket(ticket) {
         return this.afs.doc(`${this.printCollection}/${ticket.id}`).delete()
     }
+
     printTest() {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             return this.printPdf();
@@ -198,6 +207,7 @@ export class PrintProvider {
             }
         }
     }
+
     printPdf() {
         try {
             var cpj = new JSPM.ClientPrintJob();
@@ -214,6 +224,7 @@ export class PrintProvider {
             this.commonProvider.showErrorMsg(err);
         }
     }
+    
     private downloadTicket(urlTicket: string) {
         return new Promise<string>((resolve) => {
             const url = API_URL + 'api/print/ticket';
@@ -237,3 +248,4 @@ export class PrintProvider {
         });
     }
 }
+
