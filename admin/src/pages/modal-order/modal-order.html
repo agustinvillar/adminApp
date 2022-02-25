@@ -57,11 +57,7 @@
             <div class="clear"></div>
          </div>
       </ion-item>
-      <ion-item>
-         <span ion-text>Propina</span>
-         <span *ngIf="this.tip != undefined" class="pull-right">{{ this.tip |
-            currency:'USD':'symbol':'1.0'}}</span>
-      </ion-item>
+
       <ion-item>
          <h6 class="pull-left">Subtotal </h6>
          <span class="pull-right"> {{ order.total + addExtrasTotal(order) | currency:'USD':'symbol':'1.0'}}</span>
@@ -72,11 +68,17 @@
             <span class="pull-right">-{{ discount.Amount | currency:'USD':'symbol':'1.0'}}</span>
          </ion-item>
       </div>
+      <ion-item  *ngIf="offerCoupon && discountByCouponAmount != 0">
+         <span ion-text>Cupón {{offerCoupon.code}}</span>
+         <span  class="pull-right"> - {{ discountByCouponAmount | currency:'USD':'symbol':'1.0' }}</span>
+      </ion-item>
+      <ion-item  *ngIf="tip>0">
+         <span ion-text>Propina</span>
+         <span  class="pull-right">{{ tip | currency:'USD':'symbol':'1.0'}}</span>
+      </ion-item>
       <ion-item>
          <h6 class="pull-left">Total </h6>
-         <span *ngIf="(order.status == 'cancelado')" class="pull-right">Cancelado</span>
-         <span *ngIf="(order.status != 'cancelado')" class="pull-right">{{ order.total + addExtrasTotal(order) + this.tip |
-            currency:'USD':'symbol':'1.0'}}</span>
+         <span  class="pull-right">{{ totalToPay |currency:'USD':'symbol':'1.0'}}</span>
       </ion-item>
       <ion-item>
          <span class="pull-left">Fecha de pedido:</span>
