@@ -27,12 +27,10 @@ import { GeneralProvider } from '../providers/API/general/general';
 import { BookingProvider } from '../providers/booking/booking';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
 import {
-  APP_VERSION, 
-  AUTH_ERROR_NO_PERMISSION, 
-  DURATION_INTERVAL_CASH, 
-  DURATION_INTERVAL_CHECK,
-  INTERVAL_PRINT,
-  PAGE_ICON,
+  APP_VERSION,
+  AUTH_ERROR_NO_PERMISSION,
+  DURATION_INTERVAL_CASH,
+  DURATION_INTERVAL_CHECK, PAGE_ICON,
   SECONDS_TO_CLOSE_NOTIFICATION,
   TAKE_AWAY_SOUND_TIME
 } from '../providers/constants';
@@ -405,12 +403,7 @@ export class MyApp {
         this.updateBadge(
           this.notificationBadgesProvider.getNotificationBadges()
         );
-        new Promise((resolve) => {
-          setInterval(async () => {
-            this.printProvider.init();
-            resolve(true);
-          }, INTERVAL_PRINT);
-        });
+        this.printProvider.init();
       }
       this.firstLoad = false;
     });

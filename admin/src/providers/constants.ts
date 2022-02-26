@@ -115,12 +115,12 @@ export const DS1_APP_NAME = "Menoo";
 /**
  * API url
  */
- export const API_URL = BUILD_TYPE == 'TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
+ export const API_URL = BUILD_TYPE == 'TESTING' ? 'http://192.168.1.5:90/' : 'https://menooservices.com/';
 
 /**
  * SignalR endpoint
  */
-export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://localhost:9090' : ''; 
+export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://192.168.1.5:9090' : ''; 
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
