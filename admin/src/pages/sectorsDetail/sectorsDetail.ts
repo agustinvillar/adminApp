@@ -121,6 +121,14 @@ export class SectorsDetailPage {
     {
       throw PLAIN_TEXT_NOT_AVAILABLE;
     }
+    const sectors = this.store.sectors;
+    if (sectors) {
+      let isAssigned : boolean = sectors.some(f => f.allowPrinting && f.id !== this.sector.id && f.printer.toLowerCase() === controls.printer.value.toLowerCase());
+      if (isAssigned)
+      {
+        throw PRINTER_ASSIGNED;
+      }
+    }
 
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
@@ -141,8 +149,12 @@ export class SectorsDetailPage {
           return;
       } 
       this.loadingProvider.present('Cargando impresoras...');
+      if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
+          JSPM.JSPrintManager.stop();
+      }
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
+      console.log(this.printers);
     } catch (e) {
       this.formGroup.controls.allowPrinting.setValue(false);
       Swal({

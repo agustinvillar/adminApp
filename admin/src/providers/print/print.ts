@@ -74,10 +74,11 @@ export class PrintProvider {
         });
         signalrConnection.start()
         .done(() => {
-            console.log('Now connected, connection ID = ' + signalrConnection.id);
+            console.log('Connected, connection ID = ' + signalrConnection.id);
+            hub.invoke('subscribe', this.store.id, signalrConnection.id);
         })
         .fail(() => {
-            console.log('Could not entablish connection with Hub');
+            console.log('Could not entablish connection with printer system');
         });
     }
 
