@@ -27,7 +27,7 @@ export class PrintProvider {
     errorMsgDisplayed: boolean = false;
     activeSectors: Sector[];
     printers: string[];
-    
+   
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
@@ -36,24 +36,32 @@ export class PrintProvider {
     ) { }    
 
 
-    async init() {
+    async init() {      
+        this.store = this.storeProvider.getCurrent();
+        this.activeSectors = this.storeProvider.getActiveSectors(this.store);
+        this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
+            if (store) {
+                this.store = store;
+            }
+        });
+    }
+
+    /**
+     * Verifica si hay algún ticket a ser impreso.
+     */
+    async checkPrinting() {
         const user = this.userProvider.getCurrentUser();
         if (user.isSuperUser || user.userType === userType.backoffice) 
         {
             return;
         }
-        this.store = this.storeProvider.getCurrent();
-        this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
-            if (store) {
-                this.store = store;
-            }
-            this.checkPrinting();
-        });
+        if (this.activeSectors && this.activeSectors.length > 0) {
+            this.processTicket();
+        }
     }
 
-
     /**
-     * Recepción del ticket de impresión
+     * Recepción del ticket de impresión.
      */
     async processTicket(){
         const signalrConnection = hubConnection(API_SIGNALR, {
@@ -61,8 +69,8 @@ export class PrintProvider {
         });
         const hub = signalrConnection.createHubProxy('printHub');
         hub.on('recieveTicket', (ticket: string, copies: number, sector: string): void => {
+            console.log('recieveTicket');
             this.printTicket(ticket, copies, sector);
-            signalrConnection.stop();
         });
         signalrConnection.start()
         .done(() => {
@@ -73,11 +81,8 @@ export class PrintProvider {
         });
     }
 
-    async checkPrinting() {
-        this.activeSectors = this.storeProvider.getActiveSectors(this.store);
-        if (this.activeSectors && this.activeSectors.length > 0) {
-            this.processTicket();
-        }
+    hideErrorMsg() {
+        this.toastProvider.dismiss();
     }
 
     getPrinter(printer: string) {
@@ -91,10 +96,6 @@ export class PrintProvider {
                 this.errorMsgDisplayed = false;
             })
         }
-    }
-
-    hideErrorMsg() {
-        this.toastProvider.dismiss();
     }
 
     printTest() {
@@ -165,19 +166,22 @@ export class PrintProvider {
 
     private print(ticket: string, copies: number, printer: string)
     {
-        const cpj = new JSPM.ClientPrintJob();
+        console.log('print(), copias: ' + copies + ', impresora: ' + printer);
+        let cpj = new JSPM.ClientPrintJob();
         const myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
         for (let j = 0; j < copies; j++) {
             cpj.files.push(myImageFile);
         }
         cpj.clientPrinter = this.getPrinter(printer);
         //print ticket
+        console.log(cpj);
         cpj.sendToClient();
-
+        cpj = null;
+        console.log(cpj);
     }
 
-    private printError(error) {
-        console.error('Print error: ', error);
+    private printError(error: any) {
+        console.error('Print error: ' + error);
         this.showErrorMsg();
     }
 }

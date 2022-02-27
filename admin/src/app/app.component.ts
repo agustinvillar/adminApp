@@ -327,7 +327,7 @@ export class MyApp {
 
             setInterval(() => {
               const cashOpenings = this.storeProvider.getCashConfirmations() ;
-              if (cashOpenings.length>0) {
+              if (cashOpenings !== undefined && cashOpenings.length > 0) {
                 for (let cashConfirmation of this.confirmationCashOpenings) {
                   this.soundsProvider.addSoundNotification(
                     this.storeProvider.getCurrent().id,
@@ -404,6 +404,7 @@ export class MyApp {
           this.notificationBadgesProvider.getNotificationBadges()
         );
         this.printProvider.init();
+        this.printProvider.checkPrinting();
       }
       this.firstLoad = false;
     });

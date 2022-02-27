@@ -136,8 +136,10 @@ export class SectorsDetailPage {
 
   async getPrinters() {
     try {
-      if (!this.formGroup.controls.allowPrinting.value) return;
-
+      if (!this.formGroup.controls.allowPrinting.value)
+      {
+          return;
+      } 
       this.loadingProvider.present('Cargando impresoras...');
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
