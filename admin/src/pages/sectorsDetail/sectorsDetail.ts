@@ -13,7 +13,7 @@ import * as Enums from '../../app/enums';
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
-import { PLAIN_TEXT_NOT_AVAILABLE } from '../../providers/errors';
+import { PLAIN_TEXT_NOT_AVAILABLE, PRINTER_ASSIGNED } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
@@ -149,12 +149,8 @@ export class SectorsDetailPage {
           return;
       } 
       this.loadingProvider.present('Cargando impresoras...');
-      if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-          JSPM.JSPrintManager.stop();
-      }
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
-      console.log(this.printers);
     } catch (e) {
       this.formGroup.controls.allowPrinting.setValue(false);
       Swal({

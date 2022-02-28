@@ -68,9 +68,9 @@ export class PrintProvider {
             logging : true
         });
         const hub = signalrConnection.createHubProxy('printHub');
-        hub.on('recieveTicket', (ticket: string, copies: number, sector: string): void => {
+        hub.on('recieveTicket', async (ticket: string, copies: number, sector: string): Promise<void> => {
             console.log('recieveTicket');
-            this.printTicket(ticket, copies, sector);
+            await this.printTicket(ticket, copies, sector);
         });
         signalrConnection.start()
         .done(() => {
@@ -140,14 +140,33 @@ export class PrintProvider {
         }
     }
 
-    private printTicket(ticket: string, copies: number, printer: string) {
+    private cleanPrintFiles(printObject: any)
+    {
+        printObject.files.splice(0, printObject.files.length)
+    } 
+
+    private print(ticket: string, copies: number, printer: string)
+    {
+        console.log('print(), copias: ' + copies + ', impresora: ' + printer);
+        let cpj = new JSPM.ClientPrintJob();
+        let myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
+        for (let j = 0; j < copies; j++) {
+            cpj.files.push(myImageFile);
+        }
+        cpj.clientPrinter = this.getPrinter(printer);
+        //print ticket
+        cpj.sendToClient();
+        this.cleanPrintFiles(cpj);
+    }
+
+    private async printTicket(ticket: string, copies: number, printer: string) {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
             this.print(ticket, copies, printer);
             return;
         }
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
-        JSPM.JSPrintManager.start();
+        await JSPM.JSPrintManager.start();
         JSPM.JSPrintManager.WS.onStatusChanged = () => {
             try {
                 if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
@@ -163,22 +182,6 @@ export class PrintProvider {
                 this.printError(error);
             }
         }
-    }
-
-    private print(ticket: string, copies: number, printer: string)
-    {
-        console.log('print(), copias: ' + copies + ', impresora: ' + printer);
-        let cpj = new JSPM.ClientPrintJob();
-        const myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-        for (let j = 0; j < copies; j++) {
-            cpj.files.push(myImageFile);
-        }
-        cpj.clientPrinter = this.getPrinter(printer);
-        //print ticket
-        console.log(cpj);
-        cpj.sendToClient();
-        cpj = null;
-        console.log(cpj);
     }
 
     private printError(error: any) {
