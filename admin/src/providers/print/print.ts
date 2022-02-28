@@ -22,6 +22,7 @@ export class PrintProvider {
     readonly LICENSE_URL = LICENCE_URL;
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
+    readonly RETRY_CONNECTION = 5000;
     store: Store;
     storeSubscription: Subscription;
     errorMsgDisplayed: boolean = false;
@@ -56,6 +57,7 @@ export class PrintProvider {
             return;
         }
         if (this.activeSectors && this.activeSectors.length > 0) {
+            this.runJSPMPrintManager();
             this.processTicket();
         }
     }
@@ -79,6 +81,12 @@ export class PrintProvider {
         })
         .fail(() => {
             console.log('Could not entablish connection with printer system');
+        });
+        signalrConnection.disconnected(() => {
+            setTimeout(() => {
+                console.log('Reconnecting...');
+                signalrConnection.start();
+            }, this.RETRY_CONNECTION)
         });
     }
 
@@ -140,30 +148,11 @@ export class PrintProvider {
         }
     }
 
-    private cleanPrintFiles(printObject: any)
+    /**
+     * Abre el socket de JSPrint Manager para leer impresoras e imprimir tickets.
+     */
+    private async runJSPMPrintManager()
     {
-        printObject.files.splice(0, printObject.files.length)
-    } 
-
-    private print(ticket: string, copies: number, printer: string)
-    {
-        console.log('print(), copias: ' + copies + ', impresora: ' + printer);
-        let cpj = new JSPM.ClientPrintJob();
-        let myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
-        for (let j = 0; j < copies; j++) {
-            cpj.files.push(myImageFile);
-        }
-        cpj.clientPrinter = this.getPrinter(printer);
-        //print ticket
-        cpj.sendToClient();
-        this.cleanPrintFiles(cpj);
-    }
-
-    private async printTicket(ticket: string, copies: number, printer: string) {
-        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            this.print(ticket, copies, printer);
-            return;
-        }
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         await JSPM.JSPrintManager.start();
@@ -176,7 +165,7 @@ export class PrintProvider {
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
                 else {
-                    this.print(ticket, copies, printer);
+                    console.log('JSPM running...!');
                 }
             } catch (error) {
                 this.printError(error);
@@ -184,9 +173,30 @@ export class PrintProvider {
         }
     }
 
+    private cleanPrintFiles(printObject: any)
+    {
+        printObject.files.splice(0, printObject.files.length)
+    } 
+
+    private async printTicket(ticket: string, copies: number, printer: string) {
+        if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
+            console.log('print(), copias: ' + copies + ', impresora: ' + printer);
+            let cpj = new JSPM.ClientPrintJob();
+            let myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
+            for (let j = 0; j < copies; j++) {
+                cpj.files.push(myImageFile);
+            }
+            cpj.clientPrinter = this.getPrinter(printer);
+            //print ticket
+            cpj.sendToClient();
+            this.cleanPrintFiles(cpj);
+            return;
+        }
+    }
+
     private printError(error: any) {
         console.error('Print error: ' + error);
         this.showErrorMsg();
-    }
+    }    
 }
 

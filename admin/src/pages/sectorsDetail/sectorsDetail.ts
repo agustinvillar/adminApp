@@ -146,17 +146,13 @@ export class SectorsDetailPage {
     try {
       if (!this.formGroup.controls.allowPrinting.value)
       {
-          return;
+        return;
       } 
       this.loadingProvider.present('Cargando impresoras...');
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
     } catch (e) {
-      this.formGroup.controls.allowPrinting.setValue(false);
-      Swal({
-        type: 'error',
-        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.',
-      });
+      this.showErrors();
     }
     this.loadingProvider.dismiss();
   }
@@ -176,5 +172,14 @@ export class SectorsDetailPage {
       }
       return null;
     };
+  }
+
+  private showErrors()
+  {
+    this.formGroup.controls.allowPrinting.setValue(false);
+      Swal({
+        type: 'error',
+        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.',
+      });
   }
 }
