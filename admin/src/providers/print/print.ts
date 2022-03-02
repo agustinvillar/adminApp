@@ -71,20 +71,14 @@ export class PrintProvider {
         });
         const hub = signalrConnection.createHubProxy('printHub');
         hub.on('recieveTicket', async (ticket: string, copies: number, sector: string): Promise<void> => {
-            console.log('recieveTicket');
             await this.printTicket(ticket, copies, sector);
         });
         signalrConnection.start()
         .done(() => {
-            console.log('Connected, connection ID = ' + signalrConnection.id);
             hub.invoke('subscribe', this.store.id, signalrConnection.id);
         })
-        .fail(() => {
-            console.log('Could not entablish connection with printer system');
-        });
         signalrConnection.disconnected(() => {
             setTimeout(() => {
-                console.log('Reconnecting...');
                 signalrConnection.start();
             }, this.RETRY_CONNECTION)
         });
@@ -164,9 +158,6 @@ export class PrintProvider {
                     throw ('JSPM has blocked this website!');
                 else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
                     throw ('JSPM error');
-                else {
-                    console.log('JSPM running...!');
-                }
             } catch (error) {
                 this.printError(error);
             }
@@ -180,14 +171,12 @@ export class PrintProvider {
 
     private async printTicket(ticket: string, copies: number, printer: string) {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
-            console.log('print(), copias: ' + copies + ', impresora: ' + printer);
             let cpj = new JSPM.ClientPrintJob();
             let myImageFile = new JSPM.PrintFile(ticket, JSPM.FileSourceType.Base64, this.TICKET_FILENAME);
             for (let j = 0; j < copies; j++) {
                 cpj.files.push(myImageFile);
             }
             cpj.clientPrinter = this.getPrinter(printer);
-            //print ticket
             cpj.sendToClient();
             this.cleanPrintFiles(cpj);
             return;
