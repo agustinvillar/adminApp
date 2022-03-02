@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 
 export const PATH_IMG='/images/';
@@ -115,8 +115,12 @@ export const DS1_APP_NAME = "Menoo";
 /**
  * API url
  */
- export const API_URL = BUILD_TYPE =='TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
+ export const API_URL = BUILD_TYPE == 'TESTING' ? 'https://testing.menooservices.com/' : 'https://menooservices.com/';
 
+/**
+ * SignalR endpoint
+ */
+export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://ec2-54-226-126-8.compute-1.amazonaws.com:8080' : 'http://ec2-34-194-87-90.compute-1.amazonaws.com:8080'; 
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
