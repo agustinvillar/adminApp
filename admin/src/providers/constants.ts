@@ -120,7 +120,7 @@ export const DS1_APP_NAME = "Menoo";
 /**
  * SignalR endpoint
  */
-export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://ec2-54-226-126-8.compute-1.amazonaws.com:8080' : 'http://ec2-34-194-87-90.compute-1.amazonaws.com:8080'; 
+export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://ec2-54-226-126-8.compute-1.amazonaws.com:8080' : 'https://e-factura.menooservices.com/signalr/negotiate?clientProtocol=2.1&connectionData=%5B%7B%22name%22%3A%22printhub%22%7D%5D'; 
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
