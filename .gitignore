@@ -3,4 +3,3 @@ admin/.sourcemaps/main.js.map
 admin/.firebase
 .firebase
 admin/typings/cordova-typings.d.ts
-.vscode/launch.json

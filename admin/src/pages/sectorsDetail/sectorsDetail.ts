@@ -13,7 +13,7 @@ import * as Enums from '../../app/enums';
 import { PrintEvent } from '../../models/printEvent';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
-import { PLAIN_TEXT_NOT_AVAILABLE, PRINTER_ASSIGNED } from '../../providers/errors';
+import { PLAIN_TEXT_NOT_AVAILABLE } from '../../providers/errors';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { SettingProvider } from '../../providers/setting/setting';
 import { StoreProvider } from '../../providers/store/store';
@@ -121,14 +121,6 @@ export class SectorsDetailPage {
     {
       throw PLAIN_TEXT_NOT_AVAILABLE;
     }
-    const sectors = this.store.sectors;
-    if (sectors) {
-      let isAssigned : boolean = sectors.some(f => f.allowPrinting && f.id !== this.sector.id && f.printer.toLowerCase() === controls.printer.value.toLowerCase());
-      if (isAssigned)
-      {
-        throw PRINTER_ASSIGNED;
-      }
-    }
 
     if (this.formGroup.valid) {
       this.sector.name = controls.name.value;
@@ -144,15 +136,17 @@ export class SectorsDetailPage {
 
   async getPrinters() {
     try {
-      if (!this.formGroup.controls.allowPrinting.value)
-      {
-        return;
-      } 
+      if (!this.formGroup.controls.allowPrinting.value) return;
+
       this.loadingProvider.present('Cargando impresoras...');
       await JSPM.JSPrintManager.start();
       this.printers = await JSPM.JSPrintManager.getPrinters();
     } catch (e) {
-      this.showErrors();
+      this.formGroup.controls.allowPrinting.setValue(false);
+      Swal({
+        type: 'error',
+        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.',
+      });
     }
     this.loadingProvider.dismiss();
   }
@@ -172,14 +166,5 @@ export class SectorsDetailPage {
       }
       return null;
     };
-  }
-
-  private showErrors()
-  {
-    this.formGroup.controls.allowPrinting.setValue(false);
-      Swal({
-        type: 'error',
-        text: 'Error: Consulte al soporte técnico de Menoo para configurar su impresora.',
-      });
   }
 }
