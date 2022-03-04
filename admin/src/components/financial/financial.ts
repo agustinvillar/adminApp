@@ -1,14 +1,14 @@
-import { PaymentDto, ProviderEnum, StatusEnum, GroupByField } from './../../providers/API/model/PaymentDto';
-import { PaymentProvider } from './../../providers/payment/payment';
 import { Component, Input } from '@angular/core';
-import { NavController, NavParams } from 'ionic-angular';
 import { MatTableDataSource } from '@angular/material';
-import { MarketProvider } from '../../providers/market/market';
+import { NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { Store } from '../../models/store';
 import { methodName, typeDoc } from '../../app/enums';
 import { Payment } from '../../models/payment';
+import { Store } from '../../models/store';
 import { ExportProvider } from '../../providers/export/export';
+import { MarketProvider } from '../../providers/market/market';
+import { GroupByField, PaymentDto, ProviderEnum, StatusEnum } from './../../providers/API/model/PaymentDto';
+import { PaymentProvider } from './../../providers/payment/payment';
 
 @Component({
     selector: 'financial',
@@ -146,7 +146,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.IVA;
+    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
     /**
      * get amount Bank
      * @param payment 
