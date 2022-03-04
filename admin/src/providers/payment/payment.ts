@@ -52,6 +52,22 @@ export class PaymentProvider {
     })
   }
 
+
+  getPaymentByStore(id: string) {
+    let payments = [];
+    let query = firebase.firestore()
+    .collection('payments')
+    .where('taOpening.storeId', '==', id);
+    return new Promise<Payment[]>((resolve) => {
+      query.get().then(snapshot => {
+        snapshot.forEach(doc => {
+          payments.push(doc.data());
+        });
+        resolve(payments);
+      });
+    });
+  }
+
   async getPaymentsForMarketStores(data: { storeIds?: Array<string>, from?: Date, to?: Date, status?: StatusEnum }) {
     if (!data) throw new Error("object 'params' is undefinded");
 

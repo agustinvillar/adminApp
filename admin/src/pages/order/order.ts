@@ -35,6 +35,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
 import { PaymentProvider } from './../../providers/payment/payment';
+import { Payment } from './../../models/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 @IonicPage()
@@ -109,7 +110,6 @@ export class OrderPage {
     public loadingProvider: LoadingProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
-
     this.store = this.storeProvider.getCurrent();
     this.orderTAListPend = new Array<Order>();
     this.orderTOListPrep = new Array<Order>();
@@ -320,6 +320,26 @@ export class OrderPage {
   }
 
   async init() {
+    this.paymentProvider.getPaymentByStore('AMyxyttxni6fJTA0T5oo').then((data) => {
+
+      console.log(data)
+      let lists = []
+      data.map((item) => {
+        console.log('entro al map')
+          if (this.checkMoreOne(item)) {
+            console.log('entro al check')
+              lists.push({
+                  'paymentId': item.paymentId,
+                  'Total Pagado': item.totalToPay,
+                  'Total sin Descuento': this.calculateTotal(item)
+                })
+
+          }
+
+      })
+
+      console.log(lists)
+    })
     await this.loadingProvider.dismiss();
 
     let noti = this.notificationBadgesProvider.getNotificationBadges();
@@ -753,6 +773,34 @@ export class OrderPage {
     this.statusUpdateInProgress = false;
     this.segmentChanged();
   }
+
+  checkMoreOne(data: Payment) {
+    data.taOpening.orders.map((order) => {
+        order.items.map((item) => {
+            if (item.quantity > 1) {
+                return true;
+            }
+            if (item.options) {
+                item.options.map((opt) => {
+                    if (opt.qty > 1) {
+                        return true;
+                    }
+                });
+            }
+        })
+    })
+    return false;
+}
+
+calculateTotal(data: Payment) {
+  let total = 0;
+  data.taOpening.orders.map((order) => {
+      order.items.map((item) => {
+          total += item.total
+      })
+  })
+  return total;
+}
 
   // show order modal
   viewOrder(order) {
