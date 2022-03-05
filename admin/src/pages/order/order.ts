@@ -321,23 +321,26 @@ export class OrderPage {
 
   async init() {
     this.paymentProvider.getPaymentByStore('AMyxyttxni6fJTA0T5oo').then((data) => {
-
-      console.log(data)
+      
       let lists = []
       data.map((item) => {
-        console.log('entro al map')
-          if (this.checkMoreOne(item)) {
-            console.log('entro al check')
+        for(let itemP of item.taOpening.orders){
+          for(let itemD of itemP.items){
+            if(itemD.quantity > 1){
+              lists.push(item)
+            }
+          }
+        }
+          /* if (this.checkMoreOne(item.taOpening.order)) {
+
               lists.push({
                   'paymentId': item.paymentId,
                   'Total Pagado': item.totalToPay,
                   'Total sin Descuento': this.calculateTotal(item)
                 })
-
-          }
-
+                console.log(lists)
+          }  */
       })
-
       console.log(lists)
     })
     await this.loadingProvider.dismiss();
@@ -782,7 +785,7 @@ export class OrderPage {
             }
             if (item.options) {
                 item.options.map((opt) => {
-                    if (opt.qty > 1) {
+                    if (item.quantity > 1) {
                         return true;
                     }
                 });
