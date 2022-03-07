@@ -22,6 +22,7 @@ import { StoreProvider } from '../../providers/store/store';
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PricesProvider } from '../../providers/prices/prices';
+import { PrintEventProvider } from '../../providers/printEvent/printEvent';
 
 @IonicPage()
 @Component({
@@ -49,6 +50,7 @@ export class ModalBookingPage extends ModalPage {
     public orderProvider: OrderProvider,
     public userProvider: UserProvider,
     public settingsProvider: SettingProvider,
+    public printEventProvider: PrintEventProvider,
     public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
@@ -119,7 +121,9 @@ export class ModalBookingPage extends ModalPage {
                       .then((res) => {
                         this.loadingProvider.dismiss();
                         this.viewCtrl.dismiss();
-                      });
+                      });                   
+
+                    this.printEventProvider.add(Enums.PrintEvents.CANCELED_BOOKING, booking.id, null);
                   },
                   (err) => {
                     this.loadingProvider.dismiss();

@@ -40,6 +40,7 @@ import { PaymentOrderType } from './../../app/enums';
 import { BillingInfo } from './../../models/billingInfo';
 import { LoadingProvider } from './../../providers/loading/loading';
 import { PaymentProvider } from './../../providers/payment/payment';
+import { PrintEventProvider } from '../../providers/printEvent/printEvent';
 
 @IonicPage()
 @Component({
@@ -115,6 +116,7 @@ export class RestoActivityPage {
     public orderProvider: OrderProvider,
     public alertCtrl: AlertController,
     public srIntegrationProvider: SRIntegrationProvider,
+    public printEventProvider: PrintEventProvider,
     private printProvider: PrintProvider
   ) {
     this.billingInfo = {
@@ -753,6 +755,8 @@ export class RestoActivityPage {
         true
       );
       Swal.close();
+
+      this.printEventProvider.add(Enums.PrintEvents.TABLE_CLOSED, this.selectedMovement.id, null);
     });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', (e: Event) => {
@@ -764,6 +768,8 @@ export class RestoActivityPage {
         true
       );
       Swal.close();
+
+      this.printEventProvider.add(Enums.PrintEvents.TABLE_CLOSED, this.selectedMovement.id, null);
     });
   }
 
