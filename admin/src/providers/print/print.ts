@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AngularFirestore } from 'angularfire2/firestore';
 import { Events, ModalController } from 'ionic-angular';
 import { Subscription } from 'rxjs';
-import { hubConnection } from 'signalr-no-jquery';
+import { Connection, hubConnection } from 'signalr-no-jquery';
 import { userType } from '../../app/enums';
 import { Sector } from '../../models/sector';
 import { Store } from '../../models/store';
@@ -73,13 +73,10 @@ export class PrintProvider {
         hub.on('recieveTicket', async (ticket: string, copies: number, sector: string): Promise<void> => {
             await this.printTicket(ticket, copies, sector);
         });
-        signalrConnection.start()
-        .done(() => {
-            hub.invoke('subscribe', this.store.id, signalrConnection.id);
-        })
+        this.initSignalR(signalrConnection, hub);
         signalrConnection.disconnected(() => {
             setTimeout(() => {
-                signalrConnection.start();
+               this.initSignalR(signalrConnection, hub);
             }, this.RETRY_CONNECTION)
         });
     }
@@ -142,32 +139,27 @@ export class PrintProvider {
         }
     }
 
-    /**
-     * Abre el socket de JSPrint Manager para leer impresoras e imprimir tickets.
-     */
-    private async runJSPMPrintManager()
-    {
-        JSPM.JSPrintManager.license_url = this.LICENSE_URL;
-        JSPM.JSPrintManager.auto_reconnect = true;
-        await JSPM.JSPrintManager.start();
-        JSPM.JSPrintManager.WS.onStatusChanged = () => {
-            try {
-                if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
-                    throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
-                else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
-                    throw ('JSPM has blocked this website!');
-                else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
-                    throw ('JSPM error');
-            } catch (error) {
-                this.printError(error);
-            }
-        }
-    }
-
     private cleanPrintFiles(printObject: any)
     {
         printObject.files.splice(0, printObject.files.length)
     } 
+
+    /**
+     * Inicializa la escucha de eventos por SignalR
+     * @param signalrConnection Conexión del URL de negociado de la comunicación.
+     * @param hubProxy Nombre del hub de escucha.
+     */
+    private initSignalR(signalrConnection : Connection, hubProxy)
+    {
+        signalrConnection.start()
+        .done(() => {
+            console.log('Connected, connection id = ' + signalrConnection.id);
+            hubProxy.invoke('subscribe', this.store.id, signalrConnection.id);
+        }).
+        fail(() => {
+            console.log('Could not entablish connection with printer system.')
+        })
+    }
 
     private async printTicket(ticket: string, copies: number, printer: string) {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
@@ -186,6 +178,28 @@ export class PrintProvider {
     private printError(error: any) {
         console.error('Print error: ' + error);
         this.showErrorMsg();
-    }    
+    }  
+    
+    /**
+     * Abre el socket de JSPrint Manager para leer impresoras e imprimir tickets.
+    */
+    private async runJSPMPrintManager()
+    {
+        JSPM.JSPrintManager.license_url = this.LICENSE_URL;
+        JSPM.JSPrintManager.auto_reconnect = true;
+        await JSPM.JSPrintManager.start();
+        JSPM.JSPrintManager.WS.onStatusChanged = () => {
+            try {
+                if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Closed)
+                    throw ('JSPrintManager (JSPM) is not installed or not running! Download JSPM Client App from https://neodynamic.com/downloads/jspm');
+                else if (JSPM.JSPrintManager.websocket_status == JSPM.WSStatus.Blocked)
+                    throw ('JSPM has blocked this website!');
+                else if (JSPM.JSPrintManager.websocket_status !== JSPM.WSStatus.Open)
+                    throw ('JSPM error');
+            } catch (error) {
+                this.printError(error);
+            }
+        }
+    }
 }
 

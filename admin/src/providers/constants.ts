@@ -4,7 +4,7 @@
 export const APP_VERSION = '1.1.8';
 
 //RECORDAR CAMBIAR ESTA VARIABLE A 'PRODUCTION' CUANDO SE SUBA UNA NUEVA VERSION DE LA APP 
-export let BUILD_TYPE = 'PRODUCTION';
+export let BUILD_TYPE = 'TESTING';
 
 
 export const PATH_IMG='/images/';
@@ -120,7 +120,7 @@ export const DS1_APP_NAME = "Menoo";
 /**
  * SignalR endpoint
  */
-export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'http://ec2-54-226-126-8.compute-1.amazonaws.com:8080' : 'https://e-factura.menooservices.com/signalr/negotiate?clientProtocol=2.1&connectionData=%5B%7B%22name%22%3A%22printhub%22%7D%5D'; 
+export const API_SIGNALR = BUILD_TYPE == 'TESTING' ? 'https://printer.testing.menooservices.com' : 'https://e-factura.menooservices.com'; 
 
 export const category_images = [
   { fileName: DEFAULT_CUSTOM_CATEGORY_IMG },
