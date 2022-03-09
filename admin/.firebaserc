@@ -25,6 +25,12 @@
         ],
         "testadminsistemagestion": [
           "testingadminmenoosg"
+        ],
+        "staging": [
+          "stagingmenoo"
+        ],
+        "testing": [
+          "testingmenoo"
         ]
       }
     }
