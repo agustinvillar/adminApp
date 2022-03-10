@@ -309,7 +309,7 @@ export class FinancialComponent {
           'Dto Banco': this.amountBank(item).toFixed(2),
           'Dto Coupón': this.amountBank(item).toFixed(2),
           'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
-          '% Comision Menoo': item.MenooPercent,
+          '% Comision Menoo': '%'+item.MenooPercent,
           'Comision Menoo': this.amountMenoo(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })
