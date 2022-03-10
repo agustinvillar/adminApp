@@ -3,11 +3,10 @@ import { MatTableDataSource } from '@angular/material';
 import { NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { methodName, typeDoc } from '../../app/enums';
-import { Payment } from '../../models/payment';
 import { Store } from '../../models/store';
 import { ExportProvider } from '../../providers/export/export';
 import { MarketProvider } from '../../providers/market/market';
-import { GroupByField, PaymentDto, ProviderEnum, StatusEnum } from './../../providers/API/model/PaymentDto';
+import { GroupByField, PaymentDto, ProviderEnum, StatusEnum, TypeDiscount } from './../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 
 @Component({
@@ -34,14 +33,14 @@ export class FinancialComponent {
         Key: string,
         Total: any
     }>;
-    public displayedColumns = ['Key', 'Count', 'TotalFullPrice', 'TotalMenoo', 'TotalBank', 'TotalPaymentClient', 'TotalCommision','TotalResto'];
+    public displayedColumns = ['Key', 'Count', 'TotalFullPrice','TotalBank', 'TotalCoupon','TotalPaymentClient',  'TotalMenoo', 'TotalResto'];
     public error: any;
     public cardName: string;
     public subscription: Subscription;
     public storeIds: Array<string>;
     public stores: Array<Store>;
     public dataSourcePayments: MatTableDataSource<any>
-    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice', 'TotalMenoo', 'TotalDiscount', 'TotalPayedByClient', 'TotalCommision' ,'TotalResto'];
+    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice','TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient',  'Percentage', 'TotalMenoo',  'TotalResto'];
     public loader: boolean = false;
     public typeDoc= typeDoc;
 
@@ -94,7 +93,7 @@ export class FinancialComponent {
             p.Total = this.paymentProvider.toCurrency(p.Total);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        await this.setPaymetGroups();
+        this.loader = true;
     }
 
     async findByStore() {
@@ -107,52 +106,57 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        await this.setPaymetGroups();
+        this.loader = true;
     }
     seePayments(payments: any[], cardName: string): void {
         this.dataSourcePayments = new MatTableDataSource(payments);
         this.cardName = cardName;
-    }
-
-    async setPaymetGroups() {
-        await this.paymentsGroup.forEach(async (group) => {
-            await this.setFullPrice(group.Payments);
-        });
-        this.loader = true;
-        return true;
-    }
-    async setFullPrice(payments: PaymentDto[]) {
-        await payments.map((payment) => {
-            let total = 0;
-            this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
-                data.taOpening.orders.map((order) => {
-                    order.items.map((item) => {
-                        total += item.total
-                    })
-                })
-                payment.FullPrice = total;
-            });
-        });
-        return true;
     }
     /**
      * get Full price
      * @param payment 
      * @returns 
      */
-    fullPrice = (payment: PaymentDto) => payment.FullPrice ? payment.FullPrice : payment.TotalBilled;
+    fullPrice = (payment: PaymentDto) => payment.TransactionAmount;
     /**
-     * get discount menoo
+     * get comission menoo
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
+    amountMenoo = (payment: PaymentDto) => payment.MenooAmount;
     /**
-     * get amount Bank
+     * Amount Bank
      * @param payment 
      * @returns 
      */
-    amountBank = (payment: PaymentDto) => payment.Discounts;
+    amountBank = (payment: PaymentDto) => {
+        let total = 0;
+        if (payment.Lines) {
+            payment.Lines.map((item) => {
+                if (item.Type == TypeDiscount.CREDIT_CARD) {
+                    total += item.Amount;
+                }
+            });
+        }
+        return total;
+    };
+
+    /**
+     * get amount Coupon
+     * @param payment 
+     * @returns 
+     */
+    amountCoupon = (payment: PaymentDto) => {
+        let total = 0;
+        if (payment.Lines) {
+            payment.Lines.map((item) => {
+                if (item.Type == TypeDiscount.COUPON) {
+                    total += item.Amount;
+                }
+            });
+        }
+        return total;
+    };
     /**
      * get total payment by Client
      * @param payment 
@@ -174,12 +178,11 @@ export class FinancialComponent {
      */
     amountResto = (payment: PaymentDto) => payment.TotalResto
 
-
     /**
-   * Calculate total full price
-   * @param payments 
-   * @returns 
-   */
+     * Calculate total full price
+     * @param payments 
+     * @returns 
+     */
     totalFullPrice = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.fullPrice(payment));
@@ -210,9 +213,19 @@ export class FinancialComponent {
      * @param payments 
      * @returns 
      */
-    totalBank = (payments: PaymentDto[]) => {
+     totalBank = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.amountBank(payment));
+        return total;
+    }
+    /**
+     * Calculate total coupon
+     * @param payments 
+     * @returns 
+     */
+    totalCoupon = (payments: PaymentDto[]) => {
+        let total = 0;
+        payments.map((payment) => total += this.amountCoupon(payment));
         return total;
     }
     /**
@@ -248,9 +261,9 @@ export class FinancialComponent {
     }
 
     /**
-   * export report detail
-   * @param type 
-   */
+     * export report detail
+     * @param type 
+     */
    async exportDetail(type: typeDoc) {
     {
       let filename = this.cardName.toLowerCase();
@@ -260,13 +273,14 @@ export class FinancialComponent {
       this.dataSourcePayments.filteredData.map((item) => {
         data.push({
           'Fecha/Hora': item.DateCreated,
-          'Método de Pago': this.setPaymentMethod(item.MethodName),
-          'Tipo': item.TypeName,
+          'Medio de pago': this.setPaymentMethod(item.MethodName),
+          'Tipo de Servicio': item.TypeName,
           'Full Price': this.fullPrice(item).toFixed(2),
-          'Dto Menoo': this.amountMenoo(item).toFixed(2),
           'Dto Banco': this.amountBank(item).toFixed(2),
-          'Pago Cliente': this.amountPaymentClient(item).toFixed(2),
-          'Comisión': this.amountCommision(item).toFixed(2),
+          'Dto Coupón': this.amountBank(item).toFixed(2),
+          'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
+          '% Comision Menoo': item.MenooPercent,
+          'Comision Menoo': this.amountMenoo(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })
       });
@@ -287,10 +301,10 @@ export class FinancialComponent {
           'Local': item.Key,
           'Cantidad de Pagos': item.Payments.length,
           'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-          'Dto Menoo': this.totalMenoo(item.Payments).toFixed(2),
           'Dto Banco': this.totalBank(item.Payments).toFixed(2),
-          'Pago Cliente': this.totalPaymentClient(item.Payments).toFixed(2),
-          'Comisión': this.totalCommision(item.Payments).toFixed(2),
+          'Dto Cupón': this.totalCoupon(item.Payments).toFixed(2),
+          'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
+          'Comision Menoo': this.totalMenoo(item.Payments).toFixed(2),
           'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
         })
       });

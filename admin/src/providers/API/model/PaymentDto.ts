@@ -34,6 +34,8 @@ export class PaymentDto {
     TotalCommission?: number;
     TotalDiscount?: number;
     TotalResto?: number;
+    MenooAmount?: number;
+    MenooPercent?: number
 }
 
 export enum GroupByField {

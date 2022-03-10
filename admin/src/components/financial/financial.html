@@ -71,7 +71,7 @@
      </mat-cell>
   </ng-container>
   <ng-container matColumnDef="TotalMenoo">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Menoo</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Comision Menoo</mat-header-cell>
      <mat-cell *matCellDef="let element">
         {{totalMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }}
      </mat-cell>
@@ -82,16 +82,16 @@
         {{totalBank(element.Payments) | currency:'USD':'symbol':'1.0' }}
      </mat-cell>
   </ng-container>
+  <ng-container matColumnDef="TotalCoupon">
+   <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
+   <mat-cell *matCellDef="let element">
+      {{totalCoupon(element.Payments) | currency:'USD':'symbol':'1.0' }}
+   </mat-cell>
+</ng-container>
   <ng-container matColumnDef="TotalPaymentClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Pago Cliente</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Total Dtos</mat-header-cell>
      <mat-cell *matCellDef="let element"> {{totalPaymentClient(element.Payments) | currency:'USD':'symbol':'1.0' }} </mat-cell>
   </ng-container>
-  <ng-container matColumnDef="TotalCommision">
-    <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
-    <mat-cell *matCellDef="let element">
-       {{ totalCommision(element.Payments) | currency:'USD':'symbol':'1.0'}}
-    </mat-cell>
- </ng-container>
   <ng-container matColumnDef="TotalResto">
      <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
      <mat-cell *matCellDef="let element">
@@ -125,11 +125,11 @@
      <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
   </ng-container>
   <ng-container matColumnDef="paymentTypeInfo">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Método</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Medio de pago</mat-header-cell>
      <mat-cell *matCellDef="let element"> {{ setPaymentMethod(element.MethodName) }} </mat-cell>
   </ng-container>
   <ng-container matColumnDef="TypeName">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de Servicio</mat-header-cell>
      <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
   </ng-container>
   <ng-container matColumnDef="TotalFullPrice">
@@ -138,28 +138,32 @@
         {{ fullPrice(element) | currency:'USD':'symbol':'1.0'}}
      </mat-cell>
   </ng-container>
-  <ng-container matColumnDef="TotalMenoo">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Menoo</mat-header-cell>
+  <ng-container matColumnDef="Percentage">
+     <mat-header-cell *matHeaderCellDef mat-sort-header> % Comision Menoo</mat-header-cell>
      <mat-cell *matCellDef="let element">
-        {{ amountMenoo(element) | currency:'USD':'symbol':'1.0'}}
+        {{ element.MenooPercent}}
      </mat-cell>
   </ng-container>
+  <ng-container matColumnDef="TotalMenoo">
+   <mat-header-cell *matHeaderCellDef mat-sort-header>Comision Menoo</mat-header-cell>
+   <mat-cell *matCellDef="let element">
+      {{ amountMenoo(element) | currency:'USD':'symbol':'1.0'}}
+   </mat-cell>
+</ng-container>
   <ng-container matColumnDef="TotalDiscount">
      <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{ element.Discounts | currency:'USD':'symbol':'1.0'}} </mat-cell>
+     <mat-cell *matCellDef="let element"> {{ amountBank(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
   </ng-container>
+<ng-container matColumnDef="TotalDiscountCoupon">
+   <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
+   <mat-cell *matCellDef="let element"> {{ amountCoupon(element) | currency:'USD':'symbol':'1.0'}} </mat-cell>
+</ng-container>
   <ng-container matColumnDef="TotalPayedByClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Pago Cliente</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Total Dtos</mat-header-cell>
      <mat-cell *matCellDef="let element">
         {{ amountPaymentClient(element) | currency:'USD':'symbol':'1.0'}}
      </mat-cell>
   </ng-container>
-  <ng-container matColumnDef="TotalCommision">
-    <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
-    <mat-cell *matCellDef="let element">
-       {{ amountCommision(element) | currency:'USD':'symbol':'1.0'}}
-    </mat-cell>
- </ng-container>
   <ng-container matColumnDef="TotalResto">
      <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
      <mat-cell *matCellDef="let element">
