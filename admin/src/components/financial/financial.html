@@ -130,7 +130,7 @@
   </ng-container>
   <ng-container matColumnDef="TypeName">
      <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de Servicio</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{ element.TypeName }} </mat-cell>
+     <mat-cell *matCellDef="let element"> {{ setType(element.TypeName) }} </mat-cell>
   </ng-container>
   <ng-container matColumnDef="TotalFullPrice">
      <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
