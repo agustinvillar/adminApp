@@ -15,6 +15,9 @@ export class PaymentDto {
     ExpirationYear: string;
     FirstSixDigits: string;
     LastFourDigits: string;
+    FeeAmount?: number;
+    FeeInternalAmount?:number;
+    IVA?:number;
     Lines: Lines[];
     Status: StatusEnum;
     Method: MethodEnum;
@@ -31,6 +34,8 @@ export class PaymentDto {
     TotalCommission?: number;
     TotalDiscount?: number;
     TotalResto?: number;
+    MenooAmount?: number;
+    MenooPercent?: number
 }
 
 export enum GroupByField {

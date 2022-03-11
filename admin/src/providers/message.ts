@@ -81,3 +81,5 @@ export const  UPDATING = 'Actualizando...';
 export const  REMOVING = 'Eliminando...';
 export const BUTTON_SAVE='Guardar';
 export const BUTTON_UPDATE='Actualizar'
+export const TABLE="Mesa";
+export const TABLE_CONSUMPTION='Consumo en Mesa';
