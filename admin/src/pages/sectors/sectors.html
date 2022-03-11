@@ -20,8 +20,8 @@
         <ion-col>
           <ion-item>
             <ion-label stacked>Ticket unificado</ion-label>
-            <ion-select [(ngModel)]="settings.unifiedTicketSectorId">
-              <ion-option value="">No imprimir</ion-option>
+            <ion-select [(ngModel)]="settings.unifiedTicketSectorId" class="ionSelectMultiple"
+            multiple="true" placeholder="A elegir">
               <ion-option *ngFor="let sector of sectors" [value]="sector.id">{{sector.name}}</ion-option>
             </ion-select>
           </ion-item>

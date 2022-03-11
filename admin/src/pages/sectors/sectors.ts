@@ -44,6 +44,7 @@ export class SectorsPage {
 
   initPrintSettings(): void {
     this.settings = !this.store.printSettings ? {} : this.commonCodeProvider.cloneObject(this.store.printSettings);
+
     if (!this.settings.unifiedTicketSectorId) this.settings.unifiedTicketSectorId = "";
   }
 
