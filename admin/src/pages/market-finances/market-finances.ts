@@ -276,9 +276,9 @@ export class MarketFinancesPage {
                     'Método de Pago': this.setPaymentMethod(item.MethodName),
                     'Tipo': item.TypeName,
                     'Full Price': this.fullPrice(item).toFixed(2),
-                    'Dto Menoo': this.amountMenoo(item).toFixed(2),
-                    'Dto Banco': this.amountBank(item).toFixed(2),
-                    'Dto Cupón': this.amountCoupon(item).toFixed(2),
+                    'Dto Menoo': '-'+this.amountMenoo(item).toFixed(2),
+                    'Dto Banco': '-'+this.amountBank(item).toFixed(2),
+                    'Dto Cupón': '-'+this.amountCoupon(item).toFixed(2),
                     'Total con Dto': this.amountDiscounts(item).toFixed(2),
                     'Total Mercado': this.amountMarket(item).toFixed(2)
                 })
@@ -300,9 +300,9 @@ export class MarketFinancesPage {
                     'Local': item.Key,
                     'Cantidad de Pagos': item.Payments.length,
                     'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-                    'Dto Menoo': this.totalMenoo(item.Payments).toFixed(2),
-                    'Dto Banco': this.totalBank(item.Payments).toFixed(2),
-                    'Dto Cupón': this.totalCoupon(item.Payments).toFixed(2),
+                    'Dto Menoo': '-'+this.totalMenoo(item.Payments).toFixed(2),
+                    'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
+                    'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
                     'Total con Dto': this.totalDiscounts(item.Payments).toFixed(2),
                     'Total Mercado': this.totalMarket(item.Payments).toFixed(2)
                 })
