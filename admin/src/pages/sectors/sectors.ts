@@ -38,12 +38,15 @@ export class SectorsPage {
       if (a.name < b.name) return -1;
       return 0;
     });
+    console.log(this.sectors)
     
     this.initPrintSettings();
   }
 
   initPrintSettings(): void {
     this.settings = !this.store.printSettings ? {} : this.commonCodeProvider.cloneObject(this.store.printSettings);
+
+    console.log(this.settings)
     if (!this.settings.unifiedTicketSectorId) this.settings.unifiedTicketSectorId = "";
   }
 
