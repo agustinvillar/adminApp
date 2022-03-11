@@ -41,7 +41,7 @@ export class FinancialComponent {
     public storeIds: Array<string>;
     public stores: Array<Store>;
     public dataSourcePayments: MatTableDataSource<any>
-    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice','TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient',  'Percentage', 'TotalMenoo',  'TotalResto'];
+    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice','TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient', 'Percentage', 'TotalMenoo',  'TotalResto'];
     public loader: boolean = false;
     public typeDoc= typeDoc;
 
@@ -124,7 +124,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
+    amountMenoo = (payment: PaymentDto) => payment.MenooAmount;
     /**
      * Amount Bank
      * @param payment 
@@ -291,8 +291,8 @@ export class FinancialComponent {
           'Dto Banco': this.amountBank(item).toFixed(2),
           'Dto Coupón': this.amountBank(item).toFixed(2),
           'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
-          '% Comision Menoo': item.MenooPercent+'%',
-          'Comision Menoo': this.amountMenoo(item).toFixed(2),
+          '% Comisión': item.MenooPercent+'%',
+          'Comisión (Iva Inc)': this.amountMenoo(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })
       });
@@ -316,7 +316,7 @@ export class FinancialComponent {
           'Dto Banco': this.totalBank(item.Payments).toFixed(2),
           'Dto Cupón': this.totalCoupon(item.Payments).toFixed(2),
           'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
-          'Comision Menoo': this.totalMenoo(item.Payments).toFixed(2),
+          'Comisión (Iva Inc)': this.totalMenoo(item.Payments).toFixed(2),
           'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
         })
       });
