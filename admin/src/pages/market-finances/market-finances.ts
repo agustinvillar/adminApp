@@ -137,16 +137,56 @@ export class MarketFinancesPage {
      * @param payment 
      * @returns 
      */
-    amountBank = (payment: PaymentDto) => payment.Discounts;
+    amountBank = (payment: PaymentDto) => {
+        let total = 0;
+        if (payment.Lines) {
+            payment.Lines.map((item) => {
+                if (item.Type == TypeDiscount.CREDIT_CARD) {
+                    total += item.Amount;
+                }
+            });
+        }
+        return total;
+    };
+
+    /**
+     * get amount Coupon
+     * @param payment 
+     * @returns 
+     */
+    amountCoupon = (payment: PaymentDto) => {
+        let total = 0;
+        if (payment.Lines) {
+            payment.Lines.map((item) => {
+                if (item.Type == TypeDiscount.COUPON) {
+                    total += item.Amount;
+                }
+            });
+        }
+        return total;
+    };
     /**
      * get amount Market
      * @param payment 
      * @returns 
      */
-    amountMarket = (payment: PaymentDto) =>
-        (payment.Discounts != 0 && payment.Lines[0].Type == TypeDiscount.CREDIT_CARD) ?
-            this.fullPrice(payment) - (this.fullPrice(payment) * Number(payment.Lines[0].Description.match(/(\d+)/g)) / 100) :
-            this.fullPrice(payment)
+    amountMarket = (payment: PaymentDto) =>{
+
+        let percentage = 0;
+
+        if (payment.Lines) {
+            payment.Lines.map((item) => {
+                if (item.Type == TypeDiscount.CREDIT_CARD) {
+                    percentage = (this.fullPrice(payment) * Number(item.Description.match(/(\d+)/g)) / 100)
+                }
+            });
+        }
+
+        return this.fullPrice(payment) - percentage
+
+    }
+
+  
     /**
      * Calculate total full price
      * @param payments 
@@ -187,6 +227,17 @@ export class MarketFinancesPage {
         payments.map((payment) => total += this.amountBank(payment));
         return total;
     }
+
+    /**
+     * Calculate total coupon
+     * @param payments 
+     * @returns 
+     */
+    totalCoupon = (payments: PaymentDto[]) => {
+        let total = 0;
+        payments.map((payment) => total += this.amountCoupon(payment));
+        return total;
+    }
     /**
      * Calculate total Market
      * @param payments 
@@ -225,10 +276,11 @@ export class MarketFinancesPage {
                     'Método de Pago': this.setPaymentMethod(item.MethodName),
                     'Tipo': item.TypeName,
                     'Full Price': this.fullPrice(item).toFixed(2),
-                    'Dto Menoo': this.amountMenoo(item).toFixed(2),
-                    'Dto Banco': this.amountBank(item).toFixed(2),
+                    'Dto Menoo': '-'+this.amountMenoo(item).toFixed(2),
+                    'Dto Banco': '-'+this.amountBank(item).toFixed(2),
+                    'Dto Cupón': '-'+this.amountCoupon(item).toFixed(2),
                     'Total con Dto': this.amountDiscounts(item).toFixed(2),
-                    'Ingreso Mercado': this.amountMarket(item).toFixed(2)
+                    'Total Mercado': this.amountMarket(item).toFixed(2)
                 })
             });
             (type == typeDoc.XLS) ?
@@ -248,10 +300,11 @@ export class MarketFinancesPage {
                     'Local': item.Key,
                     'Cantidad de Pagos': item.Payments.length,
                     'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-                    'Dto Menoo': this.totalMenoo(item.Payments).toFixed(2),
-                    'Dto Banco': this.totalBank(item.Payments).toFixed(2),
+                    'Dto Menoo': '-'+this.totalMenoo(item.Payments).toFixed(2),
+                    'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
+                    'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
                     'Total con Dto': this.totalDiscounts(item.Payments).toFixed(2),
-                    'Ingreso Mercado': this.totalMarket(item.Payments).toFixed(2)
+                    'Total Mercado': this.totalMarket(item.Payments).toFixed(2)
                 })
             });
             (type == typeDoc.XLS) ?
