@@ -3,10 +3,10 @@ import { MatTableDataSource } from '@angular/material';
 import { NavController, NavParams } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import { methodName, typeDoc } from '../../app/enums';
-import { Payment } from '../../models/payment';
 import { Store } from '../../models/store';
 import { ExportProvider } from '../../providers/export/export';
 import { MarketProvider } from '../../providers/market/market';
+import { TABLE, TABLE_CONSUMPTION } from '../../providers/message';
 import { GroupByField, PaymentDto, ProviderEnum, StatusEnum, TypeDiscount } from './../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
 
@@ -94,7 +94,7 @@ export class FinancialComponent {
             p.Total = this.paymentProvider.toCurrency(p.Total);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        await this.setPaymetGroups();
+        this.loader = true;
     }
 
     async findByStore() {
@@ -107,46 +107,24 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        await this.setPaymetGroups();
+        this.loader = true;
     }
     seePayments(payments: any[], cardName: string): void {
         this.dataSourcePayments = new MatTableDataSource(payments);
         this.cardName = cardName;
-    }
-
-    async setPaymetGroups() {
-        await this.paymentsGroup.forEach(async (group) => {
-            await this.setFullPrice(group.Payments);
-        });
-        this.loader = true;
-        return true;
-    }
-    async setFullPrice(payments: PaymentDto[]) {
-        await payments.map((payment) => {
-            let total = 0;
-            this.paymentProvider.getPayment(payment.PaymentId).then((data: Payment) => {
-                data.taOpening.orders.map((order) => {
-                    order.items.map((item) => {
-                        total += item.total
-                    })
-                })
-                payment.FullPrice = total;
-            });
-        });
-        return true;
     }
     /**
      * get Full price
      * @param payment 
      * @returns 
      */
-    fullPrice = (payment: PaymentDto) => payment.FullPrice ? payment.FullPrice : payment.TransactionAmount
+    fullPrice = (payment: PaymentDto) => payment.TransactionAmount
     /**
      * get comission menoo
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.MenooAmount;
+    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
     /**
      * Amount Bank
      * @param payment 
@@ -282,10 +260,14 @@ export class FinancialComponent {
         }
         return type;
     }
-
+    /**
+     * set type service
+     * @param type 
+     * @returns 
+     */
     setType(type: string){
-        if(type=='Consumo en Mesa'){
-            return  'Mesa';
+        if(type==TABLE_CONSUMPTION){
+            return  TABLE;
         }
         return type;
     }
@@ -309,7 +291,7 @@ export class FinancialComponent {
           'Dto Banco': this.amountBank(item).toFixed(2),
           'Dto Coupón': this.amountBank(item).toFixed(2),
           'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
-          '% Comision Menoo': '%'+item.MenooPercent,
+          '% Comision Menoo': item.MenooPercent+'%',
           'Comision Menoo': this.amountMenoo(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })

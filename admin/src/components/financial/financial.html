@@ -49,7 +49,7 @@
   <ng-container matColumnDef="Key">
      <mat-header-cell *matHeaderCellDef mat-sort-header>
         <span *ngIf="isMarket">Local</span>
-        <span *ngIf="!isMarket"> Tarjeta</span>
+        <span *ngIf="!isMarket"> Medio de pago</span>
      </mat-header-cell>
      <mat-cell *matCellDef="let element">
         <span> {{ element.Key | upperCaseFirstPipe }} </span>
@@ -89,7 +89,7 @@
    </mat-cell>
 </ng-container>
   <ng-container matColumnDef="TotalPaymentClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Total Dtos</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
      <mat-cell *matCellDef="let element"> {{totalPaymentClient(element.Payments) | currency:'USD':'symbol':'1.0' }} </mat-cell>
   </ng-container>
   <ng-container matColumnDef="TotalResto">
@@ -159,7 +159,7 @@
    <mat-cell *matCellDef="let element"> {{ amountCoupon(element) | currency:'USD':'symbol':'1.0'}} </mat-cell>
 </ng-container>
   <ng-container matColumnDef="TotalPayedByClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Total Dtos</mat-header-cell>
+     <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
      <mat-cell *matCellDef="let element">
         {{ amountPaymentClient(element) | currency:'USD':'symbol':'1.0'}}
      </mat-cell>
