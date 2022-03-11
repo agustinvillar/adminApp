@@ -34,14 +34,14 @@ export class FinancialComponent {
         Key: string,
         Total: any
     }>;
-    public displayedColumns = ['Key', 'Count', 'TotalFullPrice','TotalBank', 'TotalCoupon','TotalPaymentClient',  'TotalMenoo', 'TotalResto'];
+    public displayedColumns = ['Key', 'Count', 'TotalFullPrice', 'TotalMenoo', 'TotalBank', 'TotalCoupon','TotalPaymentClient',  'TotalMenooIva', 'TotalResto'];
     public error: any;
     public cardName: string;
     public subscription: Subscription;
     public storeIds: Array<string>;
     public stores: Array<Store>;
     public dataSourcePayments: MatTableDataSource<any>
-    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice','TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient', 'Percentage', 'TotalMenoo',  'TotalResto'];
+    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice', 'Percentage', 'TotalMenoo', 'TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient', 'TotalMenooIva',   'TotalResto'];
     public loader: boolean = false;
     public typeDoc= typeDoc;
 
@@ -124,7 +124,14 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-    amountMenoo = (payment: PaymentDto) => payment.MenooAmount;
+    amountMenoo = (payment: PaymentDto) => payment.FeeAmount;
+
+    /**
+     * get comission menoo (IVA)
+     * @param payment 
+     * @returns 
+     */
+     amountMenooIva = (payment: PaymentDto) => payment.MenooAmount;
     /**
      * Amount Bank
      * @param payment 
@@ -197,6 +204,17 @@ export class FinancialComponent {
     totalMenoo = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.amountMenoo(payment));
+        return total;
+    }
+
+    /**
+     * Calculate total discount menoo (IvA)
+     * @param payments 
+     * @returns 
+     */
+     totalMenooIva = (payments: PaymentDto[]) => {
+        let total = 0;
+        payments.map((payment) => total += this.amountMenooIva(payment));
         return total;
     }
     /**
@@ -288,11 +306,12 @@ export class FinancialComponent {
           'Medio de pago': this.setPaymentMethod(item.MethodName),
           'Tipo de Servicio': this.setType(item.TypeName),
           'Full Price': this.fullPrice(item).toFixed(2),
+          '% Comisión': item.MenooPercent+'%',
+          'Comisión':  this.amountMenoo(item).toFixed(2),
           'Dto Banco': '-'+this.amountBank(item).toFixed(2),
           'Dto Coupón': '-'+this.amountBank(item).toFixed(2),
           'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
-          '% Comisión': item.MenooPercent+'%',
-          'Comisión (Iva Inc)': '-'+this.amountMenoo(item).toFixed(2),
+          'Comisión (Iva Inc)': '-'+this.amountMenooIva(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })
       });
@@ -313,10 +332,11 @@ export class FinancialComponent {
           'Local': item.Key,
           'Cantidad de Pagos': item.Payments.length,
           'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
+          'Comisión': this.totalMenoo(item.Payments).toFixed(2),
           'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
           'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
           'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
-          'Comisión (Iva Inc)': '-'+this.totalMenoo(item.Payments).toFixed(2),
+          'Comisión (Iva Inc)': '-'+this.totalMenooIva(item.Payments).toFixed(2),
           'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
         })
       });

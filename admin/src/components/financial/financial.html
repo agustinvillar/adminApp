@@ -1,189 +1,201 @@
 <ion-card>
-  <ion-row>
-     <ion-col col-3>
-        <ion-item>
-           <p>Fecha Desde:</p>
-        </ion-item>
-        <ion-item>
-           <mat-form-field (click)="picker.open()">
-              <input matInput [matDatepicker]="picker" [(ngModel)]="this.from">
-              <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
-              <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
-           </mat-form-field>
-        </ion-item>
-     </ion-col>
-     <ion-col col-3>
-        <ion-item>
-           <p>Fecha Hasta:</p>
-        </ion-item>
-        <ion-item>
-           <mat-form-field (click)="picker2.open()">
-              <input matInput [matDatepicker]="picker2" [(ngModel)]="this.to">
-              <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
-              <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
-           </mat-form-field>
-        </ion-item>
-     </ion-col>
-     <ion-col col-3>
-        <button ion-button color="primary" class="btn-search" (click)="this.find()"
-        [disabled]="this.waiting">Buscar</button>
-     </ion-col>
-  </ion-row>
-  <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color="warn"></mat-progress-bar>
+   <ion-row>
+      <ion-col col-3>
+         <ion-item>
+            <p>Fecha Desde:</p>
+         </ion-item>
+         <ion-item>
+            <mat-form-field (click)="picker.open()">
+               <input matInput [matDatepicker]="picker" [(ngModel)]="this.from">
+               <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+               <mat-datepicker touchUi #picker disabled="false"></mat-datepicker>
+            </mat-form-field>
+         </ion-item>
+      </ion-col>
+      <ion-col col-3>
+         <ion-item>
+            <p>Fecha Hasta:</p>
+         </ion-item>
+         <ion-item>
+            <mat-form-field (click)="picker2.open()">
+               <input matInput [matDatepicker]="picker2" [(ngModel)]="this.to">
+               <mat-datepicker-toggle matSuffix [for]="picker2"></mat-datepicker-toggle>
+               <mat-datepicker touchUi #picker2 disabled="false"></mat-datepicker>
+            </mat-form-field>
+         </ion-item>
+      </ion-col>
+      <ion-col col-3>
+         <button ion-button color="primary" class="btn-search" (click)="this.find()"
+         [disabled]="this.waiting">Buscar</button>
+      </ion-col>
+   </ion-row>
+   <mat-progress-bar mode="indeterminate" *ngIf="this.waiting" color="warn"></mat-progress-bar>
 </ion-card>
 <ion-row *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length == 0" text-center>
-  <ion-col>
-     <img src="../assets/img/unavailabe_image.svg" />
-     <div class="error-not-found">No se han encontrado pagos.</div>
-  </ion-col>
+   <ion-col>
+      <img src="../assets/img/unavailabe_image.svg" />
+      <div class="error-not-found">No se han encontrado pagos.</div>
+   </ion-col>
 </ion-row>
 <ion-row *ngIf="this.error && this.error.error && this.error.error.Message" text-center>
-  <ion-col>
-     <img src="../assets/img/unavailabe_image.svg" />
-     <div class="error-not-found">{{ error.error.Message }}</div>
-  </ion-col>
+   <ion-col>
+      <img src="../assets/img/unavailabe_image.svg" />
+      <div class="error-not-found">{{ error.error.Message }}</div>
+   </ion-col>
 </ion-row>
 <div class="table-container"  *ngIf="loader">
-  <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
-  [dataSource]="dataSource">
-  <ng-container matColumnDef="Key">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>
-        <span *ngIf="isMarket">Local</span>
-        <span *ngIf="!isMarket"> Medio de pago</span>
-     </mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        <span> {{ element.Key | upperCaseFirstPipe }} </span>
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="Count">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad de Pagos</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        {{element.Payments.length}}
-        <button mat-button color="primary" (click)="this.seePayments(element.Payments, element.Key)">
-           Ver Pagos
-           <ion-icon name="ios-paper-outline"></ion-icon>
-        </button>
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalFullPrice">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{totalFullPrice(element.Payments) | currency:'USD':'symbol':'1.0' }}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalMenoo">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión (Iva Inc)</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        -{{totalMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalBank">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        -{{totalBank(element.Payments) | currency:'USD':'symbol':'1.0' }}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalCoupon">
-   <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
-   <mat-cell *matCellDef="let element">
-      -{{totalCoupon(element.Payments) | currency:'USD':'symbol':'1.0' }}
-   </mat-cell>
-</ng-container>
-  <ng-container matColumnDef="TotalPaymentClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{totalPaymentClient(element.Payments) | currency:'USD':'symbol':'1.0' }} </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalResto">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        <span class="restoColumn">{{totalResto(element.Payments) | currency:'USD':'symbol':'1.0' }} </span>
-     </mat-cell>
-  </ng-container>
-  <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
-  <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
-  </mat-table>
-  <ion-row *ngIf="loader && this.dataSource.data.length > 0">
-     <ion-col col-12>
-        <br>
-        <button ion-button color="secondary"  (click)="exportTotal(typeDoc.XLS)">
-           <ion-icon ios="ios-download" md="md-download"></ion-icon>
-           Exportar Excel
-        </button>
-        <button ion-button color="aceptada" (click)="exportTotal(typeDoc.CSV)">
-           <ion-icon ios="ios-download" md="md-download"></ion-icon>
-           Exportar csv
-        </button>
-     </ion-col>
-  </ion-row>
+   <mat-table *ngIf="this.dataSource && this.dataSource.data && this.dataSource.data.length > 0" #table
+   [dataSource]="dataSource">
+   <ng-container matColumnDef="Key">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>
+         <span *ngIf="isMarket">Local</span>
+         <span *ngIf="!isMarket"> Medio de pago</span>
+      </mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         <span> {{ element.Key | upperCaseFirstPipe }} </span>
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="Count">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Cantidad de Pagos</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{element.Payments.length}}
+         <button mat-button color="primary" (click)="this.seePayments(element.Payments, element.Key)">
+            Ver Pagos
+            <ion-icon name="ios-paper-outline"></ion-icon>
+         </button>
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalFullPrice">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{totalFullPrice(element.Payments) | currency:'USD':'symbol':'1.0' }}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalMenoo">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{totalMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalBank">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         -{{totalBank(element.Payments) | currency:'USD':'symbol':'1.0' }}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalCoupon">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         -{{totalCoupon(element.Payments) | currency:'USD':'symbol':'1.0' }}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalPaymentClient">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{totalPaymentClient(element.Payments) | currency:'USD':'symbol':'1.0' }} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalMenooIva">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión (Iva Inc)</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         -{{totalMenooIva(element.Payments)| currency:'USD':'symbol':'1.0' }}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalResto">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         <span class="restoColumn">{{totalResto(element.Payments) | currency:'USD':'symbol':'1.0' }} </span>
+      </mat-cell>
+   </ng-container>
+   <mat-header-row *matHeaderRowDef="displayedColumns"></mat-header-row>
+   <mat-row *matRowDef="let row; columns: displayedColumns;"></mat-row>
+   </mat-table>
+   <ion-row *ngIf="loader && this.dataSource.data.length > 0">
+      <ion-col col-12>
+         <br>
+         <button ion-button color="secondary"  (click)="exportTotal(typeDoc.XLS)">
+            <ion-icon ios="ios-download" md="md-download"></ion-icon>
+            Exportar Excel
+         </button>
+         <button ion-button color="aceptada" (click)="exportTotal(typeDoc.CSV)">
+            <ion-icon ios="ios-download" md="md-download"></ion-icon>
+            Exportar csv
+         </button>
+      </ion-col>
+   </ion-row>
 </div>
 <!-- payment details -->
 <div style="margin-top: 50px"
-  *ngIf="loader && this.dataSourcePayments && this.dataSourcePayments.data && this.dataSourcePayments.data.length > 0">
-  <h3 *ngIf="this.cardName">{{ this.cardName }}</h3>
-  <mat-table #table2 [dataSource]="dataSourcePayments">
-  <ng-container matColumnDef="Created">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha/Hora</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="paymentTypeInfo">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Medio de pago</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{ setPaymentMethod(element.MethodName) }} </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TypeName">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de Servicio</mat-header-cell>
-     <mat-cell *matCellDef="let element"> {{ setType(element.TypeName) }} </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalFullPrice">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        {{ fullPrice(element) | currency:'USD':'symbol':'1.0'}}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="Percentage">
-     <mat-header-cell *matHeaderCellDef mat-sort-header> % Comisión</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        {{ element.MenooPercent}}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalMenoo">
-   <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión (Iva Inc)</mat-header-cell>
-   <mat-cell *matCellDef="let element">
-      -{{ amountMenoo(element) | currency:'USD':'symbol':'1.0'}}
-   </mat-cell>
-</ng-container>
-  <ng-container matColumnDef="TotalDiscount">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
-     <mat-cell *matCellDef="let element"> -{{ amountBank(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
-  </ng-container>
-<ng-container matColumnDef="TotalDiscountCoupon">
-   <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
-   <mat-cell *matCellDef="let element"> -{{ amountCoupon(element) | currency:'USD':'symbol':'1.0'}} </mat-cell>
-</ng-container>
-  <ng-container matColumnDef="TotalPayedByClient">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-       {{ amountPaymentClient(element) | currency:'USD':'symbol':'1.0'}}
-     </mat-cell>
-  </ng-container>
-  <ng-container matColumnDef="TotalResto">
-     <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
-     <mat-cell *matCellDef="let element">
-        <span class="restoColumn"> {{amountResto(element) | currency:'USD':'symbol':'1.0'}} </span>
-     </mat-cell>
-  </ng-container>
-  <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
-  <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
-  </mat-table>
-  <ion-row>
-     <ion-col col-12>
-        <br>
-        <button ion-button color="secondary"  (click)="exportDetail(typeDoc.XLS)">
-           <ion-icon ios="ios-download" md="md-download"></ion-icon>
-           Exportar Excel
-        </button>
-        <button ion-button color="aceptada"  (click)="exportDetail(typeDoc.CSV)">
-           <ion-icon ios="ios-download" md="md-download"></ion-icon>
-           Exportar csv
-        </button>
-     </ion-col>
-  </ion-row>
+   *ngIf="loader && this.dataSourcePayments && this.dataSourcePayments.data && this.dataSourcePayments.data.length > 0">
+   <h3 *ngIf="this.cardName">{{ this.cardName }}</h3>
+   <mat-table #table2 [dataSource]="dataSourcePayments">
+   <ng-container matColumnDef="Created">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Fecha/Hora</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ element.DateCreated }} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="paymentTypeInfo">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Medio de pago</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ setPaymentMethod(element.MethodName) }} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TypeName">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo de Servicio</mat-header-cell>
+      <mat-cell *matCellDef="let element"> {{ setType(element.TypeName) }} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalFullPrice">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Full Price</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{ fullPrice(element) | currency:'USD':'symbol':'1.0'}}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="Percentage">
+      <mat-header-cell *matHeaderCellDef mat-sort-header> % Comisión</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{ element.MenooPercent}}%
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalMenoo">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{ amountMenoo(element) | currency:'USD':'symbol':'1.0'}}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalDiscount">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
+      <mat-cell *matCellDef="let element"> -{{ amountBank(element)  | currency:'USD':'symbol':'1.0'}} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalDiscountCoupon">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
+      <mat-cell *matCellDef="let element"> -{{ amountCoupon(element) | currency:'USD':'symbol':'1.0'}} </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalPayedByClient">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         {{ amountPaymentClient(element) | currency:'USD':'symbol':'1.0'}}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalMenooIva">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Comisión (Iva Inc)</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         -{{ amountMenooIva(element) | currency:'USD':'symbol':'1.0'}}
+      </mat-cell>
+   </ng-container>
+   <ng-container matColumnDef="TotalResto">
+      <mat-header-cell *matHeaderCellDef mat-sort-header>Ingreso Local</mat-header-cell>
+      <mat-cell *matCellDef="let element">
+         <span class="restoColumn"> {{amountResto(element) | currency:'USD':'symbol':'1.0'}} </span>
+      </mat-cell>
+   </ng-container>
+   <mat-header-row *matHeaderRowDef="displayedColumnsPayments"></mat-header-row>
+   <mat-row *matRowDef="let row; columns: displayedColumnsPayments;"></mat-row>
+   </mat-table>
+   <ion-row>
+      <ion-col col-12>
+         <br>
+         <button ion-button color="secondary"  (click)="exportDetail(typeDoc.XLS)">
+            <ion-icon ios="ios-download" md="md-download"></ion-icon>
+            Exportar Excel
+         </button>
+         <button ion-button color="aceptada"  (click)="exportDetail(typeDoc.CSV)">
+            <ion-icon ios="ios-download" md="md-download"></ion-icon>
+            Exportar csv
+         </button>
+      </ion-col>
+   </ion-row>
 </div>
