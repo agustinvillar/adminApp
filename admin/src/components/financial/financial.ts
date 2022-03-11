@@ -288,11 +288,11 @@ export class FinancialComponent {
           'Medio de pago': this.setPaymentMethod(item.MethodName),
           'Tipo de Servicio': this.setType(item.TypeName),
           'Full Price': this.fullPrice(item).toFixed(2),
-          'Dto Banco': this.amountBank(item).toFixed(2),
-          'Dto Coupón': this.amountBank(item).toFixed(2),
+          'Dto Banco': '-'+this.amountBank(item).toFixed(2),
+          'Dto Coupón': '-'+this.amountBank(item).toFixed(2),
           'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
           '% Comisión': item.MenooPercent+'%',
-          'Comisión (Iva Inc)': this.amountMenoo(item).toFixed(2),
+          'Comisión (Iva Inc)': '-'+this.amountMenoo(item).toFixed(2),
           'Ingreso Local': this.amountResto(item).toFixed(2)
         })
       });
@@ -313,10 +313,10 @@ export class FinancialComponent {
           'Local': item.Key,
           'Cantidad de Pagos': item.Payments.length,
           'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-          'Dto Banco': this.totalBank(item.Payments).toFixed(2),
-          'Dto Cupón': this.totalCoupon(item.Payments).toFixed(2),
+          'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
+          'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
           'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
-          'Comisión (Iva Inc)': this.totalMenoo(item.Payments).toFixed(2),
+          'Comisión (Iva Inc)': '-'+this.totalMenoo(item.Payments).toFixed(2),
           'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
         })
       });
