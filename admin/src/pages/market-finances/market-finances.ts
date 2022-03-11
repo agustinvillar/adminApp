@@ -12,33 +12,33 @@ import { ExportProvider } from '../../providers/export/export';
 
 @IonicPage()
 @Component({
-  selector: 'page-market-finances',
-  templateUrl: 'market-finances.html',
+    selector: 'page-market-finances',
+    templateUrl: 'market-finances.html',
 })
 export class MarketFinancesPage {
-  public  paymentsGroup: {
-      Payments: PaymentDto[];
-      Key: string;
-      Total: any
-  } [];
-  public  from = new Date();
-  public to = new Date();
-  public waiting: boolean;
-  public dataSource: MatTableDataSource<{
-      Payments: PaymentDto[];
-      Key: string;
-      Total: any;
-  }>;
-  public displayedColumns = ['Key', 'Count', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total', 'TotalMarket'];
-  public error: any;
-  public cardName: string;
-  public dataSourcePayments: MatTableDataSource<any>;
-  public displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'FullPrice', 'TotalMenoo', 'TotalBank', 'Total', 'TotalMarket'];
-  public subscription: Subscription;
-  public storeIds: Array<string>;
-  public stores: Array<Store>;
-  public loader: boolean = false;
-  public typeDoc= typeDoc;
+    public paymentsGroup: {
+        Payments: PaymentDto[];
+        Key: string;
+        Total: any
+    }[];
+    public from = new Date();
+    public to = new Date();
+    public waiting: boolean;
+    public dataSource: MatTableDataSource<{
+        Payments: PaymentDto[];
+        Key: string;
+        Total: any;
+    }>;
+    public displayedColumns = ['Key', 'Count', 'FullPrice', 'TotalMenoo', 'TotalBank', 'TotalCoupon', 'Total', 'TotalMarket'];
+    public error: any;
+    public cardName: string;
+    public dataSourcePayments: MatTableDataSource<any>;
+    public displayedColumnsPayments = ['Created', 'CardNumber', 'TypeName', 'FullPrice', 'TotalMenoo', 'TotalBank', 'TotalCoupon', 'Total', 'TotalMarket'];
+    public subscription: Subscription;
+    public storeIds: Array<string>;
+    public stores: Array<Store>;
+    public loader: boolean = false;
+    public typeDoc = typeDoc;
 
   constructor(
       public navCtrl: NavController,
@@ -258,5 +258,4 @@ export class MarketFinancesPage {
       await this.exportProv.excel(data, 'reporte'):
       await this.exportProv.csv(data, 'reporte');
     }
-  }
 }

@@ -73,12 +73,17 @@
          </ng-container>
          <ng-container matColumnDef="TotalMenoo">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Menoo</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{totalMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }}
+            <mat-cell *matCellDef="let element"> -{{totalMenoo(element.Payments)| currency:'USD':'symbol':'1.0' }}
             </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TotalBank">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{totalBank(element.Payments) | currency:'USD':'symbol':'1.0' }}
+            <mat-cell *matCellDef="let element"> -{{totalBank(element.Payments) | currency:'USD':'symbol':'1.0' }}
+            </mat-cell>
+         </ng-container>
+         <ng-container matColumnDef="TotalCoupon">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Cupón</mat-header-cell>
+            <mat-cell *matCellDef="let element"> -{{totalCoupon(element.Payments) | currency:'USD':'symbol':'1.0' }}
             </mat-cell>
          </ng-container>
          <ng-container matColumnDef="Total">
@@ -125,11 +130,15 @@
          </ng-container>
          <ng-container matColumnDef="TotalMenoo">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Menoo</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ amountMenoo(element) | currency:'USD':'symbol':'1.0' }} </mat-cell>
+            <mat-cell *matCellDef="let element"> -{{ amountMenoo(element) | currency:'USD':'symbol':'1.0' }} </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TotalBank">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Banco</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ amountBank(element) | currency:'USD':'symbol':'1.0' }} </mat-cell>
+            <mat-cell *matCellDef="let element"> -{{ amountBank(element) | currency:'USD':'symbol':'1.0' }} </mat-cell>
+         </ng-container>
+         <ng-container matColumnDef="TotalCoupon">
+            <mat-header-cell *matHeaderCellDef mat-sort-header>Dto Coupón</mat-header-cell>
+            <mat-cell *matCellDef="let element"> -{{ amountCoupon(element) | currency:'USD':'symbol':'1.0' }} </mat-cell>
          </ng-container>
          <ng-container matColumnDef="Total">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Total con Dtos</mat-header-cell>

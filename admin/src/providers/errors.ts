@@ -120,4 +120,5 @@ export const ERROR_ENTER_CODE_MAPPING ='Ingresa un código para ';
 export const ERROR_ENTER_ICG='Debe ingresar el id externo para ICG'; 
 export const ERROR_IMAGE_FORMAT='Asegurese de que el formato de la imagen es adecuado, solo se pueden subir archivos JPG o PNG';
 export const ERROR_SELECT_PAYMENT_METHOD='Este método de pago ya se encuentra registrado';
-export const PLAIN_TEXT_NOT_AVAILABLE='Actualmente la funcionalidad de impresión sólo texto NO está disponible'
+export const PLAIN_TEXT_NOT_AVAILABLE='Actualmente la funcionalidad de impresión sólo texto NO está disponible';
+export const PRINTER_ASSIGNED = 'La impresora ya se encuentra asignada en otro sector, intente cambiarle el nombre e intente de nuevo.';

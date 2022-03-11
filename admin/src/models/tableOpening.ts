@@ -14,6 +14,7 @@ export class TableOpening {
   offerCupon?: OfferCupon;
   propina?: number;
   discountAmmount?: number;
+  discountByCouponAmount?: number;
   payMethod?: string;
   storeLogoImage?: string;
   confirmationCash?: boolean;

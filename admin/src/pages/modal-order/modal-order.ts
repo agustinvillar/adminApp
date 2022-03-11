@@ -42,6 +42,10 @@ export class ModalOrderPage extends ModalPage {
   userUsername: string;
   store: Store;
   user: User;
+  tip = 0;
+  discountByCouponAmount = 0;
+  totalToPay=0;
+  offerCoupon: any;
 
   constructor(
     public viewCtrl: ViewController,
@@ -67,10 +71,18 @@ export class ModalOrderPage extends ModalPage {
     this.userUsername = this.order.userName;
     this.store = storeProvider.getCurrent();
     this.user = this.userProvider.getCurrentUser();
-
-    let subs = this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
-      subs.unsubscribe();
-      this.takeAwayOpening = res;
+    this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
+      if (res) {
+        console.log(res);
+        this.takeAwayOpening = res;
+        this.tip = res[0].propina;
+        this.offerCoupon = res[0].offerCupon;
+        this.discountByCouponAmount = res[0].discountByCouponAmount;
+        this.totalToPay = res[0].totalToPay
+        this.order.orderDiscounts.map((item) => {
+          this.totalToPay -= item.Amount;
+        })
+      }
     });
     let subs2 = this.getCurrentTableOpening(
       this.order.tableOpeningId
