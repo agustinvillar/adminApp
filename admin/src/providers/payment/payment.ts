@@ -181,55 +181,6 @@ export class PaymentProvider {
     })
   }
 
-
-  async add(
-    data: {
-      user: User,
-      tableOpening: TableOpening,
-      tableOpeningFamily: TableOpeningFamily,
-      paymentId: number,
-      paidAll?: Array<Order>,
-      rut?: string
-    }
-  ) {
-    let createdAt = this.generalProvider.getCalculatedTime().toDate().valueOf();
-    let tableOpeningFamily;
-    if (data.paidAll) {
-      data.tableOpening.orders = data.paidAll;
-      tableOpeningFamily = data.tableOpeningFamily;
-    }
-    let topening = JSON.parse(JSON.stringify(data.tableOpening));
-
-    let pay = await this.getPaymentInfo(data.paymentId);
-
-    let payment: Payment = {
-      userId: data.tableOpening.userId,
-      user: data.user,
-      tableOpening: topening,
-      tableOpeningFamily: tableOpeningFamily || null,
-      mailSended: false,
-      status: Enums.PaymentStatus.CONFIRMED,
-      totalToPay: pay.Amount,
-      paymentDate: createdAt,
-      rut: data.rut || null,
-      type: Enums.PaymentType.TABLE_OPENING,
-      payMethod: pay.CardBrand,
-      paymentType: pay.PaymentMethod,
-      paymentId: data.paymentId,
-      surcharge: pay.Surcharge,
-      discounts: pay.Discounts.map(d => {
-        return { amount: d.Amount, name: d.Name }
-      })
-    };
-    if (pay.Card) {
-      payment.expirationMonth = pay.Card.ExpirationMonth
-      payment.expirationYear = pay.Card.ExpirationYear
-      payment.firstSixDigits = pay.Card.FirstSixDigits
-      payment.lastFourDigits = pay.Card.LastFourDigits
-    }
-    return this.afs.collection<Payment>('payments').add(payment);
-  }
-
   getPaymentInfo(paymentId: number) {
     return this.generalProvider.getJsonWebToken().then(token => {
       const url = API_URL + 'api/Payments/GetPaymentInfoForEmail';

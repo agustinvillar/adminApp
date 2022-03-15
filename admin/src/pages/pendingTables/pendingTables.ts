@@ -180,13 +180,13 @@ export class PendingTablesPage {
           pend.family.id,
           to.id
         );
-        let customer = await this.userProvider.getCustomerOnce(to.userId);
-        await this.paymentProvider.add({
+        //let customer = await this.userProvider.getCustomerOnce(to.userId);
+        /*await this.paymentProvider.add({
           user: customer,
           tableOpening: to,
           tableOpeningFamily: pend.family,
           paymentId: Number(paymentId),
-        });
+        });*/
       });
   }
 }

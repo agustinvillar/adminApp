@@ -804,14 +804,14 @@ export class RestoActivityPage {
       this.selectedMovement.id,
       to.id
     );
-    let customer: any = await this.userProvider.getCustomerOnce(to.userId);
+    //let customer: any = await this.userProvider.getCustomerOnce(to.userId);
     to.storeLogoImage = this.store.logoImage;
-    this.paymentProvider.add({
+    /*this.paymentProvider.add({
       user: customer,
       tableOpening: to,
       tableOpeningFamily: this.selectedMovement,
       paymentId: Number(paymentId),
-    });
+    });*/
   }
 
   async sendToPending() {
