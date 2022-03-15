@@ -352,12 +352,7 @@ export class ItemDetailPage {
       else if (!controls.category.valid) throw errors.PICK_CATEGORY;
       else throw errors.INVALID_FORM;
     } else {
-      if (
-        this.store.softIntegrated &&
-        this.store.softId &&
-        (controls.softId.value == null || controls.softId.value == '')
-      )
-        throw errors.INVALID_SOFTID;
+      if (this.store.softIntegrated) throw errors.INVALID_SOFTID;
       this.setVariationByFalvor();
       if (!this.priceTA || this.priceTA <= 0) this.priceTA = this.item.price;
       this.item.priceTA = Number(this.priceTA);
