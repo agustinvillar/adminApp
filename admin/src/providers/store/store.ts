@@ -578,19 +578,7 @@ export class StoreProvider {
       }
     });
   }
-
-  setIsAlive(storeName, time) {
-    return this.afs.collection('aliveStatus').doc(this.storeId).update({ lastLog: time, storeName: storeName })
-  }
-
-  setDaysArray(daysArray) {
-    return this.afs.collection('aliveStatus').doc(this.storeId).update({ daysArray: daysArray });
-  }
-
-  getAliveArray() {
-    return this.afs.collection('aliveStatus').doc(this.storeId).valueChanges().take(1);
-  }
-
+  
   updateTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
