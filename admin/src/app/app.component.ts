@@ -392,7 +392,6 @@ export class MyApp {
         store.isTakeAway || (store.isMarket && store.market)
       );
       if (this.firstLoad) {
-        this.setIsAlive();
         this.nav.setRoot(this.homePage.component, {
           restoTypeFormat: this.orderPageNav,
         });
@@ -446,39 +445,6 @@ export class MyApp {
           this.connected = false;
         });
     }, 30000);
-  }
-
-  setIsAlive() {
-    this.setAliveLogic();
-    setInterval(() => {
-      this.setAliveLogic();
-    }, 1000 * 60 * 2);
-  }
-
-  setAliveLogic() {
-    this.generalProvider.getServerTime().then((serverTime) => {
-      let time = moment(serverTime).toISOString();
-      let formatTime = moment(serverTime).format('YYYY-MM-DD');
-      let arrayAlive = [];
-      if (!this.isSuperUser && this.restaurant) {
-        this.storeProvider.getAliveArray().subscribe((alive: any) => {
-          if (this.daysLog) {
-            if (alive.daysArray && alive.daysArray.length) {
-              arrayAlive = alive.daysArray;
-              if (
-                moment(arrayAlive[arrayAlive.length - 1]).format('YYYY-MM-DD') <
-                formatTime
-              )
-                arrayAlive.push(formatTime);
-            } else {
-              arrayAlive.push(formatTime);
-            }
-            this.storeProvider.setDaysArray(arrayAlive);
-          }
-        });
-        this.storeProvider.setIsAlive(this.restaurant.name, time);
-      }
-    });
   }
 
   checkPendingcashConfirmation() {
