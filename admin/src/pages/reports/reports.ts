@@ -137,6 +137,7 @@ export class ReportsPage {
           tables = tables.filter((t) => t.waiter);
           this.createListTableForTips(tables);
         }
+        this.waitersTables = this.waitersTables.filter((item) => item.tip > 0)
         this.dataSource = new MatTableDataSource(this.waitersTables);
         this.loadingProvider.dismiss();
         break;
@@ -214,22 +215,22 @@ export class ReportsPage {
         this.reportType == 'personal'
           ? await this.tableProvider.getAllTableMovements(startDay, end)
           : this.reportType == 'consumos'
-          ? await this.orderProvider.getAllOrders(startDay, end)
-          : null;
+            ? await this.orderProvider.getAllOrders(startDay, end)
+            : null;
     else if (this.typeReportFilter == 1)
       data =
         this.reportType == 'personal'
           ? await this.tableProvider.getAllTableMovements(startQuin, end)
           : this.reportType == 'consumos'
-          ? await this.orderProvider.getAllOrders(startMonth, end)
-          : null;
+            ? await this.orderProvider.getAllOrders(startMonth, end)
+            : null;
     else
       data =
         this.reportType == 'personal'
           ? await this.tableProvider.getAllTableMovements()
           : this.reportType == 'consumos'
-          ? await this.orderProvider.getAllOrders()
-          : null;
+            ? await this.orderProvider.getAllOrders()
+            : null;
     return data;
   }
 
@@ -752,14 +753,14 @@ export class ReportsPage {
     let html =
       '<table class="items-table"><tr><th>Mesa</th><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
     for (const table of tables) {
-      html += `<tr>
+      if (table.propina && table.propina != 0) {
+        html += `<tr>
                 <td>${table.tableNumberId}</td>
-                <td>$ ${
-                  table.totalPaidByClient ? table.totalPaidByClient : 0
-                }</td>
+                <td>$ ${table.totalPaidByClient ? table.totalPaidByClient : 0}</td>
                 <td>$ ${table.propina ? table.propina : 0}</td>
                 <td>${table.openedAt}</td>
               </tr>`;
+      }
     }
     html += '</table>';
     swal({
@@ -783,13 +784,13 @@ export class ReportsPage {
     let html =
       '<table class="items-table"><tr><th>Consumo</th><th>Propina</th><th>Fecha</th></tr>';
     for (const table of tables) {
-      html += `<tr>
-                <td>$ ${
-                  table.totalPaidByClient ? table.totalPaidByClient : 0
-                }</td>
+      if (table.propina && table.propina != 0) {
+        html += `<tr>
+                <td>$ ${table.totalPaidByClient ? table.totalPaidByClient : 0}</td>
                 <td>$ ${table.propina ? table.propina : 0}</td>
                 <td>${table.openedAt}</td>
               </tr>`;
+      }
     }
     html += '</table>';
     swal({
