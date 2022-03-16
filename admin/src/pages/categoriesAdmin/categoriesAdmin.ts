@@ -17,12 +17,15 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   CATEGORY_IMAGES_PATH,
   DEFAULT_CUSTOM_CATEGORY_IMG,
+  SIZE_IMG,
 } from '../../providers/constants';
 import { CustomCategoryProvider } from '../../providers/customCategory/customCategory';
 import { ADMIN_PAGES } from '../../providers/pages';
+import { StorageProvider } from '../../providers/storage/storage';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
+import { ImageStorage } from '../../models/imageStorage';
 
 @IonicPage()
 @Component({
@@ -31,12 +34,13 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class CategoriesAdminPage {
   readonly DEFAULT_CUSTOM_CATEGORY_IMG: string = DEFAULT_CUSTOM_CATEGORY_IMG;
-
-  customCategories: Array<CustomCategory>;
-  catsSub: Subscription;
-  store: Store;
-  path = CATEGORY_IMAGES_PATH;
-
+  public customCategories: Array<CustomCategory>;
+  public catsSub: Subscription;
+  public store: Store;
+  public path = CATEGORY_IMAGES_PATH;
+  public assets: ImageStorage[] = [];
+  public cache: ImageStorage;
+  public src: string = '';
   constructor(
     public userProvider: UserProvider,
     public storeProvider: StoreProvider,
@@ -46,12 +50,12 @@ export class CategoriesAdminPage {
     public nav: NavController,
     public actionSheetCtrl: ActionSheetController,
     public events: Events,
+    public storageProvider: StorageProvider,
     public commonCodeProvider: CommonCodeProvider,
     private auditProvider: AuditProvider
   ) {
     this.store = storeProvider.getCurrent();
   }
-
   viewCat(customCategory) {
     this.nav.push(ADMIN_PAGES.CATEGORY_ADMIN_PAGE, {
       customCategory: customCategory,
@@ -60,7 +64,6 @@ export class CategoriesAdminPage {
   addCat() {
     this.nav.push(ADMIN_PAGES.CATEGORY_ADMIN_PAGE);
   }
-
   hasItems(customCategory) {
     let categoryStore: CategoryStore = this.storeProvider.getCustomCategoryById(
       customCategory.id
@@ -73,7 +76,6 @@ export class CategoriesAdminPage {
     }
     return false;
   }
-
   deleteCategory(customCategory) {
     this.auditProvider.saveCategoryRecord(
       this.store,
@@ -87,36 +89,32 @@ export class CategoriesAdminPage {
       this.toastProvider.show('¡Categoría eliminada!');
     });
   }
-
   showOptions(customCategory) {
     let actionSheet = this.actionSheetCtrl.create({
       title: 'Acciones',
-      buttons: [
-        {
-          text: 'Eliminar',
-          role: 'destructive',
-          handler: () => {
-            if (!this.hasItems(customCategory)) {
-              this.confirmDelete(customCategory);
-            }
-          },
+      buttons: [{
+        text: 'Eliminar',
+        role: 'destructive',
+        handler: () => {
+          if (!this.hasItems(customCategory)) {
+            this.confirmDelete(customCategory);
+          }
         },
-        {
-          text: 'Cancelar',
-          role: 'cancel',
-        },
+      },
+      {
+        text: 'Cancelar',
+        role: 'cancel',
+      },
       ],
     });
     actionSheet.present();
   }
-
   confirmDelete(customCategory) {
     let msg = '¿Está seguro que desea eliminar? Esta acción es irreversible.';
     Swal({
       type: 'warning',
       title: '¡Atención!',
-      html:
-        '<div class="swalButtonContainer">' +
+      html: '<div class="swalButtonContainer">' +
         '<h6>' +
         msg +
         '</h6>' +
@@ -141,13 +139,11 @@ export class CategoriesAdminPage {
       Swal.close();
     });
   }
-
   alert(msg) {
     Swal({
       type: 'info',
       title: 'Alerta',
-      html:
-        msg +
+      html: msg +
         '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
         'Aceptar' +
         '</button>',
@@ -159,28 +155,42 @@ export class CategoriesAdminPage {
       Swal.close();
     });
   }
-
   async loadResizedImgs() {
     for (let i = 0; i < this.customCategories.length; i++) {
       let customCategory = this.customCategories[i];
-      customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(
-        customCategory.photo,
-        200
-      );
+      if (this.storageProvider.get(Enums.Locals.IMAGES)) {
+        this.assets = JSON.parse(this.storageProvider.get(Enums.Locals.IMAGES));
+      }
+      this.cache = this.assets.filter((item) => item.name == customCategory.id && item.size ==  SIZE_IMG ? item : false)[0]
+      if (this.cache) {
+        customCategory.resizedPhoto = this.cache.url;
+      } else {
+        customCategory.resizedPhoto = await this.commonCodeProvider.getResizedImg(
+          customCategory.photo,
+          SIZE_IMG
+        );
+        if (customCategory.resizedPhoto) {
+          this.assets.push({
+            name: customCategory.id,
+            size:  SIZE_IMG,
+            url: customCategory.resizedPhoto
+          });
+          this.storageProvider.set(Enums.Locals.IMAGES, JSON.stringify(this.assets));
+        }
+      }
+      var img = new Image();
+      img.src = customCategory.resizedPhoto;
     }
   }
-
   ionViewWillLeave() {
     if (this.catsSub) this.catsSub.unsubscribe();
   }
-
   ionViewWillEnter() {
     this.catsSub = this.customCategoryProvider.all().subscribe(async (cats) => {
       this.customCategories = cats;
       await this.loadResizedImgs();
     });
   }
-
   presentPopover(myEvent, category) {
     let popover = this.popoverCtrl.create(ADMIN_PAGES.CUSTOM_CAT_POPOVER_PAGE, {
       category: category,

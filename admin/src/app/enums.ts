@@ -84,7 +84,7 @@ export enum PaymentType {
 }
 
 export enum PaymentStatus {
-  CONFIRMED = 'Confirmed', 
+  CONFIRMED = 'Confirmed',
   REFUNDED = 'REFUNDED',
 }
 
@@ -104,7 +104,7 @@ export enum SoftwareIntegration {
 
 
 export enum typeDoc {
-  CSV= 'csv',
+  CSV = 'csv',
   XLS = 'xls'
 }
 
@@ -167,15 +167,27 @@ export enum PrintEvents {
   REQUEST_PAYMENT = "REQUEST_PAYMENT",
   REPRINT_ORDER = "REPRINT_ORDER"
 }
-export enum paymentType{
-  GEO_PAY='GEO Pay'
+export enum paymentType {
+  GEO_PAY = 'GEO Pay'
 }
 export enum fileType {
-  JPG ='image/jpeg',
-  PNG='image/png'
+  JPG = 'image/jpeg',
+  PNG = 'image/png'
 }
 
 export enum methodName {
   TARJETA = 'Tarjeta de Crédito',
   ONLINE = 'Pago Online'
+}
+
+/**
+ * Local key Storages
+ */
+export enum Locals {
+  CREDIT_CARDS = 'card_credits',
+  CREDIT_CARDS_MP = 'card_credits_MP',
+  CREDIT_CARDS_GEO = 'card_credits_GEO',
+  SWAL_CUTLERY = 'swal_charge_cutlery',
+  ADD_CARD = 'add_card',
+  IMAGES = 'images'
 }

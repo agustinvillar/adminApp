@@ -50,6 +50,7 @@ export const QR_ACTION_TAKE_AWAY_ON_DEMAND = 3;
 export const INTERVAL_PRINT = 10000;
 export const QR_ACTION_MARKET_PLACE = 4;
 export const QR_ACTION_BOOKING = 5;
+export const SIZE_IMG=200;
 
 export const DAY_OF_WEEK_ARRAY = [
   { number: 0, name: 'Domingo' },

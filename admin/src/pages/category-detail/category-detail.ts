@@ -11,12 +11,13 @@ import {
 } from 'ionic-angular';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
+import * as Enums from '../../app/enums';
 import { Category } from '../../models/category';
 import { CategoryStore } from '../../models/categoryStore';
 import { Store } from '../../models/store';
 import { GeneralProvider } from '../../providers/API/general/general';
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
-import { DEFAULT_ITEM_THUMB } from '../../providers/constants';
+import { DEFAULT_ITEM_THUMB, SIZE_IMG } from '../../providers/constants';
 import {
   CATEGORY_DELETED,
   ERROR_CATEGORY_NAME_UNDEFINED,
@@ -32,6 +33,8 @@ import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { ToastProvider } from '../../providers/toast/toast';
 import { UserProvider } from '../../providers/user/user';
+import { StorageProvider } from '../../providers/storage/storage';
+import { ImageStorage } from '../../models/imageStorage';
 
 @IonicPage()
 @Component({
@@ -40,7 +43,6 @@ import { UserProvider } from '../../providers/user/user';
 })
 export class CategoryDetailPage {
   readonly DEFAULT_ITEM_THUMB = DEFAULT_ITEM_THUMB;
-
   items: any;
   store: Store;
   category: Category;
@@ -68,7 +70,9 @@ export class CategoryDetailPage {
   imageToShow: string = DEFAULT_ITEM_THUMB;
   searchTerm: string;
   itemsFiltered: any;
-
+  public assets: ImageStorage[] = [];
+  public cache: ImageStorage;
+  readonly imgSize = 200;
   constructor(
     public nav: NavController,
     public navParams: NavParams,
@@ -83,9 +87,9 @@ export class CategoryDetailPage {
     public generalProvider: GeneralProvider,
     private loadingCtrl: LoadingController,
     private toastProvider: ToastProvider,
-    public loadingProvider: LoadingProvider
-  ) {}
-
+    public loadingProvider: LoadingProvider,
+    public storageProvider: StorageProvider,
+  ) { }
   ionViewWillLeave() {
     this.subjectSubscription.unsubscribe();
     if (this.pendingSubscription) {
@@ -94,7 +98,6 @@ export class CategoryDetailPage {
     if (this.itemSubscription) this.itemSubscription.unsubscribe();
     this.events.unsubscribe('saveCategoryDetail');
   }
-
   ionViewWillEnter() {
     this.loadingProvider.present('cargando...');
     this.searchTerm = '';
@@ -106,9 +109,9 @@ export class CategoryDetailPage {
         this.hideProm = false;
       }
       let catId;
-      this.categoryStore.id
-        ? (catId = this.categoryStore.id)
-        : (catId = this.categoryStore.categoryId);
+      this.categoryStore.id ?
+        (catId = this.categoryStore.id) :
+        (catId = this.categoryStore.categoryId);
       this.itemSubscription = this.itemProvider
         .findByCategory(catId)
         .subscribe(async (items) => {
@@ -142,10 +145,8 @@ export class CategoryDetailPage {
       this.category.storeId = this.store.id;
       this.loadingProvider.dismiss();
     }
-
     if (this.categoryStore.thumbnail && this.categoryStore.thumbnail.length > 1)
       this.imageToShow = this.categoryStore.thumbnail;
-
     this.subjectSubscription = this.storeProvider.storeSubject.subscribe(
       (res) => {
         let categories = this.storeProvider.getCategories();
@@ -165,26 +166,23 @@ export class CategoryDetailPage {
         }
       }
     );
-
     this.events.subscribe('saveCategoryDetail', () => {
       this.submit();
     });
   }
-
   subscribeToPending() {
     this.pendingSubscription = this.storeProvider.storeSubject.subscribe(
       (st) => {
         for (let cat of st.categoryStore) {
           if (cat.id == this.categoryStore.id) {
-            cat.pendingItems
-              ? (this.categoryStore.pendingItems = cat.pendingItems)
-              : (this.categoryStore.pendingItems = 0);
+            cat.pendingItems ?
+              (this.categoryStore.pendingItems = cat.pendingItems) :
+              (this.categoryStore.pendingItems = 0);
           }
         }
       }
     );
   }
-
   ionViewDidEnter() {
     this.subscribeToPending();
   }
@@ -200,8 +198,7 @@ export class CategoryDetailPage {
       Swal({
         type: 'info',
         title: 'Error',
-        html:
-          error +
+        html: error +
           '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsAccept" type="button" role="button"" class="customSwalBtnRed">' +
           'Aceptar' +
           '</button>',
@@ -229,12 +226,10 @@ export class CategoryDetailPage {
       time: this.generalProvider.getCalculatedTime().format('YYYY-MM-DD HH:mm'),
     });
   }
-
   // choose file for upload
   chooseFile() {
     document.getElementById('file').click();
   }
-
   showSuccessMsg(msg: string) {
     this.toastProvider.show(msg);
   }
@@ -242,7 +237,6 @@ export class CategoryDetailPage {
   upload() {
     // Create a root reference
     let storageRef = firebase.storage().ref();
-
     // This currently only grabs category 0, TODO refactor it to grab them all
     for (let selectedFile of [
       (<HTMLInputElement>document.getElementById('file')).files[0],
@@ -255,19 +249,18 @@ export class CategoryDetailPage {
       });
     }
   }
-
   // add new item to this category
   addItem() {
     this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, {
       category: this.categoryStore,
     });
   }
-
   // view item detail
   viewItem(item) {
-    this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, { item: item });
+    this.nav.push(ADMIN_PAGES.ITEM_DETAIL_PAGE, {
+      item: item
+    });
   }
-
   addPromotion() {
     this.hideProm = false;
     this.click = 1;
@@ -286,7 +279,6 @@ export class CategoryDetailPage {
     };
     this.hideProm = true;
   }
-
   discountInput(input) {
     let porcentajes: RegExpExecArray = new RegExp(
       /[1-9][0-9]?(\.[0-9]{1,2})?/
@@ -294,22 +286,18 @@ export class CategoryDetailPage {
     if (!porcentajes) return '';
     let porcentaje: string =
       porcentajes.length > 0 &&
-      Number(porcentajes[0]) <= 100 &&
-      Number(porcentajes[0]) > 0
-        ? porcentajes[0] + '%'
-        : '';
-
+        Number(porcentajes[0]) <= 100 &&
+        Number(porcentajes[0]) > 0 ?
+        porcentajes[0] + '%' :
+        '';
     if (porcentaje.includes('.00')) porcentaje = porcentaje.replace('.00', '');
-
     return porcentaje;
   }
-
   validate() {
     if (!this.categoryStore.name) throw ERROR_CATEGORY_NAME_UNDEFINED;
     if (!this.categoryStore.promotions) throw ERROR_PROMOTION_UNDEFINED;
     if (this.hasPromoType(this.categoryStore.promotions))
       throw ERROR_PROMOTION_TYPE_UNDEFINED;
-
     let regexNumber: RegExp = new RegExp(/^[1-9][0-9]?(\.[0-9]{1,2})?%$/);
     const promo = this.categoryStore.promotions;
     if (!this.hideProm) {
@@ -317,7 +305,6 @@ export class CategoryDetailPage {
         throw ERROR_PROMO_NAME_NOT_VALID + promo.name;
       if (!regexNumber.test(promo.discount + ''))
         throw ERROR_PROMO_DISCOUNT_NOT_VALID;
-
       //Pass all validations
       promo.name = promo.name.trim();
     }
@@ -330,7 +317,6 @@ export class CategoryDetailPage {
       ev: myEvent,
     });
   }
-
   hasPromoType(promotion) {
     return (
       promotion &&
@@ -340,7 +326,6 @@ export class CategoryDetailPage {
       !promotion.takeAway
     );
   }
-
   searchByWord() {
     if (this.searchTerm.trim() == '') {
       this.itemsFiltered = this.items;
@@ -356,44 +341,58 @@ export class CategoryDetailPage {
       });
     }
   }
-
   onCancelSearch(e: any) {
     this.searchTerm = '';
     this.itemsFiltered = this.items;
   }
-
   triggerInput(e: any) {
     this.searchByWord();
   }
-
   async loadResizedImgs() {
     for (let i = 0; i < this.items.length; i++) {
       let item = this.items[i];
       if (item.thumbnail && item.thumbnail != DEFAULT_ITEM_THUMB) {
-        item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(
-          item.thumbnail,
-          200
-        );
+        if (this.storageProvider.get(Enums.Locals.IMAGES)) {
+          this.assets = JSON.parse(this.storageProvider.get(Enums.Locals.IMAGES));
+        }
+        this.cache = this.assets.filter((it) => it.name == item.id && it.size == SIZE_IMG ? it : false)[0]
+        if (this.cache) {
+          item.resizedThumbnail = this.cache.url;
+        } else {
+          item.resizedThumbnail = await this.commonCodeProvider.getResizedImg(
+            item.thumbnail,
+            SIZE_IMG
+          );
+          if (item.resizedThumbnail) {
+            this.assets.push({
+              name: item.id,
+              size: SIZE_IMG,
+              url: item.resizedThumbnail
+            });
+            this.storageProvider.set(Enums.Locals.IMAGES, JSON.stringify(this.assets));
+          }
+        }
       }
+      var img = new Image();
+      img.src = item.resizedThumbnail;
     }
   }
-
   /**
    * get Icon image
    * @param image 
    * @returns 
    */
-   getIcon(image) {
+  getIcon(image) {
     let background = {};
     if (!image) {
-        background = {
-            'background-image': 'url(assets/img/categories/plato_cubiertos.png)'
-        };
+      background = {
+        'background-image': 'url(assets/img/categories/plato_cubiertos.png)'
+      };
     } else {
-        background = {
-            'background-image': 'url(assets/img/categories/' + image + ')'
-        };
+      background = {
+        'background-image': 'url(assets/img/categories/' + image + ')'
+      };
     }
     return background;
-}
+  }
 }
