@@ -3,7 +3,6 @@ import { StatusBar } from '@ionic-native/status-bar';
 // import providers
 import { AngularFireAuth } from 'angularfire2/auth/auth';
 import {
-  App,
   Events,
   MenuController,
   Modal,
@@ -83,12 +82,10 @@ export class MyApp {
   public pendingConfirmation: Array<TableOpening>;
   public modalInProcess: boolean = false;
   private modal: Modal;
-  private connected = true;
   public pageBeforeConnectionLost;
   private confirmationCashOpenings;
   private closedTables;
   public paramsBeforeConnectionLost;
-  private pinUpMenuState: boolean;
   private homePage: any;
   private isSuperUser: boolean;
   public takeAwayPendingOrders;
@@ -211,7 +208,6 @@ export class MyApp {
   constructor(
     public platform: Platform,
     public statusBar: StatusBar,
-    private app: App,
     public afAuth: AngularFireAuth,
     public bookingProvider: BookingProvider,
     public commonCodeProvider: CommonCodeProvider,
@@ -243,20 +239,18 @@ export class MyApp {
     });
 
     try {
-    
+
       const res = await this.generalProvider.getServerTime();
       this.generalProvider.setServerTime(res);
       this.firstLoad = true;
-      if(this.platform.is('cordova')){
-      this.statusBar.styleDefault();
+      if (this.platform.is('cordova')) {
+        this.statusBar.styleDefault();
       }
-      this.generalProvider.setServerTime(res);
       this.settingsProvider.getConstantsOnce();
-
       this.events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
       });
-      this.events.subscribe('superUserLogin', () =>
+      this.events.subscribe('superUserLogin', () => 
         // Once the superUser has picked a restaurant,
         // it can now subscribe to notifications and initialize badges
         this.userLoginSubscribeNotificationsAndBadges()
@@ -266,11 +260,10 @@ export class MyApp {
       );
 
       this.subscribeForceLogout();
-     
+
 
       // check auth on init
       this.afAuth.authState.take(1).subscribe(async (authData) => {
-        this.checkInternetConection();
         // if user logged in
         if (authData) {
           await this.loading.present('Iniciando...');
@@ -326,7 +319,7 @@ export class MyApp {
             }, DURATION_INTERVAL_CHECK);
 
             setInterval(() => {
-              const cashOpenings = this.storeProvider.getCashConfirmations() ;
+              const cashOpenings = this.storeProvider.getCashConfirmations();
               if (cashOpenings !== undefined && cashOpenings.length > 0) {
                 for (let cashConfirmation of this.confirmationCashOpenings) {
                   this.soundsProvider.addSoundNotification(
@@ -339,7 +332,7 @@ export class MyApp {
                       : cashConfirmation.tableNumber
                   );
                 }
-              }else{
+              } else {
                 this.soundsProvider.soundStopped();
               }
             }, DURATION_INTERVAL_CASH);
@@ -347,7 +340,7 @@ export class MyApp {
             if (user.isSuperUser) {
               this.isSuperUser = true;
               this.pagesBuilder(Enums.userType.admin, true, true, true);
-              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)            
+              this.nav.setRoot(ADMIN_PAGES.SUPER_LOGIN_PAGE)
             } else {
               await this.userLoginSubscribeNotificationsAndBadges();
               // this.nav.setRoot(this.homePage.component, { restoTypeFormat: this.orderPageNav});
@@ -414,38 +407,6 @@ export class MyApp {
     this.nav.setRoot(this.homePage.component);
   }
 
-  checkInternetConection() {
-    setInterval(() => {
-      if (this.user && this.user.userType != Enums.userType.MARKET) {
-        this.checkPendingcashConfirmation();
-        this.checkNewClosedTables();
-      }
-      this.generalProvider
-        .getServerTime()
-        .then((res) => {
-          this.generalProvider.setServerTime(res);
-          if (!this.connected) {
-            this.nav.setRoot(this.homePage.component);
-            this.pinMenu(this.pinUpMenuState);
-          }
-          this.connected = true;
-        })
-        .catch(() => {
-          if (this.connected) {
-            this.pinUpMenuState = this.userProvider.getPinUnPin();
-            this.pageBeforeConnectionLost = this.app.getActiveNav().getActive();
-            this.paramsBeforeConnectionLost = this.app
-              .getActiveNav()
-              .getActive()
-              .getNavParams();
-            this.events.publish('CloseModal');
-            this.nav.setRoot(ADMIN_PAGES.CONNECTION_LOST_PAGE);
-            this.pinMenu(false);
-          }
-          this.connected = false;
-        });
-    }, 30000);
-  }
 
   checkPendingcashConfirmation() {
     let cashConfirmations = this.storeProvider.getCashConfirmations();
@@ -531,7 +492,7 @@ export class MyApp {
     if (closedTable.paymentId) {
       let res = await this.paymentProvider
         .getPaymentItemsFirebase(closedTable.paymentId)
-        .catch((err) => {});
+        .catch((err) => { });
       if (res && res.payment) {
         text += ' <br>' + res.payment.paymentType;
         if (res.payment.payMethod) {
