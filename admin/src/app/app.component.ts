@@ -43,6 +43,7 @@ import { PaymentProvider } from '../providers/payment/payment';
 import { PrintProvider } from '../providers/print/print';
 import { SettingProvider } from '../providers/setting/setting';
 import { SoundsProvider } from '../providers/sounds/sounds';
+import { StorageProvider } from '../providers/storage/storage';
 import { StoreProvider } from '../providers/store/store';
 import { TableMovementsProvider } from '../providers/tableMovements/tableMovements';
 import { UserProvider } from '../providers/user/user';
@@ -226,7 +227,8 @@ export class MyApp {
     public soundsProvider: SoundsProvider,
     public storeProvider: StoreProvider,
     public tableMovementsProvider: TableMovementsProvider,
-    public userProvider: UserProvider
+    public userProvider: UserProvider,
+    public storageProvider: StorageProvider
   ) {
     this.platform.ready().then(() => this.initApp());
   }
@@ -250,11 +252,12 @@ export class MyApp {
       this.events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
       });
-      this.events.subscribe('superUserLogin', () => 
+      this.events.subscribe('superUserLogin', () =>{
         // Once the superUser has picked a restaurant,
         // it can now subscribe to notifications and initialize badges
+        this.storageProvider.clearItem(Enums.Locals.IMAGES);
         this.userLoginSubscribeNotificationsAndBadges()
-      );
+      });
       this.events.subscribe('notiAllowChange', () =>
         this.checkIfUserAllowsNotifications()
       );

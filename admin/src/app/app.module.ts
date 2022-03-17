@@ -54,6 +54,7 @@ import { ReportProvider } from '../providers/report/report';
 import { SettingProvider } from '../providers/setting/setting';
 import { SoundsProvider } from '../providers/sounds/sounds';
 import { SRIntegrationProvider } from '../providers/SRIntegration/SRIntegration';
+import { StorageProvider } from '../providers/storage/storage';
 import { StoreProvider } from '../providers/store/store';
 import { SwalProvider } from '../providers/swall/swall';
 import { TableProvider } from '../providers/table/table';
@@ -135,7 +136,8 @@ import { MyApp } from './app.component';
     SwalProvider,
     ICGProvider,
     PrintEventProvider,
-    ExportProvider
+    ExportProvider,
+    StorageProvider
   ],
 })
 export class AppModule {}
