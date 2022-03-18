@@ -9,6 +9,9 @@ import { MarketProvider } from '../../providers/market/market';
 import { TABLE, TABLE_CONSUMPTION } from '../../providers/message';
 import { GroupByField, PaymentDto, ProviderEnum, StatusEnum, TypeDiscount } from './../../providers/API/model/PaymentDto';
 import { PaymentProvider } from './../../providers/payment/payment';
+import { BinesProvider } from '../../providers/bines/bines';
+import { Bines } from '../../models/bines';
+import { CREDIT_CARD } from '../../providers/message';
 
 @Component({
     selector: 'financial',
@@ -34,25 +37,28 @@ export class FinancialComponent {
         Key: string,
         Total: any
     }>;
-    public displayedColumns = ['Key', 'Count', 'TotalFullPrice', 'TotalMenoo', 'TotalBank', 'TotalCoupon','TotalPaymentClient',  'TotalMenooIva', 'TotalResto'];
+    public displayedColumns = ['Key', 'Count', 'TotalFullPrice', 'TotalMenoo', 'TotalBank', 'TotalCoupon', 'TotalPaymentClient', 'TotalMenooIva', 'TotalResto'];
     public error: any;
     public cardName: string;
     public subscription: Subscription;
     public storeIds: Array<string>;
     public stores: Array<Store>;
     public dataSourcePayments: MatTableDataSource<any>
-    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice', 'Percentage', 'TotalMenoo', 'TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient', 'TotalMenooIva',   'TotalResto'];
+    public displayedColumnsPayments = ['Created', 'paymentTypeInfo', 'TypeName', 'TotalFullPrice', 'Percentage', 'TotalMenoo', 'TotalDiscount', 'TotalDiscountCoupon', 'TotalPayedByClient', 'TotalMenooIva', 'TotalResto'];
     public loader: boolean = false;
-    public typeDoc= typeDoc;
+    public typeDoc = typeDoc;
+    public bines: Bines[] = [];
 
     constructor(
-        public navCtrl: NavController, 
+        public navCtrl: NavController,
         public navParams: NavParams,
         private paymentProvider: PaymentProvider,
         private marketProvider: MarketProvider,
-        public exportProv: ExportProvider
-        ) { }
-    ngOnInit() {
+        public exportProv: ExportProvider,
+        public binesProv: BinesProvider
+    ) { }
+    async ngOnInit() {
+        this.bines = await this.binesProv.getBines();
         if (this.isMarket) {
             this.subscription = this.marketProvider.storesSubject.subscribe(stores => {
                 this.storeIds = [];
@@ -94,7 +100,7 @@ export class FinancialComponent {
             p.Total = this.paymentProvider.toCurrency(p.Total);
         });
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        this.loader = true;
+        await this.setPaymetGroups();
     }
 
     async findByStore() {
@@ -107,8 +113,25 @@ export class FinancialComponent {
         };
         this.paymentsGroup = await this.paymentProvider.getPaymentsByStore(params);
         this.dataSource = new MatTableDataSource(this.paymentsGroup);
-        this.loader = true;
+        await this.setPaymetGroups();
     }
+
+    async setPaymetGroups() {
+        await this.paymentsGroup.forEach(async (group) => {
+            await this.setCardType(group.Payments);
+        });
+        this.loader = true;
+        return true;
+    }
+
+    async setCardType(payments: PaymentDto[]) {
+        await payments.map(async (payment) => {
+            if (payment.MethodName == methodName.TARJETA) {
+                payment.CardType = await this.getTypeCard(payment.FirstSixDigits) || CREDIT_CARD;
+            }
+        })
+    }
+
     seePayments(payments: any[], cardName: string): void {
         this.dataSourcePayments = new MatTableDataSource(payments);
         this.cardName = cardName;
@@ -131,7 +154,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-     amountMenooIva = (payment: PaymentDto) => payment.MenooAmount;
+    amountMenooIva = (payment: PaymentDto) => payment.MenooAmount;
     /**
      * Amount Bank
      * @param payment 
@@ -177,7 +200,7 @@ export class FinancialComponent {
      * @param payment 
      * @returns 
      */
-     amountCommision = (payment: PaymentDto) => payment.FeeInternalAmount;
+    amountCommision = (payment: PaymentDto) => payment.FeeInternalAmount;
 
     /**
      * get total payment by Client
@@ -212,7 +235,7 @@ export class FinancialComponent {
      * @param payments 
      * @returns 
      */
-     totalMenooIva = (payments: PaymentDto[]) => {
+    totalMenooIva = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.amountMenooIva(payment));
         return total;
@@ -232,7 +255,7 @@ export class FinancialComponent {
      * @param payments 
      * @returns 
      */
-     totalBank = (payments: PaymentDto[]) => {
+    totalBank = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.amountBank(payment));
         return total;
@@ -262,7 +285,7 @@ export class FinancialComponent {
      * @param payments 
      * @returns 
      */
-     totalCommision = (payments: PaymentDto[]) => {
+    totalCommision = (payments: PaymentDto[]) => {
         let total = 0;
         payments.map((payment) => total += this.amountCommision(payment));
         return total;
@@ -283,9 +306,9 @@ export class FinancialComponent {
      * @param type 
      * @returns 
      */
-    setType(type: string){
-        if(type==TABLE_CONSUMPTION){
-            return  TABLE;
+    setType(type: string) {
+        if (type == TABLE_CONSUMPTION) {
+            return TABLE;
         }
         return type;
     }
@@ -294,55 +317,69 @@ export class FinancialComponent {
      * export report detail
      * @param type 
      */
-   async exportDetail(type: typeDoc) {
-    {
-      let filename = this.cardName.toLowerCase();
-      filename = filename.replace(/ /g, "_");
-      filename = filename.replace('-', "_");
-      let data = [];
-      this.dataSourcePayments.filteredData.map((item) => {
-        data.push({
-          'Fecha/Hora': item.DateCreated,
-          'Medio de pago': this.setPaymentMethod(item.MethodName),
-          'Tipo de Servicio': this.setType(item.TypeName),
-          'Full Price': this.fullPrice(item).toFixed(2),
-          '% Comisión': item.MenooPercent+'%',
-          'Comisión':  this.amountMenoo(item).toFixed(2),
-          'Dto Banco': '-'+this.amountBank(item).toFixed(2),
-          'Dto Coupón': '-'+this.amountBank(item).toFixed(2),
-          'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
-          'Comisión (Iva Inc)': '-'+this.amountMenooIva(item).toFixed(2),
-          'Ingreso Local': this.amountResto(item).toFixed(2)
-        })
-      });
-      (type == typeDoc.XLS) ?
-        await this.exportProv.excel(data, filename):
-        await this.exportProv.csv(data, filename)
+    async exportDetail(type: typeDoc) {
+        {
+            let filename = this.cardName.toLowerCase();
+            filename = filename.replace(/ /g, "_");
+            filename = filename.replace('-', "_");
+            let data = [];
+            this.dataSourcePayments.filteredData.map((item) => {
+                data.push({
+                    'Fecha/Hora': item.DateCreated,
+                    'Método de Pago': this.setPaymentMethod(item.MethodName) + ' '+ this.formatCardType(item.CardType),
+                    'Tipo de Servicio': this.setType(item.TypeName),
+                    'Full Price': this.fullPrice(item).toFixed(2),
+                    '% Comisión': item.MenooPercent + '%',
+                    'Comisión': this.amountMenoo(item).toFixed(2),
+                    'Dto Banco': '-' + this.amountBank(item).toFixed(2),
+                    'Dto Coupón': '-' + this.amountBank(item).toFixed(2),
+                    'Total con Dtos': this.amountPaymentClient(item).toFixed(2),
+                    'Comisión (Iva Inc)': '-' + this.amountMenooIva(item).toFixed(2),
+                    'Ingreso Local': this.amountResto(item).toFixed(2)
+                })
+            });
+            (type == typeDoc.XLS) ?
+                await this.exportProv.excel(data, filename) :
+                await this.exportProv.csv(data, filename)
+        }
     }
-  }
-  /**
-   * export report
-   * @param type 
-   */
-  async exportTotal(type: typeDoc) {
-    {
-      let data = [];
-      this.dataSource.filteredData.map((item) => {
-        data.push({
-          'Local': item.Key,
-          'Cantidad de Pagos': item.Payments.length,
-          'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-          'Comisión': this.totalMenoo(item.Payments).toFixed(2),
-          'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
-          'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
-          'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
-          'Comisión (Iva Inc)': '-'+this.totalMenooIva(item.Payments).toFixed(2),
-          'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
-        })
-      });
-      (type == typeDoc.XLS) ?
-      await this.exportProv.excel(data, 'reporte'):
-      await this.exportProv.csv(data, 'reporte');
+    /**
+     * export report
+     * @param type 
+     */
+    async exportTotal(type: typeDoc) {
+        {
+            let data = [];
+            this.dataSource.filteredData.map((item) => {
+                data.push({
+                    'Local': item.Key,
+                    'Cantidad de Pagos': item.Payments.length,
+                    'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
+                    'Comisión': this.totalMenoo(item.Payments).toFixed(2),
+                    'Dto Banco': '-' + this.totalBank(item.Payments).toFixed(2),
+                    'Dto Cupón': '-' + this.totalCoupon(item.Payments).toFixed(2),
+                    'Total con Dtos': this.totalPaymentClient(item.Payments).toFixed(2),
+                    'Comisión (Iva Inc)': '-' + this.totalMenooIva(item.Payments).toFixed(2),
+                    'Ingreso Local': this.totalResto(item.Payments).toFixed(2)
+                })
+            });
+            (type == typeDoc.XLS) ?
+                await this.exportProv.excel(data, 'reporte') :
+                await this.exportProv.csv(data, 'reporte');
+        }
     }
-  }
+
+    /**
+       * get type card
+       * @param code 
+       * @returns 
+       */
+    getTypeCard = async (code: string) => await this.binesProv.getType(this.bines, code);
+
+    /**
+     * Show/Hide Card type
+     * @param type 
+     * @returns 
+     */
+    formatCardType = (type) => type ? type : '';
 }

@@ -14,6 +14,7 @@ export class PaymentDto {
     ExpirationMonth: string;
     ExpirationYear: string;
     FirstSixDigits: string;
+    CardType?: string;
     LastFourDigits: string;
     FeeAmount?: number;
     FeeInternalAmount?:number;

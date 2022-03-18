@@ -118,7 +118,7 @@
          </ng-container>
          <ng-container matColumnDef="CardNumber">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Metódo de Pago</mat-header-cell>
-            <mat-cell *matCellDef="let element"> {{ setPaymentMethod(element.MethodName) }} </mat-cell>
+            <mat-cell *matCellDef="let element"> {{ setPaymentMethod(element.MethodName) }} {{formatCardType(element.CardType)}} </mat-cell>
          </ng-container>
          <ng-container matColumnDef="TypeName">
             <mat-header-cell *matHeaderCellDef mat-sort-header>Tipo</mat-header-cell>
