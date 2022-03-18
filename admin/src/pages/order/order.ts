@@ -323,8 +323,10 @@ export class OrderPage {
 
   async init() {
     this.paymentProvider.getPaymentByStore('AMyxyttxni6fJTA0T5oo').then((data) => {
-
-      let lists = []
+      console.log(data);
+      
+      let lists = [];
+      let listsAll = [];
       data.map((item) => {
         for (let itemP of item.taOpening.orders) {
           for (let itemD of itemP.items) {
@@ -335,6 +337,11 @@ export class OrderPage {
                 'Total sin Descuento': this.calculateTotal(item)
               })
             }
+            listsAll.push({
+              'paymentId': item.paymentId,
+              'Total Pagado': item.totalToPay,
+              'Total sin Descuento': this.calculateTotal(item)
+            })
           }
         }
       })
@@ -345,7 +352,19 @@ export class OrderPage {
         return exists;
       })
       lists =  lists.sort((a, b) => a.paymentId > b.paymentId ? 1 : -1);
-      this.exportProv.excel(lists, 'reporte')
+      console.log(lists);
+
+      var hashAll = {};
+      listsAll = listsAll.filter(function(current) {
+        var exists = !hashAll[current.paymentId];
+        hashAll[current.paymentId] = true;
+        return exists;
+      })
+      listsAll =  listsAll.sort((a, b) => a.paymentId > b.paymentId ? 1 : -1);
+      console.log(listsAll);
+      
+      this.exportProv.excel(lists, 'reporte filtrado')
+      this.exportProv.excel(listsAll, 'reporte total')
     })
     await this.loadingProvider.dismiss();
 
