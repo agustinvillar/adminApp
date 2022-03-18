@@ -36,6 +36,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { PaymentProvider } from './../../providers/payment/payment';
 import { Payment } from './../../models/payment';
+import { ExportProvider } from '../../providers/export/export';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 @IonicPage()
@@ -107,7 +108,8 @@ export class OrderPage {
     public settingsProvider: SettingProvider,
     public soundProvider: SoundsProvider,
     public srIntegrationProvider: SRIntegrationProvider,
-    public loadingProvider: LoadingProvider
+    public loadingProvider: LoadingProvider,
+    public exportProv: ExportProvider
   ) {
     this.typeOfRestaurant = this.navParams.get('restoTypeFormat');
     this.store = this.storeProvider.getCurrent();
@@ -321,27 +323,29 @@ export class OrderPage {
 
   async init() {
     this.paymentProvider.getPaymentByStore('AMyxyttxni6fJTA0T5oo').then((data) => {
-      
+
       let lists = []
       data.map((item) => {
-        for(let itemP of item.taOpening.orders){
-          for(let itemD of itemP.items){
-            if(itemD.quantity > 1){
-              lists.push(item)
+        for (let itemP of item.taOpening.orders) {
+          for (let itemD of itemP.items) {
+            if (itemD.quantity > 1) {
+              lists.push({
+                'paymentId': item.paymentId,
+                'Total Pagado': item.totalToPay,
+                'Total sin Descuento': this.calculateTotal(item)
+              })
             }
           }
         }
-          /* if (this.checkMoreOne(item.taOpening.order)) {
-
-              lists.push({
-                  'paymentId': item.paymentId,
-                  'Total Pagado': item.totalToPay,
-                  'Total sin Descuento': this.calculateTotal(item)
-                })
-                console.log(lists)
-          }  */
       })
-      console.log(lists)
+      var hash = {};
+      lists = lists.filter(function(current) {
+        var exists = !hash[current.paymentId];
+        hash[current.paymentId] = true;
+        return exists;
+      })
+      lists =  lists.sort((a, b) => a.paymentId > b.paymentId ? 1 : -1);
+      this.exportProv.excel(lists, 'reporte')
     })
     await this.loadingProvider.dismiss();
 
