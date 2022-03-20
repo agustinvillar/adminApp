@@ -4,7 +4,7 @@ import {
   IonicPage,
   LoadingController,
   ModalController,
-  NavParams,
+  NavParams
 } from 'ionic-angular';
 import moment from 'moment';
 import { DragulaService, Group } from 'ng2-dragula';
@@ -21,9 +21,10 @@ import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import {
   AUTO_ACCEPT_INTERVAL,
   BOOKING_ORDER_SERVE_LIMIT,
-  TAKE_AWAY_SOUND_TIME,
+  TAKE_AWAY_SOUND_TIME
 } from '../../providers/constants';
 import * as msg from '../../providers/errors';
+import { ExportProvider } from '../../providers/export/export';
 import { LoadingProvider } from '../../providers/loading/loading';
 import { LogProvider } from '../../providers/log/log';
 import { NotificationBadgesProvider } from '../../providers/notificationBadges/notificationBadges';
@@ -34,9 +35,8 @@ import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegrati
 import { StoreProvider } from '../../providers/store/store';
 import { TableMovementsProvider } from '../../providers/tableMovements/tableMovements';
 import { UserProvider } from '../../providers/user/user';
-import { PaymentProvider } from './../../providers/payment/payment';
 import { Payment } from './../../models/payment';
-import { ExportProvider } from '../../providers/export/export';
+import { PaymentProvider } from './../../providers/payment/payment';
 const MINUTES_TO_CANCEL_TA_ORDER = 15;
 
 @IonicPage()
@@ -328,19 +328,31 @@ export class OrderPage {
       let lists = [];
       let listsAll = [];
       data.map((item) => {
+        let bankDiscountAmmount = 0;
+        let bankDiscountIVA = 0;
+        for (let disc of item.discounts){
+          if (disc.type == 1) { bankDiscountAmmount += disc.amount}
+          if (disc.type == 3) {bankDiscountIVA = disc.amount}
+        }
         for (let itemP of item.taOpening.orders) {
           for (let itemD of itemP.items) {
             if (itemD.quantity > 1) {
               lists.push({
                 'paymentId': item.paymentId,
+                'Fecha': item.taOpening.createdAt,
+                'Estado': item.status,
                 'Total Pagado': item.totalToPay,
+                'Total - % BANCO': (item.taOpening.totalToPay - bankDiscountAmmount),
                 'Total sin Descuento': this.calculateTotal(item)
               })
             }
             listsAll.push({
               'paymentId': item.paymentId,
+              'Fecha': item.taOpening.createdAt,
+              'Estado': item.status,
               'Total Pagado': item.totalToPay,
-              'Total sin Descuento': this.calculateTotal(item)
+              'Total - % BANCO': (item.taOpening.totalToPay - bankDiscountAmmount),
+              'Total MENOO': this.calculateTotal(item)
             })
           }
         }

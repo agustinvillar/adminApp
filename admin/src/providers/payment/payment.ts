@@ -1,21 +1,21 @@
-import { MethodEnum, Discount, ProviderEnum, StatusEnum, GroupByField } from './../API/model/PaymentDto';
-import { Payment } from './../../models/payment';
-import { GeneralProvider } from './../API/general/general';
-import { BillingInfo } from './../../models/billingInfo';
-import { StoreProvider } from './../store/store';
-import { Injectable } from "@angular/core";
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
-import { API_URL } from '../constants';
-import { Store } from '../../models/store';
+import { Injectable } from "@angular/core";
 import { AngularFirestore, AngularFirestoreCollection } from 'angularfire2/firestore';
-import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import firebase from 'firebase';
-import { TableOpening } from '../../models/tableOpening';
-import { PaymentForEmail } from '../API/model/PaymentForEmail';
 import * as Enums from '../../app/enums';
 import { PaymentOrderType } from '../../app/enums';
-import { User } from '../../models/user';
 import { Order } from '../../models/order';
+import { Store } from '../../models/store';
+import { TableOpening } from '../../models/tableOpening';
+import { TableOpeningFamily } from '../../models/tableOpeningFamily';
+import { User } from '../../models/user';
+import { PaymentForEmail } from '../API/model/PaymentForEmail';
+import { API_URL } from '../constants';
+import { BillingInfo } from './../../models/billingInfo';
+import { Payment } from './../../models/payment';
+import { GeneralProvider } from './../API/general/general';
+import { Discount, GroupByField, MethodEnum, ProviderEnum, StatusEnum } from './../API/model/PaymentDto';
+import { StoreProvider } from './../store/store';
 
 @Injectable()
 export class PaymentProvider {
@@ -234,7 +234,7 @@ export class PaymentProvider {
       paymentId: data.paymentId,
       surcharge: pay.Surcharge,
       discounts: pay.Discounts.map(d => {
-        return { amount: d.Amount, name: d.Name }
+        return { amount: d.Amount, name: d.Name, type: d.Type  }
       })
     };
     if (pay.Card) {

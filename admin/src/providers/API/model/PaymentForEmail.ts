@@ -17,4 +17,5 @@ export class PaymentForEmailCard {
 export class Discount {
     Name: string;
     Amount: number;
+    Type: number;
 }
