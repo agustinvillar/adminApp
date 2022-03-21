@@ -66,7 +66,11 @@
                   <span *ngIf="order.timerToCancel>1">MINUTOS</span>
                   <span *ngIf="order.timerToCancel==1">MINUTO</span>
                 </ion-badge>
-                <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
+                <div class="content-title">
+                  <h1 ion-text style="font-size: 1.2em" color="primary">#{{ order.orderNumber }}</h1>
+                  <p *ngIf="order.isMarket == false">Take Away</p>
+                  <p *ngIf="order.isMarket == true">En el Lugar</p>
+                </div>
                 <ion-row>
                   <ion-col style="padding: 5px 0px 0px 0px;" *ngIf="order.orderType=='TakeAway'">
                     <h2 ion-text style="float:left;"><strong>Hora de retiro</strong></h2>

@@ -14,6 +14,28 @@ page-order {
     padding: 0;
   }
 
+  .content-title{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 5px 0 10px 0;
+
+    h1{
+      padding: 3px 0;
+      line-height: normal;
+      margin-top: 0;
+      margin: 0;
+    }
+
+    p{
+      background-color: orangered;
+      color: white;
+      border-radius: 5px;
+      padding: 3px 10px;
+      margin: 0;
+    }
+  }
+
   h4 {
     margin-top: 0.6rem;
     margin-bottom: 0;
