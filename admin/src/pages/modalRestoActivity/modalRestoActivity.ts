@@ -37,6 +37,7 @@ import {
   BOOKING_ORDER_SERVE_LIMIT,
   CANCEL_ERROR_TYPE,
 } from '../../providers/constants';
+import { PrintEventProvider } from '../../providers/printEvent/printEvent';
 
 
 @IonicPage()
@@ -86,11 +87,14 @@ export class ModalRestoActivityPage extends ModalPage {
     public generalProvider: GeneralProvider,
     public bookingProvider: BookingProvider,
     public srIntegrationProvider: SRIntegrationProvider,
+    public printEventProvider: PrintEventProvider,
     public priceServ: PricesProvider
   ) {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
+    console.log(this.tableOpeningFamily.tableOpenings[0].orders);
+    
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
@@ -568,6 +572,48 @@ export class ModalRestoActivityPage extends ModalPage {
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);
         break;
+    }
+  }
+
+  reprintOrder(order) {
+    let canPrint: boolean = false;
+    if (!this.store.sectors) {
+      return swal({
+        title: 'No hay sectores de impresión, imposible imprimir',
+        type: 'error',
+        timer: 2000,
+      });
+    } else {
+      for (let i = 0; i < this.store.sectors.length; i++) {
+        const sector = this.store.sectors[i];
+        if (sector.allowPrinting) {
+          canPrint = true;
+          break;
+        }
+      }
+    }
+    if (canPrint) {
+      this.loadingProvider.present('reimprimiendo...');
+      this.printEventProvider
+        .add(Enums.PrintEvents.REPRINT_ORDER, order.id, null)
+        .then(() => {
+          this.loadingProvider.dismiss();
+          swal({
+            title: 'Reimpresión exitosa!',
+            type: 'success',
+            timer: 2000,
+          });
+        })
+        .catch((e) => {
+          this.loadingProvider.dismiss();
+          throw e;
+        });
+    } else {
+      swal({
+        title: 'No se han encontrado sectores de impresión activos',
+        type: 'error',
+        timer: 2000,
+      });
     }
   }
 
