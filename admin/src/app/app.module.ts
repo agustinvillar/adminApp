@@ -24,6 +24,7 @@ import { ApiStoreProvider } from '../providers/API/apiStoreProvider';
 import { GeneralProvider } from '../providers/API/general/general';
 import { AuditProvider } from '../providers/audit/audit';
 import { BatchesProvider } from '../providers/batches/batches';
+import { BinesProvider } from '../providers/bines/bines';
 import { BookingProvider } from '../providers/booking/booking';
 import { CategoryProvider } from '../providers/category/category';
 import { CommonCodeProvider } from '../providers/common-code/common-code';
@@ -137,7 +138,8 @@ import { MyApp } from './app.component';
     ICGProvider,
     PrintEventProvider,
     ExportProvider,
-    StorageProvider
+    StorageProvider,
+    BinesProvider
   ],
 })
 export class AppModule {}

@@ -83,3 +83,5 @@ export const BUTTON_SAVE='Guardar';
 export const BUTTON_UPDATE='Actualizar'
 export const TABLE="Mesa";
 export const TABLE_CONSUMPTION='Consumo en Mesa';
+export const CREDIT_CARD = 'Crédito';
+export const DEBIT_CARD ='Débito'

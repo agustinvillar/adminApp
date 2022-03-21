@@ -9,6 +9,9 @@ import { MarketProvider } from '../../providers/market/market';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { Payment } from '../../models/payment';
 import { ExportProvider } from '../../providers/export/export';
+import { BinesProvider } from '../../providers/bines/bines';
+import { Bines } from '../../models/bines';
+import { CREDIT_CARD } from '../../providers/message';
 
 @IonicPage()
 @Component({
@@ -39,17 +42,21 @@ export class MarketFinancesPage {
     public stores: Array<Store>;
     public loader: boolean = false;
     public typeDoc = typeDoc;
+    public bines: Bines[] = [];
 
     constructor(
         public navCtrl: NavController,
         public navParams: NavParams,
         private paymentProvider: PaymentProvider,
         private marketProvider: MarketProvider,
-        public exportProv: ExportProvider
+        public exportProv: ExportProvider,
+        public binesProv: BinesProvider
     ) {
         this.init();
     }
-    init() {
+    async init() {
+
+        this.bines = await this.binesProv.getBines();
         this.subscription = this.marketProvider.storesSubject.subscribe(
             (stores) => {
                 this.storeIds = [];
@@ -86,10 +93,20 @@ export class MarketFinancesPage {
     async setPaymetGroups() {
         await this.paymentsGroup.forEach(async (group) => {
             await this.setFullPrice(group.Payments);
+            await this.setCardType(group.Payments);
         });
         this.loader = true;
         return true;
     }
+
+    async setCardType(payments: PaymentDto[]) {
+        await payments.map(async (payment) => {
+            if (payment.MethodName == methodName.TARJETA) {
+                payment.CardType = await this.getTypeCard(payment.FirstSixDigits) || CREDIT_CARD;
+            }
+        })
+    }
+
     async setFullPrice(payments: PaymentDto[]) {
         await payments.map((payment) => {
             let total = 0;
@@ -170,7 +187,7 @@ export class MarketFinancesPage {
      * @param payment 
      * @returns 
      */
-    amountMarket = (payment: PaymentDto) =>{
+    amountMarket = (payment: PaymentDto) => {
 
         let percentage = 0;
 
@@ -186,7 +203,7 @@ export class MarketFinancesPage {
 
     }
 
-  
+
     /**
      * Calculate total full price
      * @param payments 
@@ -273,12 +290,12 @@ export class MarketFinancesPage {
             this.dataSourcePayments.filteredData.map((item) => {
                 data.push({
                     'Fecha/Hora': item.DateCreated,
-                    'Método de Pago': this.setPaymentMethod(item.MethodName),
+                    'Método de Pago': this.setPaymentMethod(item.MethodName) + ' '+ this.formatCardType(item.CardType),
                     'Tipo': item.TypeName,
                     'Full Price': this.fullPrice(item).toFixed(2),
-                    'Dto Menoo': '-'+this.amountMenoo(item).toFixed(2),
-                    'Dto Banco': '-'+this.amountBank(item).toFixed(2),
-                    'Dto Cupón': '-'+this.amountCoupon(item).toFixed(2),
+                    'Dto Menoo': '-' + this.amountMenoo(item).toFixed(2),
+                    'Dto Banco': '-' + this.amountBank(item).toFixed(2),
+                    'Dto Cupón': '-' + this.amountCoupon(item).toFixed(2),
                     'Total con Dto': this.amountDiscounts(item).toFixed(2),
                     'Total Mercado': this.amountMarket(item).toFixed(2)
                 })
@@ -300,9 +317,9 @@ export class MarketFinancesPage {
                     'Local': item.Key,
                     'Cantidad de Pagos': item.Payments.length,
                     'Full Price': this.totalFullPrice(item.Payments).toFixed(2),
-                    'Dto Menoo': '-'+this.totalMenoo(item.Payments).toFixed(2),
-                    'Dto Banco': '-'+this.totalBank(item.Payments).toFixed(2),
-                    'Dto Cupón': '-'+this.totalCoupon(item.Payments).toFixed(2),
+                    'Dto Menoo': '-' + this.totalMenoo(item.Payments).toFixed(2),
+                    'Dto Banco': '-' + this.totalBank(item.Payments).toFixed(2),
+                    'Dto Cupón': '-' + this.totalCoupon(item.Payments).toFixed(2),
                     'Total con Dto': this.totalDiscounts(item.Payments).toFixed(2),
                     'Total Mercado': this.totalMarket(item.Payments).toFixed(2)
                 })
@@ -312,4 +329,19 @@ export class MarketFinancesPage {
                 await this.exportProv.csv(data, 'reporte');
         }
     }
+
+    /**
+     * get type card
+     * @param code 
+     * @returns 
+     */
+     getTypeCard = async (code: string) => await this.binesProv.getType(this.bines, code);
+
+
+     /**
+      * Show/Hide Card type
+      * @param type 
+      * @returns 
+      */
+     formatCardType = (type) => type ? type: '';
 }

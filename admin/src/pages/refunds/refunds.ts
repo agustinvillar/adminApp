@@ -131,9 +131,7 @@ export class RefundsPage {
                     .getCalculatedTime()
                     .format('DD/MM/YYYY HH:mm');
             })
-            .catch((e) => {
-                console.log(e);
-            });
+            .catch((e) => {});
     }
     showItems(paymentId) {
         this.waiting = true;

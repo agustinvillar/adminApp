@@ -169,8 +169,6 @@ export class StoreProvider {
     for (let photo of photos) {
       gallery.push(photo.photoUrl);
     }
-    console.log(gallery);
-    console.log(store);
     return this.afs.doc('stores/' + store.id).update({
       photos: gallery,
     });

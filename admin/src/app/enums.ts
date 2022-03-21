@@ -191,3 +191,11 @@ export enum Locals {
   ADD_CARD = 'add_card',
   IMAGES = 'images'
 }
+
+/**
+ * Define type card
+ */
+ export enum typeCard {
+  CREDIT = 'credit',
+  DEBIT = 'debit'
+}
