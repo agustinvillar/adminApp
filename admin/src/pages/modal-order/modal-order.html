@@ -1,7 +1,8 @@
 <ion-header>
    <ion-navbar [color]="order.status">
       <ion-title *ngIf="closed">#{{ order.orderNumber }} - MESA CERRADA</ion-title>
-      <ion-title *ngIf="!closed">#{{ order.orderNumber }} </ion-title>
+      <ion-title *ngIf="!closed && order.isMarket == true">#{{ order.orderNumber }} / Pedido en el local </ion-title>
+      <ion-title *ngIf="!closed && order.isMarket == false">#{{ order.orderNumber }} / Pedido para llevar </ion-title>
       <ion-buttons end>
          <button ion-button (click)="dismiss()">
             <ion-icon name="close"></ion-icon>
@@ -11,8 +12,12 @@
 </ion-header>
 <ion-content padding>
    <div class="userName">
-      <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
-      <h5 *ngIf="order.userPhone" class="userPhone">Contacto: {{ order.userPhone }}</h5>
+      <div class="userInfo">
+         <h5 *ngIf="order.userName" class="pull-left">{{ order.userName }}:</h5>
+         <p *ngIf="order.userPhone">Contacto: {{ order.userPhone }}</p>
+      </div>
+      <p class="orderTypes" *ngIf="order.isMarket == false">Take Away</p>
+      <p class="orderTypes" *ngIf="order.isMarket == true">En el Lugar</p>
    </div>
    <!-- order items -->
    <ion-list>

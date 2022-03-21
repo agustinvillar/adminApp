@@ -38,6 +38,7 @@ export class Order {
     name: string;
     logoImage?: string;
   };
+  isMarket?: boolean;
   orderDiscounts?: any;
   userPhone?: string;
 }
