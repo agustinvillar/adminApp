@@ -73,7 +73,6 @@ export class ModalOrderPage extends ModalPage {
     this.user = this.userProvider.getCurrentUser();
     this.getCurrentTA(this.order.tableOpeningId).subscribe((res) => {
       if (res) {
-        console.log(res);
         this.takeAwayOpening = res;
         this.tip = res[0].propina;
         this.offerCoupon = res[0].offerCupon;
