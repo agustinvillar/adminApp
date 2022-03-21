@@ -54,7 +54,6 @@ export class PhotoRestoUploadPage {
    */
   getGalleryStore() {
       this.store = this.storeProvider.getCurrent();
-      console.log(this.store);
       this.photoArray = [];
       if (!this.store.photos) {
           this.store.photos = [];

@@ -93,7 +93,6 @@ export class ModalRestoActivityPage extends ModalPage {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    console.log(this.tableOpeningFamily.tableOpenings[0].orders);
     
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
