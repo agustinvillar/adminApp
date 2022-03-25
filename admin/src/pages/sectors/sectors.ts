@@ -9,6 +9,7 @@ import { LoadingProvider } from '../../providers/loading/loading';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { StoreProvider } from '../../providers/store/store';
 import { PrintProvider } from '../../providers/print/print';
+import { BUTTON_CANCEL, BUTTON_REMOVE, ERROR, QUESTION_REMOVE_SECTOR, REMOVING_SECTOR, SECTOR_DELETED, TEXT_UPDATE_PRINT, TITLE_ALERT, UPDATING_SETTINGS } from '../../providers/message';
 
 @IonicPage()
 @Component({
@@ -58,16 +59,16 @@ export class SectorsPage {
     this.nav.push(ADMIN_PAGES.SECTORS_DETAIL_PAGE);
   }
   async submit(): Promise<void> {
-    await this.loadingProvider.present('Actualizando ajustes ...');
+    await this.loadingProvider.present(UPDATING_SETTINGS);
     try {
       await this.storeProvider.updateStorePrintSettings(this.store, this.settings);
       Swal({
-        title: 'Ajustes de impresión actualizados!',
+        title: TEXT_UPDATE_PRINT,
         type: 'success'
       });
     } catch (e) {
       Swal({
-        title: '¡Error! Vuelva a intentarlo',
+        title: ERROR,
         type: 'error'
       });
     }
@@ -75,21 +76,21 @@ export class SectorsPage {
   }
   showOptions(sector: Sector): void {
     let actionSheet = this.actionSheetCtrl.create({
-      title: 'Acción',
+      title: TITLE_ALERT,
       buttons: [{
-        text: 'Eliminar',
+        text: BUTTON_REMOVE,
         role: 'destructive',
         handler: async () => {
           try {
             const confirm = await Swal({
-              text: '¿Seguro que desea eliminar el sector?',
+              text: QUESTION_REMOVE_SECTOR,
               type: 'question',
               showCancelButton: true,
-              cancelButtonText: 'Cancelar',
-              confirmButtonText: 'Eliminar',
+              cancelButtonText: BUTTON_CANCEL,
+              confirmButtonText: BUTTON_REMOVE,
             });
             if (!confirm.value) return;
-            this.loadingProvider.present('Eliminando sector ...');
+            this.loadingProvider.present(REMOVING_SECTOR);
             await this.storeProvider.updateStoreSectors(
               this.store,
               sector,
@@ -97,12 +98,12 @@ export class SectorsPage {
             );
             this.getSectors();
             Swal({
-              title: '¡Sector eliminado!',
+              title: SECTOR_DELETED,
               type: 'success'
             });
           } catch (e) {
             Swal({
-              title: '¡Error! Vuelva a intentarlo',
+              title: ERROR,
               type: 'error'
             });
           }
@@ -110,7 +111,7 @@ export class SectorsPage {
         },
       },
       {
-        text: 'Cancelar',
+        text: BUTTON_CANCEL,
         role: 'cancel',
         handler: () => { },
       },

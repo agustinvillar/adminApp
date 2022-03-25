@@ -252,7 +252,7 @@ export class MyApp {
       this.events.subscribe('superName', (storeName) => {
         this.superUs = storeName;
       });
-      this.events.subscribe('superUserLogin', () =>{
+      this.events.subscribe('superUserLogin', () => {
         // Once the superUser has picked a restaurant,
         // it can now subscribe to notifications and initialize badges
         this.storageProvider.clearItem(Enums.Locals.IMAGES);
@@ -398,8 +398,10 @@ export class MyApp {
         this.updateBadge(
           this.notificationBadgesProvider.getNotificationBadges()
         );
-        this.printProvider.init();
-        this.printProvider.checkPrinting();
+        if (!this.restaurant.disablePrintSystem) {
+          this.printProvider.init();
+          this.printProvider.checkPrinting();
+        }
       }
       this.firstLoad = false;
     });
