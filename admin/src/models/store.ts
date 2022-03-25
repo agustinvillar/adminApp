@@ -117,7 +117,7 @@ export class Store {
   ds1_claveApp?: string;
   open24Hours?: boolean;
   acceptsTips?: boolean = false;
-  disablePrintSystem?: boolean = true;
+  disablePrintSystem?: boolean = false;
   constructor() {}
 }
 

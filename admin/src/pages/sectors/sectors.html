@@ -16,7 +16,7 @@
               <h5>AJUSTES DE IMPRESIÓN</h5>
            </ion-col>
         </ion-row>
-        <ion-row>
+        <ion-row *ngIf="isSuper">
            <ion-list>
               <ion-item>
                  <ion-label>Desactivar sistema de impresión</ion-label>

@@ -2,14 +2,15 @@ import { Component } from '@angular/core';
 import { ActionSheetController, IonicPage, NavController } from 'ionic-angular';
 import Swal from 'sweetalert2';
 import * as Enums from '../../app/enums';
-import { PrintSettings, Store } from "../../models/store";
 import { Sector } from '../../models/sector';
+import { PrintSettings, Store } from "../../models/store";
 import { CommonCodeProvider } from '../../providers/common-code/common-code';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { ADMIN_PAGES } from '../../providers/pages';
-import { StoreProvider } from '../../providers/store/store';
-import { PrintProvider } from '../../providers/print/print';
 import { BUTTON_CANCEL, BUTTON_REMOVE, ERROR, QUESTION_REMOVE_SECTOR, REMOVING_SECTOR, SECTOR_DELETED, TEXT_UPDATE_PRINT, TITLE_ALERT, UPDATING_SETTINGS } from '../../providers/message';
+import { ADMIN_PAGES } from '../../providers/pages';
+import { PrintProvider } from '../../providers/print/print';
+import { StoreProvider } from '../../providers/store/store';
+import { UserProvider } from '../../providers/user/user';
 
 @IonicPage()
 @Component({
@@ -21,16 +22,21 @@ export class SectorsPage {
   sectors: Sector[] = [];
   settings: PrintSettings;
   public disablePrintSystem: boolean = false;
+  public isSuper: boolean = false;
   constructor(
     public nav: NavController,
     public actionSheetCtrl: ActionSheetController,
     public storeProvider: StoreProvider,
     public loadingProvider: LoadingProvider,
     public commonCodeProvider: CommonCodeProvider,
-    public printProvider: PrintProvider
+    public printProvider: PrintProvider,
+    public userProvider: UserProvider
   ) { }
   ionViewWillEnter(): void {
     this.getSectors();
+    this.userProvider.authenticated.subscribe((user) => {
+      this.isSuper = user.isSuperUser;
+  });
   }
   getSectors(): void {
     this.store = this.storeProvider.getCurrent();
