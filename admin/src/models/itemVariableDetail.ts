@@ -1,6 +1,7 @@
 export class ItemVariableDetail {
     name:string;
     price:number;
+    priceWithoutDiscount?: number;
     softId?: string;
     active?: boolean;
     description?: string;
