@@ -122,3 +122,5 @@ export const ERROR_IMAGE_FORMAT='Asegurese de que el formato de la imagen es ade
 export const ERROR_SELECT_PAYMENT_METHOD='Este método de pago ya se encuentra registrado';
 export const PLAIN_TEXT_NOT_AVAILABLE='Actualmente la funcionalidad de impresión sólo texto NO está disponible';
 export const PRINTER_ASSIGNED = 'La impresora ya se encuentra asignada en otro sector, intente cambiarle el nombre e intente de nuevo.';
+export const USER_MOROSE='Debe marcar al menos un usuario de la mesa como moroso';
+export const ERROR_SECTOR_NOT_FOUND='No hay sectores de impresión, imposible imprimir';
