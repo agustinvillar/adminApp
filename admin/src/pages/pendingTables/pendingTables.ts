@@ -60,7 +60,7 @@ export class PendingTablesPage {
         if (moment(a.family.openedAt) < moment(b.family.openedAt)) return -1;
         return 0;
       });
-      console.log(this.pendingTables);
+      this.pendingTables = this.pendingTables.filter((item)=>item.pending ? item : false);
     });
     this.loading.dismiss();
   }
@@ -77,6 +77,7 @@ export class PendingTablesPage {
           });
         }
       }
+      this.filterTheCorrectPendings();
     });
     modal.present();
   }
