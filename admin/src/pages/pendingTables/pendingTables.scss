@@ -1,6 +1,46 @@
-page-pendingTables{
-    .mailIcon{
-        margin-top: -2em;
-        color: white;
+page-pendingTables {
+  .mailIcon {
+      margin-top: -2em;
+      color: white;
+  }
+  .table {
+      width: 100;
+      background: #FFFFFF;
+      border: 1px solid #EEEEEE;
+      box-sizing: border-box;
+      box-shadow: 2px 3px 5px 1px rgba(130, 130, 130, 0.25);
+      border-radius: 5px;
+      cursor: pointer;
+  }
+  .table-header {
+      background: #EEEEEE;
+      border: 1px solid #EEEEEE;
+      box-sizing: border-box;
+      padding: 10px 10px 0px 10px;
+      h3 {
+          font-size: 14px;
+          font-weight: 600;
       }
+  }
+  .table-body {
+      padding: 5px 10px;
+      color: #929292;
+      b {
+          color: #000;
+      }
+  }
+  .b-dashed {
+      border-bottom: 1px dashed #B7B7B7;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
+  }
+  .button-md-primary {
+      box-shadow: none;
+      border-radius: 5px;
+      text-transform: unset;
+  }
+  .subtotal {
+      font-size: 12px;
+      margin-top: 10px;
+  }
 }

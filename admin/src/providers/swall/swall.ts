@@ -76,8 +76,17 @@ export class SwalProvider {
                     if (optional.price <= 0) {
                         optionalsHtml += `<td> </td>`;
                     } else {
-                        optionalsHtml += `<td  style="text-align:right">  <span class="price-base">
-                        $ ${Number(optional.price*item.quantity).toFixed(2)} </span> </td>`;
+                        optionalsHtml += `<td  style="text-align:right"> `;
+
+                        if(optional.priceWithoutDiscount && optional.priceWithoutDiscount != optional.price){
+                            optionalsHtml += `  <span class="original-price">
+                            $ ${Number(optional.priceWithoutDiscount).toFixed(2)} </span> `;
+                        }
+                        
+                        optionalsHtml += `  <span class="price-base">
+                        $ ${Number(optional.price*item.quantity).toFixed(2)} </span> 
+                        
+                        </td>`;
                     }
                     optionalsHtml += `</tr>`;
                 }

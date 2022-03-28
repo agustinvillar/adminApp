@@ -32,13 +32,13 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
-import { SUCCESS_CHANGE_ORDEN } from "../../providers/message";
+import { BUTTON_CANCEL, BUTTON_CONFIRM, ENTER_PASSWORD, LOADER, PROCESSING_ORDER, REMOVING, REPRINTING, REPRINT_SUCCESS, SUCCESS_CHANGE_ORDEN, TEXT_DEBT, TEXT_MOVEMENT, TEXT_REGULAR, TITLE_ALERT, TITLE_DEBT, TITLE_MOVEMENT, TITLE_REGULAR, UPDATING } from "../../providers/message";
 import {
   BOOKING_ORDER_SERVE_LIMIT,
   CANCEL_ERROR_TYPE,
+  SWAL_TIMER,
 } from '../../providers/constants';
 import { PrintEventProvider } from '../../providers/printEvent/printEvent';
-
 
 @IonicPage()
 @Component({
@@ -93,14 +93,12 @@ export class ModalRestoActivityPage extends ModalPage {
     super(viewCtrl, events);
     this.surcharge = this.settingsProvider.getSurcharge();
     this.tableOpeningFamily = navParams.get('tableOpeningFamily');
-    
     this.table = navParams.get('table');
     this.fromPending = navParams.get('fromPending');
     this.pending = navParams.get('pending');
   }
-
   async ionViewWillEnter() {
-    this.loadingProvider.present('cargando...');
+    this.loadingProvider.present(LOADER);
     this.isSuperUser = await this.userProvider.getCurrentUser().isSuperUser;
     if (this.fromPending) {
       this.tableOpeningFamily = this.pending.family;
@@ -124,9 +122,11 @@ export class ModalRestoActivityPage extends ModalPage {
           if (tableOp.paymentId) {
             let res = await this.paymentProvider
               .getPaymentItemsFirebase(tableOp.paymentId)
-              .catch((err) => { console.error(err) });
+              .catch((err) => {
+                console.error(err)
+              });
             if (res && res.payment) {
-              tableOp.refunded =res.payment.status == Enums.PaymentStatus.REFUNDED;
+              tableOp.refunded = res.payment.status == Enums.PaymentStatus.REFUNDED;
               tableOp.paymentText = res.payment.paymentType;
               if (
                 res.payment.payMethod &&
@@ -175,7 +175,6 @@ export class ModalRestoActivityPage extends ModalPage {
     this.timeInTable = differenceInHours + ':' + differenceInMinutes;
     this.loadingProvider.dismiss();
   }
-
   sortOrders() {
     if (
       this.tableOpeningFamily &&
@@ -205,12 +204,10 @@ export class ModalRestoActivityPage extends ModalPage {
       });
     }
   }
-
   // dismiss modal
   dismiss() {
     this.viewCtrl.dismiss();
   }
-
   sortTableOpeningsIntoFamily() {
     let newOrder = [];
     let lastIndependentPayIndex = 0;
@@ -236,7 +233,6 @@ export class ModalRestoActivityPage extends ModalPage {
       this.tableOpeningFamily.tableOpenings = newOrder;
     }
   }
-
   sortOrdersIntoFamily(orders) {
     let newToOrder = [];
     let payingForAll;
@@ -263,25 +259,24 @@ export class ModalRestoActivityPage extends ModalPage {
     }
     this.tableOpeningFamily.tableOpenings = newToOrder;
   }
-
-  confirmDebt() {
+  async confirmDebt() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar la mesa como morosa?',
-      html:
-        'Al confirmar morosidad se le generará una deuda al cliente.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+      title: TITLE_DEBT,
+      html: `${TEXT_DEBT}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', (e: Event) => {
+    btn.addEventListener('click', async (e: Event) => {
       swal.close();
+      this.loadingProvider.present(UPDATING);
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
       let cash = [];
@@ -312,55 +307,44 @@ export class ModalRestoActivityPage extends ModalPage {
       if (evaluate) {
         this.tableOpeningFamily.pending = false;
         if (cash.length > 0) {
-          this.payWithCashArray(cash).then(() => {
-            this.tableMovementsProvider
-              .resolvePending(this.pending.id)
-              .then((res) => {
-                for (let mor of this.debts) {
-                  this.userProvider.setAsMorosoeAndSetDebt(
-                    mor,
-                    this.store.name
-                  );
-                }
-              });
-          });
-        } else {
-          this.tableMovementsProvider
-            .resolvePending(this.pending.id)
-            .then((res) => {
-              for (let mor of this.debts) {
-                this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
-              }
-            });
+          await this.payWithCashArray(cash);
         }
+        this.tableMovementsProvider
+          .resolvePending(this.pending.id)
+          .then(() => {
+            for (let mor of this.debts) {
+              this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+            }
+          });
+          this.loadingProvider.dismiss();
         this.dismiss();
       } else {
         swal({
-          title: 'Error',
-          html: 'Debe marcar al menos un usuario de la mesa como moroso',
+          title: TITLE_ALERT,
+          html: msg.USER_MOROSE,
           type: 'error',
           showConfirmButton: true,
         });
+        this.loadingProvider.dismiss();
       }
     });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', (e: Event) => {
       swal.close();
     });
+    this.loadingProvider.dismiss();
   }
-
   deleteMovement() {
     swal({
       type: 'info',
-      title: '¿Desea eliminar movimiento de esta mesa?',
-      html:
-        'Al confirmar se eliminará dicho movimiento y no se generará ninguna deuda al cliente ni tampoco un pago en efectivo.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+      title: TITLE_MOVEMENT,
+      html: `${TEXT_MOVEMENT}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -372,7 +356,7 @@ export class ModalRestoActivityPage extends ModalPage {
     btn2.addEventListener('click', async (e: Event) => {
       try {
         await this.checkPassword();
-        this.loadingProvider.present('eliminando...');
+        this.loadingProvider.present(REMOVING);
         this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
           swal.close();
           this.viewCtrl.dismiss();
@@ -391,7 +375,6 @@ export class ModalRestoActivityPage extends ModalPage {
       }
     });
   }
-
   calculateTotalToPay(mov: TableOpening) {
     let ret = 0;
     for (let order of mov.orders) {
@@ -408,42 +391,39 @@ export class ModalRestoActivityPage extends ModalPage {
     }
     return ret;
   }
-
   hasBookingOrders(tableOpening) {
     for (let ord of tableOpening.orders) {
       if (ord.isBooking) return true;
     }
     return false;
   }
-
   hasActualOrders(tableOpening) {
     for (let ord of tableOpening.orders) {
       if (!ord.isBooking) return true;
     }
     return false;
   }
-
-  confirmOk() {
+  async confirmOk() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar regularidad?',
-      html:
-        'Si confirma regularidad no se generará deuda y la mesa será marcada como regular.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br></div>',
+      title: TITLE_REGULAR,
+      html: `${TEXT_REGULAR}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', (e: Event) => {
+    btn.addEventListener('click', async (e: Event) => {
+      this.loadingProvider.present(UPDATING)
       swal.close();
+      this.dismiss();
       this.tableOpeningFamily.pending = false;
       let cash = [];
-
       for (let to of this.tableOpeningFamily.tableOpenings) {
         if (
           !to.paymentId ||
@@ -453,21 +433,22 @@ export class ModalRestoActivityPage extends ModalPage {
         }
       }
       if (cash.length > 0) {
-        this.payWithCashArray(cash).then(() => {
-          this.tableMovementsProvider.resolvePending(this.pending.id);
-          this.dismiss();
-        });
-      } else {
-        this.tableMovementsProvider.resolvePending(this.pending.id);
-        this.dismiss();
+        await this.payWithCashArray(cash);
       }
+      this.tableMovementsProvider
+        .resolvePending(this.pending.id)
+        .then(() => {
+          for (let mor of this.debts) {
+            this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
+          }
+        });
+        this.loadingProvider.dismiss();
     });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', (e: Event) => {
       swal.close();
     });
   }
-
   payWithCash(to: TableOpening) {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider
@@ -505,7 +486,6 @@ export class ModalRestoActivityPage extends ModalPage {
         });
       });
   }
-
   payWithCashArray(toOpenings) {
     if (toOpenings.length == 0) {
       return;
@@ -534,7 +514,6 @@ export class ModalRestoActivityPage extends ModalPage {
       }
     }
   }
-
   goToOrders(tableOpn) {
     this.viewCtrl.dismiss({
       createAddOrderModal: true,
@@ -542,45 +521,41 @@ export class ModalRestoActivityPage extends ModalPage {
       tableOpeningFamilyRef: this.tableOpeningFamily.id,
     });
   }
-
   async checkPassword() {
     const res = await swal({
-      title: 'Ingrese contraseña',
+      title: ENTER_PASSWORD,
       input: 'password',
       showCancelButton: true,
-      cancelButtonText: 'Cancelar',
+      cancelButtonText: BUTTON_CANCEL,
       heightAuto: false,
     });
     if (!res.dismiss) {
-      if (!res.value) throw 'Ingrese contraseña';
+      if (!res.value) throw ENTER_PASSWORD;
       return await this.settingsProvider.checkPassword(
         res.value,
         'discountCreation'
       );
     } else throw CANCEL_ERROR_TYPE;
   }
-
   async changeOrderStatus(status, order) {
-    this.loadingProvider.present('Procesando orden...');
+    this.loadingProvider.present(PROCESSING_ORDER);
     let incremental = await this.generalProvider.getServerIncremental();
     switch (status) {
       case Enums.orderStatus.Cancelado:
         this.cancelOrder(order, incremental);
         break;
-
       case Enums.orderStatus.Servido:
         this.serveOrder(order, incremental);
         break;
     }
   }
-
   reprintOrder(order) {
     let canPrint: boolean = false;
     if (!this.store.sectors) {
       return swal({
-        title: 'No hay sectores de impresión, imposible imprimir',
+        title: msg.ERROR_SECTOR_NOT_FOUND,
         type: 'error',
-        timer: 2000,
+        timer: SWAL_TIMER,
       });
     } else {
       for (let i = 0; i < this.store.sectors.length; i++) {
@@ -592,15 +567,15 @@ export class ModalRestoActivityPage extends ModalPage {
       }
     }
     if (canPrint) {
-      this.loadingProvider.present('reimprimiendo...');
+      this.loadingProvider.present(REPRINTING);
       this.printEventProvider
         .add(Enums.PrintEvents.REPRINT_ORDER, order.id, null)
         .then(() => {
           this.loadingProvider.dismiss();
           swal({
-            title: 'Reimpresión exitosa!',
+            title: REPRINT_SUCCESS,
             type: 'success',
-            timer: 2000,
+            timer: SWAL_TIMER,
           });
         })
         .catch((e) => {
@@ -609,13 +584,12 @@ export class ModalRestoActivityPage extends ModalPage {
         });
     } else {
       swal({
-        title: 'No se han encontrado sectores de impresión activos',
+        title: msg.ERROR_SECTOR_NOT_FOUND,
         type: 'error',
-        timer: 2000,
+        timer: SWAL_TIMER,
       });
     }
   }
-
   async cancelOrder(order, incre) {
     try {
       if (this.user.isSuperUser) await this.checkPassword();
@@ -709,7 +683,7 @@ export class ModalRestoActivityPage extends ModalPage {
                 this.finishFailure(
                   msg.ERROR_CANT_CANCEL_BOOKING_UNTIL,
                   this.settingsProvider.getConstantBookingCancelLimit() +
-                    msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
                 );
               }
             });
@@ -757,7 +731,6 @@ export class ModalRestoActivityPage extends ModalPage {
       this.loadingProvider.dismiss();
     }
   }
-
   serveOrder(order, inc) {
     switch (order.orderType) {
       case Enums.orderType.Reserva:
@@ -793,8 +766,8 @@ export class ModalRestoActivityPage extends ModalPage {
               this.finishFailure(
                 'Error',
                 msg.ERROR_CANT_SERVE_BOOKING_UNTIL +
-                  BOOKING_ORDER_SERVE_LIMIT +
-                  msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
+                BOOKING_ORDER_SERVE_LIMIT +
+                msg.ERROR_CANT_SERVE_BOOKING_UNTIL2
               );
             }
           });
@@ -814,16 +787,14 @@ export class ModalRestoActivityPage extends ModalPage {
         break;
     }
   }
-
   finishSucces() {
     this.loadingProvider.dismiss();
     swal({
       title: SUCCESS_CHANGE_ORDEN,
-      timer: 2000,
+      timer: SWAL_TIMER,
       type: 'success',
     });
   }
-
   finishFailure(title, html) {
     this.loadingProvider.dismiss();
     if (title) {
@@ -834,5 +805,4 @@ export class ModalRestoActivityPage extends ModalPage {
       });
     }
   }
-
 }

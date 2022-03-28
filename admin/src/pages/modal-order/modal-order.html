@@ -45,8 +45,13 @@
             <div *ngFor="let option of item.options, let i = index">
                <div ion-text color="light-dark">
                   {{priceServ.getQuantityOption(option)}} {{ option.name }}
-                  <span *ngIf="option.price>0" class="span-right">
-                     {{option.price*item.quantity | currency:'USD':'symbol':'1.0'}}
+                  <span *ngIf="option.price>0" class="span-right"> 
+                     <span class="original-price"  *ngIf="option.priceWithoutDiscount && option.priceWithoutDiscount != option.price">
+                        {{option.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                     </span>
+                     <span class="price-base">
+                        {{option.price*item.quantity | currency:'USD':'symbol':'1.0'}}
+                     </span>
                   </span>
                </div>
             </div>

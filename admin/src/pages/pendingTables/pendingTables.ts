@@ -15,6 +15,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
+import { BUTTON_CANCEL, BUTTON_CONFIRM, CONFIRM, LOADER_TABLES, TEXT_REGULAR_ALL, TITLE_REGULAR_ALL } from '../../providers/message';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -32,7 +33,6 @@ export class PendingTablesPage {
   public pendingTables;
   loading: Loading;
   booking;
-
   constructor(
     public navCtrl: NavController,
     public storeProvider: StoreProvider,
@@ -48,12 +48,11 @@ export class PendingTablesPage {
   ) {
     this.store = this.storeProvider.getCurrent();
     this.loading = this.loadingCtrl.create({
-      content: 'Cargando mesas ...',
+      content: LOADER_TABLES,
     });
     this.loading.present();
     this.filterTheCorrectPendings();
   }
-
   async filterTheCorrectPendings() {
     this.storeProvider.getPendingTables().subscribe((res) => {
       this.pendingTables = res.sort((a, b) => {
@@ -61,10 +60,10 @@ export class PendingTablesPage {
         if (moment(a.family.openedAt) < moment(b.family.openedAt)) return -1;
         return 0;
       });
+      this.pendingTables = this.pendingTables.filter((item) => item.pending ? item : false);
     });
     this.loading.dismiss();
   }
-
   async viewMovement(movement: TableOpeningFamily) {
     let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
       pending: movement,
@@ -73,31 +72,32 @@ export class PendingTablesPage {
     modal.onDidDismiss((data) => {
       if (data != null) {
         if (data.goToOrders == true) {
-          this.navCtrl.setRoot(ADMIN_PAGES.ORDER_PAGE, { order: data.order });
+          this.navCtrl.setRoot(ADMIN_PAGES.ORDER_PAGE, {
+            order: data.order
+          });
         }
       }
+      this.filterTheCorrectPendings();
     });
     modal.present();
   }
-
-  confirmAllOk() {
+  async confirmAllOk() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar regularidad en todas las mesas?',
-      html:
-        'Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br></div>',
+      title: TITLE_REGULAR_ALL,
+      html: `${TEXT_REGULAR_ALL}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
-    btn.addEventListener('click', () => {
-      this.loadingProvider.present('confirmando...');
+    btn.addEventListener('click', async () => {
+      this.loadingProvider.present(CONFIRM);
       swal.close();
       for (let pend of this.pendingTables) {
         pend.family.pending = false;
@@ -111,12 +111,9 @@ export class PendingTablesPage {
           }
         }
         if (cash.length > 0) {
-          this.payWithCashArray(cash, pend).then(() => {
-            this.tableMovementsProvider.resolvePending(pend.id);
-          });
-        } else {
-          this.tableMovementsProvider.resolvePending(pend.id);
+          await this.payWithCashArray(cash, pend);
         }
+        this.tableMovementsProvider.resolvePending(pend.id);
       }
       this.loadingProvider.dismiss();
     });
@@ -125,7 +122,6 @@ export class PendingTablesPage {
       swal.close();
     });
   }
-
   payWithCashArray(toOpenings, pend) {
     if (toOpenings.length == 0) {
       return;
@@ -156,7 +152,6 @@ export class PendingTablesPage {
       }
     }
   }
-
   payWithCash(to: TableOpening, pend) {
     const total = to.totalToPayWithPropina;
     return this.paymentProvider
@@ -188,5 +183,15 @@ export class PendingTablesPage {
           paymentId: Number(paymentId),
         });
       });
+  }
+  getTotalTip(movement) {
+    let totalTip = 0;
+    movement.family.tableOpenings.forEach((taOp) => {
+      totalTip += taOp.propina;
+    });
+    if (!isNaN(totalTip)) {
+      return totalTip;
+    }
+    return 0;
   }
 }

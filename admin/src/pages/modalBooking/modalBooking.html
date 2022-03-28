@@ -18,18 +18,18 @@
             <span *ngIf="!booking.manualBooking" class="pull-left"><span ion-text>Garantía de asistencia</span></span>
             <span *ngIf="booking.manualBooking" class="pull-left"><span ion-text>Tipo de reserva</span></span>
             <span *ngIf="!percent && booking.manualBooking" ion-text class="pull-right" color="secondary">Reserva
-            manual</span>
+               manual</span>
             <span *ngIf="!percent && !booking.manualBooking" ion-text class="pull-right" color="secondary">Primera
-            reserva</span>
+               reserva</span>
             <span *ngIf="percent && percent > 95" ion-text class="pull-right" color="asegurada">Asegurada!</span>
             <span *ngIf="percent && percent > 70 && percent <94" ion-text class="pull-right" color="muyProbable">
-            Muy probable</span>
+               Muy probable</span>
             <span *ngIf="percent && percent > 50 && percent <69" ion-text class="pull-right" color="probable">
-            Probable</span>
+               Probable</span>
             <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="pocoProbable">
-            Poco probable</span>
+               Poco probable</span>
             <span *ngIf="percent && percent > 30 && percent <49" ion-text class="pull-right" color="noAsistenia">
-            Casi nula</span>
+               Casi nula</span>
             <div class="clear"></div>
          </div>
       </ion-item>
@@ -76,8 +76,8 @@
       <ion-item>
          <h6 class="pull-left">Fecha de reserva</h6>
          <span ion-text color="primary" class="pull-right">{{ booking.bookingDate | date:'d-M-y'}}, {{
-         booking.bookingHour }}
-         Hrs</span>
+            booking.bookingHour }}
+            Hrs</span>
       </ion-item>
       <ion-item>
          <span class="pull-left">Observaciones</span>
@@ -99,32 +99,36 @@
          <ion-item *ngFor="let item of order.items">
             <div>
                <span class="pull-left">
-               <span ion-text color="primary">{{item.quantity }} x {{ item.name }} </span>
+                  <span ion-text color="primary">{{item.quantity }} x {{ item.name }} </span>
                </span>
                <ion-badge *ngIf="order.status" [color]="order.status">{{ order.status.toUpperCase() }}</ion-badge>
                <span class="pull-right">
-               <span
-                  *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
-                  class="original-price">
-               {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
-               </span>
-               <span
-                  *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
-                  class="original-price">
-               {{ item.price | currency:'USD':'symbol':'1.0' }}
-               </span>
-               <span class="price-base"> {{ priceServ.recalculateTotal(item) |
-               currency:'USD':'symbol':'1.0'}}
-               </span>
+                  <span *ngIf="item.itemIsTA && (item.priceTA*item.quantity) != priceServ.recalculateTotal(item) "
+                     class="original-price">
+                     {{ item.priceTA | currency:'USD':'symbol':'1.0' }}
+                  </span>
+                  <span *ngIf="!item.itemIsTA && (item.price*item.quantity) != priceServ.recalculateTotal(item)"
+                     class="original-price">
+                     {{ item.price | currency:'USD':'symbol':'1.0' }}
+                  </span>
+                  <span class="price-base"> {{ priceServ.recalculateTotal(item) |
+                     currency:'USD':'symbol':'1.0'}}
+                  </span>
                </span>
                <div class="clear"></div>
             </div>
             <div padding-left *ngIf="item.options">
                <div *ngFor="let option of item.options, let i = index">
                   <span ion-text color="light-dark">{{priceServ.getQuantityOption(option)}} {{ option.name }}
-                  <span *ngIf="option.price>0" class="span-right">
-                  {{option.price*item.quantity | currency:'USD':'symbol':'1.0'}}
-                  </span>
+                     <span *ngIf="option.price>0" class="span-right">
+                        <span class="original-price"
+                           *ngIf="option.priceWithoutDiscount && option.priceWithoutDiscount != option.price">
+                           {{option.priceWithoutDiscount | currency:'USD':'symbol':'1.0' }}
+                        </span>
+                        <span class="price-base">
+                           {{option.price*item.quantity | currency:'USD':'symbol':'1.0'}}
+                        </span>
+                     </span>
                   </span>
                </div>
             </div>
@@ -133,11 +137,11 @@
    </ion-list>
    <!--buttons-->
    <button ion-button block color="cancelado"
-   *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" (click)="cancel()">
-   CANCELAR
+      *ngIf="booking.bookingState == 'creada' || booking.bookingState == 'aceptada'" (click)="cancel()">
+      CANCELAR
    </button>
    <button ion-button block color="preparando"
-   *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" (click)="eraseBooking()">
-   BORRAR
+      *ngIf="booking.bookingState == 'cancelada' || booking.bookingState == 'caducada'" (click)="eraseBooking()">
+      BORRAR
    </button>
 </ion-content>
