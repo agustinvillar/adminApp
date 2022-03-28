@@ -15,7 +15,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { LOADER_TABLES } from '../../providers/message';
+import { BUTTON_CANCEL, BUTTON_CONFIRM, CONFIRM, LOADER_TABLES, TEXT_REGULAR_ALL,  TITLE_REGULAR_ALL } from '../../providers/message';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -83,20 +83,20 @@ export class PendingTablesPage {
   async confirmAllOk() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar regularidad en todas las mesas?',
-      html: 'Si confirma regularidad no se generará deuda y las mesas serán marcadas como regulares.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br></div>',
+      title: TITLE_REGULAR_ALL,
+      html: `${TEXT_REGULAR_ALL}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
     btn.addEventListener('click', async () => {
-      this.loadingProvider.present('confirmando...');
+      this.loadingProvider.present(CONFIRM);
       swal.close();
       for (let pend of this.pendingTables) {
         pend.family.pending = false;

@@ -32,7 +32,7 @@ import { TableMovementsProvider } from '../../providers/tableMovements/tableMove
 import { UserProvider } from '../../providers/user/user';
 import { ModalPage } from '../abstracts/modal';
 import { PaymentOrderType } from './../../app/enums';
-import { BUTTON_CANCEL, ENTER_PASSWORD, LOADER, PROCESSING_ORDER, REPRINTING, REPRINT_SUCCESS, SUCCESS_CHANGE_ORDEN, TITLE_ALERT } from "../../providers/message";
+import { BUTTON_CANCEL, BUTTON_CONFIRM, ENTER_PASSWORD, LOADER, PROCESSING_ORDER, REMOVING, REPRINTING, REPRINT_SUCCESS, SUCCESS_CHANGE_ORDEN, TEXT_DEBT, TEXT_MOVEMENT, TEXT_REGULAR, TITLE_ALERT, TITLE_DEBT, TITLE_MOVEMENT, TITLE_REGULAR, UPDATING } from "../../providers/message";
 import {
   BOOKING_ORDER_SERVE_LIMIT,
   CANCEL_ERROR_TYPE,
@@ -262,20 +262,21 @@ export class ModalRestoActivityPage extends ModalPage {
   async confirmDebt() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar la mesa como morosa?',
-      html: 'Al confirmar morosidad se le generará una deuda al cliente.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+      title: TITLE_DEBT,
+      html: `${TEXT_DEBT}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
     btn.addEventListener('click', async (e: Event) => {
       swal.close();
+      this.loadingProvider.present(UPDATING);
       this.debts = new Array<MoroseDebt>();
       let evaluate: boolean = false;
       let cash = [];
@@ -315,6 +316,7 @@ export class ModalRestoActivityPage extends ModalPage {
               this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
             }
           });
+          this.loadingProvider.dismiss();
         this.dismiss();
       } else {
         swal({
@@ -323,24 +325,26 @@ export class ModalRestoActivityPage extends ModalPage {
           type: 'error',
           showConfirmButton: true,
         });
+        this.loadingProvider.dismiss();
       }
     });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', (e: Event) => {
       swal.close();
     });
+    this.loadingProvider.dismiss();
   }
   deleteMovement() {
     swal({
       type: 'info',
-      title: '¿Desea eliminar movimiento de esta mesa?',
-      html: 'Al confirmar se eliminará dicho movimiento y no se generará ninguna deuda al cliente ni tampoco un pago en efectivo.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br>',
+      title: TITLE_MOVEMENT,
+      html: `${TEXT_MOVEMENT}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
@@ -352,7 +356,7 @@ export class ModalRestoActivityPage extends ModalPage {
     btn2.addEventListener('click', async (e: Event) => {
       try {
         await this.checkPassword();
-        this.loadingProvider.present('eliminando...');
+        this.loadingProvider.present(REMOVING);
         this.tableMovementsProvider.resolvePending(this.pending.id).then(() => {
           swal.close();
           this.viewCtrl.dismiss();
@@ -402,20 +406,22 @@ export class ModalRestoActivityPage extends ModalPage {
   async confirmOk() {
     swal({
       type: 'info',
-      title: '¿Desea confirmar regularidad?',
-      html: 'Si confirma regularidad no se generará deuda y la mesa será marcada como regular.' +
-        '<br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">' +
-        'Cancelar' +
-        '</button>' +
-        '<button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >' +
-        'Confirmar' +
-        '</button><br></div>',
+      title: TITLE_REGULAR,
+      html: `${TEXT_REGULAR}
+        <br><br><div class="swalButtonContainer"><button id="btnGiveOptionsCancel" type="button" role="button"" class="customSwalBtnRed">
+        ${BUTTON_CANCEL}
+        </button>
+        <button id="btnGiveOptionsOk" type="button" role="button" class="customSwalBtnGreen" >
+        ${BUTTON_CONFIRM}
+        </button><br></div>`,
       showCancelButton: false,
       showConfirmButton: false,
     });
     let btn = document.getElementById('btnGiveOptionsOk');
     btn.addEventListener('click', async (e: Event) => {
+      this.loadingProvider.present(UPDATING)
       swal.close();
+      this.dismiss();
       this.tableOpeningFamily.pending = false;
       let cash = [];
       for (let to of this.tableOpeningFamily.tableOpenings) {
@@ -436,7 +442,7 @@ export class ModalRestoActivityPage extends ModalPage {
             this.userProvider.setAsMorosoeAndSetDebt(mor, this.store.name);
           }
         });
-      this.dismiss();
+        this.loadingProvider.dismiss();
     });
     let btn2 = document.getElementById('btnGiveOptionsCancel');
     btn2.addEventListener('click', (e: Event) => {

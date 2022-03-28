@@ -3,27 +3,34 @@
     <header [pageTitle]="'Revisar mesas'"></header>
   </ion-navbar>
 </ion-header>
-      
 <ion-content padding>
-  <button ion-button pull-right color="primary" (click)="confirmAllOk()">confirmar todas como regulares</button>
-  <div class="card white-bg"  margin-top *ngIf="pendingTables">
-    <ion-list *ngFor="let movement of pendingTables" >
-      <ion-item  *ngIf="movement.pending" style="background-color:#d02c39;" (click)="viewMovement(movement)">
-        <div >
-          <div class="pull-left">
-            <h3 style ="font-size: 1.1em; color: white;" color="white">Mesa Nro {{ movement.family.tableNumberToShow || movement.family.tableNumberId }} </h3>
-            <span  color="tunned-gray" style ="padding-left: 5px; font-style: italic; left:0;font-size: 0.9em;">
-              Se abrió {{ movement.family.openedAt }}
-            </span>
-          </div>
-    
-          <div class="pull-right" text-right>
-            <span class="pull-right price" ion-text color="white" style ="font-size: 1.1em;">
-              Total {{ movement.family.totalToPay | currency:'USD':'symbol':'1.0' }}
-            </span>
-          </div>
+  <button ion-button *ngIf="pendingTables" pull-right color="primary" (click)="confirmAllOk()">Confirmar todas como
+    regulares</button>
+  <ion-row margin-top *ngIf="pendingTables">
+    <ion-col col-4 *ngFor="let movement of pendingTables">
+      <div class="table" *ngIf="movement.pending" (click)="viewMovement(movement)">
+        <div class="table-header">
+          <h3>Mesa # {{ movement.family.tableNumberToShow || movement.family.tableNumberId }} </h3>
         </div>
-      </ion-item>
-    </ion-list>
-  </div>
+        <div class="table-body">
+          <ion-row class="b-dashed">
+            <ion-col col-6>Se abrió:</ion-col>
+            <ion-col col-6><b>{{ movement.family.openedAt }}</b></ion-col>
+          </ion-row>
+          <ion-row class="subtotal">
+            <ion-col col-6>Propina: {{(movement.family.propina || 0) |
+              currency:'USD':'symbol':'1.0' }}
+            </ion-col>
+            <ion-col col-6></ion-col>
+          </ion-row>
+          <ion-row>
+            <ion-col col-6><b>Total: {{ movement.family.totalToPay | currency:'USD':'symbol':'1.0' }}</b></ion-col>
+            <ion-col col-6 text-right>
+              <img src="assets/icon/table_detail.svg" />
+            </ion-col>
+          </ion-row>
+        </div>
+      </div>
+    </ion-col>
+  </ion-row>
 </ion-content>
