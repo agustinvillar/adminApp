@@ -15,7 +15,7 @@ import { TableOpening } from '../../models/tableOpening';
 import { TableOpeningFamily } from '../../models/tableOpeningFamily';
 import { BookingProvider } from '../../providers/booking/booking';
 import { LoadingProvider } from '../../providers/loading/loading';
-import { BUTTON_CANCEL, BUTTON_CONFIRM, CONFIRM, LOADER_TABLES, TEXT_REGULAR_ALL,  TITLE_REGULAR_ALL } from '../../providers/message';
+import { BUTTON_CANCEL, BUTTON_CONFIRM, CONFIRM, LOADER_TABLES, TEXT_REGULAR_ALL, TITLE_REGULAR_ALL } from '../../providers/message';
 import { ADMIN_PAGES } from '../../providers/pages';
 import { PaymentProvider } from '../../providers/payment/payment';
 import { SRIntegrationProvider } from '../../providers/SRIntegration/SRIntegration';
@@ -60,7 +60,7 @@ export class PendingTablesPage {
         if (moment(a.family.openedAt) < moment(b.family.openedAt)) return -1;
         return 0;
       });
-      this.pendingTables = this.pendingTables.filter((item)=>item.pending ? item : false);
+      this.pendingTables = this.pendingTables.filter((item) => item.pending ? item : false);
     });
     this.loading.dismiss();
   }
@@ -187,11 +187,11 @@ export class PendingTablesPage {
   getTotalTip(movement) {
     let totalTip = 0;
     movement.family.tableOpenings.forEach((taOp) => {
-        totalTip += taOp.propina;
+      totalTip += taOp.propina;
     });
     if (!isNaN(totalTip)) {
-        return totalTip;
+      return totalTip;
     }
     return 0;
-}
+  }
 }
