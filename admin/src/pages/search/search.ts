@@ -167,6 +167,7 @@ export class SearchPage {
       modal.present();
   }
   async viewMovement(movement: TableOpeningFamily) {
+      console.log(movement);
       let modal = this.modalCtrl.create(ADMIN_PAGES.MODAL_RESTO_ACTIVITY_PAGE, {
           tableOpeningFamily: movement,
       });
