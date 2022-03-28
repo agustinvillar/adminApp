@@ -159,6 +159,8 @@ export const category_images = [
   { fileName: 'Hungaras.png' },
   { fileName: 'imagen_de_carga.png' },
   { fileName: 'internacional.png' },
+  { fileName: 'jugos.png' },
+  { fileName: 'kiosko.png' },
   { fileName: 'lemenyun.png' },
   { fileName: 'Licuados.png' },
   { fileName: 'Masas.png' },
