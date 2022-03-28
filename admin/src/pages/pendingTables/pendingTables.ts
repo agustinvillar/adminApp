@@ -184,4 +184,14 @@ export class PendingTablesPage {
         });
       });
   }
+  getTotalTip(movement) {
+    let totalTip = 0;
+    movement.family.tableOpenings.forEach((taOp) => {
+        totalTip += taOp.propina;
+    });
+    if (!isNaN(totalTip)) {
+        return totalTip;
+    }
+    return 0;
+}
 }
