@@ -105,7 +105,6 @@ export class SettingPage {
   credentials: any;
   localitiesArray: Locality[];
   prevStore: Store;
-  disabledButton: boolean = false;
   constructor(
       public nav: NavController,
       public storeProvider: StoreProvider,
@@ -719,7 +718,6 @@ export class SettingPage {
               this.restaurant.name
           );
           this.checkForUndefinedValues();
-          this.disabledButton=true;
 
           if (this.restaurant.tables) {
             delete this.restaurant['tables'];
@@ -743,14 +741,12 @@ export class SettingPage {
                   showConfirmButton: false,
               });
               this.loadingProvider.dismiss();
-              this.disabledButton=false;
               if (this.notificationChange != this.restaurant.allowNotifications) {
                   this.events.publish('notiAllowChange');
               }
           }).catch(()=>{
             this.storeProvider.setStoreEditing(this.restaurant.id, false);
             this.loadingProvider.dismiss();
-              this.disabledButton=false;
             
           });
       }
@@ -811,7 +807,6 @@ export class SettingPage {
       }
       try {
           this.userProvider.updateAdminName(this.restaurant.id, this.restaurant.name);
-          this.disabledButton=true;
 
           if (this.restaurant.tables) {
             delete this.restaurant['tables'];
@@ -848,7 +843,7 @@ export class SettingPage {
                                   showConfirmButton: false,
                               });
                               this.loadingProvider.dismiss();
-                              this.disabledButton=false;
+
                           })
                           .catch((err) => {
                               if (err.status == 500)
@@ -862,7 +857,6 @@ export class SettingPage {
                   });
           }).catch(()=>{
             this.loadingProvider.dismiss();
-            this.disabledButton=false;
             this.storeProvider.setStoreEditing(this.restaurant.id, false);
           });
       } catch (e) {
@@ -1175,8 +1169,6 @@ export class SettingPage {
                               this.restaurant.id,
                               this.restaurant.name
                           );
-                          this.disabledButton=true;
-
                           if (this.restaurant.tables) {
                             delete this.restaurant['tables'];
                           }
@@ -1215,7 +1207,6 @@ export class SettingPage {
                                               showConfirmButton: false,
                                           });
                                           this.loadingProvider.dismiss();
-                                          this.disabledButton=false;
                                       })
                                       .catch((err) => {
                                           if (err.status == 500)
@@ -1226,7 +1217,6 @@ export class SettingPage {
                               (err) => {
                                 this.storeProvider.setStoreEditing(this.restaurant.id, false);
                                 this.loadingProvider.dismiss();
-                                this.disabledButton=false;
                               }
                           );
                       } catch (error) {
