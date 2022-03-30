@@ -17,34 +17,36 @@ import { UserProvider } from '../user/user';
 
 declare var JSPM: any;
 
+const signalrConnection: Connection = hubConnection(API_SIGNALR, {
+    logging: true
+});
+const hub = signalrConnection.createHubProxy('printHub');
+
 @Injectable()
 export class PrintProvider {
     readonly LICENSE_URL = LICENCE_URL;
     readonly DEFAULT_PRINTER = 'default';
     readonly TICKET_FILENAME = 'ticket.png';
     readonly RETRY_CONNECTION = 5000;
+
+
     store: Store;
     storeSubscription: Subscription;
     errorMsgDisplayed: boolean = false;
     activeSectors: Sector[];
     printers: string[];
-   
+
     constructor(
         public afs: AngularFirestore, public storeProvider: StoreProvider, public events: Events,
         public generalProvider: GeneralProvider, public modalCtrl: ModalController,
         public toastProvider: ToastProvider, public userProvider: UserProvider,
         public itemProvider: ItemProvider, public commonProvider: CommonCodeProvider
-    ) { }    
+    ) { }
 
 
-    async init() {      
+    async init() {
         this.store = this.storeProvider.getCurrent();
         this.activeSectors = this.storeProvider.getActiveSectors(this.store);
-        this.storeSubscription = this.storeProvider.getStoreSubject().subscribe(store => {
-            if (store) {
-                this.store = store;
-            }
-        });
     }
 
     /**
@@ -52,8 +54,7 @@ export class PrintProvider {
      */
     async checkPrinting() {
         const user = this.userProvider.getCurrentUser();
-        if (user.isSuperUser || user.userType === userType.backoffice) 
-        {
+        if (user.isSuperUser || user.userType === userType.backoffice) {
             return;
         }
         if (this.activeSectors && this.activeSectors.length > 0) {
@@ -65,20 +66,21 @@ export class PrintProvider {
     /**
      * Recepción del ticket de impresión.
      */
-    async processTicket(){
-        const signalrConnection = hubConnection(API_SIGNALR, {
-            logging : true
-        });
-        const hub = signalrConnection.createHubProxy('printHub');
+    async processTicket() {
+
         hub.on('recieveTicket', async (ticket: string, copies: number, sector: string): Promise<void> => {
             await this.printTicket(ticket, copies, sector);
         });
-        this.initSignalR(signalrConnection, hub);
-        signalrConnection.disconnected(() => {
-            setTimeout(() => {
-               this.initSignalR(signalrConnection, hub);
-            }, this.RETRY_CONNECTION)
-        });
+        if (!this.store.disablePrintSystem) {
+            this.initSignalR();
+            signalrConnection.disconnected(() => {
+                setTimeout(() => {
+                    this.initSignalR();
+                }, this.RETRY_CONNECTION)
+            });
+        } else {
+            this.disconnetSignalR();
+        }
     }
 
     hideErrorMsg() {
@@ -139,27 +141,28 @@ export class PrintProvider {
         }
     }
 
-    private cleanPrintFiles(printObject: any)
-    {
+    private cleanPrintFiles(printObject: any) {
         printObject.files.splice(0, printObject.files.length)
-    } 
+    }
 
     /**
      * Inicializa la escucha de eventos por SignalR
-     * @param signalrConnection Conexión del URL de negociado de la comunicación.
-     * @param hubProxy Nombre del hub de escucha.
      */
-    private initSignalR(signalrConnection : Connection, hubProxy)
-    {
+    initSignalR = () =>
         signalrConnection.start()
-        .done(() => {
-            console.log('Connected, connection id = ' + signalrConnection.id);
-            hubProxy.invoke('subscribe', this.store.id, signalrConnection.id);
-        }).
-        fail(() => {
-            console.log('Could not entablish connection with printer system.')
-        })
-    }
+            .done(() => {
+                console.info('Connected, connection id = ' + signalrConnection.id);
+                hub.invoke('subscribe', this.store.id, signalrConnection.id);
+            }).
+            fail(() => {
+                console.info('Could not entablish connection with printer system.')
+            })
+
+    /**
+     * Desactiva SignalR
+     */
+    disconnetSignalR = () => signalrConnection.stop();
+
 
     private async printTicket(ticket: string, copies: number, printer: string) {
         if (JSPM.JSPrintManager && JSPM.JSPrintManager.websocket_status === JSPM.WSStatus.Open) {
@@ -178,13 +181,12 @@ export class PrintProvider {
     private printError(error: any) {
         console.error('Print error: ' + error);
         this.showErrorMsg();
-    }  
-    
+    }
+
     /**
      * Abre el socket de JSPrint Manager para leer impresoras e imprimir tickets.
     */
-    private async runJSPMPrintManager()
-    {
+    private async runJSPMPrintManager() {
         JSPM.JSPrintManager.license_url = this.LICENSE_URL;
         JSPM.JSPrintManager.auto_reconnect = true;
         await JSPM.JSPrintManager.start();

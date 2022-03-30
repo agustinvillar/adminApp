@@ -353,7 +353,7 @@ export class StoreProvider {
     this.storeId = await this.getCurrent().id;
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
-    
+
     return firebase.firestore().runTransaction(t => {
       return t.get(documentReference.ref)
         .then(async doc => {
@@ -362,7 +362,7 @@ export class StoreProvider {
           store.updatedAt = Number(this.generalProvider.getCalculatedTime().toISOString());
           table.numberId = store.tables && store.tables.length > 0 ? ((store.tables[store.tables.length - 1]).numberId) + 1 : 0;
           let qrCodeImg: any = await this.getImageFromService(MENOO_DOWNLOAD_URL + QR_ACTION_OPEN_TABLE + "-" + btoa(this.storeId + "_" + table.numberId))
-          if(qrCodeImg)
+          if (qrCodeImg)
             table.qrCode = qrCodeImg;
           store.tables.push(table);
           store.tables.sort((n1, n2) => n1.numberId - n2.numberId);
@@ -576,7 +576,7 @@ export class StoreProvider {
       }
     });
   }
-  
+
   updateTable(table: Table) {
     const documentReference = this.afs.doc<Store>('stores/' + this.storeId);
     // running the transaction
@@ -1033,9 +1033,9 @@ export class StoreProvider {
   }
 
   setStoreEditing(storeId: string, editing: boolean) {
-      return this.afs.doc('stores/' + storeId).update({
-        isEditing: editing
-      });
+    return this.afs.doc('stores/' + storeId).update({
+      isEditing: editing
+    });
   }
 
   evaluateAndPush(day, closedDaysArray, num) {
@@ -1169,4 +1169,14 @@ export class StoreProvider {
       store.sectors.filter(sector => { return sector.allowPrinting }) :
       [];
   }
+  /**
+   * 
+   * @param storeId 
+   * @param status
+   * @returns 
+   */
+  setPrintSystem = (storeId: string, status: boolean) => this.afs.doc('stores/' + storeId).update({
+    disablePrintSystem: status
+  });
+
 }
