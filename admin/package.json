@@ -88,7 +88,7 @@
   "devDependencies": {
     "@ionic/cli-plugin-ionic-angular": "1.4.1",
     "crypto-js": "^4.0.0",
-    "ionic": "^3.20.0",
+    "ionic": "^5.4.16",
     "signalr-no-jquery": "^0.2.0",
     "typescript": "2.4.2"
   },
