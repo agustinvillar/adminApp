@@ -100,11 +100,10 @@ export class ModalFamilyConfirmationPage extends ModalPage {
         if (this.listenToSubscription) {
           this.tableFamily = aux;
           if (this.tableFamily) {
-            this.orderProvider.getFamilyOrders(this.tableFamily);
             this.tableOpening = this.tableFamily.tableOpenings.find((to) => {
               return to.userId == this.confirmationCash.userId && !to.closed;
             });
-            if (!this.tableOpening) {
+            if (!this.tableOpening || !this.tableOpening.confirmationCash) {
               this.dismiss();
             } else {
               if (this.tableOpening.closed) {
