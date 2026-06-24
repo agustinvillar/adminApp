@@ -477,13 +477,6 @@ export class ModalRestoActivityPage extends ModalPage {
           this.tableOpeningFamily.id,
           to.id
         );
-        let customer = await this.userProvider.getCustomerOnce(to.userId);
-        await this.paymentProvider.add({
-          user: customer,
-          tableOpening: to,
-          tableOpeningFamily: this.tableOpeningFamily,
-          paymentId: Number(paymentId),
-        });
       });
   }
   payWithCashArray(toOpenings) {

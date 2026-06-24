@@ -408,17 +408,6 @@ export class ModalFamilyConfirmationPage extends ModalPage {
                 ? this.ordersToPayAll
                 : this.tableOpening.orders
             );
-            let customer = await this.userProvider.getCustomerOnce(
-              this.tableOpening.userId
-            );
-            this.tableOpening.storeLogoImage = store.logoImage;
-            await this.paymentProvider.add({
-              user: customer,
-              tableOpening: this.tableOpening,
-              tableOpeningFamily: this.tableFamily,
-              paymentId: Number(paymentId),
-              paidAll: this.ordersToPayAll,
-            });
             await this.loading.dismiss();
             this.dismiss(this.confirmationCash.id);
           } catch (err) {
