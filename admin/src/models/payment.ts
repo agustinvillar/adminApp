@@ -29,6 +29,7 @@ export class Payment {
   restoAmount?: number;
   menooAmount?: number;
   surcharge:number;
+  formattedDate?: number;
   constructor() {
   }
 }
