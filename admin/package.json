@@ -42,7 +42,7 @@
     "angularfire2": "^5.0.0-rc.6",
     "autoprefixer": "^7.1.6",
     "brmasker-ionic-3": "^1.6.3",
-    "chart.js": "^2.6.0",
+    "chart.js": "^2.9.4",
     "cordova-android": "6.2.3",
     "cordova-browser": "5.0.4",
     "cordova-ios": "5.0.1",
